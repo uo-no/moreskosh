@@ -1,9 +1,10 @@
 /*
  * pastel-shelf.js — PasteL の「集まったもの」（/pastel#collection、キュー #831）と、貼る面の証人の声・初めての出会いの場面（#852）。window.PastelShelf を公開する。
  *
- * 集まったものの並び：貼った箇所のヒートマップ → 文書の棚（教父を時代順に。まだ出会っていない人は、名前を出さず影だけ） → 背景：ヨセフス → 貼った箇所の一覧 → 削除・書き出し（アカウント設定へ）。
+ * 集まったものの並び：貼った箇所のヒートマップ → 出会った教父（時代順。まだ出会っていない人は、名前を出さず時代・土地だけを畳んで置く） → 背景：ヨセフス（出会ったときだけ） → 貼った箇所の一覧 → 書き出し・削除（その場で）。
  * 点数・達成率・催促・肖像・作った台詞は置かない。人が語る言葉は、出会った引用そのものだけ（一行も訳文の切り出し）。紹介は pastel-authors.js（出典つき）。時代の表示はどのカードも索引（index.json の層）の「時代の目安」にそろえる（#872）。
- * 著者ごとの5段階（#851）は、キャラと棚の形だけで見せる（絵は pastel-figure.js）。件数・割合・段階の名前は出さない。80% から、代表の引用を1つ添える。
+ * PasteL の画面にはキャラの絵も段階の変化も出さない（#873。どちらも /biblue に集める）。区別は小さな色の印（pastel-figure.js のキャラの差し色）だけ。
+ *   声と出会いの場面は /biblue も使う。絵が出るのは once でないとき（/biblue）と、見本（?characters）だけ。
  * まとめ方・段階の判定・一行の切り出しは pastel-collection.js。ここは描くだけ。
  */
 (function () {
@@ -17,7 +18,7 @@
     const hit = h.flatMap((b) => b.levels.map((l, i) => (l ? `${short(b.name)} ${i + 1}章` : '')).filter(Boolean));
     const cell = (l) => `<i class="pl-cell" data-l="${l}"></i>`;
     return `<h3>貼った箇所の広がり</h3>
-      <div class="pl-heat" role="img" aria-label="貼った章：${esc(hit.join('、'))}">${h.map((b) => `<span class="pl-heat-b">${esc(short(b.name))}</span>${b.levels.map(cell).join('')}`).join('')}</div>
+      <div class="pl-heat" role="img" aria-label="貼った章：${esc(hit.join('、'))}">${h.map((b) => `<span class="pl-heat-b${b.levels.some(Boolean) ? ' is-hit' : ''}">${esc(short(b.name))}</span>${b.levels.map(cell).join('')}`).join('')}</div>
       <p class="pl-legend" aria-hidden="true">${[[1, '1回'], [2, '2回'], [3, '3–4回'], [4, '5回以上']].map(([l, t]) => `<span>${cell(l)}${t}</span>`).join('')}</p>`;
   }
 
@@ -55,10 +56,13 @@
       + (b.length ? `<h3>${esc(b[0].gradeLabel)}</h3>${ol(b)}` : '');
   }
 
+  /* 区別用の小さな色の印（#873）。キャラの絵の代わり。ヨセフスはレーンの砂色 */
+  const dot = (name, key) => `<i class="pl-dot" aria-hidden="true" style="--dot:var(${key === 'Josephus' ? '--pastel-josephus' : `--pastel-fig-${Figure.CAST[name].accent}`})"></i>`;
+
   /* ───────── 証人の声と、初めての出会いの場面（貼る面） ─────────
-     o：{ list（C.witnesses の戻り値）, text（訳文）, pasted, stageOf(author_en), place（出会った箇所の表記。/biblue の出会いカードだけが渡す） }
-     once＝1つの引用を画面に1回だけ出す形（/pastel、キュー #872）。抜粋は証人のカードにだけ置き（出典・記録する・コピーつき、「全文を読む」はその場で開く）、
-       初めての出会いは紹介だけにする。shown() は、証人のカードを描き直した後に呼ぶ */
+     o：{ list（C.witnesses の戻り値）, text（訳文）, pasted, stageOf(author_en)（/biblue）, place（出会った箇所の表記。/biblue の出会いカードだけが渡す） }
+     once＝/pastel の形。1つの引用を画面に1回だけ出し（キュー #872）、キャラの絵を出さない（#873）。抜粋は証人のカードにだけ置き
+       （出典・記録する・コピーつき、「全文を読む」はその場で開き、抜粋の上と下の「閉じる」で一行に戻る）、初めての出会いは紹介だけにする。shown() は、証人のカードを描き直した後に呼ぶ */
   const line = (e, o) => esc(C.lineOf(o.text[e.id], o.pasted).text);
   const full = (e) => `<button type="button" class="app-btn app-btn--sm" data-full="${esc(e.id)}">全文を読む</button>`;
   const lane = (e) => (e.lane === 'josephus' ? 'pl-josephus' : 'pl-fathers');
@@ -67,24 +71,21 @@
     const meta = `<div class="pl-meta"><span class="pl-src">${from(e)}</span>${chip(e)}</div>`;
     const foot = !o.once ? meta + full(e)
       : `${meta}<div class="pl-meta">${credit(e)}${acts(e)}</div>${line(e, o) === esc(o.text[e.id]) ? '' : full(e)}`;
-    return `<div class="app-card app-card--mark pl-said ${lane(e)}"${o.once ? ` data-id="${esc(e.id)}" tabindex="-1"` : ''}>${Figure.scene(e.author_ja, Math.max(2, o.stageOf(key)))}
-      <div><p class="pl-who">${esc(e.author_ja)}は、こう書いています</p><p class="pl-src">時代の目安 ${esc(e.era)}</p>
+    return `<div class="app-card app-card--mark pl-said ${lane(e)}"${o.once ? ` data-id="${esc(e.id)}" tabindex="-1"` : ''}>${o.once ? '' : Figure.scene(e.author_ja, Math.max(2, o.stageOf(key)))}
+      <div><p class="pl-who">${o.once ? dot(e.author_ja, e.author_en) : ''}${esc(e.author_ja)}は、こう書いています</p><p class="pl-src">時代の目安 ${esc(e.era)}${o.once ? ` ・ 土地 ${esc(Authors[e.author_en].land)}` : ''}</p>
       <p class="pl-quote">${line(e, o)}</p>
       ${foot}</div></div>`;
   }
   function voices(box, o) {
     box.hidden = !o.list.length;
     if (!o.list.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<h2>今回出会った証人</h2><div class="pl-faces">${o.list.map((e, i) => `<button type="button" class="pl-facebtn ${lane(e)}" data-face="${esc(e.author_en)}" aria-pressed="${!i}" aria-label="${esc(e.author_ja)}">${Figure.face(e.author_ja)}</button>`).join('')}</div><div aria-live="polite">${said(o, o.list[0].author_en)}</div>`;
+    const pick = (e, i) => `<button type="button" class="${o.once ? 'app-btn app-btn--sm pl-namebtn' : 'pl-facebtn'} ${lane(e)}" data-face="${esc(e.author_en)}" aria-pressed="${!i}"${o.once ? '' : ` aria-label="${esc(e.author_ja)}"`}>${o.once ? dot(e.author_ja, e.author_en) + esc(e.author_ja) : Figure.face(e.author_ja)}</button>`;
+    box.innerHTML = `<h2>今回出会った証人</h2><div class="pl-faces">${o.list.map(pick).join('')}</div><div aria-live="polite">${said(o, o.list[0].author_en)}</div>`;
     box.onclick = (ev) => {
       const more = o.once && ev.target.closest('[data-full]');
-      if (more) {
-        const card = more.closest('.pl-said');
-        card.querySelector('.pl-quote').textContent = o.text[more.dataset.full];
-        more.remove();
-        card.focus({ preventScroll: true });
-        return;
-      }
+      if (more) { openFull(o, more); return; }
+      const close = o.once && ev.target.closest('[data-close]');
+      if (close) { closeFull(o, close.closest('.pl-said')); return; }
       const b = ev.target.closest('[data-face]');
       if (!b) return;
       for (const x of box.querySelectorAll('[data-face]')) x.setAttribute('aria-pressed', String(x === b));
@@ -92,13 +93,31 @@
       if (o.shown) o.shown();
     };
   }
+  /* 全文は抜粋の場所に開き、その上と下に「閉じる」を置く（#873）。カードは描き直さない（「記録済み」などを保つ） */
+  function openFull(o, more) {
+    const card = more.closest('.pl-said'), q = card.querySelector('.pl-quote');
+    const close = '<button type="button" class="app-btn app-btn--sm pl-close" data-close>閉じる</button>';
+    q.textContent = o.text[more.dataset.full];
+    q.insertAdjacentHTML('beforebegin', close);
+    q.insertAdjacentHTML('afterend', close);
+    more.hidden = true;
+    card.focus({ preventScroll: true });
+  }
+  function closeFull(o, card) {
+    const e = o.list.find((x) => x.id === card.dataset.id), more = card.querySelector('[data-full]');
+    card.querySelectorAll('[data-close]').forEach((x) => x.remove());
+    card.querySelector('.pl-quote').textContent = C.lineOf(o.text[e.id], o.pasted).text;
+    more.hidden = false;
+    more.focus({ preventScroll: true });
+    card.scrollIntoView({ block: 'nearest' });
+  }
   /* first＝初めて出会った著者の author_en（Set）。時代順に1枚ずつ */
   function scenes(box, o, first) {
     const list = o.list.filter((e) => first.has(e.author_en));
     box.hidden = !list.length;
     box.innerHTML = !list.length ? '' : `<h2>初めての出会い</h2><ul class="pl-list">${list.map((e) => {
       const i = Authors[e.author_en];
-      const who = `<p class="pl-who">${esc(e.author_ja)}</p>
+      const who = `<p class="pl-who">${o.once ? dot(e.author_ja, e.author_en) : ''}${esc(e.author_ja)}</p>
         <span class="pl-src">時代の目安 ${esc(e.era)}</span><span class="pl-src">土地 ${esc(i.land)}</span>${o.place ? `<span class="pl-src">出会った箇所 ${esc(o.place)}</span>` : ''}<p class="pl-intro">${esc(i.intro)}</p>`;
       if (o.once) return `<li class="app-card app-card--mark pl-scene is-brief ${lane(e)}"><div>${who}</div></li>`;
       return `<li class="app-card app-card--mark pl-scene ${lane(e)}">${Figure.scene(e.author_ja, 1)}<div>${who}</div>
@@ -107,32 +126,20 @@
   }
 
   /* ───────── 集まったもの ───────── */
-  /* 代表の引用。長いものは途中までで、全文は同じカードの棚の中にある（まだ出会っていない抜粋のこともある） */
-  function repHtml(e) {
-    return `<div class="pl-rep" data-rep="${esc(e.id)}">
-      <div class="pl-head"><span class="pl-era">『${esc(e.work_ja)}』 ${esc(C.section(e))}${e.grade === 'B' ? `（${esc(e.gradeLabel)}）` : ''}</span><span class="app-chip">${esc(e.statusLabel)}</span></div>
-      <p class="pl-quote" data-ja="${esc(e.id)}" data-file="${esc(e.file)}"></p>
-      <span class="pl-src">出典 ${esc(e.source)} ・ ${esc(e.licence)}</span>
-    </div>`;
-  }
   /* 初めての出会いの記録：日・貼った箇所・そのときの一行 */
   function metHtml(m, name) {
     return `<div class="pl-met"><h4>初めての出会い</h4><p class="pl-src">${esc(day(m.row.created_at))} ・ ${esc(name(m.row))}</p>
       <p class="pl-quote" data-ja="${esc(m.e.id)}" data-file="${esc(m.e.file)}" data-row="${esc(m.row.id)}"></p>
       <div class="pl-meta"><span class="pl-src">${from(m.e)}</span>${chip(m.e)}</div></div>`;
   }
-  /* まだ出会っていない人：影と、時代・土地だけ。名前と、名前の分かるもの（鍵・紹介・出典の URL）は、画面の裏にも置かない */
-  const unmetHtml = (a) => `<li class="app-card pl-unmet">${Figure.silhouette(a.name)}<span><span class="pl-src">時代の目安 ${esc(a.era)}</span><span class="pl-src">土地 ${esc(Authors[a.key].land)}</span></span></li>`;
-  /* p＝その著者の段階（pastel-collection.js の progress）。棚は文書ごとに1段 */
-  function authorHtml(a, name, p, o) {
-    if (!p.stage) return unmetHtml(a);
-    const i = Authors[a.key], next = C.nextDoc(p);
-    const head = Figure.character(a.name, p.stage, { ratio: p.ratio, near: C.near(p.got, p.total) }) + `<span class="pl-who">${esc(a.name)}</span>`
-      + `<span class="pl-src">時代の目安 ${esc(a.era)}</span><span class="pl-src">土地 ${esc(i.land)}</span><span class="pl-intro">${esc(i.intro)}</span>`
-      + `<span class="pl-shelves">${[...p.docs].map(([doc, w]) => `<span class="pl-src">『${esc(o.index.docs[doc].work_ja)}』</span>${Figure.shelf(w.got, w.total, doc === next)}`).join('')}</span>`;
+  /* まだ出会っていない人：時代・土地だけの小さな行。名前と、名前の分かるもの（鍵・紹介・出典の URL・色の印）は、画面の裏にも置かない */
+  const unmetHtml = (a) => `<li class="pl-unmet"><span class="pl-src">時代の目安 ${esc(a.era)} ・ 土地 ${esc(Authors[a.key].land)}</span></li>`;
+  function authorHtml(a, name, o) {
+    const i = Authors[a.key];
+    const head = `<span class="pl-who">${dot(a.name, a.key)}${esc(a.name)}</span><span class="pl-src">時代の目安 ${esc(a.era)} ・ 土地 ${esc(i.land)}</span><span class="pl-intro">${esc(i.intro)}</span>`;
     const src = `<a class="app-btn app-btn--sm" href="${esc(i.source.url)}" target="_blank" rel="noopener">紹介の出典</a>`;
-    const rep = p.stage >= 4 && C.representative(Index, o.index, a.key), met = C.firstMeeting(Index, o.index, o.rows, a.key);
-    return `<li class="app-card app-card--mark" data-stage="${p.stage}"><details class="pl-author" data-author="${esc(a.key)}"><summary>${head}</summary>${metHtml(met, name)}${worksHtml(a, name)}${src}</details>${rep ? repHtml(rep) : ''}</li>`;
+    const met = C.firstMeeting(Index, o.index, o.rows, a.key);
+    return `<li class="app-card app-card--mark"><details class="pl-author" data-author="${esc(a.key)}"><summary>${head}</summary>${metHtml(met, name)}${worksHtml(a, name)}${src}</details></li>`;
   }
 
   /* 開いた棚の訳文を入れる。data-row が付くものは、その行の貼った文に合わせた一行にする。読めなければその旨を出し、開き直すともう一度読む */
@@ -147,20 +154,55 @@
     }));
   }
 
-  /* o：{ box, rows, index, books, short, load, body(id)＝その行の貼った文（全文）, open(id) } */
+  /* 書き出し・削除の欄（#873）。削除は欄の中の確認を挟む。アカウント設定への移動は補助として残す */
+  const manageHtml = () => `<section class="pl-manage"><h3>書き出し・削除</h3>
+      <div class="pl-acts"><button type="button" class="app-btn" data-export="txt">書き出す（.txt）</button><button type="button" class="app-btn" data-export="json">書き出す（.json）</button></div>
+      <p class="pl-msg" data-export-msg role="alert"></p>
+      <div class="pl-acts"><button type="button" class="app-btn" data-del="all">すべて削除</button></div>
+      <div id="pl-confirm" hidden><p class="pl-none"></p><div class="pl-acts"><button type="button" class="app-btn" data-yes>削除する</button><button type="button" class="app-btn" data-no>やめる</button></div></div>
+      <a class="app-btn app-btn--sm" id="pl-manage" href="/account?return=${encodeURIComponent('/pastel#collection')}#pastel">アカウント設定で見る</a></section>`;
+
+  /* o：{ box, rows, index, books, short, load, body(id)＝その行の貼った文（全文）, open(id), remove(id)（省くと全部）, exportAs(kind), note } */
   function render(o) {
     const name = (r) => { const b = o.books.find((x) => x.key === r.book); return C.placeText(r, b ? o.short(b.name) : r.book); };
-    const steps = C.progress(o.index, o.rows);
-    const list = (lane) => `<ul class="pl-list">${C.shelves(Index, o.index, o.rows, lane).map((a) => authorHtml(a, name, steps.get(a.key), o)).join('')}</ul>`;
-    const shelves = `<section class="pl-fathers"><h3>文書の棚</h3>${list('fathers')}</section><section class="pl-josephus"><h3>背景：ヨセフス</h3>${list('josephus')}</section>`;
-    o.box.innerHTML = !o.rows.length ? `<p class="pl-none">まだありません</p>${shelves}` : `
+    const steps = C.progress(o.index, o.rows), met = (a) => steps.get(a.key).stage > 0;
+    const authors = (lane) => C.shelves(Index, o.index, o.rows, lane);
+    const list = (l) => `<ul class="pl-list">${l.map((a) => authorHtml(a, name, o)).join('')}</ul>`;
+    const fathers = authors('fathers'), unmet = fathers.filter((a) => !met(a)), josephus = authors('josephus').filter(met);
+    const people = `<section class="pl-fathers"><h3>出会った教父</h3>${list(fathers.filter(met))}${unmet.length ? `<details class="pl-rest"><summary>まだ出会っていない教父</summary><ul class="pl-list">${unmet.map(unmetHtml).join('')}</ul></details>` : ''}</section>`
+      + (josephus.length ? `<section class="pl-josephus"><h3>背景：ヨセフス</h3>${list(josephus)}</section>` : '');
+    const note = o.note ? `<p class="pl-src" role="status">${esc(o.note)}</p>` : '';
+    o.box.innerHTML = !o.rows.length ? `${note}<p class="pl-none">まだありません</p>${people.replace('<h3>出会った教父</h3><ul class="pl-list"></ul>', '')}` : `${note}
       <section>${heatHtml(o.rows, o.books, o.short)}</section>
-      ${shelves}
-      <section><h3>貼った箇所</h3><ul class="pl-list" id="pl-rows">${o.rows.map((r) => `<li><button type="button" class="app-btn app-btn--row" data-open="${esc(r.id)}"><span class="pl-row"><b>${esc(name(r))}</b><span class="pl-row-t">${esc(r.head)}</span><time class="pl-src" datetime="${esc(r.created_at)}">${esc(day(r.created_at))}</time></span></button></li>`).join('')}</ul></section>
-      <a class="app-btn app-btn--row" id="pl-manage" href="/account?return=${encodeURIComponent('/pastel#collection')}#pastel">削除・書き出し</a>`;
+      ${people}
+      <section><h3>貼った箇所</h3><ul class="pl-list" id="pl-rows">${o.rows.map((r) => `<li class="pl-item"><button type="button" class="app-btn app-btn--row" data-open="${esc(r.id)}"><span class="pl-row"><b>${esc(name(r))}</b><span class="pl-row-t">${esc(r.head)}</span><time class="pl-src" datetime="${esc(r.created_at)}">${esc(day(r.created_at))}</time></span></button><button type="button" class="app-btn app-btn--sm" data-del="${esc(r.id)}" aria-label="${esc(name(r))}を削除">削除</button></li>`).join('')}</ul></section>
+      ${manageHtml()}`;
     for (const d of o.box.querySelectorAll('details[data-author]')) d.addEventListener('toggle', () => { if (d.open) fill(d, o); });
-    for (const rep of o.box.querySelectorAll('.pl-rep')) fill(rep, o);
-    o.box.onclick = (ev) => { const b = ev.target.closest('[data-open]'); if (b) o.open(b.dataset.open, b); };
+    let target = null;
+    const confirm = o.box.querySelector('#pl-confirm');
+    o.box.onclick = async (ev) => {
+      const t = (sel) => ev.target.closest(sel);
+      const open = t('[data-open]'), del = t('[data-del]'), out = t('[data-export]');
+      if (open) { o.open(open.dataset.open, open); return; }
+      if (del) {
+        target = del.dataset.del;
+        const r = o.rows.find((x) => x.id === target);
+        confirm.querySelector('p').textContent = (target === 'all' ? `貼った文を${o.rows.length}件、すべて消します。` : `${name(r)}（${day(r.created_at)}）を消します。`) + '消すと元に戻せません。';
+        confirm.hidden = false;
+        confirm.querySelector('[data-no]').focus();
+        confirm.scrollIntoView({ block: 'nearest' });
+      }
+      if (t('[data-no]')) confirm.hidden = true;
+      const yes = t('[data-yes]');
+      if (yes) { yes.disabled = true; await o.remove(target === 'all' ? null : target); yes.disabled = false; confirm.hidden = true; }
+      if (out) {
+        const msg = o.box.querySelector('[data-export-msg]');
+        out.disabled = true;
+        msg.textContent = '';
+        try { await o.exportAs(out.dataset.export); } catch (_) { msg.textContent = '書き出せませんでした。接続を確かめて、もう一度お試しください。'; }
+        out.disabled = false;
+      }
+    };
   }
 
   /* 見本（#852）。/pastel?characters だけで開く確認用で、どこからもリンクしない。保存はしない。
@@ -182,14 +224,14 @@
     const row = (cls, name) => `<div class="pl-chars ${cls}">${steps.map(([t, ratio], i) => `<figure>${cls === 'is-large' ? Figure.scene(name, i + 1) : Figure.character(name, i + 1, { ratio })}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
     box.innerHTML = `<h1 class="pl-title">キャラの見本</h1>` + guideSamples() + Figure.cast.map((name) => `<section class="pl-lane ${name === 'ヨセフス' ? 'pl-josephus' : 'pl-fathers'}"><h2>${esc(name)}</h2>${row('is-large', name)}</section>`).join('')
       + `<section class="pl-lane pl-fathers"><h2>小さい表示（32px）</h2>${Figure.cast.map((name) => row('is-small', name)).join('')}</section>
-      <section class="pl-lane pl-fathers"><h2>「集まったもの」の見え方（見本の記録）</h2><div class="pl-coll" id="pl-sample"></div></section>`;
+      <section class="pl-lane pl-fathers"><h2>「集まったもの」の見え方（見本の記録。絵は出さない）</h2><div class="pl-coll" id="pl-sample"></div></section>`;
     /* 著者ごとに、次の段階の少し手前・ちょうど・まだ、が混ざるように集めた割合 */
     const plan = { 'Clement of Rome': 0.82, 'Ignatius of Antioch': 1, 'Didache (anonymous)': 0.5, 'Polycarp of Smyrna': 1, 'Hermas': 0.36, 'Justin Martyr': 0.39, 'Irenaeus of Lyons': 0.12, 'Clement of Alexandria': 0.4, 'Origen': 0.004, 'Josephus': 0.3 };
     const rows = Object.entries(plan).flatMap(([key, r], n) => {
       const ids = Object.keys(o.index.excerpts).filter((id) => o.index.docs[o.index.excerpts[id][0]].author_en === key);
       return [{ id: 's' + n, book: 'LUK', chapter: n + 1, verse: null, verse_end: null, head: '見本の記録', body: '', created_at: `2026-12-${10 + n}T03:00:00Z`, quotes: ids.slice(0, Math.max(1, Math.round(ids.length * r))).map((id) => ({ id })) }];
     });
-    render({ ...o, box: box.querySelector('#pl-sample'), rows, body: async () => '', open() {} });
+    render({ ...o, box: box.querySelector('#pl-sample'), rows, body: async () => '', open() {}, async remove() {}, async exportAs() {} });
   }
 
   window.PastelShelf = { render, quoteLane, voices, scenes, day, samples };

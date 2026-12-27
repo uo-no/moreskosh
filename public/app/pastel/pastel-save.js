@@ -72,8 +72,19 @@
     return job;
   }
 
+  /* id の1件（省くと自分の分すべて）を消す。保存と同じ順番待ちに並べ、書き込み中の1件が消した後に戻らないようにする */
+  function remove(id) {
+    const job = queue.then(async () => {
+      if (!S.user) throw new Error('signed out');
+      if (id) await window.Account.pastel.remove(id); else await window.Account.pastel.removeAll();
+      S.rows = id ? S.rows.filter((x) => x.id !== id) : [];
+    });
+    queue = job.catch(() => {});
+    return job;
+  }
+
   window.PastelSave = {
-    state: S, save, refresh,
+    state: S, save, remove, refresh,
     onChange(f) { listeners.push(f); },
     start() { S.ready = S.ready || start(); return S.ready; },
   };

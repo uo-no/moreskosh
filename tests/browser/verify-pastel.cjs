@@ -104,7 +104,37 @@ const both = () => {
     check(`${place}：残りに言及があれば「言及」の二段目`, want.fathers.some((e) => e.grade === 'B' && !above.has(e.id)) ? h3.join() === '言及' : !h3.length);
     const cards = await page.$$eval('#pl-result [data-id]', (l) => l.map((x) => x.textContent));
     check(`${place}：全カードに「未確認の下訳」・出典・ライセンス`, cards.length > 0 && cards.every((t) => t.includes('未確認の下訳') && t.includes('時代の目安') && /出典 (GLAUx|First1KGreek)/.test(t) && t.includes('CC BY-SA 4.0')));
-    check(`${place}：貼った本文が主役の位置にある`, (await page.textContent('#pl-pasted')) === PASTED + '\n' + place);
+    check(`${place}：貼った本文が主役の位置にある（末尾の箇所行は表示から除く、#873）`, (await page.textContent('#pl-pasted')) === PASTED);
+  }
+  /* #873：入口の案内は1行。章まるごとを貼っても冒頭の数行で、証人がすぐ見える */
+  check('入口に短い案内が1行ある', (await page.textContent('#pl-hint')) === '聖書の数節を貼ると、その箇所を引用した昔の証人が並びます' && (await page.locator('#pl-form button').count()) === 1);
+  {
+    const p = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined });
+    const long = Array.from({ length: 40 }, (_, i) => `${i + 1} だれが我々の聞いたことを信じたか。主の腕はだれに現れたか。`).join('\n');
+    const body = long + '\n\nイザヤ書 53章1〜12節\nイザヤ書 53章1〜12節 聖書 新改訳2017©2017新日本聖書刊行会';
+    await p.page.fill('#pl-input', body); await p.page.click('#pl-go'); await p.page.waitForSelector('#pl-voice [data-face]');
+    const at = () => p.page.evaluate(() => ({ h: document.getElementById('pl-pasted').getBoundingClientRect().height, voice: document.querySelector('#pl-voice').getBoundingClientRect().top, view: innerHeight }));
+    const a = await at();
+    check('章まるごとでも、本文は冒頭の数行で、証人が最初の画面に入る', (await p.page.isVisible('#pl-more')) && (await p.page.textContent('#pl-more')) === '全文を見る' && a.h < 200 && a.voice < a.view, JSON.stringify(a));
+    check('表示からは末尾の箇所行・©行を除き、欄の中の本文は変えない', (await p.page.textContent('#pl-pasted')) === long && (await p.page.inputValue('#pl-input')) === body && (await p.page.isVisible('#pl-ref')));
+    await shot(p.page, 'iphone-folded');
+    await p.page.click('#pl-more');
+    check('「全文を見る」で開き、「閉じる」で戻る', (await at()).h > 800 && (await p.page.textContent('#pl-more')) === '閉じる' && (await p.page.getAttribute('#pl-more', 'aria-expanded')) === 'true');
+    await p.page.click('#pl-more');
+    check('閉じると冒頭だけに戻る', (await at()).h < 200);
+    check('iPhone 幅の貼る面にキャラの絵が無い', (await p.page.locator('main svg').count()) === 0 && (await p.page.locator('.pl-dot').count()) > 0);
+    /* 全文を読む → 抜粋の上と下の「閉じる」 */
+    const q = p.page.locator('#pl-voice .pl-said');
+    const before = await q.locator('.pl-quote').textContent();
+    for (const n of [0, 1]) {
+      await q.locator('[data-full]').click();
+      const order = await q.evaluate((c) => [...c.querySelectorAll('.pl-quote, [data-close]')].map((x) => (x.matches('[data-close]') ? 'close' : 'quote')).join());
+      check(`全文を開くと、抜粋の上と下に「閉じる」（${n ? '下' : '上'}で閉じる）`, order === 'close,quote,close' && !(await q.locator('[data-full]').isVisible()));
+      await shot(p.page, 'iphone-full');
+      await q.locator('[data-close]').nth(n).click();
+      check('閉じると引用部分だけに戻る', (await q.locator('.pl-quote').textContent()) === before && (await q.locator('[data-close]').count()) === 0 && (await q.locator('[data-full]').isVisible()));
+    }
+    await p.ctx.close();
   }
   /* #872：1つの抜粋は画面に1回だけ。全文を開いても増えない */
   for (const [place, b, c, from, to] of [['イザヤ書 53:1-12', 'ISA', 53, 1, 12], ['ヨハネ 1:1-14', 'JHN', 1, 1, 14]]) {

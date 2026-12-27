@@ -4,7 +4,7 @@
  * 貼った本文は、未ログインではこの画面の中だけで持つ（送らない・端末に書かない・URL に載せない）。
  * ログイン中は、箇所が決まった後に、貼った文・箇所・出会った引用をアカウントへ保存する（#831。app/pastel/pastel-save.js）。
  *   保存先を実際に読めたときだけ、貼る面に保存の表示を出し、保存する。表示が出る前に貼られた文は自動では保存せず、「アカウントに保存する」を出す。
- * 「集まったもの」（#collection）は app/pastel/pastel-shelf.js。
+ * 「集まったもの」（#collection）は app/pastel/pastel-shelf.js。書き出しと削除はその場でできる（#873）。
  * 箇所は貼った文から特定する（app/pastel/pastel-place.js。照合はこの端末の中だけ）。確信できれば確認を挟まずに引用へ進む。
  * 箇所の入力（#pl-place-form）は1つだけで、特定できない時と「箇所を直す」を押した時だけ出す。表記の読み取りは FishGate と同じ app/prep/place-input.js。
  * 引用の選び方・順番は app/pastel/pastel-index.js。
@@ -54,7 +54,7 @@
   function render(p, pasted, r, text) {
     actions.set(p, r.fathers.concat(r.background), text);
     $('pl-ref').textContent = placeLabel(p);
-    $('pl-pasted').textContent = pasted;
+    $('pl-pasted').textContent = shownText(pasted || '');
     $('pl-pasted').hidden = !pasted;
     const f = $('pl-fathers'), j = $('pl-josephus');
     const nothing = !r.fathers.length && !r.background.length;
@@ -71,9 +71,38 @@
     showPlace(false);
     $('pl-lead').hidden = false;
     $('pl-result').hidden = false;
+    fold(true);
     $('pl-ref').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
+
+  /* ───────── 貼った本文（#873）：冒頭の数行だけ見せて「全文を見る」で開く。保存する本文は変えない ───────── */
+  const CREDIT = /©|\(c\)|新日本聖書刊行会|日本聖書協会|いのちのことば社/i;
+  /* 末尾の箇所行・©行は表示からだけ除く。全部が当たるときは、そのまま出す */
+  function shownText(body) {
+    const lines = body.split('\n');
+    const tail = (l) => {
+      const t = l.trim();
+      if (!t || CREDIT.test(t)) return true;
+      return t.length <= 40 && !!parse(t.replace(/[（）()【】\[\]]/g, '').replace(/(新改訳|新共同訳|口語訳|文語訳|協会共同訳|聖書)[0-9]*/g, '').replace(/節/g, '').trim());
+    };
+    while (lines.length && tail(lines[lines.length - 1])) lines.pop();
+    return lines.join('\n') || body;
+  }
+  function fold(on) {
+    const t = $('pl-pasted'), b = $('pl-more');
+    t.classList.add('is-folded');
+    const long = t.scrollHeight > t.clientHeight + 1;
+    t.classList.toggle('is-folded', on);
+    b.hidden = t.hidden || !long;
+    b.textContent = on ? '全文を見る' : '閉じる';
+    b.setAttribute('aria-expanded', String(!on));
+  }
+  $('pl-more').addEventListener('click', () => {
+    const open = $('pl-more').getAttribute('aria-expanded') === 'true';
+    fold(open);
+    if (open) $('pl-lead').scrollIntoView({ block: 'nearest' });
+  });
 
   let current = null;
   const actions = window.PastelRecord.wire($('pl-result'), '/pastel');   /* カードの「記録する」「コピー」 */
@@ -117,7 +146,7 @@
   let session = [], seen = null;
   const others = () => S.rows.filter((x) => x.id !== rec.id).concat(session.filter((x) => x !== rec));
   function witness(r, text, index, old) {
-    seen = { index, old: !!old, o: { list: C.witnesses(r), text, pasted: rec.body, once: true, shown: () => actions.mark(), stageOf: (key) => C.progress(index, others().concat(rec)).get(key).stage } };
+    seen = { index, old: !!old, o: { list: C.witnesses(r), text, pasted: rec.body, once: true, shown: () => actions.mark() } };
     window.PastelShelf.voices($('pl-voice'), seen.o);
     meet();
   }
@@ -127,13 +156,11 @@
     window.PastelShelf.scenes($('pl-meet'), seen ? seen.o : { list: [] }, new Set(known ? seen.o.list.map((e) => e.author_en).filter((k) => !known.has(k)) : []));
   }
   /* ───────── 保存（#831） ───────── */
-  function saveLine(text, button, up) {
+  function saveLine(text, button) {
     $('pl-save').hidden = !text && !(S.on && !rec.id);
     $('pl-save-t').textContent = text;
     $('pl-save-go').hidden = !(button || (!text && S.on && !rec.id));
     $('pl-save-go').textContent = button || 'アカウントに保存する';
-    $('pl-grown').hidden = !up;
-    $('pl-grown').textContent = up ? `${up.name}の姿がはっきりしてきました` : '';
   }
   async function saveNow() {
     const it = rec;
@@ -142,13 +169,10 @@
     it.auto = true;
     saveLine('保存しています');
     const quotesNow = it.quotes;
-    let ok = true, up = null;
+    let ok = true;
     try { await Save.save(it); } catch (_) { ok = false; }
-    if (ok) {   /* 段階が上がったか（#851）。保存できた後の一覧で、この1件が無かったときと比べる */
-      try { up = C.grown(await load('index'), S.rows.filter((x) => x.id !== it.id), S.rows); } catch (_) { /* 知らせを出さないだけ */ }
-    }
     if (rec !== it || it.quotes !== quotesNow) return;   /* 別の文へ移った・箇所を直した（そちらの知らせに任せる） */
-    if (ok) saveLine('保存しました', '', up); else saveLine('保存できませんでした', 'もう一度保存する');
+    if (ok) saveLine('保存しました'); else saveLine('保存できませんでした', 'もう一度保存する');
   }
   $('pl-save-go').addEventListener('click', () => saveNow());
 
@@ -171,10 +195,40 @@
     } catch (_) { $('pl-coll-msg').textContent = '読み込めませんでした。もう一度押してください'; }
     btn.disabled = false;
   }
-  async function renderCollection() {
+  async function renderCollection(note) {
     try {
-      window.PastelShelf.render({ box: $('pl-coll-body'), rows: S.rows, index: await load('index'), books: BIBLE_ORDER, short, load, body: async (id) => (await window.Account.pastel.get(id)).body, open: openRow });
+      window.PastelShelf.render({ box: $('pl-coll-body'), rows: S.rows, index: await load('index'), books: BIBLE_ORDER, short, load, note, body: async (id) => (await window.Account.pastel.get(id)).body, open: openRow, remove: removeRows, exportAs });
     } catch (_) { $('pl-coll-msg').textContent = '読み込めませんでした。開き直してください'; }
+  }
+
+  /* ───────── 削除と書き出し（#873：「集まったもの」で完結する） ───────── */
+  /* id を省くと自分の貼った文をすべて消す。消した1件を貼る面に出していたら、貼る面も空に戻す */
+  async function removeRows(id) {
+    $('pl-coll-msg').textContent = '';
+    try { await Save.remove(id); } catch (_) { $('pl-coll-msg').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; return; }
+    session = id ? session.filter((x) => x.id !== id) : [];
+    if (rec && (!id || rec.id === id)) again();
+    await renderCollection('消しました。');
+    $('pl-coll-h').focus({ preventScroll: true });
+  }
+  const script = (src) => new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); };
+    document.head.appendChild(s);
+  });
+  /* kind＝'txt' | 'json'。アカウント設定の書き出しと同じ組み立てで、PasteL で貼った文の分だけをファイルにする */
+  async function exportAs(kind) {
+    if (!window.AccountExport) await script('/app/account/account-export.js');
+    const rows = await window.Account.pastel.listFull();
+    if (!rows) throw new Error('no table');
+    const data = { exported_at: new Date().toISOString(), pastel: await C.expand(Index, rows, load), pastel_notice: '引用の訳文（quotes の ja）は、' + window.AccountExport.PASTEL_SOURCE + 'CC BY-SA 4.0 が及ぶのは、この訳文だけです。' };
+    const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    /* 先頭の BOM：Windows のメモ帳が UTF-8 と判る */
+    const blob = kind === 'json' ? new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }) : new Blob(['\uFEFF' + window.AccountExport.pastelText(data)], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = `moreskosh-pastel-${stamp}.${kind}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
   const wantsCollection = () => location.hash === '#collection';
   let shown = false;

@@ -6,7 +6,7 @@
 <!-- PasteL｜Paste Lines（/pastel、キュー #829）。聖書の行を貼り、箇所に重なる教父の引用を時代順に5件まで見る無料の入口。
      貼った本文が主役。引用は引くだけで、解釈・要約は足さない。未ログインは、貼った本文を送らず、端末にも残さない。ログイン中はアカウントに保存する（#831。app/pastel/pastel-save.js）。
      計測の app-config.js は読み込まない（貼った本文を画面の記録に残さないため）。
-     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」と証人の声は app/pastel/pastel-shelf.js、キャラと棚の絵は app/pastel/pastel-figure.js。
+     引き方は app/pastel/pastel-index.js、貼った文からの箇所の特定（#830）は app/pastel/pastel-place.js、画面は app/pastel/pastel-page.js、「集まったもの」と証人の声は app/pastel/pastel-shelf.js、PasteL の画面にキャラの絵は出さない（#873。絵は /biblue）。
      箇所の入力は、特定できない時と、特定した箇所を直す時だけ出す（#pl-place-form の1つだけ）。 -->
 <title>PasteL｜Paste Lines</title>
 <meta name="description" content="聖書の行を貼ると、その箇所を引く教父の言葉が時代順に並びます。日本語は未確認の下訳です。">
@@ -27,7 +27,8 @@
     <div id="pl-paste">
     <form class="pl-form" id="pl-form" novalidate>
         <label class="pl-label" for="pl-input">聖書の行</label>
-        <textarea class="app-input" id="pl-input" rows="6" autocomplete="off"></textarea>
+        <p class="pl-src pl-guide-line" id="pl-hint">聖書の数節を貼ると、その箇所を引用した昔の証人が並びます</p>
+        <textarea class="app-input" id="pl-input" rows="6" autocomplete="off" aria-describedby="pl-hint"></textarea>
         <p class="pl-msg" id="pl-msg" role="alert"></p>
         <p class="pl-saved" id="pl-saved" hidden>ログイン中：貼った文はアカウントに保存されます</p>
         <button class="app-btn app-btn--primary app-btn--lg" id="pl-go" type="submit">引用を見る</button>
@@ -45,10 +46,10 @@
             <h2 class="pl-ref" id="pl-ref" tabindex="-1"></h2>
             <button class="app-btn app-btn--sm" id="pl-fix" type="button" aria-controls="pl-place-form" aria-expanded="false">箇所を直す</button>
         </div>
-        <p class="pl-text" id="pl-pasted"></p>
+        <p class="pl-text is-folded" id="pl-pasted"></p>
+        <button class="app-btn app-btn--sm pl-more" id="pl-more" type="button" aria-controls="pl-pasted" aria-expanded="false" hidden>全文を見る</button>
         <div class="pl-save" id="pl-save" hidden>
             <span id="pl-save-t" role="status"></span>
-            <span id="pl-grown" role="status" hidden></span>
             <button class="app-btn app-btn--sm" id="pl-save-go" type="button" hidden>アカウントに保存する</button>
         </div>
     </section>

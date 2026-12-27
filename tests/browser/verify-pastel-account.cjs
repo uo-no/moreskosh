@@ -103,7 +103,7 @@ function backend() {
   check('1 貼る面に、保存されることが分かる表示が1つ出る', (await vis(page, '#pl-saved')) && (await page.textContent('#pl-saved')) === 'ログイン中：貼った文はアカウントに保存されます');
   check('1 入口は「集まったもの」1つ', (await page.locator('a[href="#collection"]').count()) === 1 && (await page.textContent('#pl-door')) === '集まったもの');
   await page.click('#pl-door');
-  check('3 まだ何も貼っていないときの面', (await page.textContent('#pl-coll-body .pl-none')) === 'まだありません' && (await page.locator('#pl-coll-body .pl-unmet').count()) === 14 && (await page.locator('#pl-coll-body a, #pl-coll-body button').count()) === 0);
+  check('3 まだ何も貼っていないときの面', (await page.textContent('#pl-coll-body .pl-none')) === 'まだありません' && (await page.locator('#pl-coll-body .pl-unmet').count()) === 13 && (await page.locator('#pl-coll-body a, #pl-coll-body button, #pl-coll-body svg, #pl-coll-body .pl-josephus').count()) === 0);
   await page.click('#pl-door');
   await paste(page, textOf('昔話'));
   check('1 箇所を特定できていない文は保存しない', P().length === 0 && (await vis(page, '#pl-place')));
@@ -180,7 +180,29 @@ function backend() {
   check('2 一覧から、自分の貼った文と、そのとき出会った引用に戻れる（新しく保存しない）', (await page.textContent('#pl-pasted')) === want.body && (await ids(page)).slice().sort().join() === want.quotes.map((q) => q.id).sort().join() && P().length === n0 && (await page.textContent('#pl-save-t')).endsWith('に保存しました'));
   await page.goBack();
   check('2 ブラウザの「戻る」で、集まったものに戻る', await vis(page, '#pl-rows'));
-  check('5 削除・書き出しは、アカウント設定への1つの入口', (await page.locator('#pl-coll a[href^="/account"]').count()) === 1 && (await page.getAttribute('#pl-manage', 'href')) === '/account?return=%2Fpastel%23collection#pastel');
+  check('5 削除・書き出しはその場にあり、アカウント設定は補助の入口1つ', (await page.locator('#pl-coll [data-export]').count()) === 2 && (await page.locator('#pl-coll [data-del="all"]').count()) === 1
+    && (await page.locator('#pl-coll [data-del]').count()) === n0 + 1 && (await page.locator('#pl-coll a[href^="/account"]').count()) === 1 && (await page.getAttribute('#pl-manage', 'href')) === '/account?return=%2Fpastel%23collection#pastel');
+  check('集まったものにキャラの絵が無い', (await page.locator('#pl-coll svg').count()) === 0);
+  {
+    const file = async (kind) => { const [d] = await Promise.all([page.waitForEvent('download'), page.click(`#pl-coll [data-export="${kind}"]`)]); return [d.suggestedFilename(), fs.readFileSync(await d.path(), 'utf8')]; };
+    const [tn, t] = await file('txt'), [jn, j] = await file('json'), data = JSON.parse(j), flat = (s) => s.replace(/\s+/g, '');
+    check('5 その場で書き出す（.txt）：貼った文・出会った引用・下訳の状態・CC BY-SA', /^moreskosh-pastel-\d{8}\.txt$/.test(tn) && P().every((r) => flat(t).includes(flat(r.body.slice(0, 200)))) && t.includes('未確認の下訳') && t.includes('CC BY-SA 4.0') && page.url().endsWith('/pastel#collection'));
+    check('5 その場で書き出す（.json）：全件の文・箇所・日時・引用と訳文', /\.json$/.test(jn) && data.pastel.length === n0 && data.pastel.every((r) => r.body && r.book && r.created_at && r.quotes.every((q) => q.id && q.status && q.ja)));
+    const gone = await page.locator('#pl-rows [data-del]').first().getAttribute('data-del');
+    await page.locator('#pl-rows [data-del]').first().click();
+    check('5 削除は確認を挟む', (await vis(page, '#pl-confirm')) && P().length === n0);
+    await page.click('#pl-confirm [data-no]');
+    check('5 「やめる」で何も消えない（その場）', !(await vis(page, '#pl-confirm')) && P().length === n0);
+    const keep = P().map((r) => ({ ...r }));
+    await page.locator('#pl-rows [data-del]').first().click(); await page.click('#pl-confirm [data-yes]');
+    await page.waitForFunction((n) => document.querySelectorAll('#pl-rows li').length === n, n0 - 1);
+    check('5 1件だけ、その場で消える', P().length === n0 - 1 && !P().some((r) => r.id === gone) && (await page.textContent('#pl-coll-body')).includes('消しました。'));
+    await shot(page, 'acct-manage');
+    await page.click('#pl-coll [data-del="all"]'); await page.click('#pl-confirm [data-yes]');
+    await page.waitForSelector('#pl-coll-body .pl-none');
+    check('5 すべて消すと、その場で空になる。FishGate の記録は残る', P().length === 0 && K().length === 1 && (await page.locator('#pl-rows').count()) === 0);
+    keep.forEach((r) => P().push(r));   /* 後の検査のために戻す */
+  }
 
   /* 5. アカウント設定 */
   await page.goto(base + '/account?return=%2Fpastel%23collection#pastel');
