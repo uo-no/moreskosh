@@ -19449,6 +19449,11 @@ HAB	HAB 2:5	glyph	人手	οὐδέν	οὐδὲν	3.59-60
 HAB	HAB 2:5	merge	人手	δὲ κατοιόμενος	ὁ δὲ κατοιόμενος	3.59-60
 HAB	HAB 2:15	glyph	人手	θολερῷ,	θολερᾷ,	3.60
 HAB	HAB 2:16	glyph	人手	σέ	σὲ	3.60
+HAB	HAB 2:19	glyph	人手	πνεῖμα	πνεῦμα	3.61
+HAB	HAB 2:19	glyph	人手	Ὑψώθητι	Ὑψώθητι·	3.61
+HAB	HAB 3:10	dup	人手	διάψαλμα.		3.62
+HAB	HAB 3:15	glyph	人手	ἐπιβιβᾶς	ἐπιβιβᾷς	3.62
+HAB	HAB 3:18	glyph	人手	ἀγαλλιάσομαι.	ἀγαλλιάσομαι,	3.63
 HAB	HAB 1:2	punct	機械	εἰσακούσῃς ;	εἰσακούσῃς;	
 HAB	HAB 1:3	punct	機械	ἀσέβειαν ;	ἀσέβειαν;	
 HAB	HAB 1:5	innerPunct	半機械	ἀφανίσθητε·διότι	ἀφανίσθητε· διότι	
@@ -19474,6 +19479,12 @@ HAB	HAB 3:17	digit	機械	¹7διότι	διότι
 HAB	HAB 3:18	digit	機械	¹⁸ἐγὼ	ἐγὼ	
 HAB	HAB 3:19	digit	機械	¹9Κύριος	Κύριος	
 ZEP	ZEP 2:9	glyph	人手	ἃλωνος	ἅλωνος	3.66
+ZEP	ZEP 1:1	glyph	人手	ΑΟΓΟΣ	ΛΟΓΟΣ	3.64
+ZEP	ZEP 3:1	glyph	人手	Ἐγὼ	Ἐγώ	3.67
+ZEP	ZEP 3:6	glyph	人手	ὑπάρχειν μηδέ	ὑπάρχειν μηδὲ	3.67
+ZEP	ZEP 3:11	glyph	人手	ὃτι	ὅτι	3.68
+ZEP	ZEP 3:14	glyph	人手	Καῖρε,	Χαῖρε,	3.68
+ZEP	ZEP 3:17	glyph	人手	σέ	σὲ	3.68
 ZEP	ZEP 3:13	split	機械	12 ¹³	12／13	
 ZEP	ZEP 2:11	sign	機械	§θεοὺς	θεοὺς	
 ZEP	ZEP 3:1	homo	半機械	Aὕτη	Αὕτη	
@@ -19487,7 +19498,39 @@ HAG	HAG 1:1	glyph	人手	Ζοροβάβελ	Ζοροβαβὲλ	3.70
 HAG	HAG 1:2	glyph	人手	ἤκει	ἥκει	3.70
 HAG	HAG 1:3	glyph	人手	Ἀγγαίου	Ἁγγαίου	3.70
 HAG	HAG 1:4	glyph	人手	μέν	μὲν	3.70
-HAG	HAG 2:1	digit	機械	(1)τῷ	τῷ	
+HAG	HAG 1:9	glyph	人手	ἔρημος.	ἔρημος,	3.70-71
+HAG	HAG 1:9	glyph	人手	Ανθ’	Ἀνθ’	3.70-71
+HAG	HAG 1:12	glyph	人手	Ἀγγαίου	Ἁγγαίου	3.71
+HAG	HAG 1:12	glyph	人手	Ζοροβαβελ	Ζοροβαβὲλ	3.71
+HAG	HAG 1:13	glyph	人手	Ἐγὼ	Ἐγώ	3.71
+HAG	HAG 1:13	glyph	人手	Ἀγγαῖος	Ἁγγαῖος	3.71
+HAG	HAG 1:14	glyph	人手	αὐτῶν.	αὐτῶν,	3.71
+HAG	HAG 1:14	glyph	人手	καταλοίπωυ	καταλοίπων	3.71
+HAG	HAG 1:14	glyph	人手	Ἰσεδὲκ	Ἰωσεδὲκ	3.71
+HAG	HAG 2:1	glyph	人手	Ἀγγαίου	Ἁγγαίου	3.71
+HAG	HAG 2:1	glyph	人手	βασιλέως (1)τῷ	βασιλέως. Τῷ	3.71
+HAG	HAG 2:1	glyph	人手	Τῇ	τῇ	3.71
+HAG	HAG 2:2	glyph	人手	Ζοροβάβελ	Ζοροβαβὲλ	3.71
+HAG	HAG 2:3	glyph	人手	νῦν	νῦν;	3.71
+HAG	HAG 2:4	glyph	人手	ἐγὼ	ἐγώ	3.71
+HAG	HAG 2:8	glyph	人手	αντοκράτωρ.	Παντοκράτωρ.	3.72
+HAG	HAG 2:9	glyph	人手	τὸυ	τὸν	3.72
+HAG	HAG 2:9	glyph	人手	ὑπέρ	ὑπὲρ	3.72
+HAG	HAG 2:10	glyph	人手	Ἀγγαῖον	Ἁγγαῖον	3.72
+HAG	HAG 2:12	glyph	人手	ἡ	ἢ	3.72
+HAG	HAG 2:12	glyph	人手	ἄψηται	ἅψηται	3.72
+HAG	HAG 2:12	glyph	人手	Ἐὸν	Ἐὰν	3.72
+HAG	HAG 2:15	glyph	人手	λίθου	λίθον	3.72
+HAG	HAG 2:18	glyph	人手	ἐυάτου	ἐνάτου	3.73
+HAG	HAG 2:19	glyph	人手	ῥοὰ	ῥόα	3.73
+HAG	HAG 2:19	glyph	人手	ἃλω,	ἅλω,	3.73
+HAG	HAG 2:20	glyph	人手	πρὸφήτην	προφήτην	3.73
+HAG	HAG 2:21	glyph	人手	Ζοροβάβελ	Ζοροβαβὲλ	3.73
+HAG	HAG 2:22	glyph	人手	ἀναβάτοι	ἀναβάται	3.73
+HAG	HAG 2:22	glyph	人手	ἄρματα	ἅρματα	3.73
+HAG	HAG 2:23	glyph	人手	σέ	σὲ	3.73
+HAG	HAG 2:23	glyph	人手	Κύριος.	Κύριος,	3.73
+HAG	HAG 2:23	glyph	人手	Ζοροβάβελ	Ζοροβαβὲλ	3.73
 HAG	HAG 2:4	sign	機械	§4καὶ	4καὶ	
 HAG	HAG 2:4	digit	機械	4καὶ	καὶ	
 HAG	HAG 2:6	midCapital	機械	ΙΙαντοκράτωρ	Παντοκράτωρ	
@@ -19499,6 +19542,119 @@ ZEC	ZEC 9:13	glyph	人手	Ἐλλήνων,	Ἑλλήνων,	3.86
 ZEC	ZEC 9:13	glyph	人手	όομφαίαν	ῥομφαίαν	3.86
 ZEC	ZEC 9:15	glyph	人手	Ιαντοκράτωρ	Παντοκράτωρ	3.86
 ZEC	ZEC 9:15	glyph	人手	ὁὡς	ὡς	3.86
+ZEC	ZEC 1:3	glyph	人手	δυυάμεων,	δυνάμεων,	3.74
+ZEC	ZEC 1:4	glyph	人手	τῶυ	τῶν	3.74
+ZEC	ZEC 1:6	glyph	人手	ποινῆσαι	ποιῆσαι	3.74
+ZEC	ZEC 1:8	glyph	人手	ἀνήρ	ἀνὴρ	3.75
+ZEC	ZEC 1:9	glyph	人手	μέ	μὲ	3.75
+ZEC	ZEC 1:11	glyph	人手	Ιεριωδεύσαμεν	Περιωδεύσαμεν	3.75
+ZEC	ZEC 1:12	glyph	人手	τίνος	τίνος·	3.75
+ZEC	ZEC 1:12	glyph	人手	ἅγγελος	ἄγγελος	3.75
+ZEC	ZEC 1:14	glyph	人手	πρὸς μέ	πρὸς μὲ	3.75
+ZEC	ZEC 1:15	glyph	人手	μέν	μὲν	3.75
+ZEC	ZEC 1:15	glyph	人手	ἐγῶ	ἐγὼ	3.75
+ZEC	ZEC 1:16	glyph	人手	οἰκτιρμάῷ.	οἰκτιρμῷ,	3.75
+ZEC	ZEC 1:17	glyph	人手	μέ	μὲ	3.75
+ZEC	ZEC 1:18	glyph	人手	ἤρα	ἦρα	3.75
+ZEC	ZEC 1:19	glyph	人手	κύριε	κύριε;	3.75-76
+ZEC	ZEC 1:21	glyph	人手	αὐτὴν.	αὐτήν.	3.76
+ZEC	ZEC 1:21	glyph	人手	ἔθυη	ἔθνη	3.76
+ZEC	ZEC 1:21	glyph	人手	τέσσάρα	τέσσαρα	3.76
+ZEC	ZEC 1:21	glyph	人手	τὸυ	τὸν	3.76
+ZEC	ZEC 1:21	glyph	人手	εἶπὲν Γαῦτα	εἶπεν Ταῦτα	3.76
+ZEC	ZEC 2:2	glyph	人手	πορεύῃς;	πορεύῃ;	3.76
+ZEC	ZEC 2:3	glyph	人手	ἅγγελος	ἄγγελος	3.76
+ZEC	ZEC 2:4	glyph	人手	κμὶ	καὶ	3.76
+ZEC	ZEC 2:4	glyph	人手	Κατακάρπαως	Κατακάρπως	3.76
+ZEC	ZEC 2:5	glyph	人手	Κύριος.	Κύριος,	3.76
+ZEC	ZEC 2:8	glyph	人手	Οπίσω	Ὀπίσω	3.76
+ZEC	ZEC 3:2	glyph	人手	ἐξέσπασμένος	ἐξεσπασμένος	3.77
+ZEC	ZEC 3:3	glyph	人手	ἣν	ἦν	3.77
+ZEC	ZEC 3:7	glyph	人手	αὐλὴν	αὐλήν	3.77
+ZEC	ZEC 3:8	glyph	人手	εἰσί	εἰσί·	3.77-78
+ZEC	ZEC 3:8	glyph	人手	μέγας.	μέγας,	3.77-78
+ZEC	ZEC 3:9	supply	人手	λίθον	λίθον τὸν	3.78
+ZEC	ZEC 4:5	glyph	人手	ταῦτας	ταῦτα;	3.78
+ZEC	ZEC 4:5	glyph	人手	μέ	μὲ	3.78
+ZEC	ZEC 4:6	glyph	人手	Ζοροβάβελ	Ζοροβαβὲλ	3.78
+ZEC	ZEC 4:6	glyph	人手	μέ	μὲ	3.78
+ZEC	ZEC 4:8	glyph	人手	μέ	μὲ	3.78
+ZEC	ZEC 4:12	glyph	人手	λαιῶν	ἐλαιῶν	3.79
+ZEC	ZEC 5:1	glyph	人手	ἰδού	ἰδοὺ	3.79
+ZEC	ZEC 5:1	glyph	人手	ἤρα	ἦρα	3.79
+ZEC	ZEC 5:3	glyph	人手	πρόσαοπον	πρόσωπον	3.79
+ZEC	ZEC 5:9	glyph	人手	ἐυ	ἐν	3.79-80
+ZEC	ZEC 6:2	glyph	人手	ἄρματι	ἅρματι	3.80
+ZEC	ZEC 6:3	glyph	人手	ἐν τῷ ἄρματι τῷ τετάρτῳ	ἐν τῷ ἅρματι τῷ τετάρτῳ	3.80
+ZEC	ZEC 6:3	glyph	人手	ἄρματι	ἅρματι	3.80
+ZEC	ZEC 6:6	glyph	人手	μέλανες.	μέλανες,	3.80
+ZEC	ZEC 6:6	glyph	人手	ἤσαν	ἦσαν	3.80
+ZEC	ZEC 6:7	merge	人手	ψαροὶἐξεπορεύοντο	ψαροὶ ἐξεπορεύοντο	3.80
+ZEC	ZEC 6:8	glyph	人手	μέ	μὲ	3.80
+ZEC	ZEC 6:10	glyph	人手	Βαβυλῶνος	Βαβυλῶνος,	3.80
+ZEC	ZEC 6:12	glyph	人手	Γάδε	Τάδε	3.81
+ZEC	ZEC 6:14	glyph	人手	οἵκῳ	οἴκῳ	3.81
+ZEC	ZEC 6:14	glyph	人手	αὐτὴν,	αὐτήν,	3.81
+ZEC	ZEC 6:15	glyph	人手	ὑμᾶς	ὑμᾶς·	3.81
+ZEC	ZEC 7:3	glyph	人手	ἁγίασμα.	ἁγίασμα,	3.81
+ZEC	ZEC 7:4	glyph	人手	μέ	μὲ	3.81
+ZEC	ZEC 7:5	glyph	人手	ἅπόντα	ἅπαντα	3.81
+ZEC	ZEC 7:6	glyph	人手	ἡ	ἢ	3.81
+ZEC	ZEC 7:7	glyph	人手	σὓς	οὓς	3.81-82
+ZEC	ZEC 8:4	glyph	人手	χερὶ	χειρὶ	3.82-83
+ZEC	ZEC 8:10	glyph	人手	ἐξρποστελῶ	ἐξαποστελῶ	3.83
+ZEC	ZEC 8:12	glyph	人手	κατακληρονομήσαω	κατακληρονομήσω	3.83
+ZEC	ZEC 8:16	glyph	人手	ἐυ	ἐν	3.84
+ZEC	ZEC 8:18	glyph	人手	αντοκράτορος	Παντοκράτορος	3.84
+ZEC	ZEC 9:2	glyph	人手	Ἐμὰθ	Ἑμὰθ	3.84
+ZEC	ZEC 9:5	glyph	人手	Ἀκκάρων,	Ἀκκαρών,	3.85
+ZEC	ZEC 9:6	glyph	人手	Ἀζώτῳ.	Ἀζώτῳ,	3.85
+ZEC	ZEC 9:7	glyph	人手	Ἀκκαὼων	Ἀκκαρὼν	3.85
+ZEC	ZEC 9:7	glyph	人手	ουτῶν	αὐτῶν	3.85
+ZEC	ZEC 9:8	glyph	人手	μηδέ	μηδὲ	3.85
+ZEC	ZEC 9:9	glyph	人手	σώζων, αὐτὸς	σώζων αὐτός,	3.85
+ZEC	ZEC 9:10	dup	人手	τὶ		3.85
+ZEC	ZEC 9:10	glyph	人手	ἄρματα	ἅρματα	3.85
+ZEC	ZEC 9:12	glyph	人手	ἀυτὶ	ἀντὶ	3.85-86
+ZEC	ZEC 10:2	glyph	人手	ψευδθῆ	ψευδῆ	3.86
+ZEC	ZEC 10:5	glyph	人手	μετ	μετ’	3.86
+ZEC	ZEC 10:6	glyph	人手	οὐτούς·	αὐτούς·	3.86-87
+ZEC	ZEC 10:7	glyph	人手	οἵνῳ·	οἴνῳ·	3.87
+ZEC	ZEC 10:8	glyph	人手	πολλοί	πολλοί·	3.87
+ZEC	ZEC 10:10	glyph	人手	εἰς·	εἷς·	3.87
+ZEC	ZEC 10:10	glyph	人手	Γαλαδῖτιν	Γαλααδῖτιν	3.87
+ZEC	ZEC 11:1	glyph	人手	Λἵβανος	Λίβανος	3.87
+ZEC	ZEC 11:2	glyph	人手	τεταλαιπάώρηκεν	τεταλαιπώρηκεν	3.87
+ZEC	ZEC 11:3	glyph	人手	ρυομένων	ὠρυομένων	3.87
+ZEC	ZEC 11:5	glyph	人手	οὐτῶν	αὐτῶν	3.87
+ZEC	ZEC 11:5	glyph	人手	ἕλεγον Εὺλογητὸς	ἔλεγον Εὐλογητὸς	3.87
+ZEC	ZEC 11:5	glyph	人手	ἄ	ἃ	3.87
+ZEC	ZEC 11:7	glyph	人手	μέν	μὲν	3.88
+ZEC	ZEC 11:7	glyph	人手	όάβδους,	ῥάβδους,	3.88
+ZEC	ZEC 11:7	glyph	人手	Καναανῖτιν·	Χαναανῖτιν·	3.88
+ZEC	ZEC 11:8	glyph	人手	ψυχὴ	ψυχή	3.88
+ZEC	ZEC 11:10	glyph	人手	όάβδον	ῥάβδον	3.88
+ZEC	ZEC 11:12	glyph	人手	ἤ	ἢ	3.88
+ZEC	ZEC 11:12	glyph	人手	αὐτοὺς	αὐτούς	3.88
+ZEC	ZEC 11:13	glyph	人手	χαονευτήριον.	χωνευτήριον.	3.88
+ZEC	ZEC 11:13	glyph	人手	ὑπέρ	ὑπὲρ	3.88
+ZEC	ZEC 11:13	glyph	人手	τρόπου	τρόπον	3.88
+ZEC	ZEC 11:14	glyph	人手	μέσου	μέσον	3.88
+ZEC	ZEC 11:14	glyph	人手	όάβδον	ῥάβδον	3.88
+ZEC	ZEC 11:15	glyph	人手	εἶπευ	εἶπεν	3.88
+ZEC	ZEC 11:16	glyph	人手	βιότι	διότι	3.88-89
+ZEC	ZEC 11:18	glyph	人手	ὀφθαλαὸν	ὀφθαλμὸν	3.89
+ZEC	ZEC 12:5	glyph	人手	ἐροῦσιυ	ἐροῦσιν	3.89
+ZEC	ZEC 12:8	glyph	人手	ὑπέρ	ὑπὲρ	3.89-90
+ZEC	ZEC 12:10	glyph	人手	καταορχήσαντο,	κατωρχήσαντο,	3.90
+ZEC	ZEC 12:10	glyph	人手	μέ	μὲ	3.90
+ZEC	ZEC 12:10	glyph	人手	πνεῖμα	πνεῦμα	3.90
+ZEC	ZEC 12:11	glyph	人手	θαυτήν,	ἑαυτήν,	3.90
+ZEC	ZEC 12:11	glyph	人手	οἵκου Νάθαν	οἴκου Ναθὰν	3.90
+ZEC	ZEC 12:11	glyph	人手	οἵκου	οἴκου	3.90
+ZEC	ZEC 12:11	glyph	人手	ὸοῶνος	ῥοῶνος	3.90
+ZEC	ZEC 12:13	glyph	人手	θαυτάς.	ἑαυτάς.	3.90
+ZEC	ZEC 12:13	glyph	人手	οὑου	οἴκου	3.90
 ZEC	ZEC 1:9	punct	機械	κύριε ;	κύριε;	
 ZEC	ZEC 3:4	sign	機械	λέγων¶	λέγων	
 ZEC	ZEC 6:15	midCapital	機械	ΙΙαντοκράτωρ	Παντοκράτωρ	
