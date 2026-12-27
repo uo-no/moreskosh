@@ -18,6 +18,11 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-coll h4 { font-size: var(--text-caption); font-weight: var(--weight-semibold); margin: var(--space-md) 0 var(--space-sm); }
 .pl-heat { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .pl-heat-b { font-size: var(--text-caption); line-height: 1.3; color: var(--text-sub); margin: 0 2px 0 var(--space-xs); }
+.pl-heat-b.is-hit { color: var(--text); font-weight: var(--weight-semibold); }
+/* 貼った章は、大きく、濃い縁つきで（#873） */
+.pl-heat .pl-cell:not([data-l="0"]) { width: 16px; height: 16px; margin: 0 2px; box-shadow: 0 0 0 2px var(--pastel-heat-4); }
+.pl-hits { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 0 var(--space-sm); }
+.pl-hit { padding: 2px var(--space-sm); border: 2px solid var(--pastel-heat-4); border-radius: var(--radius-l); background: var(--pastel-heat-1); color: var(--pastel-fig-ink); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
 .pl-cell { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--g-line); }
 .pl-cell[data-l="1"] { background: var(--pastel-heat-1); }
 .pl-cell[data-l="2"] { background: var(--pastel-heat-2); }
@@ -26,19 +31,24 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-legend { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
 .pl-legend span { display: inline-flex; align-items: center; gap: var(--space-xs); }
 .pl-author summary { cursor: pointer; }
+/* 区別用の小さな色の印（#873）。色はレーンの差し色 */
+.pl-mark { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: var(--space-xs); border-radius: 50%; background: var(--rule); }
+.pl-namebtn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-sm); border: 2px solid var(--border); border-radius: var(--radius-l); background: var(--bg); color: var(--text); font: inherit; font-size: var(--text-caption); cursor: pointer; }
+.pl-namebtn[aria-pressed="true"] { border-color: var(--rule); font-weight: var(--weight-semibold); }
+.pl-namebtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pl-author .pl-src, .pl-intro { display: block; }
 .pl-intro { font-size: var(--text-body); line-height: var(--line-height-reading-prose); margin-top: var(--space-xs); }
 .pl-author > .app-btn { margin-top: var(--space-md); }
 /* キャラ・証人の声・棚（#851・#852）。絵は app/pastel/pastel-figure.js。棚の色は各レーンの差し色を color で渡す */
 /* 大きい形（pl-scene-pic）は、カードの縁から上へはみ出させて、カードに乗っているように見せる */
 .pl-char, .pl-scene-pic, .pl-still, .pl-face { display: block; flex: none; height: auto; }
-.pl-author .pl-char { float: right; width: 128px; margin: 0 0 var(--space-xs) var(--space-sm); }
-.pl-shelves { display: block; clear: both; padding-top: var(--space-xs); }
+.pl-shelves { display: block; padding-top: var(--space-xs); }
 .pl-shelf { display: block; width: 100%; max-width: 420px; height: auto; color: var(--rule); }
 .pl-met { border-top: 1px solid var(--border); margin-top: var(--space-md); }
 .pl-met p { margin-top: 0; }
-.pl-unmet { display: flex; align-items: center; gap: var(--space-md); }
-.pl-unmet .pl-src { display: block; }
+.pl-unmets { margin-top: var(--space-sm); }
+.pl-unmets summary { min-height: 36px; line-height: 36px; cursor: pointer; font-size: var(--text-caption); color: var(--text-sub); }
+.pl-unmet { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-sm); }
 .pl-still { width: 64px; }
 .pl-faces { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-sm); }
 .pl-facebtn { box-sizing: border-box; width: 52px; height: 52px; padding: 2px; border: 2px solid var(--border); border-radius: var(--radius-l); background: var(--bg); overflow: hidden; cursor: pointer; }
@@ -102,6 +112,12 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-ref { font-size: var(--text-caption); color: var(--text-sub); margin: 0; }
 .pl-text { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--line-height-reading-ja); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .pl-again { margin-top: var(--space-sm); }
+.pl-hint { font-size: var(--text-caption); margin: 0; }
+.pl-text.is-folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.pl-more { margin-top: var(--space-xs); }
+.pl-said [data-close] { display: block; margin: 0 0 var(--space-sm); }
+.pl-confirm { margin-top: var(--space-sm); }
+.pl-confirm p { margin: 0 0 var(--space-sm); }
 .pl-lane { margin-top: var(--space-xl); }
 .pl-fathers { --rule: var(--pastel-fathers); }
 .pl-josephus { --rule: var(--pastel-josephus); }

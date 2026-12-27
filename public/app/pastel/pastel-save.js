@@ -72,8 +72,22 @@
     return job;
   }
 
+  /* id＝1行、または 'all'（自分の行すべて）。保存と同じ列に並べて、順に送る（#873） */
+  function remove(id) {
+    const uid = S.user && S.user.id;
+    const job = queue.then(async () => {
+      if (!S.user || S.user.id !== uid) throw new Error('user changed');
+      const P = window.Account.pastel;
+      if (id === 'all') await P.removeAll(); else await P.remove(id);
+      S.rows = id === 'all' ? [] : S.rows.filter((x) => x.id !== id);
+      emit();
+    });
+    queue = job.catch(() => {});
+    return job;
+  }
+
   window.PastelSave = {
-    state: S, save, refresh,
+    state: S, save, remove, refresh,
     onChange(f) { listeners.push(f); },
     start() { S.ready = S.ready || start(); return S.ready; },
   };

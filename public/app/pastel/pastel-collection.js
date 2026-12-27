@@ -32,6 +32,15 @@
     return row.verse == null ? `${name} ${row.chapter}章` : `${name} ${row.chapter}:${row.verse}${row.verse_end ? '–' + row.verse_end : ''}`;
   }
 
+  /* 貼った文の表示から、末尾の箇所の行と©の行を除く（#873。保存する本文は変えない）。全部が除かれる時は元のまま。isRef(行)＝箇所だけの行か */
+  const CREDIT = /[©Ⓒ]|\(c\)\s*\d{4}|copyright/i;
+  function trimTail(text, isRef) {
+    const lines = String(text).split(/\r?\n/);
+    let n = lines.length;
+    while (n && (!lines[n - 1].trim() || CREDIT.test(lines[n - 1]) || isRef(lines[n - 1].trim()))) n--;
+    return n ? lines.slice(0, n).join('\n') : String(text);
+  }
+
   /* ───────── 引用 ───────── */
   const quoteRefs = (r) => r.fathers.concat(r.background).map((e) => ({ id: e.id, status: e.status, grade: e.grade }));
   /* 保存した引用を、そのとき見えていた形（教父／背景、直接引用→言及、時代順）に戻す。索引から無くなった抜粋は入らない */
@@ -162,7 +171,7 @@
     }) }));
   }
 
-  const api = { SOURCE_URL, section, who, copyText, toPlace, toRow, placeText, quoteRefs, restore, authorsOf, witnesses, lineOf, firstMeeting, level, heat, shelves, stageOf, near, nextDoc, progress, grown, representative, expand };
+  const api = { SOURCE_URL, section, who, copyText, toPlace, toRow, placeText, trimTail, quoteRefs, restore, authorsOf, witnesses, lineOf, firstMeeting, level, heat, shelves, stageOf, near, nextDoc, progress, grown, representative, expand };
   root.PastelCollection = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

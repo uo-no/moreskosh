@@ -103,7 +103,7 @@ function backend() {
   check('1 貼る面に、保存されることが分かる表示が1つ出る', (await vis(page, '#pl-saved')) && (await page.textContent('#pl-saved')) === 'ログイン中：貼った文はアカウントに保存されます');
   check('1 入口は「集まったもの」1つ', (await page.locator('a[href="#collection"]').count()) === 1 && (await page.textContent('#pl-door')) === '集まったもの');
   await page.click('#pl-door');
-  check('3 まだ何も貼っていないときの面', (await page.textContent('#pl-coll-body .pl-none')) === 'まだありません' && (await page.locator('#pl-coll-body .pl-unmet').count()) === 14 && (await page.locator('#pl-coll-body a, #pl-coll-body button').count()) === 0);
+  check('3 まだ何も貼っていないときの面', (await page.textContent('#pl-coll-body .pl-none')) === 'まだありません' && (await page.locator('#pl-coll-body .pl-unmet').count()) === 13 && (await page.locator('#pl-coll-body a, #pl-coll-body button, #pl-coll-body .pl-josephus').count()) === 0);
   await page.click('#pl-door');
   await paste(page, textOf('昔話'));
   check('1 箇所を特定できていない文は保存しない', P().length === 0 && (await vis(page, '#pl-place')));
@@ -180,7 +180,26 @@ function backend() {
   check('2 一覧から、自分の貼った文と、そのとき出会った引用に戻れる（新しく保存しない）', (await page.textContent('#pl-pasted')) === want.body && (await ids(page)).slice().sort().join() === want.quotes.map((q) => q.id).sort().join() && P().length === n0 && (await page.textContent('#pl-save-t')).endsWith('に保存しました'));
   await page.goBack();
   check('2 ブラウザの「戻る」で、集まったものに戻る', await vis(page, '#pl-rows'));
-  check('5 削除・書き出しは、アカウント設定への1つの入口', (await page.locator('#pl-coll a[href^="/account"]').count()) === 1 && (await page.getAttribute('#pl-manage', 'href')) === '/account?return=%2Fpastel%23collection#pastel');
+  check('#873 貼った章が名前と章で分かり、地図の印は大きい', (await page.textContent('.pl-hits')).includes('詩篇 23章') && await page.$eval('.pl-heat .pl-cell:not([data-l="0"])', (x) => x.getBoundingClientRect().width >= 14));
+  check('#873 キャラの絵が無い', (await page.locator('#pl-coll .pl-char, #pl-coll .pl-still').count()) === 0);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#pl-manage [data-save]')]);
+  const out = fs.readFileSync(await dl.path()).toString('utf8');
+  check('#873 「集まったもの」から .txt を書き出せる：貼った文・引用・下訳の状態・ライセンス', /^moreskosh-pastel-\d{8}\.txt$/.test(dl.suggestedFilename()) && P().every((r) => out.replace(/\s+/g, '').includes(r.body.replace(/\s+/g, '').slice(0, 40))) && P().flatMap((r) => r.quotes).every((q) => out.includes(`${q.id}・未確認の下訳`)) && out.includes('CC BY-SA 4.0'));
+  check('#873 アカウント設定への移動は、控えめな1つ', (await page.locator('#pl-coll a[href="/account?return=%2Fpastel%23collection#pastel"].app-btn--ghost').count()) === 1);
+  const saved = P().map((r) => ({ ...r }));
+  const last = P()[P().length - 1].id;
+  await page.click(`#pl-rows [data-del="${last}"]`);
+  await page.click('.pl-confirm [data-cancel]');
+  check('#873 「やめる」で何も消えない', P().length === saved.length && !(await page.locator('.pl-confirm').count()));
+  await page.click(`#pl-rows [data-del="${last}"]`);
+  await page.click('.pl-confirm [data-go]');
+  await page.waitForFunction(() => document.getElementById('pl-coll-done').textContent === '削除しました');
+  check('#873 確認して1件だけ消える', P().length === saved.length - 1 && !P().some((r) => r.id === last) && (await page.locator('#pl-rows li').count()) === saved.length - 1);
+  await page.click('#pl-manage [data-del="all"]');
+  await page.click('.pl-confirm [data-go]');
+  await page.waitForSelector('#pl-coll-body .pl-none');
+  check('#873 確認して全部消える。画面は「集まったもの」のまま', P().length === 0 && (await vis(page, '#pl-coll')) && page.url().endsWith('#collection'));
+  P().push(...saved);
 
   /* 5. アカウント設定 */
   await page.goto(base + '/account?return=%2Fpastel%23collection#pastel');
