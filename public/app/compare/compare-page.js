@@ -2043,7 +2043,23 @@
     if (!shown.length) h += NO_SENSE;
     body.innerHTML = h;
     mountTools();
+    const list = $('.cmp-inter', body);
+    if (list && interRO) interRO.observe(list);
   }
+  /* #907：スマホ幅の語の流れで、開いた語の中身を「その語の行」の下に置く。同じ行の後ろの語は行に残し、
+     次の行からの語だけを中身の下へ回す。行の切れ目は折り返しで決まるので、開くたび・幅が変わるたびに測り直す */
+  function arrangeInter(list) {
+    const cards = [...list.children];
+    cards.forEach((c) => c.classList.remove('is-after'));
+    const i = cards.findIndex((c) => c.classList.contains('is-open'));
+    if (i < 0) return;
+    /* 開いた語は display:contents なので、位置は塊のボタンで測る */
+    const top = $('.cmp-card-h', cards[i]).getBoundingClientRect().top;
+    const from = cards.findIndex((c, j) => j > i && c.getBoundingClientRect().top > top + 2);
+    if (from > 0) cards.slice(from).forEach((c) => c.classList.add('is-after'));
+  }
+  const interRO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => { if (e.target.isConnected) arrangeInter(e.target); else interRO.unobserve(e.target); })) : null;
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => document.querySelectorAll('.cmp-inter').forEach(arrangeInter));
   /* 著者プロファイル（#548）：選択節（未選択なら範囲の先頭節）の語のうち、語義の割り当て済みの語だけをカード化し、
      その語義の著者別の用例数（sense-by-author.json）を横棒と件数で出す。解釈・評価の文章は書かない（数と分布だけ）。
      割り当ての取得は辞書の面と同じ経路（sense-map＋strong-alias＋lemmas → CompareData.buildCards の kind='sense'）。 */
@@ -5367,6 +5383,7 @@
       if (btn) btn.setAttribute('aria-expanded', String(open));
       if (open) { fillGrammar(card); fillUse(card); }
     });
+    main.querySelectorAll('.cmp-inter').forEach(arrangeInter);
     main.querySelectorAll('.cmp-acard').forEach((card) => card.classList.toggle('cmp-sel', !!S.selVid && card.dataset.vid === S.selVid));
     /* #616：「1節を選ぶ」の数字ボタンは押下状態を持つ（選択中の節が分かる） */
     main.querySelectorAll('.cmp-vh').forEach((b) => b.setAttribute('aria-pressed', String(S.selMade && Number(b.dataset.v) === S.selVerse)));

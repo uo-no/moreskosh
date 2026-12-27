@@ -14,7 +14,7 @@ const chapters = JSON.parse(read('books.json')).NT.reduce((n, b) => n + b.chapte
 const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 const index = locs(read('sitemap.xml'));
-check('index は core・pages-ja・blog の3本', JSON.stringify(index.sort()) === JSON.stringify(['sitemap-blog.xml', 'sitemap-core.xml', 'sitemap-pages-ja.xml'].map((f) => `${O}/${f}`)), index.join(' '));
+check('index は core・pages-ja・blog・pastel の4本', JSON.stringify(index.sort()) === JSON.stringify(['sitemap-blog.xml', 'sitemap-core.xml', 'sitemap-pages-ja.xml', 'sitemap-pastel.xml'].map((f) => `${O}/${f}`)), index.join(' '));
 const viaIndex = index.flatMap((u) => locs(read(u.slice(O.length + 1))));
 check('index 経由に en・sv の語ページ・章ページが無い', !viaIndex.some((u) => /\/(en|sv)\/(word|book)\//.test(u)));
 

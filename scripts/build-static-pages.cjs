@@ -6,6 +6,7 @@
  * words/{lang}/word/{Strong}/index.html ・ public/{lang}/book/{BOOK}/{chapter}/index.html に書き出す。
  * words/ は第2の Pages プロジェクト（moreskosh-words）の公開ルート。語ページの URL は本体のままで、
  * public/_worker.js が /{ja,en,es,sv}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
+ * public/sitemap-pastel.xml（PasteL の箇所別ページ。#913）も生成する。
  * あわせて public/sitemap-pages-{ja,en,sv}.xml を生成する（sitemap.xml は index 形式で ja だけを載せる。#906。sitemap-core.xml は既存 URL 群）。
  *
  * 語ページの出どころは NGSD データ（assets/data/igsd/index.json・lemmas/*.json・sense-map-gi.json）。キュー #408。
@@ -13,7 +14,7 @@
  *
  * 方針（L-0）:
  *  - 入力は既存データの読み取りのみ。訳文・定義文を創作しない。データに無い項目はブロックごと省略する。
- *  - 日本語の語ページの冒頭の一文・title・description・「関連する語」は #905。数字と語義名はデータから組み立てる。
+ *  - 日本語の語ページの冒頭の一文・title・description・「関連する語」は #905（回数の丸めと JSON-LD は #909）。数字と語義名はデータから組み立てる。
  *  - 決定的：同じ入力からは同じ出力（時刻・乱数を使わない）。再実行で差分が出ないこと。
  *  - 依存なし Node。実行: node scripts/build-static-pages.cjs [--check]（--check は書き込まず差分があれば exit 1）
  */
@@ -349,7 +350,13 @@ function attestText(lang, layers) {
 /* 語義の件数は SHARE_DEN の整数で比べる（index の小数は丸め値なので、同数が別の数に見える） */
 const senseUnits = (s) => Math.round(s.count * SHARE_DEN);
 const sensesByCount = (entry) => [...entry.senses].sort((x, y) => senseUnits(y) - senseUnits(x)); // 同数は語義の番号順（安定ソート）
-const jaNum = (s) => fmtCount(senseUnits(s) / SHARE_DEN);
+/* #909：冒頭の一文と description には小数を出さない（本文の語義ごとの回数は正確な値のまま）。
+   候補の配分で整数にならない回数は四捨五入して「約N回」。0.5回に満たないものは「約0回」にせず「1回未満」 */
+const jaTimes = (s) => {
+  const u = senseUnits(s), n = Math.round(u / SHARE_DEN).toLocaleString('en-US');
+  if (u % SHARE_DEN === 0) return `${n}回`;
+  return u * 2 < SHARE_DEN ? '1回未満' : `約${n}回`;
+};
 function answerJa(lemma, entry, a, labelOf) {
   const head = `${lemma}は新約聖書に${a.count.toLocaleString('en-US')}回現れ`;
   const n = entry.senses.length;
@@ -359,15 +366,15 @@ function answerJa(lemma, entry, a, labelOf) {
   const shared = top.some((s) => (a.senses.get(String(s.id)) || { candVerses: [] }).candVerses.length) ? '（候補の配分を含む）' : '';
   const names = top.map((s) => `『${labelOf(s.id)}』`).join('と');
   const tail = top.length === 1
-    ? `最も多いのは${names}で${jaNum(top[0])}回${shared}です。`
-    : `最も多いのは${names}で、それぞれ${jaNum(top[0])}回${shared}です。`;
+    ? `最も多いのは${names}で${jaTimes(top[0])}${shared}です。`
+    : `最も多いのは${names}で、それぞれ${jaTimes(top[0])}${shared}です。`;
   return `${head}、語義は${n}つに分けられます。${tail}`;
 }
 function descJa(lemma, entry, a, labelOf) {
   const head = `${lemma}は新約に${a.count.toLocaleString('en-US')}回。`;
   const sorted = sensesByCount(entry);
   if (sorted.length === 1) return `${head}語義は『${labelOf(sorted[0].id)}』の1つ。代表用例を日本語で示します。`;
-  const list = sorted.slice(0, 2).map((s) => `${labelOf(s.id)}${jaNum(s)}回`).join('、') + (sorted.length > 2 ? 'ほか' : '');
+  const list = sorted.slice(0, 2).map((s) => `${labelOf(s.id)}${jaTimes(s)}`).join('、') + (sorted.length > 2 ? 'ほか' : '');
   return `${head}語義${sorted.length}つ（${list}）の分布と代表用例を日本語で示します。`;
 }
 
@@ -610,7 +617,7 @@ function buildWord(lang, rep) {
     '@context': 'https://schema.org', '@type': 'DefinedTerm', name: lemma, termCode: rep, alternateName: tr,
     inLanguage: 'grc', url: ORIGIN + canon,
     inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（BibleGreen）' : lang === 'sv' ? 'Ord i det grekiska Nya testamentet (BibleGreen)' : 'Greek New Testament words (BibleGreen)' },
-    description: labels.join(lang === 'ja' ? '、' : '; '),
+    description: lang === 'ja' ? desc : labels.join('; '), // #909：日本語は meta description と同じ文
   };
   return shell(lang, { title, desc, canon, alts: altLinks((l) => wordUrl(l, rep), lang === 'sv' ? WORD_LANGS : LANGS), jsonld, body: parts.join('\n') });
 }
@@ -678,6 +685,28 @@ const sitemapOf = (lang) => {
   return sm.join('\n') + '\n';
 };
 for (const lang of WORD_LANGS) files.set(path.join(PUB, `sitemap-pages-${lang}.xml`), sitemapOf(lang));
+
+/* PasteL の箇所別ページ（#913。ページ自体は public/_worker.js が作る）のサイトマップ：抜粋が3件以上ある章だけを、旧約 → 新約の順に載せる。
+   それ未満の章は、ページの前後の章へのリンクから辿る。件数の数え方は Worker と同じ（1つの抜粋は章の中で1件） */
+const PASTEL_SITEMAP_MIN = 3;
+{
+  const ix = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/pastel/index.json'), 'utf8'));
+  const all = JSON.parse(fs.readFileSync(path.join(PUB, 'books.json'), 'utf8'));
+  const sm = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+  for (const b of [...all.OT, ...all.NT]) {
+    for (let ch = 1; ch <= b.chapters; ch++) {
+      const verses = (ix.verses[b.key] || {})[ch];
+      if (!verses || new Set(Object.values(verses).flat().map((x) => x[0])).size < PASTEL_SITEMAP_MIN) continue;
+      sm.push('  <url>', `    <loc>${ORIGIN}/pastel/${b.key}/${ch}/</loc>`, '  </url>');
+    }
+  }
+  sm.push('</urlset>');
+  files.set(path.join(PUB, 'sitemap-pastel.xml'), sm.join('\n') + '\n');
+}
 
 /* 語ページ側のプロジェクト：本体の _headers の全パス共通ヘッダーを引き継ぐ（中継した応答には本体の _headers が掛からない）。
    404.html が無いと Pages は SPA 扱いになり、無い語でも 200 を返すので置く。 */

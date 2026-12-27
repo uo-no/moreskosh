@@ -78,6 +78,11 @@ async function newPage(browser, local, { ua, touch, session, gsi = 'ok', vp } = 
   return { ctx, page, st };
 }
 const see = (page, sel) => page.waitForSelector(sel, { state: 'visible', timeout: 15000 }).then(() => true, () => false);
+/* #908：Google のボタンと「メールでログイン」の枠（幅・高さ・左端）と角丸 */
+const frames = (page, box, google) => page.evaluate(([b, g]) => [g, '.login-email-open'].map((s) => {
+  const e = document.querySelector(`${b} ${s}`); const r = e.getBoundingClientRect();
+  return { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left), r: getComputedStyle(e).borderTopLeftRadius };
+}), [box, google]);
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
 const signedIn = (page) => page.waitForFunction(() => window.Account && window.Account.user && window.Account.user(), null, { timeout: 15000 }).then(() => true, () => false);
 /* 3問に答えて、登録の欄を開く */
@@ -116,6 +121,15 @@ async function openStart(page, url) {
     const shown = await see(page, `${box} .gsi-stub`);
     const g = await page.evaluate((b) => { const c = window.__gsi[0]; const e = document.querySelector(b + ' .gsi-stub'); return { n: c && c.nonce, mode: c && c.ux_mode, id: c && c.client_id, auto: c && c.auto_select, text: e && e.dataset.text, w: e && e.offsetWidth, hw: e && e.closest('.login-google').clientWidth, dup: document.querySelectorAll(b + ' .login-google button').length }; }, box);
     check(`A ${name}：Google の既製ボタンが1つ出る（従来のボタンは出ない）`, shown && g.mode === 'popup' && g.auto === false && g.dup === 1 && g.w <= g.hw && g.text === (url === '/prep/start' ? 'signup_with' : 'signin_with'), JSON.stringify(g));
+    if (!url.startsWith('/prep/start')) {
+      /* 模擬のボタンは角丸を持たないので、大きさだけを比べる。角丸は pill（999px） */
+      for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 860 });
+        await page.waitForTimeout(300);
+        const [a, m] = await frames(page, box, '.gsi-stub');
+        check(`G ${name}（幅 ${width}）：「メールでログイン」の枠が Google のボタンと同じ大きさ`, a.w === m.w && a.h === 40 && m.h === 40 && Math.abs(a.x - m.x) <= 1 && m.r === '999px', JSON.stringify([a, m]));
+      }
+    }
     await shot(page, 'gsi-' + name.replace(/[^\w]+/g, '_') + CASES.findIndex((c) => c[0] === name));
     await page.click(`${box} .gsi-stub`);
     await page.waitForURL((u) => dest(u.pathname), { timeout: 15000 }).catch(() => null);
@@ -155,6 +169,8 @@ async function openStart(page, url) {
     const { ctx, page, st } = await newPage(browser, local, opts);
     await page.goto(url);
     const ok = await see(page, '#cmp-gate-google');
+    const [a, m] = ok ? await frames(page, '.cmp-gate', '#cmp-gate-google') : [{}, {}];
+    check(`G ${label}：従来の方式でも2つの枠は同じ大きさ`, ok && a.w === m.w && a.h === m.h && a.x === m.x && a.r === m.r, JSON.stringify([a, m]));
     const nav = page.waitForRequest((r) => r.url().startsWith(SB + '/auth/v1/authorize'), { timeout: 10000 }).catch(() => null);
     if (ok) await page.click('#cmp-gate-google');
     const r = await nav;

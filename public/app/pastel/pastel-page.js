@@ -58,9 +58,13 @@
     $('pl-pasted').hidden = !pasted;
     const f = $('pl-fathers'), j = $('pl-josephus');
     const nothing = !r.fathers.length && !r.background.length;
-    f.innerHTML = r.fathers.length ? window.PastelShelf.quoteLane('教父', r.fathers, text) : `<p class="pl-none" id="pl-none">この箇所の教父の引用はありません</p>`;
-    j.innerHTML = r.background.length ? window.PastelShelf.quoteLane('背景：ヨセフス', r.background, text) : '';
-    j.hidden = !r.background.length;
+    /* 証人のカードに出す抜粋は、下の一覧に繰り返さない（#872）。残りが無ければ一覧ごと出さない */
+    const above = new Set(C.witnesses(r).map((e) => e.id)), rest = (l) => l.filter((e) => !above.has(e.id));
+    const fathers = rest(r.fathers), background = rest(r.background);
+    f.innerHTML = fathers.length ? window.PastelShelf.quoteLane('教父', fathers, text) : r.fathers.length ? '' : `<p class="pl-none" id="pl-none">この箇所の教父の引用はありません</p>`;
+    f.hidden = !f.innerHTML;
+    j.innerHTML = background.length ? window.PastelShelf.quoteLane('背景：ヨセフス', background, text) : '';
+    j.hidden = !background.length;
     $('pl-foot').hidden = nothing;
     current = p;
     $('pl-form').hidden = true;
@@ -113,7 +117,7 @@
   let session = [], seen = null;
   const others = () => S.rows.filter((x) => x.id !== rec.id).concat(session.filter((x) => x !== rec));
   function witness(r, text, index, old) {
-    seen = { index, old: !!old, o: { list: C.witnesses(r), text, pasted: rec.body, stageOf: (key) => C.progress(index, others().concat(rec)).get(key).stage } };
+    seen = { index, old: !!old, o: { list: C.witnesses(r), text, pasted: rec.body, once: true, shown: () => actions.mark(), stageOf: (key) => C.progress(index, others().concat(rec)).get(key).stage } };
     window.PastelShelf.voices($('pl-voice'), seen.o);
     meet();
   }
@@ -122,14 +126,6 @@
     const known = know ? C.authorsOf(Index, seen.index, others()) : null;
     window.PastelShelf.scenes($('pl-meet'), seen ? seen.o : { list: [] }, new Set(known ? seen.o.list.map((e) => e.author_en).filter((k) => !known.has(k)) : []));
   }
-  $('pl-voice').addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-full]');
-    if (!b) return;
-    const li = document.querySelector(`#pl-result li[data-id="${b.dataset.full}"]`);
-    li.scrollIntoView({ block: 'start' });
-    li.focus({ preventScroll: true });
-  });
-
   /* ───────── 保存（#831） ───────── */
   function saveLine(text, button, up) {
     $('pl-save').hidden = !text && !(S.on && !rec.id);

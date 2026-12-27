@@ -38,7 +38,7 @@
   function restore(Index, index, row) {
     const p = toPlace(row), ids = new Set((row.quotes || []).map((q) => q.id));
     const all = Index.find(index, p.book, p.ch, p.to === Infinity ? null : p.from, p.to === Infinity ? null : p.to).filter((e) => ids.has(e.id));
-    const lane = (n) => Index.pick(all.filter((e) => e.lane === n), all.length);
+    const lane = (n) => Index.pick(Index.foldSections(all.filter((e) => e.lane === n)), all.length);
     return { fathers: lane('fathers'), background: lane('josephus') };
   }
   const authorsOf = (Index, index, rows) => new Set(rows.flatMap((r) => (r.quotes || []).map((q) => Index.entry(index, q.id)).filter(Boolean).map((e) => e.author_en)));
