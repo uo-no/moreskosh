@@ -32,6 +32,8 @@ h1 .sp-greek{display:block;font-family:var(--font-greek);font-size:calc(var(--te
 .sp-tr{font-family:var(--font-greek);font-style:italic;font-size:var(--text-body-lg);font-weight:var(--weight-regular);color:var(--text-sub)}
 .sp-id{display:inline-flex;align-items:center;margin-left:var(--space-sm);padding:1px var(--space-3);border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--bg);font-size:var(--text-caption);font-weight:var(--weight-regular);color:var(--text-sub);vertical-align:2px;letter-spacing:0.02em}
 h1+.sp-note{margin-top:var(--space-sm)}
+h1+.sp-answer{margin-top:var(--space-sm)}
+.sp-etym a,.sp-forms li a{color:inherit}
 
 /* セクション見出し：アプリの .ui-section-label（12px・600・字間 0.1em・淡色） */
 h2{margin:0 0 var(--space-3);font-size:var(--text-caption);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-label);color:var(--text-hint);line-height:1.6}

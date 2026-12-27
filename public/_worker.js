@@ -8,7 +8,8 @@
  * 3. /prep の有料化（キュー #594）：/api/billing/*（申し込み・お支払いの管理・Stripe からの通知）。
  *    /pdf の有料化の基盤（キュー #634）：/api/billing/pdf-checkout（ページ分のパックの都度払い）と、同じ webhook でのクレジットの記録。
  * 4. 異常の記録と通知（キュー #672）：課金まわりで落ちたところを Supabase の ops_events に記録し、本番では Resend で運営者へメールする。
- * 5. それ以外は静的アセットをそのまま返す。
+ * 5. 日本語の章・節の URL（/ja/{書}/{章}[/{節}]）：JS の実行前の HTML に、箇所名と本文の冒頭（口語訳）を入れる（キュー #905）。
+ * 6. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
  */
@@ -591,12 +592,75 @@ export const _ops = { opsScrub, opsErrorDetail, opsNotifyEnabled, opsMail, opsJs
 
 export const _billing = { verifyStripeSignature, rowFromSubscription, formEncode, PDF_PACKS, pdfReturnPath };  // 検証用
 
+/*
+ * 章・節の URL（キュー #905）：リーダーは全 URL が同じ index.html で、JS を実行しないクローラーには題も本文も箇所が分からない。
+ * /ja/{書}/{章}[/{節}[/{語の番号}]][/{読み方}] に限り、title・説明・OGP・見出し・本文欄へ箇所名と口語訳の冒頭を入れて返す。
+ * 本文欄の中身はリーダーが描画のときに置き換える（画面には出さないクラス app-vh を付ける）。節ごとの静的ファイルは作らない
+ * （配信ファイル数の上限 20,000）。訳文は translations/JA1955 をそのまま使う。無い書・章・節や読めないときは従来の応答。
+ */
+const PASSAGE_PATH = /^\/ja\/([A-Z0-9]{3})\/(\d{1,3})(?:\/(\d{1,3}))?(?:\/\d+)?(?:\/[A-Z0-9+]+)?\/?$/;
+const PASSAGE_VERSES = 3; // 章の URL に入れる冒頭の節数
+const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+async function passage(request, env, url) {
+    const next = () => env.ASSETS.fetch(request);
+    const m = PASSAGE_PATH.exec(url.pathname);
+    if (!m || (request.method !== 'GET' && request.method !== 'HEAD')) return next();
+    const [, key, chapter, verse] = m;
+    try {
+        const json = async (path) => {
+            const res = await env.ASSETS.fetch(new URL(path, url));
+            return res.ok ? res.json() : null;
+        };
+        const books = await json('/books.json');
+        const book = books && [...books.NT, ...books.OT].find((b) => b.key === key);
+        if (!book || Number(chapter) < 1 || Number(chapter) > book.chapters) return next();
+        const [page, data] = await Promise.all([
+            env.ASSETS.fetch(new URL('/', url)),
+            json(`/translations/JA1955/${key}/${Number(chapter)}.json`),
+        ]);
+        if (!page.ok || !data || !data.verses) return next();
+        const nums = verse
+            ? [String(Number(verse))]
+            : Object.keys(data.verses).sort((a, b) => Number(a) - Number(b)).slice(0, PASSAGE_VERSES);
+        const texts = nums.filter((n) => data.verses[n]).map((n) => [n, data.verses[n]]);
+        if (!texts.length) return next();
+
+        const label = verse ? `${book.name} ${Number(chapter)}:${Number(verse)}` : `${book.name} ${Number(chapter)}章`;
+        const title = `${label}｜BibleGreen`;
+        const desc = `${label}（口語訳）：${texts.map((t) => t[1]).join('')}`.slice(0, 120);
+        const body = `<div class="app-vh" id="passage-text"><h2>${escHtml(label)}（口語訳）</h2>`
+            + texts.map(([n, t]) => `<p>${n}節 ${escHtml(t)}</p>`).join('') + '</div>';
+        const setContent = (value) => ({ element(el) { el.setAttribute('content', value); } });
+
+        const rewritten = new HTMLRewriter()
+            .on('title', { element(el) { el.setInnerContent(title); } })
+            .on('meta[name="description"]', setContent(desc))
+            .on('meta[property="og:title"]', setContent(title))
+            .on('meta[property="og:description"]', setContent(desc))
+            .on('meta[property="og:url"]', setContent(url.origin + url.pathname))
+            .on('meta[name="twitter:title"]', setContent(title))
+            .on('meta[name="twitter:description"]', setContent(desc))
+            .on('h1#reading-h1', { element(el) { el.setInnerContent(label); } })
+            .on('div#bible-text-area', { element(el) { el.append(body, { html: true }); } })
+            .transform(page);
+
+        const headers = new Headers(rewritten.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        headers.delete('ETag'); // index.html の版の印は、書き換えた応答には使わない
+        return new Response(rewritten.body, { status: 200, headers });
+    } catch (_) {
+        return next();
+    }
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url, ctx);
         if (GONE_PATH.test(url.pathname)) return gone();
         if (WORD_PATH.test(url.pathname)) return relayWord(request, env, url);
+        if (PASSAGE_PATH.test(url.pathname)) return passage(request, env, url);
         return ogp(request, env);
     },
 };
