@@ -14,6 +14,7 @@ GitHub main
   │      ├ _routes.json Worker を通すパスの一覧
   │      └ _worker.js ─┬ /{ja,en,sv}/word/*  ─▶ Pages「moreskosh-words」（words/ を配信）
   │                    ├ /en・/sv の OGP 書き換え、/es は 410
+  │                    ├ /ja/{書}/{章}[/{節}]：index.html に箇所名と口語訳の冒頭を差し込む
   │                    └ /api/billing/*      ─▶ Stripe・Supabase・Resend
   ├─▶ Pages「moreskosh-words」   words/ を配信（語ページ）
   └─▶ Pages「bible-text」        用途は未確認（コミットのチェックに出るだけで、リポジトリに設定がない）
