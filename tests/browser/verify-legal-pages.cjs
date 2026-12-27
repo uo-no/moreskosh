@@ -70,6 +70,7 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
     check('8 呼び方の統一：「MakePDF」「ユーザー」（「/pdf」「利用者」を使わない）', !/\/pdf|利用者/.test(P + T) && /MakePDF/.test(P) && /MakePDF/.test(T) && /ユーザー/.test(P) && /ユーザー/.test(T));
     check('8 準拠法は日本法・鹿児島地方裁判所を第一審の専属的合意管轄', /日本法/.test(T) && /鹿児島地方裁判所を第一審の専属的合意管轄裁判所/.test(T));
     check('8 Clarity：何を・何のために集め、Microsoft が処理者であることを開示', /Microsoft Clarity/.test(P) && /クリック・スクロール/.test(P) && /使いにくい点を見つけて直すため/.test(P) && /処理者/.test(P) && /Cookie/.test(P));
+    check('8 外部のサービス表の Google 行（#891：ログイン画面でのプログラム読み込みを明記）', texts.privacy.includes('ログイン画面でGoogleのログイン用プログラムを読み込むこと、「Google でログイン」を選んだ場合の本人確認'));
     check('8 Supabase のデータ保存地域（ap-northeast-1・東京）', /ap-northeast-1/.test(P) && /東京/.test(P));
     check('8 サービスの変更・終了：事前にサイト上で知らせる・年額の未経過分を返す・書き出しの期間（「予告なく」と書かない）', /事前にサイト上でお知らせします/.test(T) && /年額プランの残りの期間の分は、お返しします/.test(T) && /自分のデータを書き出せる期間を設けます/.test(T) && /個人で運営/.test(T) && !/予告なく/.test(P + T));
     check('8 料金：月額 1,000円・年額 9,800円（本番の価格）・解約は期間の終わりまで使える', /月額プラン 1,000円、年額プラン 9,800円/.test(T) && /支払い済みの期間の終わりまでは FishGate を使えます/.test(T));
