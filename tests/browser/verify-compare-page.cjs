@@ -1703,19 +1703,21 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         await setUnit(page, 0, u);
         /* #615：本文ジャンルは左の面の読み方（segmented）、辞書・分布・集めたものはインスペクタ（モバイルはその面）のタブ＋分布のチップ。ジャンルのセレクトは無い */
         const h = await page.evaluate((uu) => {
-          const p = [...document.querySelectorAll('.cmp-pane')].find((x) => x.dataset.unit === uu);
+          /* #899：スマホの用例は面ではなく、辞書で開いた語の下の区画 */
+          const use = document.querySelector(`#cmp-pn .cmp-card.is-open .cmp-use-s[data-use="${uu}"]`);
+          const p = use ? use.closest('.cmp-pane') : [...document.querySelectorAll('.cmp-pane')].find((x) => x.dataset.unit === uu);
           if (!p) return { u: null };
-          return { u: p.dataset.unit, genre: document.querySelectorAll('.cmp-genre').length, seg: !!p.querySelector(`.cmp-rtab.on[data-rtab="${uu}"]`), tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab || null, chip: (p.querySelector('.cmp-ichip.on') || {}).dataset?.idist || null, nav: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav || null, pn: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn || '' };
+          return { u: use ? uu : p.dataset.unit, genre: document.querySelectorAll('.cmp-genre').length, seg: !!p.querySelector(`.cmp-rtab.on[data-rtab="${uu}"]`), tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab || null, chip: (p.querySelector('.cmp-ichip.on') || {}).dataset?.idist || null, nav: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav || null, pn: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn || '' };
         }, u);
         /* #646：モバイルの集めたものの面はタブを持たず、下部ナビの［集めたもの］が現在地 */
         /* #775：モバイルは、本文＝土台（パネルは閉じている）、1節ずつ＝「比較」、辞書・用例＝「辞書」、関連箇所＝「関連」、記録＝「書き出す」から */
         const PN = { read: '', text: 'cmp', xref: 'xref', collected: '' };
-        const ok = h.u === u && h.genre === 0 && (name !== 'モバイル' || h.pn === (u in PN ? PN[u] : 'dict')) && (name === 'モバイル' && (g.id === 'text' || g.id === 'xref') ? !h.tab : g.id === 'text' ? h.seg : g.id === 'dist' ? h.tab === 'dist' && h.chip === u : g.id === 'collected' && name === 'モバイル' ? !h.tab && h.nav === 'export' : h.tab === g.id && !h.chip);   /* #661（PC）：集めたものも右の面のタブで開く */
+        const ok = h.u === u && h.genre === 0 && (name !== 'モバイル' || h.pn === (u in PN ? PN[u] : 'dict')) && (name === 'モバイル' && (g.id === 'text' || g.id === 'xref' || g.id === 'dict' || g.id === 'dist') ? !h.tab && !h.chip : g.id === 'text' ? h.seg : g.id === 'dist' ? h.tab === 'dist' && h.chip === u : g.id === 'collected' && name === 'モバイル' ? !h.tab && h.nav === 'export' : h.tab === g.id && !h.chip);   /* #661（PC）：集めたものも右の面のタブで開く */
         if (ok) reached.push(u);
       }
       const want = Object.values(WANT).flat().filter((u) => roleOk || u !== 'role');
       const gl = gs.map((g) => `${g.id}:${g.label}`).join(',');
-      check(`#603 ${name}：本文の読み方・インスペクタのタブ［集めたもの｜語義｜分布］＋分布のチップで全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:用例,collected:記録,xref:関連箇所' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
+      check(`#603 ${name}：本文の読み方・インスペクタのタブ［集めたもの｜語義｜分布］＋分布のチップ（スマホの辞書は語を開くと語義と用例。#899）で全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:用例,collected:記録,xref:関連箇所' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
       const gone = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane-h select:not(.cmp-read-sel) option')].map((o) => o.value).filter((v) => v === 'greek' || v === 'mine' || v === 'wo' || v.startsWith('tr:')));
       check(`#603 ${name}：面の選択肢に旧単位（ギリシャ語のみ・訳のみ・自分の訳文・語順で読む）が無い（#666：「○○を読む」のプルダウンの選択肢は除く）`, !gone.length && !page.errors.length, gone.join(',') + page.errors.join('|'));
       await ctx.close();
