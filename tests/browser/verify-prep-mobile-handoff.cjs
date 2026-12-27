@@ -140,7 +140,7 @@ async function mobile(browser, base) {
   check('H3 閉じても語とタブを保つ（帯に印）', !i.open && i.vid === vid && i.was === 'dict', JSON.stringify([i.vid, i.was]));
   await shot(page, '03-closed-kept');
   const chip = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pn-band'), f = b.firstElementChild; return { act: f.dataset.act, t: f.textContent, vis: f.getClientRects().length > 0, first: (b.querySelector('[data-pn]') || {}).textContent }; });
-  check('H3 閉じた帯の左端に箇所が残り、最初のタブの名前は「関連」（#775 追加と両立）', chip.act === 'place' && chip.vis && chip.t === 'エペソ 1:3–14' && chip.first === '関連', JSON.stringify(chip));
+  check('H3 閉じた帯の左端に箇所が残り、最初のタブの名前は「比較」（#775 追加と両立）', chip.act === 'place' && chip.vis && chip.t === 'エペソ 1:3–14' && chip.first === '比較', JSON.stringify(chip));
   const band = await page.locator('#cmp-pn .cmp-pn-band').boundingBox();
   await page.mouse.move(band.x + 90, band.y + 20); await page.mouse.down(); await page.mouse.move(band.x + 90, band.y - 60, { steps: 6 }); await page.mouse.up();
   await settle(page);
