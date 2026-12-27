@@ -22,6 +22,8 @@
  *   K11（#726）. カードの中身は従来どおり（既定10件＋「もっと見る」、「＋ 記録する」でトースト・下部ナビ「書き出す」の件数）
  *   K12（#726）. 別の節（1:3）を選ぶと、その節の相互参照に替わる。0件の節（1:2）は見出し＋「ありません」の1行
  *   K13（#714）. PC幅の旧約の箇所（本文の面の中の節）は畳まない（従来どおり）
+ *   #888（スマホ幅、マタイ25:1–13）：R1 選んだ節に並行箇所が無くても、ほかの節の並行箇所が相互参照より前／R2 「＋ 記録する」は右上で行を取らない／
+ *       R3 押すとポップアップが出て、保存までは記録しない／R4 出典は末尾にまとめる／R5 並行箇所と相互参照の区別／R6 本文は節の終わりまで、切るときは理由
  *   あわせて：ページのエラー・CSP の拒否なし
  *
  * 実行：node tests/browser/verify-prep-links.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -123,7 +125,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     check('K1 マルコ15:47・ルカ23:55 が出る', !!mk && !!lk, items.map((x) => x.ref).join(' / '));
     check('K1 箇所名＋本文の冒頭（口語訳）', mk && mk.t.length > 5 && lk && lk.t.length > 5, mk && mk.t);
     check('K1 語の対応の濃淡（完全対応の語がある）', mk && mk.gk);
-    const src = await page.$eval('.cmp-xr-pl .cmp-link-src', (e) => e.textContent).catch(() => '');
+    const src = await page.$eval('.cmp-link-srcs', (e) => e.textContent).catch(() => '');
     check('K1 UBS の出典（CC BY-SA 4.0）', /UBS Parallel Passage Database/.test(src) && /CC BY-SA 4\.0/.test(src), src);
     await page.evaluate(() => document.querySelector('.cmp-xr-pl').scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(200);
@@ -152,7 +154,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await page.click(`${INSP} .cmp-itab[data-itab="xref"]`);
     await page.waitForSelector(`${INSP} .cmp-xr`, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);
-    const xr = await page.$eval(`${INSP} .cmp-body`, (b) => ({ lead: (b.querySelector('.cmp-xr-ref .cmp-xr-t') || {}).textContent || '', dup: [...b.querySelectorAll('.cmp-link-i.is-dup .cmp-link-l')].map((x) => x.textContent), plain: [...b.querySelectorAll('.cmp-xr-ref .cmp-link-i:not(.is-dup) .cmp-link-l')].map((x) => x.textContent), mark: [...b.querySelectorAll('.cmp-link-dup')].map((x) => x.textContent), src: (b.querySelector('.cmp-xr-ref .cmp-link-src') || {}).textContent || '' }));
+    const xr = await page.$eval(`${INSP} .cmp-body`, (b) => ({ lead: (b.querySelector('.cmp-xr-ref .cmp-xr-t') || {}).textContent || '', dup: [...b.querySelectorAll('.cmp-link-i.is-dup .cmp-link-l')].map((x) => x.textContent), plain: [...b.querySelectorAll('.cmp-xr-ref .cmp-link-i:not(.is-dup) .cmp-link-l')].map((x) => x.textContent), mark: [...b.querySelectorAll('.cmp-link-dup')].map((x) => x.textContent), src: (b.querySelector('.cmp-link-srcs') || {}).textContent || '' }));
     check('K4 選択中の節（範囲の先頭 27:57）の相互参照', /^57節の相互参照（\d+件）$/.test(xr.lead), xr.lead);
     check('K4 並行箇所と重なるものは印だけ（重ねて出さない）', xr.dup.length >= 2 && xr.mark.every((m) => m === '並行箇所') && !xr.plain.some((p) => xr.dup.includes(p)), `dup=${xr.dup.join(' / ')} plain=${xr.plain.join(' / ')}`);
     check('K4 OpenBible.info の出典（CC BY 4.0）', /OpenBible\.info/.test(xr.src) && /CC BY 4\.0/.test(xr.src), xr.src);
@@ -283,6 +285,55 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     const c6 = await xs();
     check('K12 戻した節（1:1）', c6.v === '1' && c6.head === '1節の相互参照（36件）', JSON.stringify(c6));
     check('スマホ幅：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
+    await ctx.close();
+  }
+
+  /* ───── #888：スマホ幅の「関連」の並びとカードの形（マタイ25:1–13。1節の並行箇所は無い） ───── */
+  {
+    const db = { rows: [] };
+    const { ctx, page } = await newPage(browser, db, { width: 390, height: 844 });
+    await page.goto(base + placeUrl('MAT.25.1-13'));
+    await settle(page);
+    await page.evaluate(() => window.__compare.selectVerse(1));
+    await openTab(page, 'xref');
+    await page.waitForSelector('#cmp-pn .cmp-xr-ref .cmp-link-t:not(:empty)', { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const order = await page.evaluate(() => [...document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body').children].map((c) => ['cmp-xr-pl', 'cmp-xr-rest', 'cmp-xr-ref', 'cmp-link-srcs'].find((k) => c.classList.contains(k)) || c.className));
+    const sum = await page.$eval('#cmp-pn .cmp-xr-rest > summary', (e) => e.textContent).catch(() => '');
+    check('R1 1節に並行箇所が無くても、ほかの節の並行箇所（件数つきの見出し）が相互参照より前', order.join('|') === 'cmp-xr-rest|cmp-xr-ref|cmp-link-srcs' && /並行箇所（\d+件）$/.test(sum), `${order.join('|')} ${sum}`);
+    const src = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'); return { end: (b.lastElementChild.textContent || ''), mid: b.querySelectorAll('.cmp-xr .cmp-link-src').length }; });
+    check('R4 出典とライセンス（UBS・OpenBible.info）は末尾にまとめ、一覧の途中に置かない', /CC BY-SA 4\.0/.test(src.end) && /OpenBible\.info（CC BY 4\.0/.test(src.end) && src.mid === 0, JSON.stringify(src));
+    await page.click('#cmp-pn .cmp-xr-rest > summary');
+    await page.waitForTimeout(300);
+    const look = await page.evaluate(() => ({
+      pl: (document.querySelector('#cmp-pn .cmp-xr-rest .cmp-link-legend') || {}).textContent || '',
+      xr: (document.querySelector('#cmp-pn .cmp-xr-ref .cmp-link-legend') || {}).textContent || '',
+      plGk: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-gk .cmp-pl-w').length,
+      xrGk: document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-gk').length,
+      plMark: [...document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i')].every((l) => l.classList.contains('app-card--mark')),
+      xrMark: !!document.querySelector('#cmp-pn .cmp-xr-ref .app-card--mark'),
+    }));
+    check('R5 並行箇所（ギリシャ語と語の対応・左の線）と相互参照（口語訳のみ）の区別が見出しの下とカードで分かる', /ギリシャ語/.test(look.pl) && /口語訳のみ/.test(look.xr) && look.plGk > 0 && look.xrGk === 0 && look.plMark && !look.xrMark, JSON.stringify(look));
+    const cards = await page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i:not(.is-dup)')].map((li) => {
+      const c = li.getBoundingClientRect(), g = li.querySelector('.cmp-link-go').getBoundingClientRect(), r = li.querySelector('.cmp-link-rec').getBoundingClientRect(), l = li.querySelector('.cmp-link-l').getBoundingClientRect(), a = li.querySelector('.cmp-link-head > svg').getBoundingClientRect();
+      return { extra: c.height - g.height, top: r.top - c.top, right: c.right - r.right, w: r.width, h: r.height, overlap: Math.max(l.right, a.right) > r.left && Math.min(l.top, a.top) < r.bottom };
+    }));
+    check('R2 「＋ 記録する」はカードの右上の小さな形で、ボタンの行を取らない（カードの高さ＝本体＋余白 12px 以内）', cards.length === 10 && cards.every((c) => c.extra <= 12 && c.top <= 6 && c.right <= 6 && c.w <= 120 && c.h >= 32 && c.h <= 40 && !c.overlap), JSON.stringify(cards.slice(0, 2)));
+    const snips = await page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-xr .cmp-link-t')].map((t) => ({ ref: t.closest('button').dataset.ref, t: t.textContent, why: (t.querySelector('.cmp-link-cut') || {}).textContent || '' })));
+    const cut = snips.filter((s) => s.t.includes('…'));
+    const many = snips.filter((s) => /\d-\d/.test(s.ref));
+    check('R6 本文は節の終わりまで出す。途中で切るとき・範囲の最初の節だけのときは理由を添える', snips.length >= 10 && cut.every((s) => /途中まで）$/.test(s.why)) && many.length > 0 && many.every((s) => /^（\d+節(のみ|の途中まで)）$/.test(s.why)) && snips.some((s) => !s.why && !s.t.includes('…')), JSON.stringify({ n: snips.length, cut: cut.length, many: many.slice(0, 2) }));
+    await shot(page, 'mobile-888');
+    await page.waitForFunction(() => { const b = document.querySelector('#cmp-pn .cmp-xr-ref [data-link="rec"]'); return b && !b.disabled; }, null, { timeout: 10000 }).catch(() => {});
+    const posts = () => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').length;
+    await page.click('#cmp-pn .cmp-xr-ref [data-link="rec"]');
+    await page.waitForTimeout(500);
+    const before = posts();
+    await saveSheet(page);
+    await page.waitForTimeout(700);
+    const done = await page.evaluate(() => { const li = document.querySelector('#cmp-pn .cmp-xr-ref .cmp-link-i'); const r = li.querySelector('.cmp-link-rec').getBoundingClientRect(), l = li.querySelector('.cmp-link-l').getBoundingClientRect(); return { t: li.querySelector('.cmp-link-rec').textContent, overlap: l.right > r.left && l.top < r.bottom }; });
+    check('R3 押すとポップアップが出て、保存するまでは記録しない。保存後の長いボタンも箇所名に重ならない', before === 0 && posts() === 1 && done.t === '記録済み・メモを足す' && !done.overlap, JSON.stringify({ before, after: posts(), done }));
+    check('#888：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();
   }
 

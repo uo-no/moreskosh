@@ -3588,13 +3588,13 @@
   /* 箇所1つ（並行箇所の注釈・相互参照の列で同じ形）。#771：行の全体（箇所名・本文の冒頭）を1つのボタンにし、右端の矢印で「移る」ことを形で示す。v＝つながりの起点の節（開いている箇所の中） */
   function linkItemHtml(kind, it, names) {
     const lab = CL.displayLabel(it.a, names);
-    return `<li class="cmp-link-i app-card app-card--sm" data-kind="${kind}" data-v="${Number(it.v)}">`
-      + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(it.a)}"><span class="cmp-link-l">${kind === 'parallel' ? `<span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(it.v)}</span>` : ''}${esc(lab)}</span>${GO_ICO}`
+    return `<li class="cmp-link-i app-card app-card--sm${kind === 'parallel' ? ' app-card--mark' : ''}" data-kind="${kind}" data-v="${Number(it.v)}">`
+      + `<button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(it.a)}"><span class="cmp-link-head"><span class="cmp-link-l">${kind === 'parallel' ? `<span class="cmp-na28-v">${esc(S.ref.ch)}:${esc(it.v)}</span>` : ''}${esc(lab)}</span>${GO_ICO}</span>`
       + `<span class="cmp-link-t" data-snip="${esc(it.a)}"></span>`
       + (it.w ? `<span class="cmp-link-gk" data-gk="${esc(it.a)}" data-d="${esc(it.d)}"></span>` : '')
       + `</button>${linkRecHtml(kind, it.v, it.a)}</li>`;
   }
-  /* 本文の冒頭（口語訳1955）と、語の対応の濃淡（ギリシャ語）を後から埋める */
+  /* 本文（口語訳1955。#888：最初の節）と、語の対応の濃淡（ギリシャ語）を後から埋める */
   async function fillLinkTexts(box, gen) {
     const jobs = [];
     box.querySelectorAll('[data-snip]').forEach((el) => {
@@ -3603,7 +3603,13 @@
       jobs.push(getJson(trUrl('JA1955', r.book, r.ch)).then((d) => {
         if (gen !== S.gen) return;
         const t = d && d.verses ? d.verses[String(r.from)] : '';
-        if (t) el.textContent = CL.snippet(t, 48); else el.remove();
+        if (!t) { el.remove(); return; }
+        /* #888：切ったとき・範囲の最初の節だけを出すときは、その理由を添える */
+        const x = CL.excerpt(t, LINK_TEXT_MAX);
+        const many = r.to !== r.from;
+        const why = x.cut ? (many ? `${r.from}節の途中まで` : '節の途中まで') : (many ? `${r.from}節のみ` : '');
+        el.textContent = x.text + (x.cut ? '…' : '');
+        if (why) el.insertAdjacentHTML('beforeend', `<span class="cmp-link-cut">（${esc(why)}）</span>`);
       }));
     });
     box.querySelectorAll('[data-gk]').forEach((el) => {
@@ -3621,7 +3627,13 @@
     });
     await Promise.all(jobs);
   }
-  const PL_LEGEND = '<p class="cmp-link-legend">語の対応：<span class="cmp-pl-w is-full">濃い</span>＝完全に対応、<span class="cmp-pl-w is-part">薄い</span>＝部分的に対応、印なし＝対応なし</p>';
+  const LINK_TEXT_MAX = 72;   /* #888：これより長い節は途中で切る（従来の 48 字＋「＋ 記録する」の行が空いた分。カードは従来より高くならない） */
+  /* #888：カードに何が出るか（並行箇所＝口語訳とギリシャ語、相互参照＝口語訳だけ）を見出しの下の1行で示す */
+  const PL_LEGEND = '<p class="cmp-link-legend">口語訳＋ギリシャ語（対応データのある新約の箇所）。語の対応：<span class="cmp-pl-w is-full">濃い</span>＝完全に対応、<span class="cmp-pl-w is-part">薄い</span>＝部分的に対応、印なし＝対応なし</p>';
+  const PL_PLAIN = '<p class="cmp-link-legend">口語訳のみ（ギリシャ語の語の対応データがありません）</p>';
+  const XR_PLAIN = '<p class="cmp-link-legend">口語訳のみ（ギリシャ語と語の対応の印はありません）</p>';
+  const plLegend = (a) => (a.some((x) => x.w) ? PL_LEGEND : PL_PLAIN);
+  const linkSrc = (t) => `<p class="cmp-link-src">${esc(t)}</p>`;
   /* 並行箇所の注釈（開いている範囲に追随。#771 から旧約の箇所の PC 幅だけ） */
   /* 本文の末尾に足す。注釈を足し終える前に語を押して詳細（下に残る帯）が開いているときは、その前に入れる（#758） */
   const addFaceNote = (body, box) => body.insertBefore(box, body.querySelector(':scope > .red-detail'));
@@ -3633,7 +3645,7 @@
     const box = document.createElement('div');
     box.className = 'cmp-face-note cmp-pl-note';
     const names = bookNames();
-    const legend = items.some((x) => x.w) ? PL_LEGEND : '';
+    const legend = plLegend(items);
     box.innerHTML = `<details class="cmp-na28-d"${S.plClosed ? '' : ' open'}><summary class="cmp-na28-s">並行箇所（${items.length}件）</summary>${legend}`
       + `<ol class="cmp-link-list">${items.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol><p class="cmp-link-src">${esc(CL.PAR_NOTICE)}</p></details>`;
     box.querySelector('details').addEventListener('toggle', (e) => { S.plClosed = !e.target.open; });
@@ -3652,19 +3664,19 @@
     const all = S.xrefMore === key;
     const shown = all ? list : list.slice(0, CL.XREF_DEFAULT);
     const names = bookNames();
-    let h = '<ol class="cmp-link-list">';
+    let h = XR_PLAIN + '<ol class="cmp-link-list">';
     for (const x of shown) {
       const it = { a: x.ref, v };
       if (x.dup) {
-        h += `<li class="cmp-link-i is-dup app-card app-card--sm app-card--dashed" data-kind="xref" data-v="${Number(v)}"><button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.ref)}"><span class="cmp-link-l">${esc(CL.displayLabel(x.ref, names))}</span><span class="cmp-link-dup">並行箇所</span>${GO_ICO}</button></li>`;
+        h += `<li class="cmp-link-i is-dup app-card app-card--sm app-card--dashed" data-kind="xref" data-v="${Number(v)}"><button type="button" class="cmp-link-go" data-link="go" data-ref="${esc(x.ref)}"><span class="cmp-link-head"><span class="cmp-link-l">${esc(CL.displayLabel(x.ref, names))}</span><span class="cmp-link-dup">並行箇所</span>${GO_ICO}</span></button></li>`;
       } else h += linkItemHtml('xref', it, names);
     }
     h += '</ol>';
     if (!all && list.length > shown.length) h += `<p class="cmp-link-more-p"><button type="button" class="cmp-btn cmp-link-more app-btn app-btn--sm" data-link="more" data-key="${esc(key)}">もっと見る（残り${list.length - shown.length}件）</button></p>`;
-    h += `<p class="cmp-link-src">${esc(CL.XREF_NOTICE)}</p>`;
     return { n: list.length, h };
   }
-  /* 右の欄の「関連箇所」（#771）：並行箇所（開いている範囲）と相互参照（選択中の節）を、件数つきの見出し2つでまとめる。0件の見出しは出さない */
+  /* 右の欄の「関連箇所」（#771）：並行箇所（開いている範囲）と相互参照（選択中の節）を、件数つきの見出しでまとめる。0件の見出しは出さない。
+     #888：並行箇所（ほかの節の分も）を相互参照より前に置き、出典は末尾にまとめる */
   async function renderXref(body, gen) {
     const v = S.selVerse;
     body.dataset.v = String(v);
@@ -3673,16 +3685,23 @@
     if (!pd && r == null) { body.innerHTML = '<p class="cmp-empty">関連箇所を読み込めませんでした。</p>'; return; }
     const items = pd ? CL.parallelsForRange(pd, S.ref) : [];
     const names = bookNames();
-    /* #776：スマホ幅で節（語）を選んでいるときは、その節の並行箇所を先に出し、箇所のほかの節の分は下の折りたたみに回す */
+    /* #776：スマホ幅で節（語）を選んでいるときは、その節の並行箇所を先に出し、箇所のほかの節の分は折りたたみに回す
+       （#888：折りたたみは相互参照の前。件数つきの見出しは閉じていても見える） */
     const one = isMobile() && S.selMade;
     body.dataset.made = one ? '1' : '';
     const here = one ? items.filter((it) => Number(it.v) === v) : items;
     const rest = one ? items.filter((it) => Number(it.v) !== v) : [];
-    const listHtml = (a) => `${a.some((x) => x.w) ? PL_LEGEND : ''}<ol class="cmp-link-list">${a.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol><p class="cmp-link-src">${esc(CL.PAR_NOTICE)}</p>`;
+    const listHtml = (a) => `<ol class="cmp-link-list">${a.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol>`;
     let h = '';
-    if (here.length) h += `<section class="cmp-xr cmp-xr-pl"><h3 class="cmp-xr-t">${one ? `${esc(v)}節の` : ''}並行箇所（${here.length}件）</h3>${listHtml(here)}</section>`;
+    if (here.length) h += `<section class="cmp-xr cmp-xr-pl"><h3 class="cmp-xr-t">${one ? `${esc(v)}節の` : ''}並行箇所（${here.length}件）</h3>${plLegend(here)}${listHtml(here)}</section>`;
+    if (rest.length) {
+      if (!here.length && !(r && r.n)) h += `<p class="cmp-empty">${esc(v)}節の関連箇所はありません。</p>`;
+      /* 凡例は1回だけ：上の節の分に語の対応の凡例があれば、ここでは繰り返さない */
+      h += `<details class="cmp-xr cmp-xr-rest cmp-rest"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${here.some((x) => x.w) ? '' : plLegend(rest)}${listHtml(rest)}</details>`;
+    }
     if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref"><h3 class="cmp-xr-t">${esc(v)}節の相互参照（${r.n}件）</h3>${r.h}</section>`;
-    if (rest.length) h += `${h ? '' : `<p class="cmp-empty">${esc(v)}節の関連箇所はありません。</p>`}<details class="cmp-xr cmp-xr-rest cmp-rest"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${listHtml(rest)}</details>`;
+    const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '');
+    if (src) h += `<div class="cmp-link-srcs">${src}</div>`;
     body.innerHTML = h || NO_LINKS;
     await fillLinkTexts(body, gen);
   }
@@ -3692,7 +3711,7 @@
   function fillXrefSection(box, r) {
     box.dataset.v = String(S.selVerse);
     box.hidden = !r.n;
-    box.innerHTML = r.n ? `<h3 class="cmp-na28-s cmp-xr-h">${esc(S.selVerse)}節の相互参照（${r.n}件）</h3><div class="cmp-xr">${r.h}</div>` : '';
+    box.innerHTML = r.n ? `<h3 class="cmp-na28-s cmp-xr-h">${esc(S.selVerse)}節の相互参照（${r.n}件）</h3><div class="cmp-xr">${r.h}${linkSrc(CL.XREF_NOTICE)}</div>` : '';
   }
   async function appendXrefSection(body, gen) {
     const r = await xrefInner(gen);

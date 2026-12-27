@@ -248,7 +248,7 @@ async function mobile(browser, base) {
   await page.click(`${BASE} [data-act="place"], [data-act="place"]`).catch(() => {});
   await page.keyboard.press('Escape');
   if ((await info(page)).on !== 'xref') await tab(page, 'xref');
-  await page.locator('#cmp-pn [data-link="go"]').first().click();
+  await page.locator('#cmp-pn [data-link="go"]:visible').first().click();   /* #888：ほかの節の並行箇所（閉じた折りたたみ）が相互参照より前に来たので、見えている行を押す */
   await page.waitForTimeout(1200); await ready(page);
   i = await info(page);
   check('H3 箇所を移ると語・節の選択は外れ、タブは残る', !i.vid && !i.made && i.on === 'xref', JSON.stringify([i.vid, i.on]));

@@ -115,5 +115,11 @@ check('L8 .txt：記録が無ければ節を出さない', !/記録した/.test(
 const doc = AE._buildDoc(exp);
 check('L8 .docx も同じ組み立て（節2つ）', doc.links.length === 2 && doc.links[1].title === '記録した並行箇所');
 
+/* #888：カードの本文は節の終わりまで。超えるときは句読点で切る */
+{
+  const short = CL.excerpt('あ'.repeat(72), 72), punct = CL.excerpt('い'.repeat(50) + '。' + 'う'.repeat(40), 72), none = CL.excerpt('え'.repeat(100), 72);
+  check('L9 excerpt：上限までは全文／超えたら後ろ半分の句読点で切る／句読点が無ければ上限の字数', !short.cut && short.text.length === 72 && punct.cut && punct.text === 'い'.repeat(50) + '。' && none.cut && none.text.length === 72);
+}
+
 console.log(fail ? `\n${fail} FAIL` : '\nALL PASS');
 process.exit(fail ? 1 : 0);
