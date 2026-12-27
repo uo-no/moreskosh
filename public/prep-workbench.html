@@ -711,6 +711,10 @@ a.cmp-btn { text-decoration: none; }
   .cmp-sheet-p .cmp-mats label { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border-bottom: 1px solid var(--border-soft); font-size: var(--text-body); }
   .cmp-sheet-p .cmp-mats label input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--fg-strong); }
   /* #867：名前は1行、補足はその下の行 */
+  /* #887：「訳文をすべて選ぶ」はチェックの行と同じ形（左の印の幅・行の高さ・区切り線） */
+  .cmp-sheet-p .cmp-mats .cmp-mat-all { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body); text-align: left; cursor: pointer; }
+  .cmp-sheet-p .cmp-mats .cmp-mat-all:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .cmp-mat-all-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
   .cmp-sheet-p .cmp-mats .cmp-mat-l { flex: 1 1 auto; min-width: 0; }
   .cmp-sheet-p .cmp-mats .cmp-note-i { display: block; margin-left: 0; font-size: var(--text-caption); line-height: 1.4; }
   .cmp-sheet-p .cmp-mat-imp { min-height: 44px; }
@@ -794,7 +798,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pill-h .cmp-ltabs ~ .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; padding: 0; }
 
   /* ── #775：本文の見出し［箇所 ▾｜材料 ▾］。画面の上の1行（#723 では画面下のピルだったが、その位置は切り替えの帯に譲った。
-     上にあった［本文｜調べる］の段はなくしたので、本文の広さはほぼ同じ）。比較のタブの見出し［位置と前後｜表示するもの］も同じ形 ── */
+     上にあった［本文｜調べる］の段はなくしたので、本文の広さはほぼ同じ）。比較のタブの見出し［位置と前後｜比較する翻訳］も同じ形 ── */
   .cmp-pane-h.cmp-pill-h { flex: none; min-height: var(--pill-h); box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 4px var(--space-xs); }
   .cmp-place-b { display: inline-flex; align-items: center; gap: 2px; min-width: 0; min-height: 40px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-m); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); cursor: pointer; }
   .cmp-place-b:hover, .cmp-place-b[aria-expanded="true"] { background: var(--accent-light); }
@@ -804,7 +808,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-place-r { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
   .cmp-pill-h .cmp-mat-b[hidden] { display: none; }
   .cmp-pane:not(:has(> .cmp-body.cmp-paged)) .cmp-pill-h .cmp-pager { display: none; }   /* #723：ページ送りのときは位置と前後。ページにならないとき（本文が空など）は出さない */
-  /* #724：1節ずつ（ページ送り）のとき、材料ボタンは「表示するもの（n）」。それ以外は材料の名前 */
+  /* #724：1節ずつ（ページ送り）のとき、材料ボタンは「比較する翻訳（n）」。それ以外は材料の名前 */
   .cmp-mat-s { display: none; }
   .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-s { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
   .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-n, .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b > svg { display: none; }
@@ -841,12 +845,21 @@ a.cmp-btn { text-decoration: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-memofab { position: absolute; z-index: 1; margin: 0; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane.has-memofab > .cmp-body:not(.cmp-paged):not(:has(.red-detail)), body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane.has-memofab > .cmp-paged > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--memofab-h) + var(--space-lg)); }
   .cmp-paged > .cmp-page { flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always; display: block; padding: var(--space-sm) var(--space-md) calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-lg)); border-bottom: 0; }
+  /* #887：節の表示は送りの行だけ（頁の中の節番号・見出しは出さない）。.cmp-page-h は「注釈」の頁の見出し */
   .cmp-page-h { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border-soft); }
-  .cmp-page-h .cmp-vh { min-width: 0; padding: 2px var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
-  .cmp-page-h .cmp-vh.cmp-vsel { background: transparent; color: var(--text-main); }
-  .cmp-page-h .cmp-vh[aria-pressed="true"] { box-shadow: none; }
   .cmp-page-ref { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); color: var(--text-sub); }
-  .cmp-paged .cmp-verse-b > * + * { margin-top: var(--space-sm); }
+  .cmp-paged .cmp-verse-b > * + * { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); }
+  /* #887：訳の名前は本文より小さく、本文の上の行に置く（訳文の区切り）。本文の文字の大きさは変えない */
+  .cmp-paged .cmp-verse-b > * > .cmp-tr-tag { display: block; margin: 0; font-size: var(--text-caption); line-height: 1.6; }
+  /* #887：頁の下の余った所に続きの節（nextPreview）。余りの分だけの高さで、余りが無ければ出ない */
+  .cmp-paged > .cmp-page:not(.cmp-page-x) { display: flex; flex-direction: column; }
+  .cmp-paged > .cmp-page:not(.cmp-page-x) > * { flex: none; }
+  .cmp-paged > .cmp-page > .cmp-next { order: 1; flex: 1 1 0; min-height: 0; overflow: hidden; color: var(--text-sub); -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent); mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
+  .cmp-next-v { margin-top: var(--space-sm); padding-top: var(--space-xs); border-top: 1px solid var(--border-strong); }
+  .cmp-next-n { float: left; margin-right: var(--space-sm); font-size: var(--text-caption); line-height: 1.6; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+  .cmp-next p { margin: 0 0 var(--space-xs); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.8; }
+  .cmp-next p.is-gk { font-family: var(--font-greek); }
+  .cmp-next-t { display: block; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1.6; }
   .cmp-paged .cmp-tr.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
   .cmp-page-x > .cmp-page-h { font-weight: var(--weight-semibold); }
   .cmp-page-lead { margin-bottom: var(--space-sm); }

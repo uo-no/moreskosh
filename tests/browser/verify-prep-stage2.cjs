@@ -170,22 +170,22 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await openTab(page, 'cmp');
       await page.waitForTimeout(1200);
       const pg = await page.evaluate(() => { const b = document.querySelector('.cmp-body.cmp-paged'); if (!b) return null; const pages = [...b.querySelectorAll(':scope > .cmp-page[data-v]')]; const h = document.querySelector('#cmp-pn .cmp-pane-h.cmp-pill-h'); const mb = h && h.querySelector('.cmp-mat-b'); return { n: pages.length, perPage: pages.map((p) => p.querySelectorAll('.cmp-verse[data-v]').length), w: pages[0] && Math.round(pages[0].getBoundingClientRect().width), bw: Math.round(b.clientWidth), label: (h.querySelector('.cmp-pg-n') || {}).textContent, mat: !!(mb && getComputedStyle(mb).display !== 'none'), matShort: ((mb && mb.querySelector('.cmp-mat-s') && getComputedStyle(mb.querySelector('.cmp-mat-s')).display !== 'none') ? (mb.querySelector('.cmp-mat-s .cmp-mat-c') || {}).textContent : ''), pageMats: document.querySelectorAll('.cmp-page-mats, .cmp-page-h [data-act="mats-open"]').length, oy: pages[0] && getComputedStyle(pages[0]).overflowY }; });
-      check('B1 比較：1画面1節・位置（1/7）・パネルの「比較」の見出しに「表示するもの（n）」（#775）', pg && pg.n === 7 && pg.w === pg.bw && pg.label === '1/7' && pg.mat && /^表示するもの（\d+）$/.test(pg.matShort) && pg.pageMats === 0, JSON.stringify(pg));
+      check('B1 比較：1画面1節・節（1:1）・パネルの「比較」の見出しに「比較する翻訳（n）」（#775）', pg && pg.n === 7 && pg.w === pg.bw && pg.label === '1:1' && pg.mat && /^比較する翻訳（\d+）$/.test(pg.matShort) && pg.pageMats === 0, JSON.stringify(pg));
       check('B3 長い節はページの中で縦にスクロール（overflow-y）', pg && /auto|scroll/.test(pg.oy), pg && pg.oy);
       await shot(page, 'sp-compare');
       await page.click('.cmp-pill-h [data-act="pg-next"]');
       await page.waitForTimeout(900);
       const s2 = await sel(page);
       const l2 = await page.textContent('.cmp-pill-h .cmp-pg-n');
-      check('B2 次へ：2/7・選択中の節が2', l2 === '2/7' && s2.v === 2, `${l2} v=${s2.v}`);
+      check('B2 次へ：1:2・選択中の節が2', l2 === '1:2' && s2.v === 2, `${l2} v=${s2.v}`);
       await page.evaluate(() => { const b = document.querySelector('.cmp-body.cmp-paged'); b.scrollLeft = b.clientWidth * 3; });
       await page.waitForTimeout(900);
       const s3 = await sel(page);
       const l3 = await page.textContent('.cmp-pill-h .cmp-pg-n');
-      check('B2 横スワイプ（横スクロール）：4/7・選択中の節が4', l3 === '4/7' && s3.v === 4, `${l3} v=${s3.v}`);
+      check('B2 横スワイプ（横スクロール）：1:4・選択中の節が4', l3 === '1:4' && s3.v === 4, `${l3} v=${s3.v}`);
       await page.click('.cmp-pill-h [data-act="pg-prev"]');
       await page.waitForTimeout(900);
-      check('B2 前へ：3/7', (await page.textContent('.cmp-pill-h .cmp-pg-n')) === '3/7' && (await sel(page)).v === 3);
+      check('B2 前へ：1:3', (await page.textContent('.cmp-pill-h .cmp-pg-n')) === '1:3' && (await sel(page)).v === 3);
       /* 語を選ぶ → 辞書（A6） */
       const tid = await page.evaluate(() => String(Number(window.__compare.state.range.find((t) => Number(t.verse) === 3).tokenId)));
       await page.evaluate((t) => [...document.querySelectorAll(`.cmp-pane [data-token-id="${t}"]`)].find((x) => x.getClientRects().length).click(), tid);
@@ -206,7 +206,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.waitForTimeout(1200);
       const back = await sel(page);
       const lb = await page.textContent('.cmp-pill-h .cmp-pg-n');
-      check('B4 読む⇄比較で節・語・箇所が保たれる', before2.vid && inRead.v === before2.v && inRead.vid === before2.vid && inRead.ref === before2.ref && back.v === before2.v && back.vid === before2.vid && lb === `${before2.v}/7`,
+      check('B4 読む⇄比較で節・語・箇所が保たれる', before2.vid && inRead.v === before2.v && inRead.vid === before2.vid && inRead.ref === before2.ref && back.v === before2.v && back.vid === before2.vid && lb === `1:${before2.v}`,
         JSON.stringify({ before, before2, inRead, back, lb }));
       /* A7：記録の面にはピルを出さない */
       await openCollected(page);
@@ -368,7 +368,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
         await page.waitForTimeout(800);
         await openTab(page, 'cmp'); await page.waitForTimeout(600);   /* #775：スマホ幅の土台は本文。訳を並べる面は帯の「比較」 */
         const r = await page.evaluate(() => ({ slot: !!document.querySelector('.cmp-slot[data-slot="imp"]'), slotT: (document.querySelector('.cmp-slot[data-slot="imp"]') || {}).textContent || '', hint: (document.querySelector('#cmp-hint') || {}).textContent || '', unit: window.__compare.visibleUnits()[0] }));
-        check('C6 持ち込む前は「手元の訳」を空欄の場所として出し、そこに持ち込みの入口の案内が読める（#867）・案内の帯は無い（帯の「比較」。#771・#775）', r.slot && /「表示するもの」の「手元の訳を持ち込む」/.test(r.slotT) && !/取り込/.test(r.hint) && r.unit === 'read', JSON.stringify(r));
+        check('C6 持ち込む前は「手元の訳」を空欄の場所として出し、そこに持ち込みの入口の案内が読める（#867）・案内の帯は無い（帯の「比較」。#771・#775）', r.slot && /「比較する翻訳」の「手元の訳を持ち込む」/.test(r.slotT) && !/取り込/.test(r.hint) && r.unit === 'read', JSON.stringify(r));
       }
       await ctx.close();
     }

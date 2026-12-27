@@ -120,9 +120,9 @@ async function compareStep(browser, base, vp) {
       const b = await step('pg-next');
       const c = await step('pg-next');
       const d = await step('pg-prev');
-      check(n('比較は16節から始まり、先頭では戻れない'), a.label === '1/3' && a.v === '16' && !a.prev, JSON.stringify(a));
-      check(n('次の節へ2回送ると、17節・18節が出る'), b.label === '2/3' && b.v === '17' && c.label === '3/3' && c.v === '18', JSON.stringify([b, c]));
-      check(n('前の節へ戻ると17節'), d.label === '2/3' && d.v === '17', JSON.stringify(d));
+      check(n('比較は16節から始まり、先頭では戻れない'), a.label === '3:16' && a.v === '16' && !a.prev, JSON.stringify(a));
+      check(n('次の節へ2回送ると、17節・18節が出る'), b.label === '3:17' && b.v === '17' && c.label === '3:18' && c.v === '18', JSON.stringify([b, c]));
+      check(n('前の節へ戻ると17節'), d.label === '3:17' && d.v === '17', JSON.stringify(d));
     } else {
       const at = () => page.evaluate(() => ({ path: location.pathname, v: [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-verse[data-v]')].map((x) => x.dataset.v).join() }));
       const step = async (act) => { await page.click(`#cmp-bar [data-act="${act}"]`, T); await workspaceReady(page); await settle(page); return at(); };

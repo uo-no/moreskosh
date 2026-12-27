@@ -266,11 +266,11 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.locator('#cmp-pn .cmp-mat-b').tap(); await page.waitForTimeout(400);
       await shot(page, '11-compare-sheet');
       const sheet = await page.evaluate(() => { const p = document.querySelector('#cmp-pn .cmp-tmenu.cmp-sheet-p'); const r = p.getBoundingClientRect(); const e = document.elementFromPoint(195, innerHeight - 20); return { bottom: r.bottom, H: innerHeight, top: !!e && p.contains(e) }; });
-      check('P3 比較の「表示するもの」のシートは画面の下端まで・ナビに隠れない', sheet.bottom === sheet.H && sheet.top, JSON.stringify(sheet));
+      check('P3 比較の「比較する翻訳」のシートは画面の下端まで・ナビに隠れない', sheet.bottom === sheet.H && sheet.top, JSON.stringify(sheet));
       await page.evaluate(() => { const x = [...document.querySelectorAll('#cmp-pn .cmp-mats input[name="cmp-mat"], #cmp-pn .cmp-mats input[type="checkbox"]')].find((c) => !c.checked); x.click(); });
       await page.waitForTimeout(800);
       const m = await info(page);
-      check('P5 「表示するもの」を替えても本文の位置は動かない', m.scroll === i.scroll && m.open, `${i.scroll} → ${m.scroll}`);
+      check('P5 「比較する翻訳」を替えても本文の位置は動かない', m.scroll === i.scroll && m.open, `${i.scroll} → ${m.scroll}`);
       errors.push(...page.errors);
       await ctx.close();
     }

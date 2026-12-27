@@ -15,7 +15,7 @@
  *   K3. 箇所シート（#725：書｜章｜節の3列スクロール）：書・章・節を押しても移らずシートは開いたまま、節は始め→終わりの2回で範囲、
  *       「○○を開く」で移って閉じる。1節だけ・節を選ばない（章全体）でも開ける。前後の範囲で閉じる。Esc・背景で閉じる。下部ナビに隠れない
  *   K4. 材料の1行：［材料名 ▾］［読む｜比較］。材料名を押すとシート。「読む」は現行の選択肢（原文3・翻訳・取り込んだ訳・取り込みの入口）がすべて選べ、
- *       選ぶと材料名が替わる。「比較」は表示するもの（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
+ *       選ぶと材料名が替わる。「比較」は比較する翻訳（チェック）を選べ、選んでもシートは開いたまま、材料名が追随する。語の役割で読むの入口がある
  *   K5. 語のカード：意味（大きく）→ 表層形・見出し語・箇所 → 操作3つ（語義を見る／調べる／記録する。#739 で「Greeknで検索」から替えた）の順
  *   K6. 語の詳細：「語義を見る」で全画面（上部バー・下部ナビ・カードが無い）、上部に「← 戻る」、選んだ語の語義が開いている。
  *       「← 戻る」で元のタブ・本文の位置・語の選択に戻り、語のカードが出る
@@ -389,17 +389,17 @@ const bodyBox = (page) => page.evaluate(() => {
     /* 比較 */
     await openTab(page, 'cmp');
     await wsReady(page);
-    /* #723：比較は1節ずつのページ送り。#775：「表示するもの（n）」はパネルの「比較」の見出しから材料シートを開く。各ページの見出しには出さない */
+    /* #723：比較は1節ずつのページ送り。#775：「比較する翻訳（n）」はパネルの「比較」の見出しから材料シートを開く。各ページの見出しには出さない */
     const matsOpen = () => page.click('#cmp-pn .cmp-pane-h .cmp-mat-b');
     const matsLabel = () => page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane-h .cmp-mat-b'); const t = b && b.querySelector('.cmp-mat-c'); return t && getComputedStyle(b).display !== 'none' ? t.textContent.trim() : ''; });
-    check('K4 比較：パネルの見出しに「表示するもの（n）」、ページの見出しには出さない（#775）', /^表示するもの（\d+）$/.test(await matsLabel()) && await page.evaluate(() => document.querySelectorAll('.cmp-page-h [data-act="mats-open"], .cmp-page-mats').length === 0));
+    check('K4 比較：パネルの見出しに「比較する翻訳（n）」、ページの見出しには出さない（#775）', /^比較する翻訳（\d+）$/.test(await matsLabel()) && await page.evaluate(() => document.querySelectorAll('.cmp-page-h [data-act="mats-open"], .cmp-page-mats').length === 0));
     await matsOpen();
     await page.waitForTimeout(200);
     const cs = await page.evaluate(() => {
       const m = document.querySelector('#cmp-pn .cmp-pane-h .cmp-tmenu');
       return { open: !m.hidden, boxes: [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value), all: !!m.querySelector('[data-act="mats-all-tr"]'), mgr: !!m.querySelector('[data-act="mine-mgr"]') };
     });
-    check('K4 「比較」の材料シート：表示するもの（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「訳文をすべて選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && !cs.mgr, JSON.stringify(cs));
+    check('K4 「比較」の材料シート：比較する翻訳（ギリシャ語・語順・文の構造・各翻訳・取り込んだ訳）と「訳文をすべて選ぶ」', cs.open && ['greek', 'wo', 'da', ...trs, 'mine:新改訳2017'].every((k) => cs.boxes.includes(k)) && cs.all && !cs.mgr, JSON.stringify(cs));
     check('K4 スマホの材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（#725）', !rs.radios.some((k) => /KARLXII|RVR/.test(k)) && !cs.boxes.some((k) => /KARLXII|RVR/.test(k)), JSON.stringify({ r: rs.radios, c: cs.boxes }));
     await shot(page, 'm-4-mat-compare-sheet');
     const before = await page.evaluate(() => window.__compare.orderedMats().length);
@@ -407,7 +407,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.waitForTimeout(500);
     mat = await page.evaluate(() => ({ open: !document.querySelector('#cmp-pn .cmp-pane-h .cmp-tmenu').hidden, mats: window.__compare.orderedMats() }));
     const lab = await matsLabel();
-    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（「表示するもの（n）」）', mat.open && mat.mats.includes('wo') && lab === `表示するもの（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
+    check('K4 比べるものを選んでもシートは開いたまま、ページの見出しの数が追随する（「比較する翻訳（n）」）', mat.open && mat.mats.includes('wo') && lab === `比較する翻訳（${before + 1}）`, JSON.stringify({ before, after: mat, lab }));
     await page.click('#cmp-pn .cmp-pane-h .cmp-sheet-h [data-act="sheet-close"]');
     await page.waitForTimeout(150);
     check('K4 シートの「×」で閉じる', await page.evaluate(() => document.querySelector('#cmp-pn .cmp-pane-h .cmp-tmenu').hidden));
@@ -422,7 +422,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     await openTab(page, 'cmp'); await wsReady(page);
     /* 4節を面の上端まで送ってから、4節の最初の語を押す（戻ったときの本文の位置の確認のため） */
-    /* #723：スマホの比較は1節ずつのページ送り。4節のページへ送る（位置は見出しの「4/51」） */
+    /* #723：スマホの比較は1節ずつのページ送り。4節のページへ送る（節は見出しの「1:4」） */
     for (let i = 0; i < 3; i++) { await page.click('.cmp-pill-h [data-act="pg-next"]'); await page.waitForTimeout(250); }
     await page.waitForTimeout(400);
     const v4 = await page.evaluate(() => window.__compare.state.range.find((t) => Number(t.verse) === 4).verseId);
@@ -458,7 +458,7 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K6 パネルを閉じると本文・語の選択・本文の位置は元のまま', post.unit === pre.unit && post.sel === pre.sel && post.top === pre.top, JSON.stringify({ pre, post }));
     await openTab(page, 'cmp'); await wsReady(page);
     const pgBack = await page.evaluate(() => (document.querySelector('#cmp-pn .cmp-pg-n') || {}).textContent || '');
-    check('K6 比較を開き直すと同じ節のページ（4/51）', pre.pg === '4/51' && pgBack === pre.pg, `${pre.pg} → ${pgBack}`);
+    check('K6 比較を開き直すと同じ節のページ（1:4）', pre.pg === '1:4' && pgBack === pre.pg, `${pre.pg} → ${pgBack}`);
     await closeTab(page);
     /* K7：語を選んでいないとき */
     await page.evaluate(() => window.__compare.selectVerse(4));
