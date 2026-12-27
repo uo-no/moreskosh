@@ -1913,7 +1913,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#666 既定は「1節ずつ比較して読む」。左面に全訳／1訳のみ／訳文を隠す・「訳文を選ぶ」が無い', d0.u === 'text,dict' && d0.old === 0 && !d0.olds, JSON.stringify(d0));
     await setRead(page, 0, 'greek');
     const g = await runOf();
-    check('#666 「ギリシャ語を読む」：範囲まるごとを1つの流れで（節ごとの段なし・節番号は文中）、全語を押せる', g.tab === 'ギリシャ語を読む' && g.runs === 1 && g.verses === 0 && g.vh === 7 && g.gk === toks.length && g.tags === 0 && g.na28 === 1, JSON.stringify(g));
+    check('#666 「SBLGNTを読む」：範囲まるごとを1つの流れで（節ごとの段なし・節番号は文中）、全語を押せる', g.tab === 'SBLGNTを読む' && g.runs === 1 && g.verses === 0 && g.vh === 7 && g.gk === toks.length && g.tags === 0 && g.na28 === 1, JSON.stringify(g));
     await setRead(page, 0, 'wo');
     const w = await runOf();
     check('#666 「語順を読む」：語順チップを範囲まるごと1つの流れで', w.tab === '語順を読む' && w.runs === 1 && w.verses === 0 && w.vh === 7 && w.chips === toks.length, JSON.stringify({ tab: w.tab, runs: w.runs, chips: w.chips, n: toks.length }));
