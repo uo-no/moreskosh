@@ -1062,6 +1062,9 @@
     const sel = new Set(cfg.mats);
     /* off＝この章に本文が無い訳：チェック不可（disabled・未チェック）にし、理由をその行に出す（チェックが入っているのに出ない状態を作らない） */
     const viaSlot = slotFilled();
+    /* #893：訳文が全部選ばれている間は、まとめの行を「訳文をすべて外す」にする */
+    const allOn = allTrOn();
+    const allLabel = allOn ? '訳文をすべて外す' : '訳文をすべて選ぶ';
     /* #867：名前と補足は1つの箱（cmp-mat-l）に入れる。狭い幅では補足だけが下の行へ回り、名前は折れない */
     const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l">${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`;
     const here = mineChapterLabels();
@@ -1072,8 +1075,8 @@
         ${box(MAT_GREEK, 'ギリシャ語')}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
         <p class="cmp-mat-g">訳文</p>
         <p class="cmp-mat-pre">${isMobile()
-          ? `<button type="button" class="cmp-mat-all" data-act="mats-all-tr"><span class="cmp-mat-all-i" aria-hidden="true">${ICO('check', 18)}</span><span>訳文をすべて選ぶ</span></button>`
-          : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="mats-all-tr">訳文をすべて選ぶ</button>'}</p>
+          ? `<button type="button" class="cmp-mat-all" data-act="mats-all-tr"><span class="cmp-mat-all-i" aria-hidden="true">${ICO(allOn ? 'close' : 'check', 18)}</span><span>${allLabel}</span></button>`
+          : `<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="mats-all-tr">${allLabel}</button>`}</p>
         ${trChoices(cfg.mats).map((t) => box('tr:' + t.code, t.label)).join('')}
         <p class="cmp-mat-g">手元の訳</p>
         ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章にはまだ持ち込んでいないため選べません）', true)).join('')}
@@ -5358,7 +5361,7 @@
       const rt = e.target.closest('.cmp-rtab');
       if (rt) { e.preventDefault(); if (!rt.classList.contains('on')) setPaneUnit(Number(pane.dataset.idx), rt.dataset.rtab); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
-      if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); selectAllTranslations(); return; }
+      if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); toggleAllTranslations(); return; }
       /* #867：シートから取り込みを開く（今開いている書・章が対象） */
       const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
       if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
@@ -5579,11 +5582,20 @@
     if (!validRead(v) || v === cfg.read) return;
     setConfig({ read: v, tabs: tabsFrom(cfg.tabs, cfg.mats, v) }, { rerender: 'all' });   /* #869：選んだ言語はタブに加わる */
   }
-  /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）：各翻訳と、この章に取り込んだ訳をすべてチェックする。ギリシャ語・語順はそのまま */
-  function selectAllTranslations() {
-    const viaSlot = slotFilled();   /* #867 */
-    const all = trChoices([]).map((t) => 'tr:' + t.code).concat(mineChapterLabels().map((l) => 'mine:' + l).filter((k) => !viaSlot.has(k)));   /* #725・#726：休眠の訳は足さない */
-    const mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
+  /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）。#893：全部選ばれている間は「訳文をすべて外す」。
+     対象は一覧の「訳文」の組だけ。原文（ギリシャ語・語順・文の構造）と手元の訳は、選ぶときも外すときも触らない（本人の決定 2026-12-27） */
+  const allTrKeys = () => trChoices([]).map((t) => 'tr:' + t.code);   /* #725・#726：休眠の訳は足さない */
+  const allTrOn = () => allTrKeys().every((k) => cfg.mats.includes(k));
+  function toggleAllTranslations() {
+    let mats;
+    if (allTrOn()) {
+      mats = cfg.mats.filter((k) => !isTrMat(k));   /* 選んだまま一覧に残っている休眠の訳も外す */
+      /* 材料は最低1つ（チェックを1つずつ外すときと同じ）。ほかに何も出なくなるときは、一覧の先頭の訳を残す */
+      if (!expandSlots(mats).some((k) => !isSlot(k))) mats = mats.concat(allTrKeys()[0]);
+    } else {
+      const all = allTrKeys();
+      mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
+    }
     setConfig({ mats }, { rerender: matsKind() });
     refreshSettings();
   }

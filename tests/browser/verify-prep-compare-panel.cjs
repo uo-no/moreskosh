@@ -136,6 +136,48 @@ const next = async (page, act = 'pg-next') => { await page.click(`#cmp-pn [data-
       check('P3 押すと訳文すべてにチェック', t.length >= 3 && t.every(Boolean), JSON.stringify(t));
       errors.push(...page.errors); await ctx.close();
     }
+    /* #893：全部選んでいる間は「すべて外す」。原文側と手元の訳はどちらの操作でも変わらない */
+    for (const [vpName, vp, root] of [['スマホ', SP, '#cmp-pn'], ['PC', PC, '.cmp-pane[data-unit="text"]']]) {
+      for (const mine of [true, false]) {
+        const n = `${vpName}・手元の訳を${mine ? '選んでいる' : '選んでいない'}`;
+        const others = ['greek', 'wo'].concat(mine ? ['mine:新改訳2017'] : []);
+        const store = { compare_config_v1: cfg(others.concat('tr:JA1955')), compare_texts_v2: { 'MAT.25': { set: ['新改訳2017'], entries: [{ label: '新改訳2017', verses: { 1: 'そこで、天の御国は。' } }] } } };
+        const { ctx, page } = await open(browser, base + '/prep/mat/25', { vp, store });
+        if (vp === SP) { await openTab(page, 'cmp'); await ready(page); }
+        await page.click(vp === SP ? '#cmp-pn .cmp-pane-h .cmp-mat-b' : `${root} .cmp-tmenu-b`); await page.waitForTimeout(400);
+        const state = () => page.evaluate((r) => {
+          const m = document.querySelector(r + ' .cmp-tmenu');
+          const on = [...m.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value);
+          return { label: m.querySelector('[data-act="mats-all-tr"]').textContent.trim(), count: m.querySelectorAll('[data-act="mats-all-tr"]').length, open: !m.hidden,
+            tr: on.filter((v) => v.startsWith('tr:')).sort().join(), other: on.filter((v) => !v.startsWith('tr:')).sort().join(), all: [...m.querySelectorAll('input[value^="tr:"]')].length,
+            mats: window.__compare.config.mats.filter((k) => !k.startsWith('tr:')).sort().join() };
+        }, root);
+        const press = async () => { await page.click(`${root} .cmp-tmenu [data-act="mats-all-tr"]`); await page.waitForTimeout(900); };
+        const keep = others.slice().sort().join(), allTr = ['tr:BUN', 'tr:JA1955', 'tr:WEB'].join();
+        const a = await state();
+        check(`#893 ${n}：一部だけ選んでいるときは「訳文をすべて選ぶ」`, a.label === '訳文をすべて選ぶ' && a.tr === 'tr:JA1955' && a.count === 1, JSON.stringify(a));
+        await press(); const b = await state();
+        check(`#893 ${n}：押すと全部選ばれ「訳文をすべて外す」になる・原文側と手元の訳は変わらない`, b.label === '訳文をすべて外す' && b.tr === allTr && b.other === keep && b.mats === keep && b.open, JSON.stringify(b));
+        await shot(page, `alloff-${vp.width}-${mine ? 'mine' : 'nomine'}`);
+        await press(); const c = await state();
+        check(`#893 ${n}：「すべて外す」で訳文が全部外れ「すべて選ぶ」に戻る・原文側と手元の訳は変わらない`, c.label === '訳文をすべて選ぶ' && c.tr === '' && c.other === keep && c.mats === keep && c.count === 1, JSON.stringify(c));
+        await press(); const d = await state();
+        check(`#893 ${n}：無選択から押すと全部選ばれる`, d.tr === allTr && d.other === keep, JSON.stringify(d));
+        await page.click(`${root} .cmp-tmenu input[value="tr:WEB"]`); await page.waitForTimeout(900);
+        check(`#893 ${n}：1つ外すと「訳文をすべて選ぶ」に戻る`, (await state()).label === '訳文をすべて選ぶ');
+        errors.push(...page.errors); await ctx.close();
+      }
+    }
+    {
+      /* #893：訳文のほかに何も選んでいないとき。材料は最低1つなので、先頭の訳を残す */
+      const { ctx, page } = await open(browser, base + '/prep/mat/25', { store: { compare_config_v1: cfg(['tr:JA1955', 'tr:BUN', 'tr:WEB']) } });
+      await openTab(page, 'cmp'); await ready(page);
+      await page.click('#cmp-pn .cmp-pane-h .cmp-mat-b'); await page.waitForTimeout(400);
+      await page.click('#cmp-pn [data-act="mats-all-tr"]'); await page.waitForTimeout(900);
+      const mats = await page.evaluate(() => window.__compare.config.mats.join());
+      check('#893 訳文だけを出しているときの「すべて外す」は、先頭の訳（口語訳）を残す', mats === 'tr:JA1955', mats);
+      errors.push(...page.errors); await ctx.close();
+    }
     /* 長い節：続きは出さず、頁の中で縦に送る。語を選んだときの左上は語だけ */
     {
       const { ctx, page } = await open(browser, base + '/prep/rom/8-1-5', { store: { compare_config_v1: cfg(['greek', 'wo', 'tr:JA1955', 'tr:BUN', 'tr:WEB']) } });

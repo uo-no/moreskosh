@@ -1936,12 +1936,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const mg = await page.evaluate(() => ({ read: window.__compare.config.read, mine: !!document.querySelector('#cmp-mpop:not([hidden]) .cmp-mine-in, #cmp-mpop:not([hidden]) .cmp-mine-set') }));
     check('#666 （#708・#771）読んでいるものを変えずに、記録タブから取り込みの管理（貼る・管理。入力のポップアップ）へ届く', mg.read === 'da' && mg.mine, JSON.stringify(mg));
     await closePop(page); await settle(page);
-    /* 比較のタブ：「全ての訳文を選ぶ」と、訳文をすべて外すと訳文が出ない */
+    /* 比較のタブ：「訳文をすべて選ぶ」と、訳文をすべて外すと訳文が出ない */
     await setUnit(page, 0, 'text');
     await openTMenu(page);
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);
     const all = await page.evaluate(() => ({ mats: window.__compare.config.mats.join(), rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code === 'MINE' ? 'mine:' + x.dataset.label : x.dataset.code).join(), open: !document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu').hidden }));
-    check('#666 「全ての訳文を選ぶ」で各翻訳とこの章に取り込んだ訳がすべてチェックされ、1節ずつ並ぶ', all.rows === 'JA1955,BUN,WEB,mine:新改訳2017'   /* #726：休眠の訳は足さない */ && all.open && /^greek,/.test(all.mats), JSON.stringify(all));
+    check('#666・#893 「訳文をすべて選ぶ」で各翻訳がすべてチェックされ、1節ずつ並ぶ（手元の訳は対象外で、選んでいなければ足さない）', all.rows === 'JA1955,BUN,WEB'   /* #726：休眠の訳は足さない */ && all.open && /^greek,/.test(all.mats) && !/mine:/.test(all.mats), JSON.stringify(all));
     for (const k of ['tr:JA1955', 'tr:BUN', 'tr:WEB', 'mine:新改訳2017']) await setMat(page, k, false);
     const none = await page.evaluate(() => ({ mats: window.__compare.config.mats.join(), tr: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-tr').length, gk: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-gk').length }));
     check('#666 訳文のチェックをすべて外すと訳文は出ない（ギリシャ語だけが1節ずつ）', none.mats === 'greek' && none.tr === 0 && none.gk === 7, JSON.stringify(none));
