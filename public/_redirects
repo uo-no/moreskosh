@@ -44,4 +44,14 @@
 /prep/dashboard/ /prep/home 301
 /prep/:book/:range /prep-workbench 200
 /prep/:book/:range/ /prep-workbench 200
+/pages/about /about 301
+/pages/about/ /about 301
+/pages/contact /tokushoho 301
+/pages/contact/ /tokushoho 301
+/pages/privacy-policy /privacy 301
+/pages/privacy-policy/ /privacy 301
+/blogs/news /ja/blog/ 301
+/blogs/news/ /ja/blog/ 301
+/policies/refund-policy /tokushoho#c6 301
+/policies/refund-policy/ /tokushoho#c6 301
 /* /index.html 200
