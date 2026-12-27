@@ -314,6 +314,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-panel.md](fishgate-mobile-panel.md)（FishGate スマホ表示1、#775：下部ナビ3つ・切り替えの帯・下から出るパネル。消した重複の入口・テストの直し・未確認）
 - [fishgate-mobile-panel-2.md](fishgate-mobile-panel-2.md)（FishGate スマホ表示2、#776：本文の語→辞書・節→関連の受け渡し、閉じても続きから、右上の「＋ 記録する」。消した重複の入口・テストの直し・未確認）
 - [fishgate-mobile-panel-3.md](fishgate-mobile-panel-3.md)（FishGate スマホ表示3、#777：検索結果はパネル内でプレビュー→「この箇所を読む」、戻ると元の箇所とパネルの状態に復帰）
+- [fishgate-dict-search-903.md](fishgate-dict-search-903.md)（FishGate スマホ、#903：検索タブを辞書タブに統合してタブを3つに。入口の置き場所・戻り先・結果の並び・共通部品とスマホ専用部品の分かれ方・残る「検索」の文言）
 - [fishgate-word-tap-record.md](fishgate-word-tap-record.md)（FishGate「読む」、#876：口語訳・WEB の語のタップ、語とメモをまとめた「＋ 記録する」のポップアップ、言語を足す「＋」。SQL・直した検査・未確認）
 - [fishgate-record-popup-883.md](fishgate-record-popup-883.md)（FishGate、#883：「＋ 記録する」は必ずポップアップ経由、入口ごとのメモの入る所、パネルを閉じた後の白い帯。SQL は無し）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
