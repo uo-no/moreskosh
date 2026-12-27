@@ -3494,7 +3494,7 @@
       + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
   }
   /* #726：スマホ幅の本文の違い。置き場所を移すだけで、出す中身（読み・本人の一言・違いの種類）は PC の注釈と同じ（na28ItemHtml）。
-       1節ずつ（頁に分けた比較）：その節の頁の本文の行の下に「本文の違い（n件）」。節をまたぐ違い（例 22:19-20）は、またぐ各節の頁に出す。
+       1節ずつ（頁に分けた比較）：その節の頁の翻訳の一覧の上に「本文の違い（n件）」（#898）。節をまたぐ違い（例 22:19-20）は、またぐ各節の頁に出す。
        本文（読む）：違いのある節の番号の横に「*」（#889）。押すと1節ずつのその節の頁を開き、「本文の違い」を見える位置へ寄せる（S.naFocus）。
      違いの無い節には何も付けない。データが読めないときも何も出さない（静寂） */
   async function naMobile(body, unit, gen) {
@@ -3518,7 +3518,7 @@
         const box = document.createElement('div');
         box.className = 'cmp-vd-box';
         box.innerHTML = `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p><ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
-        pg.appendChild(box);
+        pg.insertBefore(box, pg.querySelector(':scope > .cmp-verse-b'));
         if (focus === v) requestAnimationFrame(() => { pg.scrollTop = Math.max(0, box.offsetTop - pg.offsetTop - 8); });
       }
       return;
