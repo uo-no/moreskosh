@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* #905：日本語の語ページの冒頭の一文・title・description・内部リンクと、章・節 URL の Worker 経路の設定を検査する。 */
+/* #905・#909：日本語の語ページの冒頭の一文・title・description・内部リンクと、章・節 URL の Worker 経路の設定を検査する。 */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -10,6 +10,7 @@ const check = (name, ok, extra = '') => { ok ? pass++ : fail++; if (!ok) console
 
 const index = JSON.parse(read('public/assets/data/igsd/index.json'));
 const page = (s) => read(`words/ja/word/${s}/index.html`);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 let links = 0;
 for (const e of index) {
   const html = page(e.strong);
@@ -20,6 +21,10 @@ for (const e of index) {
   check(`${e.strong} 語義の回数の合計`, Math.round(e.senses.reduce((a, s) => a + s.count, 0)) === e.total);
   check(`${e.strong} title`, html.includes(`（${e.strong}）の意味・語義と用例｜BibleGreen</title>`));
   check(`${e.strong} description は1つ`, html.split('<meta name="description"').length === 2);
+  const desc = (/<meta name="description" content="([^"]*)">/.exec(html) || [])[1] || '';
+  const ld = JSON.parse((/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html) || [])[1] || '{}');
+  check(`${e.strong} 一文と description に小数・約0回が無い（#909）`, ![answer, desc].some((x) => /\d\.\d+回|約0回/.test(x)), `${answer} / ${desc}`);
+  check(`${e.strong} JSON-LD の description は meta と同じ（#909）`, ld.description !== undefined && esc(ld.description) === desc, desc);
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   const to = [...main.matchAll(/href="\/ja\/word\/([^/"]+)\/"/g)].map((m) => m[1]);
   links += to.length;
@@ -30,7 +35,7 @@ for (const e of index) {
 }
 check('G4102 の一文', page('G4102').includes('πίστιςは新約聖書に242回現れ、語義は6つに分けられます。最も多いのは『信仰・信頼』で202回です。'));
 check('G3056 の語源リンク', page('G3056').includes('<a href="/ja/word/G3004/" lang="grc">λέγω</a>'));
-check('G1024 は同数の2語義を並べ、候補の配分と注記する', page('G1024').includes('それぞれ2.58回（候補の配分を含む）'));
+check('G1024 は同数の2語義を並べ、候補の配分と注記する', page('G1024').includes('それぞれ約3回（候補の配分を含む）') && page('G1024').includes('<span class="sp-cnt">(2.58)</span>'));
 check('英語の語ページは対象外', !read('words/en/word/G4102/index.html').includes('sp-answer'));
 
 const routes = JSON.parse(read('public/_routes.json'));

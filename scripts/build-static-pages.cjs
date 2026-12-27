@@ -13,7 +13,7 @@
  *
  * 方針（L-0）:
  *  - 入力は既存データの読み取りのみ。訳文・定義文を創作しない。データに無い項目はブロックごと省略する。
- *  - 日本語の語ページの冒頭の一文・title・description・「関連する語」は #905。数字と語義名はデータから組み立てる。
+ *  - 日本語の語ページの冒頭の一文・title・description・「関連する語」は #905（回数の丸めと JSON-LD は #909）。数字と語義名はデータから組み立てる。
  *  - 決定的：同じ入力からは同じ出力（時刻・乱数を使わない）。再実行で差分が出ないこと。
  *  - 依存なし Node。実行: node scripts/build-static-pages.cjs [--check]（--check は書き込まず差分があれば exit 1）
  */
@@ -349,7 +349,13 @@ function attestText(lang, layers) {
 /* 語義の件数は SHARE_DEN の整数で比べる（index の小数は丸め値なので、同数が別の数に見える） */
 const senseUnits = (s) => Math.round(s.count * SHARE_DEN);
 const sensesByCount = (entry) => [...entry.senses].sort((x, y) => senseUnits(y) - senseUnits(x)); // 同数は語義の番号順（安定ソート）
-const jaNum = (s) => fmtCount(senseUnits(s) / SHARE_DEN);
+/* #909：冒頭の一文と description には小数を出さない（本文の語義ごとの回数は正確な値のまま）。
+   候補の配分で整数にならない回数は四捨五入して「約N回」。0.5回に満たないものは「約0回」にせず「1回未満」 */
+const jaTimes = (s) => {
+  const u = senseUnits(s), n = Math.round(u / SHARE_DEN).toLocaleString('en-US');
+  if (u % SHARE_DEN === 0) return `${n}回`;
+  return u * 2 < SHARE_DEN ? '1回未満' : `約${n}回`;
+};
 function answerJa(lemma, entry, a, labelOf) {
   const head = `${lemma}は新約聖書に${a.count.toLocaleString('en-US')}回現れ`;
   const n = entry.senses.length;
@@ -359,15 +365,15 @@ function answerJa(lemma, entry, a, labelOf) {
   const shared = top.some((s) => (a.senses.get(String(s.id)) || { candVerses: [] }).candVerses.length) ? '（候補の配分を含む）' : '';
   const names = top.map((s) => `『${labelOf(s.id)}』`).join('と');
   const tail = top.length === 1
-    ? `最も多いのは${names}で${jaNum(top[0])}回${shared}です。`
-    : `最も多いのは${names}で、それぞれ${jaNum(top[0])}回${shared}です。`;
+    ? `最も多いのは${names}で${jaTimes(top[0])}${shared}です。`
+    : `最も多いのは${names}で、それぞれ${jaTimes(top[0])}${shared}です。`;
   return `${head}、語義は${n}つに分けられます。${tail}`;
 }
 function descJa(lemma, entry, a, labelOf) {
   const head = `${lemma}は新約に${a.count.toLocaleString('en-US')}回。`;
   const sorted = sensesByCount(entry);
   if (sorted.length === 1) return `${head}語義は『${labelOf(sorted[0].id)}』の1つ。代表用例を日本語で示します。`;
-  const list = sorted.slice(0, 2).map((s) => `${labelOf(s.id)}${jaNum(s)}回`).join('、') + (sorted.length > 2 ? 'ほか' : '');
+  const list = sorted.slice(0, 2).map((s) => `${labelOf(s.id)}${jaTimes(s)}`).join('、') + (sorted.length > 2 ? 'ほか' : '');
   return `${head}語義${sorted.length}つ（${list}）の分布と代表用例を日本語で示します。`;
 }
 
@@ -610,7 +616,7 @@ function buildWord(lang, rep) {
     '@context': 'https://schema.org', '@type': 'DefinedTerm', name: lemma, termCode: rep, alternateName: tr,
     inLanguage: 'grc', url: ORIGIN + canon,
     inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（BibleGreen）' : lang === 'sv' ? 'Ord i det grekiska Nya testamentet (BibleGreen)' : 'Greek New Testament words (BibleGreen)' },
-    description: labels.join(lang === 'ja' ? '、' : '; '),
+    description: lang === 'ja' ? desc : labels.join('; '), // #909：日本語は meta description と同じ文
   };
   return shell(lang, { title, desc, canon, alts: altLinks((l) => wordUrl(l, rep), lang === 'sv' ? WORD_LANGS : LANGS), jsonld, body: parts.join('\n') });
 }
