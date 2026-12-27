@@ -221,7 +221,7 @@ async function stuck(page, n) {
       await p.waitForSelector('#st-in:not([hidden])');
       await p.waitForSelector('#st-trial:not([hidden])');
       check('S7 ログイン済み・未開始：「2週間無料ではじめる」と添え書き。登録の主ボタンは出ない', (await p.textContent('#st-trial')) === '2週間無料ではじめる' && (await p.isVisible('#st-trial-note')) && !(await p.isVisible('#st-save')) && !(await p.isVisible('#st-login')));
-      check('S4 Q2「取り込む」：手元の訳をワークスペースの「読むもの」「表示するもの」から持ち込める旨を添える', (await p.isVisible('#st-import-note')) && /手元の訳は、ワークスペースの「読むもの」「表示するもの」から持ち込めます/.test(await p.textContent('#st-import-note')));
+      check('S4 Q2「取り込む」：手元の訳をワークスペースの「読むもの」「比較する翻訳」から持ち込める旨を添える', (await p.isVisible('#st-import-note')) && /手元の訳は、ワークスペースの「読むもの」「比較する翻訳」から持ち込めます/.test(await p.textContent('#st-import-note')));
       check('S7 ログイン済み案内（#703）：「カード登録なし。」だけで価格の行はなく、学生申告の案内は「登録のあと」の文', (await p.textContent('#st-trial-note')) === 'カード登録なし。' && !/¥1,000/.test(await p.textContent('#st-in')) && (await p.textContent('#st-in a[href="/account/student"]')) === '学生の方は、登録のあと申告だけで無料です');
       check('S7 押す前は回答キーが残る', !!(await ansOf(p)));
       await shot(p, 'pc-done-signedin');
@@ -236,7 +236,7 @@ async function stuck(page, n) {
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
       check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文、#869 日本語＋英語：口語訳→WEB／比較で開く／語義・分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own', 'tr:JA1955', 'tr:WEB']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'text' && ws.insp.tab === 'dict' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
-      check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に持ち込みの入口の案内が読める（#867）', !/取り込/.test(ws.hint) && /「表示するもの」の「手元の訳を持ち込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
+      check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に持ち込みの入口の案内が読める（#867）', !/取り込/.test(ws.hint) && /「比較する翻訳」の「手元の訳を持ち込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
       await shot(p, 'pc-workspace-after-start');
       await p.reload({ waitUntil: 'networkidle' });
       await p.waitForSelector('.cmp-pane', { timeout: 20000 });

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * verify-prep-mats-sheet.cjs — FishGate の「表示するもの」「読むもの」シートと手元の訳（キュー #867、追加指示1・2）
+ * verify-prep-mats-sheet.cjs — FishGate の「比較する翻訳」「読むもの」シートと手元の訳（キュー #867、追加指示1・2）
  *
- *   S1. 「表示するもの」は「手元の訳」の見出しに名前の一覧だけ（置き場所の行は無い）。入口ボタン「手元の訳を持ち込む」は1つ。
- *       名前を付けて複数持ち込める。チェックを外しても行が残り、開き直し・読み込み直しでもあり、入れ直すと戻る。「表示するもの（n）」はチェックの数
+ *   S1. 「比較する翻訳」は「手元の訳」の見出しに名前の一覧だけ（置き場所の行は無い）。入口ボタン「手元の訳を持ち込む」は1つ。
+ *       名前を付けて複数持ち込める。チェックを外しても行が残り、開き直し・読み込み直しでもあり、入れ直すと戻る。「比較する翻訳（n）」はチェックの数
  *   S2. スマホ幅（390・320）で名前が折れない
  *   S3. シートから今の章（マタイ25）へ持ち込むと、その訳の行がチェック済みで出て、比較に表示される
  *   S4. 「読むもの」シートも同じ見出し・同じボタン。そこから持ち込んだ訳が読むものに出る
- *   S5. PC の「表示するもの」も同じ
- *   S6. 旧約の「表示するもの」も同じ
+ *   S5. PC の「比較する翻訳」も同じ
+ *   S6. 旧約の「比較する翻訳」も同じ
  *   あわせて：「持ち込んだ訳」「自分の訳」が画面に出ない・ページのエラーなし
  */
 'use strict';
@@ -70,7 +70,7 @@ const cfg = (mats) => ({ layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 66
 const MATS = '#cmp-pn .cmp-pane-h .cmp-mat-b';
 const openSheet = async (page) => { await page.click(MATS); await page.waitForTimeout(300); };
 const closeSheet = async (page) => { await page.click('#cmp-pn .cmp-tmenu [data-act="sheet-close"]'); await page.waitForTimeout(300); };
-/* シートの行（値・チェック）、「表示するもの（n）」、1頁目に出ている項目 */
+/* シートの行（値・チェック）、「比較する翻訳（n）」、1頁目に出ている項目 */
 const sheet = (page) => page.evaluate(() => {
   const rows = [...document.querySelectorAll('#cmp-pn .cmp-tmenu input[name="cmp-mat"]')].map((x) => [x.value, x.checked]);
   const n = Number(((document.querySelector('#cmp-pn .cmp-pane-h .cmp-mat-c') || {}).textContent || '').replace(/\D/g, ''));
@@ -190,7 +190,7 @@ async function importHere(page, label, text) {
       await shot(page, 'pc-mats-pop');
       errors.push(...page.errors); await ctx.close();
     }
-    /* S6：旧約の「表示するもの」にも同じボタン */
+    /* S6：旧約の「比較する翻訳」にも同じボタン */
     {
       const { ctx, page } = await open(browser, base + '/prep/gen/1-1-5');
       await openTab(page, 'cmp'); await ready(page); await openSheet(page);

@@ -9,7 +9,7 @@
  *   D5. 「＋N節にメモ」が本文に重ならない（閉じた帯・パネルを開いたとき。390幅・320幅）
  *   D6. 相互参照で移った先で、戻るボタンと今の箇所が画面の上に出る。戻るは1つだけ
  *   A1. 最初に開いた箇所は残した箇所に入る。移った先は押したときだけ。×で外した後に読み込み直しても戻らない
- *   A2. 「手元の訳」：読むもの・表示するものの両シートに見出し1つ・持ち込みのボタン1つ
+ *   A2. 「手元の訳」：読むもの・比較する翻訳の両シートに見出し1つ・持ち込みのボタン1つ
  *   A3. 言語のタブ：構成の言語が並ぶ・押すと切り替わる・×で消える・最後の1つは消せない・シートで選ぶと足される・多いと横スクロール・旧約も同じ
  *
  * 実行：node tests/browser/verify-prep-device-check.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -251,7 +251,7 @@ const memo = (page) => page.evaluate(() => {
       await openTab(page, 'cmp');
       await page.click('#cmp-pn .cmp-mat-b'); await page.waitForTimeout(300); await shot(page, 'a2-cmp-sheet');
       const s2 = await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); return { g: [...m.querySelectorAll('.cmp-mat-g')].map((x) => x.textContent).filter((x) => x === '手元の訳').length, b: [...m.querySelectorAll('[data-act="mats-import"]')].map((x) => x.textContent) }; });
-      check('A2 「表示するもの」：見出し「手元の訳」1つ・「手元の訳を持ち込む」1つ', s2.g === 1 && s2.b.join() === '手元の訳を持ち込む', JSON.stringify(s2));
+      check('A2 「比較する翻訳」：見出し「手元の訳」1つ・「手元の訳を持ち込む」1つ', s2.g === 1 && s2.b.join() === '手元の訳を持ち込む', JSON.stringify(s2));
       /* 持ち込むとタブで読める */
       await page.click('#cmp-pn [data-act="mats-import"]');
       await page.waitForSelector('#cmp-mpop:not([hidden]) .cmp-mine-in');

@@ -1744,8 +1744,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const opened = await r.page.evaluate(() => !document.querySelector('#cmp-view').hidden);
       await r.page.keyboard.press('Escape');
       const closed = await r.page.evaluate(() => document.querySelector('#cmp-view').hidden);
-      check('#666 本文の面のタブ［文の構造を読む｜1節ずつ比較して読む］（1つ目の名前は選択に追随・現在値が選択中）、比較は「表示するもの」、読むはプルダウン、旧い切り替えなし、前／次に行き先、保存、Esc で「表示」が閉じる',
-        x.tabs[0] === '文の構造を読む|1節ずつ比較して読む*' && x.tabs[1] === '文の構造を読む*|1節ずつ比較して読む' && x.tabs[2] === '' && x.btn[0] === '表示するもの（3）' && x.btn[1] === null && x.btn[2] === null && x.sel[1] === 'da' && x.sel[0] === null && x.old === 0 && x.nav.length === 2 && after === 'read,text,dict/read,text,insp' && opened && closed && !r.page.errors.length,
+      check('#666 本文の面のタブ［文の構造を読む｜1節ずつ比較して読む］（1つ目の名前は選択に追随・現在値が選択中）、比較は「比較する翻訳」、読むはプルダウン、旧い切り替えなし、前／次に行き先、保存、Esc で「表示」が閉じる',
+        x.tabs[0] === '文の構造を読む|1節ずつ比較して読む*' && x.tabs[1] === '文の構造を読む*|1節ずつ比較して読む' && x.tabs[2] === '' && x.btn[0] === '比較する翻訳（3）' && x.btn[1] === null && x.btn[2] === null && x.sel[1] === 'da' && x.sel[0] === null && x.old === 0 && x.nav.length === 2 && after === 'read,text,dict/read,text,insp' && opened && closed && !r.page.errors.length,
         JSON.stringify({ x, after, opened, closed }) + r.page.errors.join('|'));
       await r.ctx.close();
     }
@@ -1842,7 +1842,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await m.page.reload(); await settle(m.page);
       await openTab(m.page, 'cmp'); await settle(m.page);
       const m2 = await m.page.evaluate(() => ({ mats: window.__compare.config.mats.join(), rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code).join(), stored: JSON.parse(localStorage.getItem('compare_config_v1')).mats.join() }));
-      check('#603 追加 モバイル：「比較」の「表示するもの」で材料を増減でき、即座に再描画され、再読み込みでも保たれる',
+      check('#603 追加 モバイル：「比較」の「比較する翻訳」で材料を増減でき、即座に再描画され、再読み込みでも保たれる',
         m0.b === 'true' && m0.units === '' && m0.mats === 'greek,tr:JA1955,tr:WEB' && m1.open && m1.rows === 'JA1955,BUN,WEB' && m1.gk === 0 && esc && m2.mats === 'tr:JA1955,tr:BUN,tr:WEB' && m2.stored === m2.mats && m2.rows === 'JA1955,BUN,WEB' && !m.page.errors.length,
         JSON.stringify({ m0, m1, esc, m2 }) + m.page.errors.join('|'));
       await setRead(m.page, 0, 'da');

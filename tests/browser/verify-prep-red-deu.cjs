@@ -415,7 +415,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H1 取り込んだ訳（比較セットの順：新改訳2017・自分の訳文）が、同じ節のブロックに並ぶ', got.every((g) => g.rows.length === 2 && g.rows[0].label === KO && g.rows[0].text === vtext(KO, 6, g.v) && g.rows[1].label === MY && (g.v <= 9 ? g.rows[1].text === vtext(MY, 6, g.v) : /未入力/.test(g.rows[1].text))), JSON.stringify(got[9].rows));
     check('H1 行の札：ヘブライ語・口語訳（#730・内蔵）・訳名', got.every((g) => JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', '文語訳', '七十人訳（Swete版）', KO, MY])), JSON.stringify(got[0].tags));
     const menuBtn = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent);
-    check('H1 見出しに「表示するもの（6）」のメニュー（ヘブライ語・口語訳・文語訳・七十人訳（#757）・取り込んだ2訳）', /表示するもの（6）/.test(menuBtn), menuBtn);
+    check('H1 見出しに「比較する翻訳（6）」のメニュー（ヘブライ語・口語訳・文語訳・七十人訳（#757）・取り込んだ2訳）', /比較する翻訳（6）/.test(menuBtn), menuBtn);
     const note = await page.$eval('.cmp-pane[data-unit="otcmp"] .red-note', (p) => p.textContent);
     check('H1 本文の上に節番号の決まりの1行、下に出典', /節番号は日本語訳（口語訳）の番号です/.test(note) && !!(await page.$('.cmp-pane[data-unit="otcmp"] .red-src')));
     await shot(page, 'pc-deu-6-compare');
@@ -614,7 +614,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const got = await cmpShown(page);
     const rows = await trRows(page, 'otcmp');
     check('J1 申命記1:1–9 本人：1節ずつで、ヘブライ語の行と口語訳の行が同じ節ブロックに並ぶ（9節）', got.length === 9 && got.every((g) => g.heb) && rows.length === 9 && rows.every((r) => r.t.length === 1 && r.t[0] === ja[String(r.v)]), JSON.stringify(rows[0]));
-    check('J1 行の札はヘブライ語・口語訳・文語訳。比べるものは（4）（#757 で七十人訳を足した）。赤版のデータは DEU/1.json だけ', got.every((g) => JSON.stringify(g.tags) === '["ヘブライ語","口語訳","文語訳","七十人訳（Swete版）"]') && /表示するもの（4）/.test(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent)) && JSON.stringify(log.obj) === '["DEU/1.json"]', JSON.stringify(log.obj));
+    check('J1 行の札はヘブライ語・口語訳・文語訳。比べるものは（4）（#757 で七十人訳を足した）。赤版のデータは DEU/1.json だけ', got.every((g) => JSON.stringify(g.tags) === '["ヘブライ語","口語訳","文語訳","七十人訳（Swete版）"]') && /比較する翻訳（4）/.test(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent)) && JSON.stringify(log.obj) === '["DEU/1.json"]', JSON.stringify(log.obj));
     await shot(page, 'pc-deu-1-compare-ja1955');
     /* 比べるもの：口語訳を外すとヘブライ語だけ、戻すと並ぶ。選択は端末に残る */
     await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
