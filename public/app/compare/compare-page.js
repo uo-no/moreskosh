@@ -1253,9 +1253,9 @@
      選べるものは PC と同じ：「読む」＝1つだけ（ギリシャ語／語順／文の構造／各翻訳／この章に取り込んだ訳。取り込み・管理への入口）、
      「比較」＝比較する翻訳を複数（PC の「比較する翻訳」のメニューと同じ中身）。「語の役割で読む」の入口もシートの中に置く。
      シートは PC の材料メニュー（.cmp-tmenu）と同じ要素・同じ開閉の処理（.cmp-tmenu-b）を使い、見た目だけをシートにする */
-  function matSheetHtml(title, inner) {
+  function matSheetHtml(title, inner, cls = '') {
     return '<div class="cmp-sheet-bg" data-act="sheet-close"></div>'
-      + `<div class="cmp-tmenu cmp-sheet-p" role="dialog" aria-label="${esc(title)}" hidden>${inner}</div>`;
+      + `<div class="cmp-tmenu cmp-sheet-p${cls}" role="dialog" aria-label="${esc(title)}" hidden>${inner}</div>`;
   }
   function sheetHeadHtml(title) {
     return `<div class="cmp-sheet-h"><b>${esc(title)}</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="sheet-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`;
@@ -1382,7 +1382,7 @@
   function mobileMatBtnHtml(unit, idx) {
     const cmp = unit === 'text' || unit === 'otcmp';
     return `${cmp ? '' : `<div class="cmp-ltabs" role="list" aria-label="開いている言語">${langTabsHtml()}</div>`}<button type="button" class="cmp-tmenu-b cmp-mat-b" aria-haspopup="dialog" aria-expanded="false" ${cmp ? 'title="比較する翻訳を選ぶ"' : 'aria-label="読むものを選んで足す" title="読むものを選んで足す"'}>${matBtnInner(unit)}</button>`
-      + matSheetHtml(cmp ? '比較する翻訳' : '読むもの', tmenuInnerHtml(unit, idx));
+      + matSheetHtml(cmp ? '比較する翻訳' : '読むもの', tmenuInnerHtml(unit, idx), cmp ? ' cmp-mat-pop' : '');   /* #894：「比較する翻訳」は画面中央のポップアップ */
   }
 
   function buildPane(unit, area, idx, gen) {
