@@ -145,6 +145,14 @@
     return out.join('\r\n');
   }
 
+  /* PasteL の「集まったもの」からの書き出し（#873）：貼った文と出会った引用だけ。節の形と注記はアカウントの書き出しと同じ */
+  function pastelText(data) {
+    const { order, name } = bookTable();
+    const out = ['moreskosh 書き出し：PasteL で貼った文', '', `書き出した日時：${stamp(data && data.exported_at)}`, ''];
+    for (const sec of pastelSections(data, name, (b) => (b in order ? order[b] : 1e6))) out.push(RULE, sec.title, RULE, '', ...sec.notice, '', ...sec.lines, '');
+    return out.join('\r\n');
+  }
+
   /* ───────── .docx（無圧縮 ZIP＋最小限の WordprocessingML） ───────── */
   /* XML 1.0 で使えない制御文字だけは置けない（Word が開けなくなる）。利用者の本文に入ることは通常ない */
   const xmlEsc = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -248,7 +256,7 @@
     ]);
   }
 
-  const api = { toText, toDocx, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
+  const api = { toText, toDocx, pastelText, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AccountExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);

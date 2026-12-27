@@ -79,9 +79,9 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     await page.click('#pl-door'); await page.waitForSelector('#pl-rows');
     const got = await stages(page);
     check(`1 ${name}：境目ちょうどの件数で、その段階になる`, Object.entries(PLAN).every(([k, s]) => got[k] === s) && Object.keys(got).length === Object.keys(PLAN).length, JSON.stringify(got));
-    const pic = await page.$$eval('#pl-coll details[data-author]', (l) => l.map((d) => { const s = [...d.querySelectorAll('.pl-shelf')], n = (k) => s.reduce((a, x) => a + ((x.querySelector(k) || { getAttribute: () => '' }).getAttribute('d').match(/M/g) || []).length, 0), c = d.querySelector('.pl-char'), w = c.querySelector('[data-part="water"]').getBBox(), r = s[0].getBoundingClientRect(); return { key: d.dataset.author, char: c.dataset.stage, name: c.getAttribute('aria-label'), water: w.height / 94, got: n('.is-got'), rest: n('.is-rest'), docs: s.length, color: getComputedStyle(s[0]).color, inside: r.right <= d.closest('li').getBoundingClientRect().right && r.width > 200 }; }));
+    const pic = await page.$$eval('#pl-coll details[data-author]', (l) => l.map((d) => { const s = [...d.querySelectorAll('.pl-shelf')], n = (k) => s.reduce((a, x) => a + ((x.querySelector(k) || { getAttribute: () => '' }).getAttribute('d').match(/M/g) || []).length, 0), r = s[0].getBoundingClientRect(); return { key: d.dataset.author, got: n('.is-got'), rest: n('.is-rest'), docs: s.length, color: getComputedStyle(s[0]).color, inside: r.right <= d.closest('li').getBoundingClientRect().right && r.width > 200 }; }));
     const steps = ['Origen', 'Clement of Alexandria', 'Justin Martyr', 'Irenaeus of Lyons', 'Clement of Rome'].map((k) => pic.find((p) => p.key === k));
-    check(`1 ${name}：キャラはその段階の姿で、水位は割合の平方根`, pic.every((p) => +p.char === PLAN[p.key] && Math.abs(p.water - Math.sqrt(count(p.key, PLAN[p.key]) / idsOf(p.key).length)) < 0.01) && steps.every((p, i) => !i || p.water > steps[i - 1].water), JSON.stringify(pic));
+    check(`1 ${name}：PasteL にキャラの絵が無く、棒の意味が見出しで分かる（#873）`, (await page.locator('#pl-coll .pl-char, #pl-coll .pl-still, #pl-coll .pl-face, #pl-coll .pl-scene-pic').count()) === 0 && (await page.textContent('#pl-coll .pl-fathers')).includes('棒1本が抜粋1つ'));
     check(`1 ${name}：棚は文書ごとに分かれ、背が出会った抜粋の数だけ立つ`, pic.every((p) => p.got === count(p.key, PLAN[p.key]) && p.got + p.rest === idsOf(p.key).length && p.docs === new Set(idsOf(p.key).map((id) => ix.excerpts[id][0])).size));
     const jos = pic.find((p) => p.key === 'Josephus');
     check(`1 ${name}：ヨセフスは砂色の棚で、教父の一覧に混ざらない`, jos.color === 'rgb(179, 150, 104)' && steps.every((p) => p.color === 'rgb(42, 103, 159)') && (await page.locator('.pl-fathers details[data-author="Josephus"]').count()) === 0 && (await page.locator('.pl-josephus details[data-author]').count()) === 1);
@@ -92,9 +92,9 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
       && reps.every((r) => { const e = C.representative(PI, ix, r.key); return r.id === e.id && r.ja === json(e.file).ja[e.id] && r.text.includes('未確認の下訳') && r.text.includes('出典 ' + e.source) && r.text.includes('CC BY-SA 4.0'); }));
     const words = await page.evaluate(() => { const c = document.getElementById('pl-coll-body').cloneNode(true); c.querySelectorAll('.pl-quote, .pl-row-t, .pl-src, .pl-era').forEach((x) => x.remove()); return c.textContent; });
     check(`2 ${name}：件数・割合・順位・バッジ・段階の説明が無い`, !/％|%|点|位|段階|レベル|バッジ|達成|\d+\s*\/\s*\d+|\d+件/.test(words) && (await page.locator('#pl-coll img, #pl-coll .app-badge, #pl-coll svg text').count()) === 0);
-    const un = await page.$$eval('.pl-unmet', (l) => l.map((x) => ({ html: x.outerHTML, text: x.textContent, svg: x.querySelectorAll('svg.pl-still').length, colors: new Set([...x.querySelectorAll('path')].map((p) => p.getAttribute('fill'))).size })));
+    const un = await page.$$eval('.pl-unmet', (l) => l.map((x) => ({ html: x.outerHTML, text: x.textContent, svg: x.querySelectorAll('svg').length })));
     const coll = await page.evaluate(() => { const c = document.getElementById('pl-coll-body').cloneNode(true); c.querySelectorAll('.pl-quote, .pl-intro').forEach((x) => x.remove()); return c.innerHTML; });
-    check(`2 ${name}：まだ出会っていない人は、影と時代・土地だけ。名前は、読み上げ・属性・リンクにも無い`, un.length === HIDDEN.length && un.every((u) => u.svg === 1 && u.colors === 1 && /時代の目安 .+土地 /.test(u.text) && !/aria-label|data-author|href/.test(u.html)) && HIDDEN.every((d) => !coll.includes(d.author_ja) && !coll.includes(d.author_en) && !coll.includes(d.work_ja)), JSON.stringify(un.map((u) => u.text)));
+    check(`2 ${name}：まだ出会っていない人は、絵なしで時代・土地だけ（畳んである）。名前は、読み上げ・属性・リンクにも無い`, un.length === HIDDEN.length && un.every((u) => u.svg === 0 && /時代の目安 .+土地 /.test(u.text) && !/aria-label|data-author|href/.test(u.html)) && HIDDEN.every((d) => !coll.includes(d.author_ja) && !coll.includes(d.author_en) && !coll.includes(d.work_ja)), JSON.stringify(un.map((u) => u.text)));
     await shot(page, 'stages-' + name);
     const top = page.locator('details[data-author="Clement of Rome"]');
     await top.locator('summary').click();
@@ -111,8 +111,8 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
   {
     const { ctx, page } = await open({ rows: rowsOf(idsOf('Origen').slice(0, count('Origen', 2) - 1)).concat(rowsOf(idsOf('Justin Martyr').slice(0, 5))) });
     await page.click('#pl-door'); await page.waitForSelector('#pl-rows');
-    const v = await page.$$eval('#pl-coll details[data-author]', (l) => Object.fromEntries(l.map((d) => [d.dataset.author, [d.querySelectorAll('.pl-char .is-next').length, d.querySelectorAll('.pl-shelf .is-next').length]])));
-    check('1 次の段階が近い人だけに、次のレイヤーの影と、次の1冊が淡く出る', v.Origen[0] > 0 && v.Origen[1] === 1 && !v['Justin Martyr'][0] && !v['Justin Martyr'][1], JSON.stringify(v));
+    const v = await page.$$eval('#pl-coll details[data-author]', (l) => Object.fromEntries(l.map((d) => [d.dataset.author, d.querySelectorAll('.pl-shelf .is-next').length])));
+    check('1 次の段階が近い人だけに、次の1冊が淡く出る', v.Origen === 1 && !v['Justin Martyr'], JSON.stringify(v));
     await ctx.close();
   }
 
@@ -136,7 +136,7 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
   const others = [...new Set(shown.map((e) => e.author_en))].filter((k) => k !== 'Origen').flatMap((k) => rowsOf(idsOf(k)));
   check('3 前提：この箇所にオリゲネスが出る', mine.size > 0);
   const paste = async (pg) => { if (await pg.locator('#pl-again').isVisible()) await pg.click('#pl-again'); await pg.fill('#pl-input', TEXT); await pg.click('#pl-go'); await pg.waitForFunction(() => !document.getElementById('pl-go').disabled && document.getElementById('pl-save-t').textContent !== '保存しています'); };
-  const line = async (pg) => ((await pg.locator('#pl-grown').isVisible()) ? pg.textContent('#pl-grown') : '');
+  const line = async (pg) => (/姿/.test(await pg.textContent('#pl-paste')) ? '姿' : '');
   {
     const be = { rows: rowsOf(near).concat(others), fail: true };
     const { ctx, page } = await open(be, { ...devices['iPhone 13'], defaultBrowserType: undefined });
@@ -144,7 +144,7 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
     check('3 保存に失敗したら、知らせない', (await page.textContent('#pl-save-t')) === '保存できませんでした' && !(await line(page)));
     be.fail = false;
     await page.click('#pl-save-go'); await page.waitForFunction(() => document.getElementById('pl-save-t').textContent === '保存しました');
-    check('3 保存されて段階が上がったら、1行だけ知らせる', (await line(page)) === 'オリゲネスの姿がはっきりしてきました' && !(await page.locator('#pl-meet').isVisible()) && (await fits(page)), await line(page));
+    check('3 段階が上がっても、姿の知らせは出さない（PasteL に姿が無い。#873）', !(await line(page)) && !(await page.locator('#pl-meet').isVisible()) && (await fits(page)), await line(page));
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'grown-iPhone.png') });
     await paste(page);
     check('3 同じ箇所をもう一度貼っても、知らせない', !(await line(page)));
@@ -308,16 +308,16 @@ const at = (key, stage) => rowsOf(idsOf(key).slice(0, count(key, stage)));
   await Promise.all([['PC', { deviceScaleFactor: 2 }], ['iPhone', { ...devices['iPhone 13'], defaultBrowserType: undefined }]].map(async ([name, opts]) => {
     const { ctx, page } = await open({ rows: [], out: true }, opts);
     await page.fill('#pl-input', ACTS); await page.click('#pl-go'); await page.waitForSelector('#pl-voice [data-face]');
-    const faces = await page.$$eval('#pl-voice [data-face]', (l) => l.map((x) => ({ key: x.dataset.face, label: x.getAttribute('aria-label'), on: x.getAttribute('aria-pressed'), w: x.querySelector('svg').getBoundingClientRect().width, jos: x.classList.contains('pl-josephus') })));
-    check(`5 ${name}：未ログインでも、証人の顔が時代順に並ぶ（32〜48px）。既定は一番古い人。ヨセフスは最後に分ける`, w.length === 5 && faces.map((f) => f.key).join() === w.map((e) => e.author_en).join() && faces.map((f) => f.on).join() === 'true,false,false,false,false' && faces.every((f, i) => f.w >= 32 && f.w <= 48 && f.jos === (i === 4) && f.label === w[i].author_ja), JSON.stringify(faces));
+    const faces = await page.$$eval('#pl-voice [data-face]', (l) => l.map((x) => ({ key: x.dataset.face, label: x.getAttribute('aria-label'), on: x.getAttribute('aria-pressed'), pic: x.querySelectorAll('svg').length, text: x.textContent, jos: x.classList.contains('pl-josephus') })));
+    check(`5 ${name}：未ログインでも、証人の名前が時代順に並ぶ（絵なし）。既定は一番古い人。ヨセフスは最後に分ける`, w.length === 5 && faces.map((f) => f.key).join() === w.map((e) => e.author_en).join() && faces.map((f) => f.on).join() === 'true,false,false,false,false' && faces.every((f, i) => f.pic === 0 && f.text === w[i].author_ja && f.jos === (i === 4) && f.label === w[i].author_ja), JSON.stringify(faces));
     let ok = true;
     for (const e of w) {
       await page.locator(`#pl-voice [data-face="${e.author_en}"]`).click();
-      const s = await page.$eval('.pl-said', (x) => ({ who: x.querySelector('.pl-who').textContent, line: x.querySelector('.pl-quote').textContent, text: x.textContent, big: x.querySelector('.pl-scene-pic').getBoundingClientRect().width / 1.2, up: x.querySelector('.pl-scene-pic').getBoundingClientRect().top < x.getBoundingClientRect().top }));
+      const s = await page.$eval('.pl-said', (x) => ({ who: x.querySelector('.pl-who').textContent, line: x.querySelector('.pl-quote').textContent, text: x.textContent, pic: x.querySelectorAll('svg').length, wide: x.querySelector('.pl-quote').getBoundingClientRect().width / x.getBoundingClientRect().width }));
       const ja = json(e.file).ja[e.id], body = s.line.replace(/……$/, '');
-      ok = ok && s.who === `${e.author_ja}は、こう書いています` && ja.includes(body) && body.length <= 60 && s.line === C.lineOf(ja, pasted).text && s.text.includes(`『${e.work_ja}』`) && s.text.includes('未確認の下訳') && s.text.includes('言及') === (e.grade === 'B') && s.text.includes(e.era) && s.big >= 96 && s.up;
+      ok = ok && s.who === `${e.author_ja}は、こう書いています` && ja.includes(body) && body.length <= 60 && s.line === C.lineOf(ja, pasted).text && s.text.includes(`『${e.work_ja}』`) && s.text.includes('未確認の下訳') && s.text.includes('言及') === (e.grade === 'B') && s.text.includes(e.era) && s.pic === 0 && s.wide > 0.85;
     }
-    check(`5 ${name}：顔を押すと切り替わり、大きい絵はカードの縁に重なる。一行は実際の訳文の一部（出典・未確認の下訳・言及の印つき）`, ok);
+    check(`5 ${name}：名前を押すと切り替わる。絵は無く、本文はカード幅いっぱい。一行は実際の訳文の一部（出典・未確認の下訳・言及の印つき）`, ok);
     const sc = await page.$$eval('#pl-meet .pl-scene', (l) => l.map((x) => ({ who: x.querySelector('.pl-who').textContent, more: x.querySelectorAll('.pl-quote, svg, button').length, text: x.textContent })));
     check(`5 ${name}：初めて出会った証人は、時代順に紹介だけ（名前・時代・土地・紹介。引用文は繰り返さない）`, sc.map((x) => x.who).join() === w.map((e) => e.author_ja).join() && sc.every((x, i) => !x.more && x.text.includes(`時代の目安 ${w[i].era}`) && x.text.includes('土地 ')), JSON.stringify(sc.map((x) => x.who)));
     const words = await page.evaluate(() => ['pl-voice', 'pl-meet'].map((i) => { const c = document.getElementById(i).cloneNode(true); c.querySelectorAll('.pl-quote, .pl-src, .pl-intro').forEach((x) => x.remove()); return c.textContent; }).join(''));

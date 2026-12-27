@@ -104,7 +104,7 @@ const both = () => {
     check(`${place}：残りに言及があれば「言及」の二段目`, want.fathers.some((e) => e.grade === 'B' && !above.has(e.id)) ? h3.join() === '言及' : !h3.length);
     const cards = await page.$$eval('#pl-result [data-id]', (l) => l.map((x) => x.textContent));
     check(`${place}：全カードに「未確認の下訳」・出典・ライセンス`, cards.length > 0 && cards.every((t) => t.includes('未確認の下訳') && t.includes('時代の目安') && /出典 (GLAUx|First1KGreek)/.test(t) && t.includes('CC BY-SA 4.0')));
-    check(`${place}：貼った本文が主役の位置にある`, (await page.textContent('#pl-pasted')) === PASTED + '\n' + place);
+    check(`${place}：貼った本文が主役の位置にある（末尾の箇所の行は表示から除く）`, (await page.textContent('#pl-pasted')) === PASTED);
   }
   /* #872：1つの抜粋は画面に1回だけ。全文を開いても増えない */
   for (const [place, b, c, from, to] of [['イザヤ書 53:1-12', 'ISA', 53, 1, 12], ['ヨハネ 1:1-14', 'JHN', 1, 1, 14]]) {
@@ -125,6 +125,26 @@ const both = () => {
     if (key === 'Irenaeus of Lyons') check('ヨハネ 1:1-14：範囲の重なる抜粋（1.18と1.18–1.19）は長い方に畳む', want.fathers.filter((x) => x.author_en === key).map((x) => x.id).join() === 'PL-T2-0012' && !shownIds.includes('PL-T2-0011'));
     await shot(page, 'once-' + b);
   }
+  /* #873：章まるごとは冒頭だけ。全文は開いて閉じられる。「全文を読む」は上下の「閉じる」で閉じる */
+  const chapter = Array.from({ length: 30 }, (_, i) => `${i + 1}節の本文の目印です。`).join('\n') + '\nイザヤ書 53章1〜12節 聖書 新改訳2017©2017新日本聖書刊行会';
+  await paste(page, chapter);
+  const h = () => page.$eval('#pl-pasted', (x) => x.clientHeight);
+  const folded = await h();
+  check('#873 長い本文は冒頭だけ見せ、©の行は出さない', (await vis(page, '#pl-more')) && (await page.textContent('#pl-more')) === '全文を見る' && folded < 200 && !(await page.textContent('#pl-pasted')).includes('©') && (await vis(page, '#pl-ref')), String(folded));
+  await page.click('#pl-more');
+  check('#873 「全文を見る」で開き、「閉じる」で戻る', (await h()) > folded * 3 && (await page.textContent('#pl-more')) === '閉じる');
+  await page.click('#pl-more');
+  check('#873 閉じると元の高さ', (await h()) === folded);
+  await paste(page, 'ルカ 2章');
+  check('#873 短い本文には「全文を見る」を出さない。箇所の行だけの文はそのまま見せる', !(await vis(page, '#pl-more')) && (await page.textContent('#pl-pasted')) === 'ルカ 2章');
+  const said = page.locator('#pl-voice .pl-said'), before = await said.locator('.pl-quote').textContent();
+  await said.locator('[data-full]').click();
+  const order = await said.evaluate((c) => [...c.querySelectorAll('[data-close], .pl-quote')].map((x) => (x.matches('.pl-quote') ? 'q' : 'x')).join(''));
+  check('#873 開いた抜粋の上と下に「閉じる」', order === 'xqx', order);
+  await said.locator('[data-close]').last().click();
+  check('#873 閉じると開く前の一行に戻る', (await said.locator('.pl-quote').textContent()) === before && (await said.locator('[data-close]').count()) === 0 && (await said.locator('[data-full]').isVisible()));
+  await page.reload({ waitUntil: 'load' });
+  await ask(page, 'イザヤ書 53章');
   check('確認済みと名乗る表示が無い', !/確認済/.test(await page.textContent('body')));
   await page.locator('#pl-result [data-copy]').first().click();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
@@ -155,6 +175,7 @@ const both = () => {
   const m = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined }, true);
   const fits = () => m.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   check('iPhone 幅：貼る面がはみ出さない', await fits());
+  check('#873 入口に案内が1行', (await m.page.textContent('#pl-hint')) === '聖書の数節を貼ると、引用した昔の証人が並びます' && await m.page.$eval('#pl-hint', (x) => x.getBoundingClientRect().height < parseFloat(getComputedStyle(x).fontSize) * 2));
   await shot(m.page, 'iphone-form');
   await paste(m.page, textOf('昔話'));
   check('iPhone 幅：特定できない時の箇所入力がはみ出さない', (await fits()) && (await vis(m.page, '#pl-place')));
@@ -166,6 +187,7 @@ const both = () => {
   await shot(m.page, 'iphone-fix');
   await ask(m.page, 'イザヤ書 53章');
   check('iPhone 幅：引用カードがはみ出さない', await fits());
+  check('#873 iPhone 幅：貼る面の結果にキャラの絵が無い', (await m.page.locator('.pl-main svg').count()) === 0);
   await shot(m.page, 'iphone-result');
   const under = await m.page.$$eval('a', (l) => l.filter((a) => getComputedStyle(a).textDecorationLine.includes('underline')).length);
   check('下線リンクが無い', under === 0);
