@@ -929,14 +929,16 @@ a.cmp-btn { text-decoration: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .red-detail { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); max-height: 30vh; }
   body:has(.cmp-mnav:not(:empty)) .cmp-pn-c .red-detail { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 40vh; }
 
-  /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の本文の行の下、本文＝違いのある節の番号の横の小さい印（押すと1節ずつのその節へ） ── */
+  /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の本文の行の下、本文＝違いのある節の番号の横の「*」（#889。押すと1節ずつのその節へ） ── */
   .cmp-vd-box { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); }
   .cmp-vd-h { margin: 0 0 var(--space-xs); color: var(--text-sub); font-weight: var(--weight-semibold); }
   .cmp-vd-n { font-weight: normal; }
   .cmp-vd-box .cmp-gk-l { font-family: var(--font-greek); font-size: var(--text-body); }
   .cmp-paged .cmp-na28-i.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
-  .cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-dark); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .cmp-vd::before { content: ''; position: absolute; inset: -12px -10px; }   /* 見た目は小さい点のまま、押せる範囲を広げる */
+  /* #889：印は「*」。箱（10px 四方）と ::before の押せる範囲は丸い点のときと同じ。字は ::after で描く（読み上げは aria-label、本文の選択・コピーに混ざらない） */
+  .cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; background: none; color: var(--accent-dark); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cmp-vd::before { content: ''; position: absolute; inset: -12px -10px; }   /* 見た目は小さい印のまま、押せる範囲を広げる */
+  .cmp-vd::after { content: '*'; position: absolute; top: 0; left: 50%; transform: translateX(-50%); font: var(--weight-semibold) var(--text-title)/1 var(--font-ui); pointer-events: none; }
   .cmp-vd:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 }
 /* #719：スマホの部品（アイコンのボタン・文字ボタン・シートの中のボタン）。スマホの描画（renderMobileBar・材料のシート・語のカード）でだけ出る */
