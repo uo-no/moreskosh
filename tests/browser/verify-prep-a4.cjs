@@ -40,7 +40,7 @@ const SP = { width: 390, height: 844 };
   const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(500));
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   const loc = (page) => page.evaluate(() => location.pathname);
-  const navState = (page) => page.evaluate(() => ['prev', 'next'].map((a) => { const b = document.querySelector(`#cmp-bar [data-act="${a}"]`); return { dis: b.disabled, t: b.getAttribute('title') }; }));
+  const navState = (page) => page.evaluate(() => ['prev', 'next'].map((a) => { const b = document.querySelector(`#cmp-bar [data-act="${a}"], #cmp-main .cmp-range [data-act="${a}"]`); return { dis: b.disabled, t: b.getAttribute('title') || b.getAttribute('aria-label') }; }));
 
   /* ───── R1：範囲移動 ───── */
   {
@@ -152,7 +152,7 @@ const SP = { width: 390, height: 844 };
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (b) => b.map((x) => x.dataset.pnav));
     const n = await navState(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    check('M1 スマホ：下部ナビは3項目（#775：ホーム／読む／書き出す）。範囲の前が無効でも箇所の操作（#719 で箇所シートへ移した）は崩れず、横にあふれない', nav.length === 3 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
+    check('M1 スマホ：下部ナビは3項目（#775：ホーム／読む／書き出す）。範囲の前が無効でも箇所の操作（前後は本文の末尾。#890）は崩れず、横にあふれない', nav.length === 3 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
     await page.focus('#cmp-pn [data-act="place"]');   /* #719：スマホのバーにロゴは無い。#723：箇所名は上部バーから本文の面の見出し（ナビの上のピル）へ移った。箇所名から Tab で進む */
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }

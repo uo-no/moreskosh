@@ -76,3 +76,21 @@ BibleGreen の箇所シート（#209 の書｜章｜節の3列）と同じ形に
 
 - **iPhone 実機の見え方**（列のスクロールの手触り、88dvh とホームバー・Safari のバーの重なり、範囲の色の見え方）。本人が確認。
 - SW のシェルの版を 12 → 13 に上げた（prep-workbench.html と compare-page.js・prep-icons.js を対で入れ替えるため）。本番での入れ替わりはデプロイ後に確認。
+
+## 7. #890：重なりを直し、前後の範囲を本文側へ（2026-12-27）
+
+> §2 の「見出しの横に選んでいる途中の箇所」「残した機能：前の範囲／次の範囲（シートの最下段）」と、#727・#880 の「今の箇所のチップは濃くする」は、本節で置き換わる。
+
+- 見出しは「箇所」だけ。タブは値だけの短い形（例「マタイ／25章／全体」、範囲は「21–26節」）。読み上げ名は「書の選択：マタイ」「章の選択：25章」「節の選択：全体」。
+- 下の主ボタン「○○を開く」は従来どおり（行き先を示す操作の名前）。
+- 残した箇所：今開いている箇所は並べない（`prep_place_chips_v1` からは消さない）。並べるものも「＋ この箇所を残す」も無ければ、枠ごと出さない。
+  このため、今の箇所を「残した箇所」から外すには、別の箇所へ移ってから×を押す。
+- 前後の範囲：箇所シートから外し、スマホの本文の末尾に1か所（`appendRangeNav`。行き先は「24章の終わり」「26:1–46」。新約も旧約も同じ）。
+  本文を読み終えた所で次へ進めるように末尾に置いた。前へ戻るときも末尾まで送る必要がある。
+  パネルの中・1節ずつのページ送り・語の役割のレイヤーには置かない。PC は上部バーの‹ ›のまま（変更なし）。
+- `/prep/sw.js` のシェルの版を 51 → 52。
+- 検査：`verify-prep-place-sheet` P7 を追加。`verify-prep-skeleton`（#820・K3）、`verify-prep-place-chips`（C2・C3・前後の操作）、`verify-prep-workspace-top` V9、`verify-prep-a4`（M1）、`verify-prep-mine-popup`（R）、`verify-prep-mobile-panel`（P11）を新しい形に直した。
+  基準画像 `workspace-sp.png`・`export-sp.png` を CI と同じ Docker で撮り直した（差は本文の末尾の前後ボタンだけ）。
+- 未確認：iPhone 実機（箇所シートの見え方、残した箇所、本文の末尾の前後移動。例：マタイ25章）。
+- 回帰（`verify-prep-*`・`verify-compare-*`・`verify-main-flows` ほか、main ccfaba2 と比較）：上の期待値の更新の後、新しい失敗はなし。
+  dashboard・import-review・inspector・landing・lxx-word・place-url・stage2・wordcard・compare-import・compare-page・mobile-fix は変更前から終了コードが非0で、FAIL の項目は同じ。見た目の比較は 16/16。
