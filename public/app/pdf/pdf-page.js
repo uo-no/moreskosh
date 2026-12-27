@@ -504,8 +504,18 @@
     try { if (navigator.standalone === true) return true; } catch (_) { /* noop */ }
     try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (_) { return false; }
   };
+  /* #900：「印刷・PDF に保存」を押した回数を Clarity で数える。送るのはイベント名と、冊子全体のページ数の区分（1-3／4+）だけ。
+     語・箇所・利用者の情報は送らない。clarity は pdf-page.html が本番ドメイン（#838）でだけ用意するので、それ以外では何も起きない */
+  const trackPrint = (pages) => {
+    try {
+      if (typeof window.clarity !== 'function') return;
+      window.clarity('set', 'pdf_print_pages', pages <= 3 ? '1-3' : '4+');
+      window.clarity('event', 'pdf_print');
+    } catch (_) { /* 計測できなくても印刷は続ける */ }
+  };
   function printBooklet() {
     if (!cur) return;
+    trackPrint(cur.info.pages);
     if (isStandalone()) { showCut(Q.TEXT_STANDALONE); return; }
     const st = store(), day = Q.today();
     if (noLimit()) { // 試用（#480）・アカウントの印（#633）：分割せず・数えず・続きを読み書きせず、常に全体を印刷する。使い切りの保存状態でも印刷できる
