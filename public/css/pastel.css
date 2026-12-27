@@ -58,6 +58,8 @@ body { margin: 0; background: var(--g-face); color: var(--text); font-family: va
 .pl-scene > .pl-line { flex-basis: 100%; }
 .pl-scene > div > .pl-src { display: block; }
 .pl-scene .pl-intro { margin-bottom: 0; }
+.pl-scene.is-brief .pl-who { margin: 0 0 var(--space-xs); }
+.pl-meet .pl-list:has(.is-brief) { gap: var(--space-sm); padding-top: 0; }
 .pl-voice, .pl-meet { --rule: var(--border-strong); }
 .pl-chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs); }
 /* 見本（/pastel?characters） */

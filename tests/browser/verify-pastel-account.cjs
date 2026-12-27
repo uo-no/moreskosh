@@ -86,7 +86,14 @@ function backend() {
   const shot = async (pg, name) => { if (process.env.SHOTS) await pg.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true }); };
   const settle = (pg) => pg.waitForFunction(() => !document.getElementById('pl-go').disabled && !document.getElementById('pl-place-go').disabled && document.getElementById('pl-save-t').textContent !== '保存しています');
   const paste = async (pg, text) => { if (await vis(pg, '#pl-again')) await pg.click('#pl-again'); await pg.fill('#pl-input', text); await pg.click('#pl-go'); await settle(pg); };
-  const ids = (pg) => pg.$$eval('#pl-result li[data-id]', (l) => l.map((x) => x.dataset.id));
+  /* 画面から届く抜粋の全部：下の一覧と、証人のカード（顔を順に押す。最後に最初の人へ戻す） */
+  const ids = async (pg) => {
+    const got = await pg.$$eval('#pl-result li[data-id]', (l) => l.map((x) => x.dataset.id));
+    const faces = pg.locator('#pl-voice [data-face]'), n = await faces.count();
+    for (let i = 0; i < n; i++) { await faces.nth(i).click(); got.push(await pg.getAttribute('#pl-voice .pl-said', 'data-id')); }
+    if (n) await faces.first().click();
+    return got;
+  };
   const fits = (pg) => pg.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
   const be = backend(), P = () => be.db.pastel_pastes, K = () => be.db.collected_items;
@@ -105,22 +112,22 @@ function backend() {
   const JOHN = '手元の翻訳の目印\nことばは神であった。\nヨハネ 1:1–14';   /* 引用のある箇所 */
   await paste(page, JOHN);
   const john = P()[1];
-  const shown = await ids(page);
+  const shown = (await ids(page)).sort();
   check('1 貼った文・箇所・出会った引用（抜粋IDと翻訳状態）を保存する', P().length === 2 && john.body === JOHN && john.book === 'JHN' && john.verse === 1 && john.verse_end === 14
-    && john.quotes.map((q) => q.id).join() === shown.join() && shown.length > 0 && john.quotes.every((q) => q.status === 'draft_unconfirmed'));
+    && john.quotes.map((q) => q.id).sort().join() === shown.join() && shown.length > 0 && john.quotes.every((q) => q.status === 'draft_unconfirmed'));
   check('1 保存したことを知らせる', (await page.textContent('#pl-save-t')) === '保存しました' && !(await vis(page, '#pl-save-go')));
   const met1 = await page.locator('#pl-meet .pl-who').allTextContents();
   check('3 初めて出会った証人の場面が、保存した後も一覧の上に残る', (await vis(page, '#pl-meet')) && met1.length > 0 && new Set(met1).size === met1.length, met1.join());
   await shot(page, 'acct-result');
   await page.click('#pl-fix'); await page.fill('#pl-place', 'イザヤ 53章'); await page.click('#pl-place-go'); await settle(page);
   await page.waitForFunction(() => document.getElementById('pl-ref').textContent.startsWith('イザヤ'));
-  check('1 箇所を直すと、同じ1行の箇所と引用が替わる', P().length === 2 && P()[1].book === 'ISA' && P()[1].verse === null && P()[1].quotes.map((q) => q.id).join() === (await ids(page)).join() && P()[1].body === JOHN);
+  check('1 箇所を直すと、同じ1行の箇所と引用が替わる', P().length === 2 && P()[1].book === 'ISA' && P()[1].verse === null && P()[1].quotes.map((q) => q.id).sort().join() === (await ids(page)).sort().join() && P()[1].body === JOHN);
   await paste(page, JOHN);
   await paste(page, JOHN);
   check('3 もう出会っている教父は、知らせない', P().length === 4 && !(await vis(page, '#pl-meet')) && (await vis(page, '#pl-voice')));
   be.fail = 'pastel_pastes';
   await paste(page, textOf('詩篇23:1-6'));
-  check('1 保存できなければ、そう知らせて「もう一度保存する」を出す', P().length === 4 && (await page.textContent('#pl-save-t')) === '保存できませんでした' && (await page.textContent('#pl-save-go')) === 'もう一度保存する' && (await vis(page, '#pl-fathers')));
+  check('1 保存できなければ、そう知らせて「もう一度保存する」を出す', P().length === 4 && (await page.textContent('#pl-save-t')) === '保存できませんでした' && (await page.textContent('#pl-save-go')) === 'もう一度保存する' && (await vis(page, '#pl-voice')));
   be.fail = null; be.loseReply = true;
   await page.click('#pl-save-go'); await settle(page);
   check('1 届いたのに返事だけ失われた場合も、失敗として知らせる', P().length === 5 && (await page.textContent('#pl-save-t')) === '保存できませんでした');
@@ -140,7 +147,16 @@ function backend() {
   await page.reload(); await ready(page);
   await paste(page, JOHN);
   await page.waitForFunction((i) => document.querySelector(`#pl-result [data-rec="${i}"]`).textContent === '記録済み', fid);
-  check('4 開き直しても「記録済み」。ほかの引用は「記録する」のまま', (await page.locator('[data-rec]:visible', { hasText: '記録する' }).count()) === (await ids(page)).length - 1);
+  check('4 開き直しても「記録済み」。ほかの引用は「記録する」のまま', (await page.locator('[data-rec]:visible', { hasText: '記録する' }).count()) === (await page.locator('#pl-result li[data-id]').count()) + 1 - 1);
+  /* 証人のカードの「記録する」も同じ扱い。顔を切り替えて戻っても「記録済み」（#872） */
+  const said = page.locator('#pl-voice .pl-said');
+  await said.locator('[data-rec]').click();
+  await page.waitForFunction(() => document.querySelector('#pl-voice [data-rec]').textContent === '記録済み');
+  const faces = page.locator('#pl-voice [data-face]');
+  await faces.nth(1).click(); await faces.first().click();
+  await page.waitForFunction(() => document.querySelector('#pl-voice [data-rec]').textContent === '記録済み');
+  check('4 証人のカードから記録でき、顔を切り替えて戻っても「記録済み」', K().length === 2 && !(await faces.nth(1).getAttribute('aria-pressed') === 'true'));
+  K().splice(1);
 
   /* 3. 集まったもの */
   await page.click('#pl-door');
@@ -152,7 +168,7 @@ function backend() {
   await page.locator('details[data-author] > summary').first().click();
   await page.waitForFunction(() => { const q = document.querySelector('details[data-author][open] .pl-quote'); return q && q.textContent.length > 5; });
   const card = await page.locator('details[data-author][open]').textContent();
-  check('3 棚：教父のカードに時代・土地・紹介、開くと出会った引用が「未確認の下訳」つきで並ぶ', authors.length > 0 && /時代 .+土地 /.test(card) && card.includes('未確認の下訳') && card.includes('紹介の出典'));
+  check('3 棚：教父のカードに時代・土地・紹介、開くと出会った引用が「未確認の下訳」つきで並ぶ', authors.length > 0 && /時代の目安 .+土地 /.test(card) && card.includes('未確認の下訳') && card.includes('紹介の出典'));
   check('3 点数・バッジ・肖像・達成率が無い', (await page.locator('#pl-coll img, #pl-coll .app-badge').count()) === 0 && !/点|％|%|バッジ|達成|\d+\s*\/\s*\d+/.test(await page.evaluate(() => { const c = document.getElementById('pl-coll-body').cloneNode(true); c.querySelectorAll('.pl-quote, .pl-row-t, .pl-src').forEach((x) => x.remove()); return c.textContent; })));
   check('3 確認済みと名乗らない', !/確認済/.test(await page.textContent('body')));
   await shot(page, 'acct-collection');
