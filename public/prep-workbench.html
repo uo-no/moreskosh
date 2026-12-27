@@ -1093,15 +1093,17 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 @media (max-width: 760px) {
   .red-detail { max-height: 60%; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-sm); }
 }
-/* ───── #880：ホーム画面から開いたとき（standalone）の上下の端 ─────
-   iOS 26 は、画面の端に不透明な全幅の帯が無いと、端にモヤ（スクロールエッジ効果）をかける。この画面はページ自体が流れず、端に帯が無いので消えない。
-   上端は安全域（無ければ 12px）の帯を固定して中身をその分下げ、下端は下部ナビの後ろに帯を置く。色は面と同じなので帯としては見えない。
-   重なりは本文より上、切り替えの帯・パネル（28）・ナビ（30）・シート（44〜）より下。Safari で開いたとき・PC 幅には効かない */
-@media (max-width: 760px) and (display-mode: standalone) {
-  body, .cmp-root { --top-b: max(env(safe-area-inset-top, 0px), 12px); }
-  body::before, body:has(.cmp-mnav:not(:empty))::after { content: ''; position: fixed; left: 0; right: 0; z-index: 27; pointer-events: none; }
-  body::before { top: 0; height: var(--top-b); background: var(--bg-inset); }
-  body:has(.cmp-mnav:not(:empty))::after { bottom: 0; height: calc(var(--nav-b) + var(--nav-h)); background: var(--bg); }
+/* ───── #880・#885：ホーム画面から開いたとき（html.is-app。app/compare/compare-prelude.js が付ける）の上下の端 ─────
+   iOS 26 は、画面の端に「固定・不透明・全幅」の要素が見つからないと、端にモヤ（スクロールエッジ効果）をかける。モヤは安全域より下（言語のタブの行）まで届く。
+   見つけ方は端の中央から少し内側の当たり判定とされ、疑似要素は持ち主（固定でない body）として扱われる。だから帯は必ず実要素にする（#880 の body::before では足りない）。
+   高さは 10px より大きくする（それ以下は数えられないとされる）。上端は安全域（無ければ 12px）で、中身をその分下げる。下端は下部ナビの後ろ。色は面と同じなので帯としては見えない。
+   重なりは本文より上、切り替えの帯・パネル（28）・ナビ（30）・シート（44〜）より下。ブラウザで開いたとき・PC 幅には効かない */
+.cmp-edge { display: none; }
+@media (max-width: 760px) {
+  html.is-app :is(body, .cmp-root) { --top-b: max(env(safe-area-inset-top, 0px), 12px); }
+  html.is-app .cmp-edge-t, html.is-app body:has(.cmp-mnav:not(:empty)) .cmp-edge-b { display: block; position: fixed; left: 0; right: 0; z-index: 27; }
+  html.is-app .cmp-edge-t { top: 0; height: var(--top-b); background-color: var(--bg-inset); }
+  html.is-app .cmp-edge-b { bottom: 0; height: calc(var(--nav-b) + var(--nav-h)); background-color: var(--bg); }
 }
 </style>
 </head>
@@ -1118,6 +1120,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
   <div class="cmp-memo" id="cmp-memo" hidden></div>
   <nav class="cmp-mnav pnav" id="cmp-mnav" aria-label="画面の切り替え"></nav>
 </div>
+<!-- #885：ホーム画面から開いたときだけ出る上下の端の帯（モヤ止め）。疑似要素にしない（iOS の判定で見つからないため） -->
+<div class="cmp-edge cmp-edge-t" aria-hidden="true"></div>
+<div class="cmp-edge cmp-edge-b" aria-hidden="true"></div>
 
 <!-- リーダーの描画部品（読み込むだけ。boot.js・モバイル画面・ガイド等の起動系は読み込まない） -->
 <script src="/assets/js/shared-ui.js"></script>

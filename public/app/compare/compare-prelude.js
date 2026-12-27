@@ -7,9 +7,14 @@
  * （値が無かった場合は消して、リーダーの初回の言語判定を残す）。
  * 2. リーダーの app-shell.js は読み込み時に StudyPanel の節ナビ同期（_syncStudyVerseNav。panel-pages.js にある）を
  *    resize／pageshow に結び付ける。この画面には StudyPanel が無く panel-pages.js も読み込まないので、何もしない関数を先に置く。
+ * 3. ホーム画面から開いたとき（standalone）は <html> に is-app を付ける（#885。上下の端の帯は prep-workbench.html の .cmp-edge）。
+ *    この画面に manifest は無く、iOS で display-mode の条件が成り立つとは限らないので、navigator.standalone も見る。
  */
 (function () {
   'use strict';
+  try {
+    if (navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) document.documentElement.classList.add('is-app');
+  } catch (_) { /* 静寂 */ }
   var KEY = 'app_lang';
   var had = false, prev = null;
   try {

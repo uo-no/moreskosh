@@ -40,6 +40,8 @@
 
 ## 3. ホーム画面から開いたとき（standalone）の上下の端
 
+> この節の帯の作りは #885 で替えた（疑似要素 → 実要素、条件の見方）。現行は [fishgate-edge-haze-885.md](fishgate-edge-haze-885.md)。
+
 `@media (max-width: 760px) and (display-mode: standalone)` だけに効く。
 
 - 上端：高さ `max(安全域, 12px)`、ページの背景と同じ色の不透明な帯を固定し、中身をその分下げる。
