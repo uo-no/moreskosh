@@ -72,7 +72,7 @@ assets/data/igsd/lemmas/*.json（1ファイル＝1見出し語。手で直す正
   ├─ build-igsd-index.cjs ─▶ index.json・sense-map.json・sense-map-gi.json
   │     ├─ build-igsd-sense-distribution.cjs ─▶ 書物別・著者別の分布
   │     ├─ build-igsd-reverse.cjs ─▶ 逆引き reverse-*.json
-  │     ├─ build-static-pages.cjs ─▶ words/（語ページ）・public/{ja,en}/book/・sitemap-pages-{ja,en,sv}.xml
+  │     ├─ build-static-pages.cjs ─▶ words/（語ページ）・public/{ja,en}/book/・sitemap-pages-{ja,en,sv}.xml・sitemap-pastel.xml
   │     └─ build-booklet-data.cjs ─▶ assets/data/booklet/（/pdf の冊子）
   └─ build-igsd-divided.cjs ─▶ divided.json ─ build-divided-page.cjs ─▶ /ntsdb-divided
 
