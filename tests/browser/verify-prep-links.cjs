@@ -159,7 +159,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
 
     /* K4 タブ・相互参照の列 */
     const tabs = await page.$$eval(`${INSP} .cmp-itab`, (bs) => bs.map((b) => b.dataset.itab).join('|'));
-    check('K4 右の面のタブ［比較｜関連｜辞書｜検索］（#901）', tabs === 'cmp|xref|dict|lookup', tabs);
+    check('K4 右の面のタブ［比較｜関連｜辞書］（#901）', tabs === 'cmp|xref|dict', tabs);
     await page.click(`${INSP} .cmp-itab[data-itab="xref"]`);
     await page.waitForSelector(`${INSP} .cmp-relsw`, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(500);

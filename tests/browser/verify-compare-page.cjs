@@ -48,7 +48,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { openTab, closeTab, openCollected } = require('./lib/prep-mobile-nav.cjs');
-const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
+const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
 const { openMine, openRecord } = require('./lib/open-mine.cjs');
@@ -58,7 +58,7 @@ const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
 
 /* 取得してよい場所（既存の静的データとページの部品だけ）。これ以外への取得は FAIL */
-const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* 箇所 URL（#643）＝ページ自体 */ /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK];  /* HIGHLIGHTS_READ：ハイライト（#692）の読み込み。ACCESS_CHECK：/prep を使える条件の確認（#594）。COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
+const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* 箇所 URL（#643）＝ページ自体 */ /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK];  /* HIGHLIGHTS_READ：ハイライト（#692）の読み込み。ACCESS_CHECK：/prep を使える条件の確認（#594）。COLLECTED_READ：集めたもの（#589）の読み込み。lib/account-session.cjs が空で返す */
 
 (async () => {
   const srv = await serve();
@@ -1740,8 +1740,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const opened = await r.page.evaluate(() => !document.querySelector('#cmp-view').hidden);
       await r.page.keyboard.press('Escape');
       const closed = await r.page.evaluate(() => document.querySelector('#cmp-view').hidden);
-      check('#666→#901 中央はプルダウンで選んだ「文の構造」だけでタブは無く、右は［比較｜関連｜辞書｜検索］と「比較する翻訳」。旧い切り替えなし、前／次に行き先、Esc で「表示」が閉じる',
-        x.tabs[0] === '' && x.tabs[1] === '比較*|関連|辞書|検索' && x.btn[0] === null && x.btn[1] === '比較する翻訳（3）' && x.sel[0] === 'da' && x.sel[1] === null && x.old === 0 && x.nav.length === 2 && opened && closed && !r.page.errors.length,
+      check('#666→#901 中央はプルダウンで選んだ「文の構造」だけでタブは無く、右は［比較｜関連｜辞書］と「比較する翻訳」。旧い切り替えなし、前／次に行き先、Esc で「表示」が閉じる',
+        x.tabs[0] === '' && x.tabs[1] === '比較*|関連|辞書' && x.btn[0] === null && x.btn[1] === '比較する翻訳（3）' && x.sel[0] === 'da' && x.sel[1] === null && x.old === 0 && x.nav.length === 2 && opened && closed && !r.page.errors.length,
         JSON.stringify({ x, opened, closed }) + r.page.errors.join('|'));
       await r.ctx.close();
     }

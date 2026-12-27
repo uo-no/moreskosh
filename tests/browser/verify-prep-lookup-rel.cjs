@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openLookup, pcTab } = require('./lib/prep-mobile-nav.cjs');
+const { pcTab, openLookup, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -107,7 +107,8 @@ const countBy = (books, fn) => { const h = [...SR.tok.values()].filter((t) => (!
 
 const vis = async (page, sel) => { for (const h of await page.$$(sel)) if (await h.isVisible()) return h; return null; };
 const tap = async (page, sel) => { const h = await vis(page, sel); if (!h) throw new Error('見えない：' + sel); await h.click(); };
-const count = (page) => page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent());
+/* 件数。スマホ幅では、条件（1行の要約）も開いておく（#903） */
+const count = async (page) => { const c = await page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent()); await openCond(page); return c; };
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
 const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits() }; });
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('#cmp-lookup')].some((e) => !e.hidden && e.scrollWidth > e.clientWidth + 1));
@@ -127,7 +128,7 @@ async function flow(browser, base, w, h) {
   const { ctx, page } = await newPage(browser, db, { width: w, height: h });
   page.setDefaultTimeout(12000);
   const sh = (n) => shot(page, `${n}-${w}`);
-  const click = (sel) => page.click(LK + sel);
+  const click = (sel) => lkClick(page, sel);
   const see = async (sel) => page.$eval(sel, (e) => e.scrollIntoView({ block: 'center' }));
   const entry = mob ? '#cmp-pn .cmp-card.is-open' : '.cmp-card.is-open';   /* #776：スマホはパネルの「辞書」のカード */
   const chipOf = (root, t) => `${root} [data-chip="rel"] .cmp-lk-t:has-text("${t}")`;
@@ -144,7 +145,7 @@ async function flow(browser, base, w, h) {
     if (!mob) await pcTab(page, 'dict');
     await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
     await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
-    ok('カードに条件のチップの列は無く、「この条件で調べる」が1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1);
+    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).trim() === 'この語の用例を調べる');
     await tap(page, `${entry} ${runBtn}`); await count(page);
     ok('最初の範囲は「この箇所」', /^この箇所/.test(await say(page)), await say(page));
     await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300); await count(page);
@@ -267,7 +268,7 @@ async function broken(browser, base) {
     await page.route('**/assets/data/lookup/rel/REV.json', (r) => (down ? r.abort() : r.continue()));
     await page.goto(base + '/prep/jhn/3-16-18#t=16.3'); await wsReady(page);
     await openLookup(page);
-    await page.waitForSelector(LK + '[data-lk="run-sel"]'); await page.click(LK + '[data-lk="run-sel"]');
+    await runSel(page);
     await page.waitForSelector('[data-lk="retry"]', { timeout: 20000 });
     check('R6 関係の索引が1書でも欠けたら、件数を出さずに理由を出す', /読み込めません/.test(await text(page, '#cmp-lookup')) && !(await page.$('.cmp-lk-count')));
     down = false; await page.click('[data-lk="retry"]');

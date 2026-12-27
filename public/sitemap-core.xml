@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 既存の主要 URL 群（#213）。sitemap.xml（index）から参照される。生成ページは sitemap-pages.xml（#214、scripts/build-static-pages.cjs の生成物）。 -->
+<!-- 既存の主要 URL 群（#213）。sitemap.xml（index）から参照される。生成ページは sitemap-pages-{ja,en,sv}.xml（#214、scripts/build-static-pages.cjs の生成物）。 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>

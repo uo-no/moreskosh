@@ -147,8 +147,8 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'pc-ws-before');
     /* #738：検索の入口は読むの中の切り替え「調べる」の中へ移した */
     await openLookup(page);
-    check('G1 調べるの中に検索の入口（1つ）', (await page.$$('#cmp-lookup [data-act="search"]')).length === 1);
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
+    check('G1 調べるの中に検索の入口（1つ）', (await page.$$('.cmp-dt [data-act="search"]')).length === 1);
+    await Promise.all([page.waitForNavigation(), page.click('.cmp-dt [data-act="search"]')]);
     const su = dec(page.url());
     check('G1 同じタブで /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5', /\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(su), su);
     await searchReady(page);
@@ -212,7 +212,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.click('#cmp-bar [data-act="link-back"]');
     await page.waitForTimeout(1500);
     const s4 = await state(page);
-    check('G3 元の箇所（ヨハネ1:1）・λόγος の選択が遷移前どおり。右は離れたときの「検索」のまま（#901）', s4.ref.ch === 1 && s4.ref.from === 1 && s4.ref.to === 1 && s4.sel === before.sel && s4.tab === 'lookup' && !s4.back && !s4.search, JSON.stringify(s4));
+    check('G3 元の箇所（ヨハネ1:1）・λόγος の選択が遷移前どおり。右は離れたときの「辞書」のまま（#901）', s4.ref.ch === 1 && s4.ref.from === 1 && s4.ref.to === 1 && s4.sel === before.sel && s4.tab === 'dict' && !s4.back && !s4.search, JSON.stringify(s4));
     check('G3 戻った後の URL は元の箇所のパスだけ', /\/prep\/jhn\/1-1$/.test(page.url()), page.url());
     /* G5：記録の一覧（左の面から）に出る */
     await page.click('.cmp-side [data-side-act="rec"]');
@@ -233,12 +233,12 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
 
     /* G3：Greekn の「← 戻る」からも元の箇所へ（もう一度検索へ行って、帯から戻る） */
     await openLookup(page);
-    await Promise.all([page.waitForNavigation(), page.click('#cmp-lookup [data-act="search"]')]);
+    await Promise.all([page.waitForNavigation(), page.click('.cmp-dt [data-act="search"]')]);
     await searchReady(page);
     await Promise.all([page.waitForNavigation(), page.click('#fg-return .fg-return-a')]);
     await wsReady(page);
     const s5 = await state(page);
-    check('G3 Greekn の「← 戻る」でも元の箇所・語の選択が遷移前どおり。右は離れたときの「検索」のまま（#901）', s5.ref.ch === 1 && s5.ref.from === 1 && s5.sel === before.sel && s5.tab === 'lookup', JSON.stringify(s5));
+    check('G3 Greekn の「← 戻る」でも元の箇所・語の選択が遷移前どおり。右は離れたときの「辞書」のまま（#901）', s5.ref.ch === 1 && s5.ref.from === 1 && s5.sel === before.sel && s5.tab === 'dict', JSON.stringify(s5));
 
     /* G4：ブラウザの「戻る」 */
     const hist = [];
@@ -400,9 +400,9 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
-    check('G12 下部ナビは3項目（#775：ホーム／読む／書き出す。検索は切り替えの帯へ）', nav === 3, String(nav));
+    check('G12 下部ナビは3項目（#775：ホーム／読む／書き出す。調べるは辞書タブへ。#903）', nav === 3, String(nav));
     await openLookup(page);
-    check('G12 スマホの検索タブ・下部ナビ・上部バーに Greekn の入口は無い（#871）', !(await page.$('#cmp-lookup [data-act="search"]')) && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
+    check('G12 スマホの辞書タブ・下部ナビ・上部バーに Greekn の入口は無い（#871・#903）', !(await page.$('#cmp-pn [data-act="search"]')) && !!(await page.$('#cmp-pn .cmp-dt [data-lk-find]')) && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
     /* Greekn は別に開ける。ワークスペースから来た形（?fg=）の URL で、戻る帯を確かめる */
     await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1-5')}&fgw=1.5`);

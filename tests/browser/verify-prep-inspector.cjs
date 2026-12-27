@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-inspector.cjs — 作業台の右の面（タブ式。キュー #615・UIUX-2。#901 で［比較｜関連｜辞書｜検索］）のブラウザ検証
+ * verify-prep-inspector.cjs — 作業台の右の面（タブ式。キュー #615・UIUX-2。#901 で［比較｜関連｜辞書］）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（PC 幅・ログイン中）で確かめる。
  * 番号は #615 の受け入れ条件に対応する。
@@ -57,7 +57,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     const L = await layoutOf(page);
     const [a, b] = L.panes;
     check('AC1 初期表示：中央=本文（面0）／右=比較（面1）', L.panes.length === 2 && a.unit === 'read' && !a.insp && b.insp && b.unit === 'text' && b.left > a.left && L.insp.tab === 'cmp', JSON.stringify(L));
-    check('AC1 インスペクタのタブは［比較｜関連｜辞書｜検索］（#901）で、比較が押下状態', L.tabs === '比較*|関連|辞書|検索', L.tabs);
+    check('AC1 インスペクタのタブは［比較｜関連｜辞書］（#901）で、比較が押下状態', L.tabs === '比較*|関連|辞書', L.tabs);
     check('AC1 ジャンルのセレクトがどこにも無い', L.genre === 0);
     check('AC1 左の先頭の本文面には閉じるボタンが無い（固定）', !(await page.$('.cmp-pane[data-idx="0"] .cmp-x, .cmp-pane[data-idx="0"] .cmp-panel-b')));
     await shot(page, 'ac1-initial');
@@ -131,7 +131,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     await openRecord(page); await settle(page);
     let L = await layoutOf(page);
     const kept = await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1);
-    check('AC3 左の面の「記録」：面は置き換わらず（中央の本文はそのまま・面の数も同じ）、右に記録の一覧が開く（タブは選択なし。#901）', kept && L.units === 'read,collected' && L.panes.length === 2 && L.tabs === '比較|関連|辞書|検索' && !(await page.$('#cmp-bar .cmp-coll-chip')), JSON.stringify(L));
+    check('AC3 左の面の「記録」：面は置き換わらず（中央の本文はそのまま・面の数も同じ）、右に記録の一覧が開く（タブは選択なし。#901）', kept && L.units === 'read,collected' && L.panes.length === 2 && L.tabs === '比較|関連|辞書' && !(await page.$('#cmp-bar .cmp-coll-chip')), JSON.stringify(L));
     const empty = await page.$eval('.cmp-pane[data-insp="1"] .cmp-body', (b) => b.textContent);
     check('AC4 集めたもの：空状態の文言が出る', empty.includes('記録はまだありません'), empty.slice(0, 80));
     await shot(page, 'ac3-collected-tab');
@@ -151,7 +151,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     check('AC3 閉じたあとで左の「記録」：右の面が戻り記録の一覧を出す', L.units === 'read,collected' && L.panes[1].insp, JSON.stringify(L));
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
     L = await layoutOf(page);
-    check('AC3 辞書のタブへ移れる', L.units === 'read,dict' && L.tabs === '比較|関連|辞書*|検索', JSON.stringify(L));
+    check('AC3 辞書のタブへ移れる', L.units === 'read,dict' && L.tabs === '比較|関連|辞書*', JSON.stringify(L));
     check('AC3 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

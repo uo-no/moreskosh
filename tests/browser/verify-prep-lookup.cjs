@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openLookup, closeTab, pcTab } = require('./lib/prep-mobile-nav.cjs');
+const { openLookup, closeTab, pcTab, openCond, openFold, lkClick, runSel, DT } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -139,18 +139,19 @@ const vis = async (page, sel) => { for (const h of await page.$$(sel)) if (await
 const tap = async (page, sel) => { const h = await vis(page, sel); if (!h) throw new Error('見えない：' + sel); await h.click(); };
 /* #871：パネルを送らずに、下部ナビより上に全部見えているか */
 const seen = (page, sels) => page.evaluate((a) => {
-  const p = document.getElementById('cmp-lookup'), nav = document.getElementById('cmp-mnav');
+  const p = document.querySelector('#cmp-pn .cmp-pane .cmp-body'), nav = document.getElementById('cmp-mnav');
   p.scrollTop = 0;
   const box = p.getBoundingClientRect(), limit = Math.min(box.bottom, nav && nav.offsetHeight ? nav.getBoundingClientRect().top : innerHeight);
   return a.every((s) => { const e = p.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= box.top && r.bottom <= limit + 1; });
 }, sels);
-const count = (page) => page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent());
+/* 件数。スマホ幅では、条件（1行の要約）も開いておく（#903） */
+const count = async (page) => { const c = await page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent()); await openCond(page); return c; };
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
 const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits(), pn: s.panel }; });
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('#cmp-lookup')].some((e) => !e.hidden && e.scrollWidth > e.clientWidth + 1));
 
 async function flow(browser, base, w, h) {
-  const W = `[${w}] `, mob = w < 760;
+  const W = `[${w}] `, mob = w < 760, HM = DT;   /* #903・#901：入口は辞書タブの上部（PC も同じ） */
   const ok = (n, c, d) => check(W + n, c, d);
   const db = { rows: [] };
   const { ctx, page } = await newPage(browser, db, { width: w, height: h });
@@ -166,7 +167,7 @@ async function flow(browser, base, w, h) {
     await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });
     await page.waitForTimeout(400);
     const start = await st(page);
-    ok('L1 カードには条件のチップを並べず、「この条件で調べる」1つ（#771）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && /この条件で調べる/.test(await text(page, entry)));
+    ok('L1 カードには条件のチップを並べず、調べるボタン1つ（#771・#903）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await text(page, `${entry} [data-lk="run-token"]`)).trim() === 'この語の用例を調べる');
     await sh('01-entry');
 
     await tap(page, `${entry} [data-lk="run-token"]`);
@@ -174,7 +175,7 @@ async function flow(browser, base, w, h) {
     const chips = await page.$$eval('#cmp-lookup .cmp-lk-chips[aria-label="条件"] .cmp-lk-chip.on', (a) => a.map((x) => x.textContent + '*'));
     ok('L1 組み立て済みの条件（語・語義・関係）は結果の画面に出る', chips.length === 3 && /ζωή\*/.test(chips[0].normalize('NFC')) && /^語義 1：.+\*$/.test(chips[1]) && /^主語として\*$/.test(chips[2]), chips.join(' / '));
     ok('L1 最初の範囲は「この箇所」（#771）', (await page.getAttribute('#cmp-lookup [data-lk="scope"][data-c="here"]', 'aria-pressed')) === 'true');
-    await page.click('#cmp-lookup [data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300);
+    await lkClick(page, '[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300);
     const exp = countAsSubject(['JHN'], { lemma: WORD, sense: ['G2222', '1'] });
     const got = await count(page);
     ok('L2 件数は実測どおり', got === exp, `画面 ${got}／実測 ${exp}`);
@@ -191,21 +192,21 @@ async function flow(browser, base, w, h) {
     ok('L3 階段の件数は実測どおり', steps[0][1] === countWord(['JHN'], { lemma: WORD, sense: ['G2222', '1'] }) && steps[1][1] === countWord(['JHN'], { lemma: WORD }) && steps[2][1] === countWord(AUTHOR, { lemma: WORD }) && steps[3][1] === all, `著者＝${AUTHOR.join('・')}、新約全体 ${all}`);
     await page.click('.cmp-lk-step >> nth=3');
     ok('L3 段を押すと、その件数になる', (await count(page)) === all, await count(page));
-    await page.click('#cmp-lookup [data-lk="more"]');
+    await lkClick(page, '[data-lk="more"]');
     ok('L3 続きを見る（20節ずつ）', (await page.$$('.cmp-lk-r')).length === 40);
 
-    await page.click('#cmp-lookup [data-lk="scope"][data-c="book"]');
+    await lkClick(page, '[data-lk="scope"][data-c="book"]');
     ok('L4 範囲を替える', (await count(page)) === countWord(['JHN'], { lemma: WORD }), await count(page));
-    await page.click('#cmp-lookup [data-lk="edit"][data-c="form"]');
+    await lkClick(page, '[data-lk="edit"][data-c="form"]');
     await page.waitForSelector('[data-lk-form="case"]');
     await sh('03-edit');
     await page.selectOption('[data-lk-form="case"]', 'accusative').catch(async () => { throw new Error(await page.$eval('[data-lk-form="case"]', (e) => e.innerHTML)); });
     await page.waitForTimeout(200);
     ok('L4 形を変える（対格）', (await count(page)) === countWord(['JHN'], { lemma: WORD, form: 'accusative' }), await count(page));
-    await page.click('#cmp-lookup [data-lk="edit"][data-c="form"]');
+    await lkClick(page, '[data-lk="edit"][data-c="form"]');
     const fx = await page.$eval('.cmp-lk-fx', (e) => [e.open, e.querySelector('textarea').value]);   /* #749：式は書き換えられる欄 */
     ok('L4 検索式は閉じていて、開ける', fx[0] === false && /case = accusative[\s\S]*IN JHN/.test(fx[1]), fx[1].replace(/\n/g, ' '));
-    await page.click('#cmp-lookup [data-lk="toggle"][data-c="form"]');
+    await lkClick(page, '[data-lk="toggle"][data-c="form"]');
     ok('L4 チップを外す', (await count(page)) === countWord(['JHN'], { lemma: WORD }), await count(page));
 
     const label = await text(page, '.cmp-lk-r:nth-child(3) .cmp-lk-ref');
@@ -225,7 +226,7 @@ async function flow(browser, base, w, h) {
     ok('L5 取り消せる', db.rows.length === 0 && /＋ 記録する/.test(await text(page, '.cmp-lk-r:nth-child(3) [data-lk="rec"]')));
 
     /* 別の章の行を開く */
-    const openRow = async (k) => { await page.$eval(`.cmp-lk-r[data-k="${k}"]`, (e) => e.scrollIntoView({ block: 'center' })); if (mob) { await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="peek"]`); await page.click('#cmp-lookup [data-lk="read"]'); }   /* #777：スマホはプレビューから */
+    const openRow = async (k) => { await page.$eval(`.cmp-lk-r[data-k="${k}"]`, (e) => e.scrollIntoView({ block: 'center' })); if (mob) { await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="peek"]`); await lkClick(page, '[data-lk="read"]'); }   /* #777：スマホはプレビューから */
       else await page.click(`.cmp-lk-r[data-k="${k}"] [data-lk="open"]`);
       await page.waitForTimeout(300); await wsReady(page); };
     await openRow(4);
@@ -240,67 +241,68 @@ async function flow(browser, base, w, h) {
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     await page.waitForFunction(() => window.__compare.state.selVid, null, { timeout: 8000 }).catch(() => {});
     s = await st(page);
-    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && s.units[0] === start.units[0] && !s.back && (mob ? s.pn === 'lookup' : !s.pn), JSON.stringify(s));
+    ok('L7 戻ると元の箇所・語・本文のタブ', s.ref === start.ref && s.sel === start.sel && s.units[0] === start.units[0] && !s.back && (mob ? s.pn === 'dict' : !s.pn), JSON.stringify(s));
 
     /* 履歴から再実行 → 開く → 結果へ戻る → 元の箇所へ */
     await openLookup(page);
-    if (mob) {   /* #777：戻ると検索のタブ。移った先で再読み込みしたので、同じ条件で調べ直した結果の一覧（プレビューそのものは verify-prep-mobile-search） */
+    if (mob) {   /* #777・#903：戻ると辞書タブの結果。移った先で再読み込みしたので、同じ条件で調べ直した結果の一覧（プレビューそのものは verify-prep-mobile-search） */
       await page.waitForSelector('.cmp-lk-r');
       ok('L7 戻ると検索の結果に戻る', !!(await page.$('#cmp-lookup [data-lk="home"]')));
-      await page.click('#cmp-lookup [data-lk="home"]');
+      await lkClick(page, '[data-lk="home"]');
     }
-    await page.waitForSelector('#cmp-lookup [data-lk="run-item"]');
-    await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
-    ok('L9 実行した探し方が履歴に残る', (await page.$$('#cmp-lookup [data-lk="run-item"]')).length >= 1 && (mob || /まだありません/.test(await text(page, '#cmp-lookup'))));
-    if (mob) {   /* #871：検索タブは、欄・語・「条件を組み立てる」だけ */
-      ok('L14 見出し・説明文・式の貼り付け・Greekn が無い', !(await page.$('#cmp-lookup h2, #cmp-lookup h3, #cmp-lookup .is-paste, #cmp-lookup [data-act="search"]')) && !(await text(page, '#cmp-lookup [data-lk-dest]')) && !/使えるのは新約だけ|まだありません|Greekn/.test(await text(page, '#cmp-lookup')));
-      ok('L14 語を選んだ状態で、欄と「条件を組み立てる」がスクロールなしで見える', await seen(page, ['[data-lk-find]', '[data-lk="build"]']));
+    await page.waitForSelector(DT + '[data-lk="fold"]'); await openFold(page, 'hist'); await page.waitForSelector(`${entry} [data-lk="run-token"]`);
+    await page.waitForSelector(HM + '[data-lk="run-item"]');
+    ok('L9 実行した探し方が履歴に残る', (await page.$$(HM + '[data-lk="run-item"]')).length >= 1);
+    if (mob) {   /* #871・#903：辞書タブの上部は、欄・「条件を組み立てる」・畳んだ一覧だけ */
+      ok('L14 見出し・説明文・式の貼り付け・Greekn が無い', !(await page.$(`${DT}:is(h2, h3, .is-paste, [data-act="search"])`)) && !(await text(page, DT + '[data-lk-dest]')) && !!(await text(page, DT)) && !/使えるのは新約だけ|まだありません|Greekn/.test(await text(page, DT)));
+      ok('L14 語を選んだ状態で、いちばん上へ送ると欄と「条件を組み立てる」が見える', await seen(page, ['[data-lk-find]', '[data-lk="build"]']));
     }
     await sh('06-home');
-    await page.click('#cmp-lookup [data-lk="run-item"]');
+    await lkClick(page, '[data-lk="run-item"]');
     await count(page);
     await openRow(6);
+    /* #903：スマホは、移った先の辞書タブは語の塊。上部の「さきほどの結果を開く」で結果へ */
     await openLookup(page);
+    if (await page.locator(DT + '[data-lk="results"]').isVisible()) await lkClick(page, '[data-lk="results"]');   /* PC は、移っても右に結果が残っている */
     await page.waitForSelector('.cmp-lk-r');
     ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
-    const BACK = mob ? '[data-lk="back"]' : '#cmp-bar [data-act="link-back"]';   /* #901：PC は結果と本文が並ぶので、戻る操作は箇所バーの1つ */
-    if (mob) ok('L8 結果の「← 戻る」は元の箇所', (await text(page, '[data-lk="back"]')).trim() === '← 戻る' && /ヨハネの福音書 1:1–5へ戻る/.test(await page.getAttribute('[data-lk="back"]', 'aria-label')));
+    ok('L8 結果の「← 戻る」は辞書へ', (await text(page, '#cmp-lookup [data-lk="home"]')).trim() === '← 戻る' && (await page.getAttribute('#cmp-lookup [data-lk="home"]', 'aria-label')) === '辞書へ戻る' && !(await page.$('[data-lk="back"]')));
     await openRow(2);
-    await openLookup(page);
-    await page.waitForSelector(BACK);
-    await page.click(BACK); await page.waitForTimeout(300); await wsReady(page);
+    await tap(page, '[data-act="link-back"]');   /* 元の箇所へ戻るのは、ナビ（PC は箇所バー）の「←」1つ */
+    await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
     ok('L6 続けて開いても、1回で元の箇所・語へ戻る', s.ref === start.ref && s.sel === start.sel && !!s.look && !s.back, JSON.stringify(s));
 
     /* 保存・名前・別の箇所での再適用 */
     /* 本文で別の語を選んでから「調べる」へ：その語の組み立てが出る。前の結果も開ける */
     if (mob) await closeTab(page);   /* #777：戻るとパネルは開いたまま。本文の語を選ぶのは、閉じてから */
-    await page.evaluate(() => window.__compare.selectToken('n43001004004'));
-    await page.waitForTimeout(300);
-    await openLookup(page);
-    if (await page.$('#cmp-lookup [data-lk="peek-off"]')) await page.click('#cmp-lookup [data-lk="peek-off"]');   /* #777：戻ったときのプレビューから一覧へ */
-    if (mob) {   /* #776：スマホは、範囲を直した結果を勝手に替えない。「いまの語 … の条件にする」で替える */
-      ok('L1 直した条件の結果は、別の語を選んでも残る', !!(await page.$('#cmp-lookup [data-lk="back"]')) && /εἰμί/.test((await text(page, '#cmp-lookup [data-lk="hold-off"]')).normalize('NFC')));
-      await page.click('#cmp-lookup [data-lk="hold-off"]');
+    if (mob) {   /* #903：本文の語を押すと、結果を出していても、その語の塊になる。結果は「さきほどの結果を開く」に残る */
+      await tap(page, `#cmp-main > .cmp-pane [data-token-id="${await page.evaluate(() => String(Number(window.__compare.state.byVid.get('n43001004004').tokenId)))}"]`);
+      await page.waitForSelector(`${entry} [data-lk="run-token"]`);
+      ok('L1 別の語を選ぶと、その語の塊に替わる', /εἰμί/.test((await text(page, entry)).normalize('NFC')) && !(await vis(page, '#cmp-lookup .cmp-lk-count')));
+    } else {
+      await page.evaluate(() => window.__compare.selectToken('n43001004004'));
+      await page.waitForTimeout(300);
+      await openLookup(page);
+      await page.waitForSelector(`${entry} [data-lk="run-token"]`);
+      ok('L1 別の語を選ぶと、その語の行に替わる', /εἰμί/.test((await text(page, entry)).normalize('NFC')) && !(await vis(page, '#cmp-lookup .cmp-lk-count')));
     }
-    await page.waitForSelector('#cmp-lookup [data-lk="run-sel"]');
-    ok('L1 別の語を選ぶと、その語の組み立てに替わる', /εἰμί/.test((await text(page, '#cmp-lookup [data-chip="word"]')).normalize('NFC')));
-    await page.click('#cmp-lookup [data-lk="results"]');
+    await lkClick(page, '[data-lk="results"]');
     await count(page);
-    await page.click('#cmp-lookup [data-lk="pin"]');
-    await page.click('#cmp-lookup [data-lk="home"]');
-    await page.click('#cmp-lookup [data-lk="rename"]');
+    await lkClick(page, '[data-lk="pin"]');
+    await lkClick(page, '[data-lk="home"]');
+    await lkClick(page, '[data-lk="rename"]');
     await page.fill('[data-lk-name] input', 'いのちをこの書で');
     await page.click('[data-lk-name] button');
-    ok('L9 保存と、後からの名前', /いのちをこの書で/.test(await text(page, '#cmp-lookup [data-lk="run-item"]')));
+    ok('L9 保存と、後からの名前', /いのちをこの書で/.test(await text(page, HM + '[data-lk="run-item"]')));
     await sh('07-saved');
     await page.goto(base + '/prep/rom/1-1-7'); await wsReady(page);
     await openLookup(page);
-    await page.click('#cmp-lookup [data-lk="run-item"]');
+    await lkClick(page, '[data-lk="run-item"]');
     ok('L9 箇所を替えても、その箇所の書で当て直す', (await count(page)) === countWord(['ROM'], { lemma: WORD }), await count(page));
 
     /* 自由検索 */
-    await page.click('#cmp-lookup [data-lk="home"]');
+    await lkClick(page, '[data-lk="home"]');
     for (const [q, re] of [['G26', /ἀγάπη/], ['αγαπη', /ἀγάπη/], ['愛', /ἀγάπη/]]) {
       await page.fill('[data-lk-find] input', q);
       await page.press('[data-lk-find] input', 'Enter');
@@ -318,9 +320,9 @@ async function flow(browser, base, w, h) {
       const clean = await newPage(browser, { rows: [] }, { width: w, height: h });
       await clean.page.goto(base + '/prep/jhn/1-1-5'); await wsReady(clean.page);
       await openLookup(clean.page);
-      await clean.page.waitForSelector('#cmp-lookup .cmp-lk-w');
-      ok('L14 語の未選択でも、欄・節の語・「条件を組み立てる」がスクロールなしで見える', await seen(clean.page, ['[data-lk-find]', '.cmp-lk-words', '[data-lk="build"]']));
-      ok('L14 保存した探し方が無ければ、一覧は出ない', !(await clean.page.$('#cmp-lookup .cmp-lk-items')));
+      await clean.page.waitForSelector('#cmp-pn .cmp-inter .cmp-card');
+      ok('L14 語の未選択でも、欄・節の語・「条件を組み立てる」がスクロールなしで見える', await seen(clean.page, ['[data-lk-find]', '.cmp-inter .cmp-card', '[data-lk="build"]']));
+      ok('L14 保存した探し方が無ければ、一覧は出ない', !(await clean.page.$(`${DT}:is(.cmp-lk-items, .cmp-dt-folds)`)));
       await shot(clean.page, '10-tab-' + w);
       await clean.ctx.close();
     }
@@ -328,10 +330,11 @@ async function flow(browser, base, w, h) {
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
     await openLookup(page);
-    const ot = await text(page, '#cmp-lookup');
-    ok('L11 旧約：使えない理由を画面に出す', (mob ? /旧約の語からは組み立てられません/ : /旧約の本文からは/).test(ot) && /範囲「この書」は使えません/.test(ot));
+    await openFold(page, 'pins'); ok('L11 旧約：語から調べる入口は無い（#903）', !(await page.$('[data-lk="run-token"]')));
+    const ot = await text(page, DT);
+    ok('L11 旧約：使えない理由を画面に出す', /範囲「この書」は使えません/.test(ot));
     await sh('09-ot');
-    await page.click('#cmp-lookup [data-lk="run-item"]');
+    await lkClick(page, '[data-lk="run-item"]');
     ok('L11 旧約からでも新約全体で実行できる', /節/.test(await count(page)), await count(page));
     ok('L12 横にはみ出さない（旧約）', !(await wide(page)));
     ok('L12 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));
@@ -345,8 +348,7 @@ async function broken(browser, base) {
     await page.route('**/assets/data/lookup/nt.json', (r) => (down ? r.abort() : r.continue()));
     await page.goto(base + '/prep/jhn/1-1-5#t=4.3'); await wsReady(page);
     await openLookup(page);
-    await page.waitForSelector('[data-lk="run-sel"]', { timeout: 20000 });
-    await page.click('[data-lk="run-sel"]');
+    await runSel(page);
     await page.waitForSelector('[data-lk="retry"]', { timeout: 20000 });
     check('L13 索引を読めないときは理由を出し、件数を出さない', /読み込めません/.test(await text(page, '#cmp-lookup')) && !(await page.$('.cmp-lk-count')));
     down = false;

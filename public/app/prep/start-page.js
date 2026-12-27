@@ -278,7 +278,7 @@
     const out = [v.start === 'text' ? '1節ずつの比較' : '読む'];
     out.push(...oneSlot(v.mats).map(matLabel));
     /* 右の面（PC）の最初のタブ。語を起点にする面なので、原語を置いた人にだけ出す */
-    if (v.grc) out.push({ cmp: '1節ずつの比較', dist: '用例', xref: '関連', lookup: '検索' }[v.tab] || '語義');
+    if (v.grc) out.push({ cmp: '1節ずつの比較', dist: '用例', xref: '関連' }[v.tab] || '語義');
     return out.filter((x, i, l) => x && l.indexOf(x) === i);
   }
   function waysOf(v) {

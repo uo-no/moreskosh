@@ -89,7 +89,7 @@ const SP = { width: 390, height: 844 };
     const { ctx, page } = await open('/prep/rom/1-1-3', PC);
     const tabs = await page.$$eval('#cmp-main .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
     const txt = await page.evaluate(() => document.querySelector('#cmp-main').textContent);
-    check('L1 右の面のタブは［比較｜関連｜辞書｜検索］（#901）。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '比較|関連|辞書|検索' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
+    check('L1 右の面のタブは［比較｜関連｜辞書］（#901）。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '比較|関連|辞書' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
 
     const stops = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-body, .cmp-pane[data-unit="read"] .cmp-body', (bodies) => bodies.map((b) => b.querySelectorAll('[data-token-id][tabindex="0"]').length + '/' + b.querySelectorAll('[data-token-id]').length));
     check('K1 語の面ごとに Tab の止まり場は1つだけ（語の数だけ Tab を押さない）', stops.length >= 1 && stops.every((s) => s.startsWith('1/') && Number(s.split('/')[1]) > 3), stops.join());

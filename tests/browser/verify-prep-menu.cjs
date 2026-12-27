@@ -84,7 +84,7 @@ const SP = { width: 390, height: 844 };
     const head = await page.$eval('.cmp-pane[data-insp="1"] .cmp-dict-ref', (e) => e.textContent);
     check('M3 右の面の見出しは中身の名前と節番号だけ（「1節」）', head === '1節', head);
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
-    check('M4 右の面のタブは［比較｜関連｜辞書｜検索］（#901）', tabs === '比較|関連|辞書*|検索', tabs);
+    check('M4 右の面のタブは［比較｜関連｜辞書］（#901）', tabs === '比較|関連|辞書*', tabs);
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] [role="tab"]', (bs) => bs.length);
     check('M4 中央の本文にはタブが無い（#901：比較は右の面。読むものはプルダウン）', segs === 0 && await page.$eval('.cmp-pane[data-idx="0"] .cmp-read-sel', (e) => e.value) === 'greek', String(segs));
     /* M2：アイコンのメニュー */

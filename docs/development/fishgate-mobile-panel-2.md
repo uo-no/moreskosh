@@ -1,5 +1,7 @@
 # FishGate スマホ表示2：語・節の受け渡しと記録（キュー #776）
 
+> **#903 で変更**：「検索」タブは辞書タブに統合した。タブは［比較｜関連｜辞書］の3つ。いまの形は [fishgate-dict-search-903.md](fishgate-dict-search-903.md)。
+
 > 状態：実装済み（PR 作成時点）。マージは本人の合図待ち。最終の実機確認は本人。
 > 仕様：Notion「Claude 実行キュー」#776（2026-12-23 本人承認）。3段階の2つ目。器は [fishgate-mobile-panel.md](fishgate-mobile-panel.md)（#775）。
 > Change Type：UX。スマホ幅（760px 以下）だけ。L-0：意味データ・語義・解釈には触れていない（どの面をどの対象で開くか、だけ）。

@@ -3,7 +3,7 @@
  * verify-prep-mobile-search.cjs — FishGate スマホ幅の、検索からの移動と戻る（キュー #777）のブラウザ検証
  *
  *   S1. 検索結果の行を押しても本文は動かず、パネルの中で当たった節と前後の節を見られる。「← 結果へ」で同じ位置の一覧へ
- *   S2. 「この箇所を読む」で本文がその箇所へ（パネルは閉じる）。「← 戻る」で元の箇所・語の選択・本文の位置と、パネル（検索・プレビュー・条件・高さ）に戻る
+ *   S2. 「この箇所を読む」で本文がその箇所へ（パネルは閉じる）。「← 戻る」で元の箇所・語の選択・本文の位置と、パネル（辞書・プレビュー・条件・高さ）に戻る
  *   S3. 移った先で別の探し方をしてから戻っても、移る前の探し方と結果に戻る
  *   S4. 再読み込みした後でも、戻ると元の箇所と検索の条件に戻る
  *   S5. 比較の節送りが、パネルの中で最後の節まで通る（ほぼ全画面でも）
@@ -18,6 +18,7 @@ const { chromium } = require('playwright');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -100,11 +101,10 @@ async function mobile(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`);
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid);
-  await tab(page, 'lookup');
-  await page.waitForFunction(() => { const b = document.querySelector('#cmp-lookup [data-lk="run-sel"]'); return b && !b.disabled; }, null, { timeout: 40000 });
-  await page.click(LK + '[data-lk="run-sel"]');
+  await tab(page, 'dict');
+  await runSel(page);   /* #903：開いた語の「この語の用例を調べる」 */
   await rowsReady(page);
-  await page.click(LK + '[data-lk="scope"][data-c="nt"]');
+  await lkClick(page, '[data-lk="scope"][data-c="nt"]');
   await page.waitForFunction(() => document.querySelectorAll('#cmp-lookup .cmp-lk-r').length > 8, null, { timeout: 20000 });
   await rowsReady(page);
   await page.locator('#cmp-pn .cmp-pn-grip').press('ArrowUp');
@@ -139,7 +139,7 @@ async function mobile(browser, base) {
   await goBack(page);
   s = await st(page);
   check('S2 戻ると元の箇所・語の選択・本文の位置', s.ref === s0.ref && s.sel === vid && !s.back && s0.bscroll > 0 && Math.abs(s.bscroll - s0.bscroll) <= 4, JSON.stringify([s.ref, s.sel, s0.bscroll, s.bscroll]));
-  check('S2 戻るとパネル（検索・プレビュー・条件・高さ）', s.open && s.on === 'lookup' && s.view === 'peek' && s.pref === p0.pref && s.h === p0.h, JSON.stringify([s.on, s.view, s.pref, p0.h, s.h]));
+  check('S2 戻るとパネル（辞書・プレビュー・条件・高さ）', s.open && s.on === 'dict' && s.view === 'peek' && s.pref === p0.pref && s.h === p0.h, JSON.stringify([s.on, s.view, s.pref, p0.h, s.h]));
   await shot(page, '04-back');
   await page.click(LK + '[data-lk="peek-off"]'); await page.waitForTimeout(300);
   s = await st(page);
@@ -148,11 +148,13 @@ async function mobile(browser, base) {
   /* S3 */
   await peek(page, 6);
   await read(page);
-  await tab(page, 'lookup');
+  await tab(page, 'dict');
+  check('S3 移った先の辞書は、当たった語の塊（#903）', !(await page.locator('#cmp-lookup').isVisible()) && /ζωή/.test((await page.innerText('#cmp-pn .cmp-card.is-open')).normalize('NFC')));
+  await lkClick(page, '[data-lk="results"]'); await settle(page);
   s = await st(page);
-  check('S3 移った先の「検索」は結果の一覧', s.view === 'result' && s.count === s0.count, s.view);
+  check('S3 「さきほどの結果を開く」で結果の一覧', s.view === 'result' && s.count === s0.count, s.view);
   await page.click(LK + '[data-lk="home"]'); await settle(page);
-  await tab(page, 'lookup');   /* 閉じる */
+  await tab(page, 'dict');   /* 閉じる */
   await goBack(page);
   s = await st(page);
   check('S3 移った先で探し方を変えても、移る前の結果に戻る', s.ref === s0.ref && s.open && s.view === 'peek' && s.pref === p0.pref, JSON.stringify([s.ref, s.view, s.pref]));
@@ -163,7 +165,7 @@ async function mobile(browser, base) {
   await goBack(page);
   await rowsReady(page);
   s = await st(page);
-  check('S4 再読み込みの後も、元の箇所と検索の条件に戻る', s.ref === s0.ref && s.sel === vid && s.open && s.on === 'lookup' && s.count === s0.count && s.say === s0.say, JSON.stringify([s.ref, s.on, s.count]));
+  check('S4 再読み込みの後も、元の箇所と検索の条件に戻る', s.ref === s0.ref && s.sel === vid && s.open && s.on === 'dict' && s.count === s0.count && s.say === s0.say, JSON.stringify([s.ref, s.on, s.count]));
   check('S1〜S4 画面のエラーなし', !page.errors.length, page.errors.join(' / '));
   await ctx.close();
 }
@@ -190,12 +192,11 @@ async function compare(browser, base) {
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
   await openLookup(page);
-  await page.locator(LK + '[data-lk="build"]').first().waitFor({ timeout: 20000 });
+  await page.locator('.cmp-dt [data-lk="build"]').waitFor({ timeout: 20000 });
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid);
   await closeLookup(page); await openLookup(page);
-  await page.waitForFunction(() => { const b = document.querySelector('#cmp-lookup [data-lk="run-sel"]'); return b && !b.disabled; }, null, { timeout: 40000 });
-  await page.click(LK + '[data-lk="run-sel"]');
+  await runSel(page);   /* #901：PC も開いた語の「この語の用例を調べる」 */
   await rowsReady(page);
   check('S6 PC の行は「1節ずつ比べる」のまま（プレビューは無い）', !!(await page.$(LK + '.cmp-lk-r [data-lk="open"]')) && !(await page.$(LK + '[data-lk="peek"]')));
   await ctx.close();

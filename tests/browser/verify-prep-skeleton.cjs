@@ -553,7 +553,7 @@ const bodyBox = (page) => page.evaluate(() => {
       exp: !!document.querySelector('#cmp-bar .cmp-btn-primary[data-act="export"]'), placeB: !!document.querySelector('.cmp-place-b'), matB: !!document.querySelector('.cmp-mat-b'), sheet: !!document.querySelector('.cmp-sheet'),
       rtab: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
     }));
-    check('K12 PC 幅は従来の上部バー（FishGate・書の select・黒い書き出す）と、右の面のタブ［比較｜関連｜辞書｜検索］（#901）。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && pc.rtab === '比較|関連|辞書|検索' && pc.nav && !pc.wd, JSON.stringify(pc));
+    check('K12 PC 幅は従来の上部バー（FishGate・書の select・黒い書き出す）と、右の面のタブ［比較｜関連｜辞書］（#901）。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && pc.rtab === '比較|関連|辞書' && pc.nav && !pc.wd, JSON.stringify(pc));
     await tapWord(page, LOGOS);
     await page.waitForTimeout(600);
     const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !!document.getElementById('cmp-pn') }));
