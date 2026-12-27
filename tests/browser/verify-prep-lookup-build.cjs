@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openLookup, closeLookup, openCond, openFold, lkClick, DT } = require('./lib/prep-mobile-nav.cjs');
+const { pcTab, openLookup, closeLookup, openCond, openFold, lkClick, DT } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -148,8 +148,8 @@ async function flow(browser, base, w, h) {
   const click = (sel) => lkClick(page, sel);
   const openRow = async (n) => { if (mob) { await click(`.cmp-lk-r:nth-child(${n}) [data-lk="peek"]`); await click('[data-lk="read"]'); } else await click(`.cmp-lk-r:nth-child(${n}) [data-lk="open"]`); await page.waitForTimeout(300); await wsReady(page); };   /* #777：スマホはプレビューから */
   const chip = (c) => `[data-chip="${c}"]`;
-  const HM = mob ? DT : LK;   /* #903：スマホ幅の一覧は辞書タブの上部（「保存した探し方」を開く） */
-  const items = async () => { if (mob) await openFold(page, 'pins'); return page.$$eval(HM + (mob ? '.cmp-lk-item .cmp-lk-run' : '.cmp-lk-item:has([data-lk="rename"], [data-lk-name]) .cmp-lk-run'), (a) => a.map((x) => x.innerText.split('\n')[0].normalize('NFC'))); };
+  const HM = DT;   /* #903・#901：一覧は辞書タブの上部（「保存した探し方」を開く） */
+  const items = async () => { await openFold(page, 'pins'); return page.$$eval(HM + '.cmp-lk-item .cmp-lk-run', (a) => a.map((x) => x.innerText.split('\n')[0].normalize('NFC'))); };
   try {
     /* B7：#739 の形で保存した2件（新しい順） */
     const old = (id, lemma, at, name) => ({ id, at, pin: true, name, q: { lemma, strong: '', sense: null, form: null, role: null, dom: null, on: { word: true, sense: false, form: false, role: false, dom: false, na28: false }, scope: 'nt' } });
@@ -224,7 +224,7 @@ async function flow(browser, base, w, h) {
     await openRow(2);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state, t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('B4 1節ずつ比べる：その節・当たった語', !s.look && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('B4 1節ずつ比べる：その節・当たった語（#901：PC は右の結果を残したまま中央の本文が開く）', (mob ? !s.look : s.look && s.units.join() === 'read,lookup') && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
     ok('B4 戻ると元の箇所・語の選択', s.ref === s0.ref && s.sel === s0.sel && !s.back, JSON.stringify(s));
@@ -287,11 +287,11 @@ async function flow(browser, base, w, h) {
     await click('.cmp-lk-item:has-text("愛の語") [data-lk="up"]');
     const want = await items();
     ok('B6 並べ替え', want[2] === '愛の語', JSON.stringify(want));
-    await page.$eval(mob ? '.cmp-dt-ops' : '.cmp-lk-mv', (e) => e.closest('section').scrollIntoView({ block: 'start' }));
+    await page.$eval('.cmp-dt-ops', (e) => e.closest('section').scrollIntoView({ block: 'start' }));
     await sh('08-saved');
     ok('B9 横にはみ出さない（一覧）', !(await wide(page)));
     await page.reload(); await wsReady(page);
-    await openLookup(page); await page.waitForSelector(HM + (mob ? '[data-lk="fold"]' : '[data-lk="run-item"]'));
+    await openLookup(page); await page.waitForSelector(HM + '[data-lk="fold"]');
     ok('B6 再読み込みの後も、名前と順序が残る', JSON.stringify(await items()) === JSON.stringify(want), JSON.stringify(await items()));
     await click('.cmp-lk-item:has-text("愛の語") [data-lk="del"]');
     const n1 = (await items()).length;
@@ -299,7 +299,7 @@ async function flow(browser, base, w, h) {
     ok('B6 消しても取り消せる（元の位置）', n1 === 3 && JSON.stringify(await items()) === JSON.stringify(want));
     await click('.cmp-lk-item:has-text("愛の語") [data-lk="del"]');
     await page.reload(); await wsReady(page);
-    await openLookup(page); await page.waitForSelector(HM + (mob ? '[data-lk="fold"]' : '[data-lk="run-item"]'));
+    await openLookup(page); await page.waitForSelector(HM + '[data-lk="fold"]');
     ok('B6 消したものは再読み込みの後も戻らない', !(await items()).includes('愛の語') && (await items()).length === 3);
     await click(named + '[data-lk="run-item"]');
     ok('B6 保存した探し方は、並べ方ごと再実行できる', (await count(page)) === exp && !(await page.$('.cmp-lk-r')));
@@ -310,17 +310,17 @@ async function flow(browser, base, w, h) {
     await page.evaluate(() => window.__compare.selectToken('n43001004004')); await page.waitForTimeout(300);
     const entry = mob ? '#cmp-pn .cmp-card.is-open' : '.cmp-card.is-open';   /* #776：スマホはパネルの「辞書」のカード */
     if (mob) await tap(page, `.cmp-pane [data-token-id="${await page.evaluate(() => { const x = window.__compare.state; return String(Number(x.byVid.get(x.selVid).tokenId)); })}"]`);
+    if (!mob) await pcTab(page, 'dict');
     await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });   /* #771：カードの入口はボタン1つ */
     ok('B9 語のカードに自由な組み立ては出ない', !(await page.$(`${entry} [data-lk="build"], ${entry} [data-lk="show"]`)));
     await openLookup(page);
-    if (!mob) await page.waitForSelector(LK + '[data-lk="run-sel"]');
     /* #871：スマホのボタンの名前は「条件を組み立てる」のまま。続きが残っていることは、開いて確かめる */
-    if (mob) {   /* #903：本文で語を押すとその語の塊に戻る。組み立ては消えない */
+    {   /* #903：本文で語を押すとその語の塊に戻る。組み立ては消えない */
       ok('B9 組み立ての途中で本文の語を押すと、その語の塊が出る', !!(await vis(page, `${entry} [data-lk="run-token"]`)) && !(await vis(page, LK + '[data-lk="run-build"]')) && (await text(page, HM + '[data-lk="build"]')) === '条件を組み立てる');
       await click('[data-lk="build"]');
       ok('B9 自由な組み立ては続きから開く', !!(await page.$(`${LK}${chip('na28')} [data-lk="toggle"][aria-pressed="true"]`)));
       await click('[data-lk="home"]');
-    } else ok('B9 別の語を選んで戻ると、その語の組み立て', /続きを開く/.test(await text(page, LK + '[data-lk="build"]')));
+    }
 
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);

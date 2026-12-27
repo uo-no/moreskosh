@@ -223,8 +223,8 @@ async function partF(browser, base) {
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
     await page.waitForTimeout(500);
     await openLookup(page);   /* スマホ幅は辞書タブの上部の「保存した探し方」（#903） */
-    const sp = await isMob(page), li = (sp ? DT : '#cmp-lookup ') + '.cmp-lk-item';
-    if (sp) { await page.waitForSelector(DT + '[data-lk="fold"][data-c="pins"]', { timeout: 10000 }).catch(() => {}); await openFold(page, 'pins'); }
+    const li = DT + '.cmp-lk-item';
+    { await page.waitForSelector(DT + '[data-lk="fold"][data-c="pins"]', { timeout: 10000 }).catch(() => {}); await openFold(page, 'pins'); }
     const items = await page.waitForSelector(li, { timeout: 10000 }).then(() => page.$$eval(li, (l) => l.map((e) => e.textContent)), () => []);
     check(`F ${w} 保存した探し方の名前が文字として出る`, items.some((t) => t.includes(P.img)), `${items.length}件`);
     await safe(page, `F ${w} 調べる（保存した探し方）`);

@@ -38,7 +38,9 @@
 | 見出しの無い保存・最近の一覧 | 見出しの行に畳んで移設 |
 | 「いまの語 … の条件にする」 | 無し（語を押せばその語の塊に替わる） |
 
-## 4. コードの分かれ方（PC の「調べる」を扱う #901 の材料）
+## 4. コードの分かれ方（#903 の時点）
+
+> #901 で PC の「調べる」も辞書タブに統合し、`toolsHtml`・`mount`・`isOpen`・`toHome` は PC と共通になった。下の「PC だけ」の一覧（`homeHtml` など）は無い。現状は [fishgate-pc-three.md](fishgate-pc-three.md)。
 
 `app/compare/compare-lookup.js`
 

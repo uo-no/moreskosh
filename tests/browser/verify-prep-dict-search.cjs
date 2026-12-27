@@ -13,7 +13,7 @@
  *   T9. 条件を組み立てる・語を探す欄から結果まで進め、戻ると辞書タブ
  *   T10. 本文で別の語を押すと、結果を出していてもその語の塊。「さきほどの結果を開く」で結果へ
  *   T11. 旧約の辞書は使える入口だけ
- *   T12. PC は従来どおり（辞書の面に上部の入口は無く、調べるの文言・並びも同じ）
+ *   T12. PC も同じ統合（#901）：タブは3つ、上部の入口は1組、結果・組み立ては辞書の中身と入れ替わり、「← 戻る」と本文の語で語の行へ。旧約は入口だけ
  *
  * 実行：node tests/browser/verify-prep-dict-search.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -249,16 +249,42 @@ async function ot(browser, base) {
 
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
-  const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
-  await page.evaluate((v) => window.__compare.selectToken(v, { reveal: true }), vid); await page.waitForTimeout(900);
-  check('T12 PC の辞書の面に上部の入口は無く、ボタンは「この条件で調べる」', await n(page, '.cmp-dt') === 0 && (await page.locator('.cmp-card.is-open [data-lk="run-token"]').innerText()).trim() === 'この条件で調べる');
-  await page.click('#cmp-bar [data-look="lookup"]'); await page.waitForSelector(LK + '[data-lk="run-sel"]', { timeout: 40000 });
-  check('T12 PC の「調べる」の一覧は従来の見出し', (await page.$$eval(LK + 'h2, ' + LK + 'h3', (a) => a.map((x) => x.textContent).join('|'))) === '調べる|条件を自由に組み立てる|保存した探し方|自由検索|Greekn');
-  await page.click(LK + '[data-lk="run-sel"]'); await rowsReady(page);
-  const o = await page.evaluate(() => { const y = (s) => document.querySelector('#cmp-lookup ' + s).getBoundingClientRect().top; return y('.cmp-lk-chips') < y('.cmp-lk-count') && y('.cmp-lk-ladder') < y('.cmp-lk-rows'); });
-  check('T12 PC の結果の並びは従来どおり', o && await n(page, LK + '.cmp-lk-cond') === 0 && await n(page, LK + '[data-lk="back"]') === 1);
-  await shot(page, 'pc-result');
-  check('T12 画面のエラーなし', !page.errors.length, page.errors.join(' / '));
+  const P = '.cmp-pane[data-insp] ', D = P + '.cmp-dt ', idOf = (l) => page.evaluate((x) => window.__compare.state.range.find((t) => t.lemma === x).verseId, l);
+  const tabs = () => page.$$eval(P + '.cmp-itab', (a) => a.map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'));
+  const word = async (l) => { await page.evaluate((v) => window.__compare.selectToken(v, { reveal: true }), await idOf(l)); await page.waitForSelector(P + '.cmp-card.is-open [data-lk="run-token"]'); await page.waitForTimeout(900); };
+  await page.click(P + '.cmp-itab[data-itab="dict"]'); await page.waitForSelector(D + '[data-lk="build"]'); await page.waitForTimeout(600);
+  check('T12 PC：タブは 比較・関連・辞書。語を探す欄・組み立て・Greekn が辞書の上部に1つずつ。旧い切り替えは無い', await tabs() === '比較|関連|辞書*' && await vis(page, '[data-lk-find]') === 1 && await vis(page, '[data-lk="build"]') === 1 && await vis(page, '[data-act="search"]') === 1 && await n(page, '[data-look], [data-itab="lookup"]') === 0, await tabs());
+  check('T12 PC：語を選んでいなければ「この語の用例を調べる」は見えない', await vis(page, '[data-lk="run-token"]') === 0);
+  await shot(page, 'pc-01-dict');
+  await word('ζωή');
+  check('T12 PC：開いた語の中に「この語の用例を調べる」が1つ', await vis(page, '[data-lk="run-token"]') === 1 && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).trim() === 'この語の用例を調べる');
+  await shot(page, 'pc-02-word');
+  await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page);
+  check('T12 PC：結果は辞書のタブの中に、語の一覧と入れ替わって出る', await tabs() === '比較|関連|辞書*' && await vis(page, P + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card, ' + P + '.cmp-dt, ' + P + '.cmp-ichip') === 0);
+  await shot(page, 'pc-03-result');
+  await page.click(P + '.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(400); await page.click(P + '.cmp-itab[data-itab="dict"]'); await rowsReady(page);
+  check('T12 PC：ほかのタブを見て戻っても、結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
+  await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
+  const back = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp] .cmp-body').getBoundingClientRect(), c = document.querySelector('.cmp-pane[data-insp] .cmp-card.is-open').getBoundingClientRect(); return { on: document.activeElement.dataset.itab, see: c.top >= b.top - 1 && c.top < b.bottom - 40 }; });
+  check('T12 PC：「← 戻る」で開いていた語の行が見え、フォーカスは辞書のタブ', back.see && back.on === 'dict' && await vis(page, LK) === 0, JSON.stringify(back));
+  await page.click(D + '[data-lk="results"]'); await rowsReady(page);
+  await word('φῶς');
+  check('T12 PC：結果を出していても、本文の語を押すとその語の行', await vis(page, LK) === 0 && /φῶς/.test((await page.locator(P + '.cmp-card.is-open').innerText()).normalize('NFC')));
+  await page.click(D + '[data-lk="build"]'); await page.waitForSelector(LK + '[data-lk="run-build"]');
+  check('T12 PC：組み立ても辞書のタブの中', await tabs() === '比較|関連|辞書*');
+  await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
+  await page.click(P + '[data-idist="cooc"]'); await page.waitForTimeout(500);
+  check('T12 PC：用例のチップは従来どおり', await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'cooc');
+  await page.goto(`${base}/prep/gen/1-1-5`); await settle(page);
+  check('T12 PC：旧約を開いたときは比較', await tabs() === '比較*|関連|辞書', await tabs());
+  await page.click(P + '.cmp-itab[data-itab="dict"]'); await page.waitForSelector(D + '[data-lk-find]'); await page.waitForTimeout(400);
+  check('T12 PC：旧約の辞書は使える入口だけ（語の行・見方のチップは無い）', await tabs() === '比較|関連|辞書*' && await n(page, P + '.cmp-card, ' + P + '.cmp-ichip, ' + P + '.cmp-dict-h') === 0);
+  await shot(page, 'pc-04-ot');
+  await page.fill(D + '[data-lk-find] input', 'λόγος'); await page.press(D + '[data-lk-find] input', 'Enter'); await page.waitForSelector(D + '[data-lk="run-sugg"]', { timeout: 40000 });
+  await page.locator(D + '[data-lk="run-sugg"]').first().click(); await rowsReady(page);
+  await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(D + '[data-lk-find]');
+  check('T12 PC：旧約でも語を探して結果まで進み、戻ると辞書', await tabs() === '比較|関連|辞書*' && await vis(page, LK) === 0);
+  check('T12 PC：横はみ出しなし・画面のエラーなし', !page.errors.length && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.errors.join(' / '));
   await ctx.close();
 }
 

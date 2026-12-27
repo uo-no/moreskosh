@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { openLookup, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { pcTab, openLookup, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -140,9 +140,10 @@ async function flow(browser, base, w, h) {
     for (let i = 0; mob && i < 5; i++) { await page.waitForTimeout(600); if (await vis(page, entry)) break; await tap(page, `#cmp-main > .cmp-pane [data-token-id="${tid}"]`); }
     /* #771：カードに条件のチップは無く、「この条件で調べる」1つ。条件は結果の画面のチップで見て、そこで足し引きする。
        最初の範囲は「この箇所」なので、この検証の数え直しに合わせて「この書」へ広げる */
+    if (!mob) await pcTab(page, 'dict');
     await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
     await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
-    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).trim() === (mob ? 'この語の用例を調べる' : 'この条件で調べる'));
+    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).trim() === 'この語の用例を調べる');
     await tap(page, `${entry} ${runBtn}`); await count(page);
     ok('最初の範囲は「この箇所」', /^この箇所/.test(await say(page)), await say(page));
     await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300); await count(page);
@@ -241,7 +242,7 @@ async function flow(browser, base, w, h) {
     ok('C6 式の順が違っても、ふつうのチップに戻る', !(await page.$(LK + '.cmp-lk-tree')) && /主語（注記含む）.* \/ 相手の語：対格.* \/ 節：否定/.test(await chips()), await chips());
     await click('[data-lk="pin"]'); await page.reload(); await wsReady(page);
     await openLookup(page);
-    ok('C7 節検索だけの画面・入口は増えていない', !/節検索/.test(await text(page, mob ? '#cmp-pn' : '#cmp-lookup')));
+    ok('C7 節検索だけの画面・入口は増えていない', !/節検索/.test(await text(page, mob ? '#cmp-pn' : '.cmp-pane[data-insp]')));
     await click('[data-lk="run-item"]');
     ok('C6 保存した探し方が、同じ条件・同じ件数で動く', (await count(page)) === n0 && (await fxv(page)) === saved, n0 + ' ' + saved);
     ok('C7 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));

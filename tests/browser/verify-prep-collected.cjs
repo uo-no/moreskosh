@@ -107,9 +107,11 @@ async function newPage(browser, db, { vp, extra } = {}) {
   return { ctx, page };
 }
 const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }).then(() => page.waitForTimeout(300), () => false);
+const REC = '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';   /* #901：「＋記録する」は右の面の見出しの1か所 */
 const collReads = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'GET');
 const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method !== 'GET');
-const chipCount = (page) => page.$eval('.cmp-itab[data-itab="collected"]', (b) => { const n = b.querySelector('.cmp-itab-n:not([hidden])'); return n ? Number(n.textContent) : 0; }).catch(() => -1);
+const chipCount = (page) => page.$eval('.cmp-side [data-side-act="rec"] .cmp-side-c', (b) => Number(b.textContent.replace(/\D/g, '') || 0)).catch(() => -1);   /* #901：件数は左の面「この箇所の備え」 */
+const toDict = async (page) => { await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page); };
 
 /* 本文の照合用：範囲のギリシャ語の語形・訳文・語義の定義（どれも保存データに入ってはならない） */
 function scriptureSamples() {
@@ -135,12 +137,13 @@ function scriptureSamples() {
     const { ctx, page } = await newPage(browser, db, { extra: { compare_texts_v2: JSON.stringify({ 'ROM.1': { entries: [{ label: '貼った訳', verses: { 1: MINE_MARK } }], set: ['貼った訳'] } }) } });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('.cmp-itab[data-itab="collected"]') && document.querySelector('.cmp-coll-add:not([disabled])'), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const reads = collReads(db);
-    check('A 箇所バーに「集めたもの」、開くと章ごとに1回だけ自分の一覧を読む（book・chapter で絞る）',
-      (await page.$('.cmp-itab[data-itab="collected"]')) && reads.length === 1 && /book=eq\.ROM/.test(reads[0].search) && /chapter=eq\.1/.test(reads[0].search), reads.map((r) => r.search).join(' '));
+    check('A 左の面に「記録」（#901）、開くと章ごとに1回だけ自分の一覧を読む（book・chapter で絞る）',
+      (await page.$('.cmp-side [data-side-act="rec"]')) && reads.length === 1 && /book=eq\.ROM/.test(reads[0].search) && /chapter=eq\.1/.test(reads[0].search), reads.map((r) => r.search).join(' '));
 
     /* 語義の割り当て済みの語（1節）を選んで「集める」 */
+    await toDict(page);
     const vid = await page.evaluate(() => { const c = [...document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-card.is-sense')][0]; return c ? c.dataset.vid : null; });
     await page.evaluate((v) => window.__compare.selectToken(v), vid);
     await page.waitForTimeout(300);
@@ -148,17 +151,17 @@ function scriptureSamples() {
       const el = document.querySelector(`.cmp-card[data-vid="${CSS.escape(v)}"]`);
       return el ? { lemma: el.querySelector('.cmp-card-m .cmp-gk-l').textContent, sense: (el.querySelector('.cmp-sense .cmp-badge') || {}).textContent, label: (el.querySelector('.cmp-sense-l') || {}).textContent, def: (el.querySelector('.cmp-sense-d') || {}).textContent, text: el.querySelector('.cmp-card-gk').textContent } : null;
     }, vid);
-    await page.click(`.cmp-card[data-vid="${vid}"] .cmp-coll-add`);
+    await page.click(`${REC}:not([disabled])`);
     await page.click('#cmp-memo [data-memo="save"]');   /* #876：ポップアップで保存（メモは空のまま） */
-    await page.waitForFunction((v) => { const b = document.querySelector(`.cmp-coll-add[data-vid="${CSS.escape(v)}"]`); return b && /記録済み/.test(b.textContent); }, vid, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => /記録しました|記録済み/.test((document.querySelector('.cmp-pane[data-insp="1"] .cmp-pn-rec') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
     const post = collWrites(db).find((r) => r.method === 'POST');
     const keys = post && post.body ? Object.keys(post.body).sort() : [];
     check('B 「集める」で語カードを保存。送る中身はポインタだけ（種類・書・章・節・見出し語・Strong・語義番号・引用ポインタ）',
       !!post && keys.every((k) => POINTER_KEYS.includes(k)) && post.body.kind === 'word_card' && post.body.book === 'ROM' && post.body.chapter === 1 && post.body.lemma === card.lemma
         && /^G\d+/.test(post.body.strong) && card.sense === '語義 ' + post.body.sense_no && post.body.citation === null && !('body' in post.body),
       post ? JSON.stringify(post.body) : 'POST なし');
-    check('B 押した後は「記録済み・メモを足す」（同じ語カードを二重に保存しない。#876）・箇所バーの件数が 1',
-      (await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => b.textContent === '記録済み・メモを足す').catch(() => false)) && (await chipCount(page)) === 1);
+    check('B 押した後は「記録しました・取り消す」に替わり（同じ語カードを二重に保存しない）、左の面の件数が 1',
+      /記録しました|記録済み/.test(await page.textContent('.cmp-pane[data-insp="1"] .cmp-pn-rec').catch(() => '')) && (await chipCount(page)) === 1);
 
     /* 「集めたもの」の面を出す（箇所バーのボタン）。2面のときは1面足して辞書の面を残す */
     await openRecord(page);
@@ -166,7 +169,7 @@ function scriptureSamples() {
     const lane = '.cmp-pane[data-unit="collected"] .cmp-body';
     const units = await page.evaluate(() => window.__compare.visibleUnits().join());
     /* #615：面を足さず・置き換えず、右のインスペクタの「集めたもの」タブを開く（左の本文面は残る） */
-    check('C 箇所バーの「集めたもの」でインスペクタの「集めたもの」タブを開く（本文の面は残す・面は増えない）', units === 'text,collected' && (await page.$$('.cmp-pane')).length === 2, units);
+    check('C 箇所バーの「集めたもの」でインスペクタの「集めたもの」タブを開く（本文の面は残す・面は増えない）', units === 'read,collected' && (await page.$$('.cmp-pane')).length === 2, units);
     const shown = await page.$eval(`${lane} .cmp-coll-i.is-card`, (li) => li.textContent).catch(() => '');
     check('C 「集めたもの」の面に語カード（見出し語・Strong・語義番号・辞書から引いた語義の名前）',
       shown.includes(card.lemma) && shown.includes(post.body.strong) && shown.includes(card.sense) && shown.includes(card.label), shown);
@@ -199,15 +202,16 @@ function scriptureSamples() {
     const before = collReads(db).length;
     await page.reload();
     await settle(page);
+    await openRecord(page);   /* #901：開き直すと右は前のタブで開く。記録の一覧は左の面から */
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
     const back = await page.$$eval(`${lane} .cmp-coll-i`, (lis) => lis.map((li) => li.textContent));
-    check('D 開き直すと、集めたもの（語カード・メモ）が面に戻ってくる（構成に面が残る）',
+    check('D 開き直すと、集めたもの（語カード・メモ）が面に戻ってくる',
       collReads(db).length === before + 1 && back.length === 2 && back.some((t) => t.includes(card.lemma)) && back.some((t) => t.includes('召しの順序')), back.join(' / '));
     /* #615：辞書は語タブ。#661：右の面に「集めたもの」タブ（件数つき）があり、箇所バーと同じ件数 */
-    const tabN = await page.$eval('.cmp-itab[data-itab="collected"] .cmp-itab-n', (b) => (b.hidden ? 0 : Number(b.textContent))).catch(() => -1);
+    const tabN = await page.$$eval('.cmp-pane[data-unit="collected"] .cmp-coll-i', (l) => l.length);
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-    check('D 箇所バーの件数が 2（右の面の「集めたもの」タブの件数も 2。#661）、辞書のカード（語義タブ）は「記録済み」のまま',
-      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => /^記録済み/.test(b.textContent)).catch(() => false)));
+    check('D 左の面の件数が 2（記録の一覧も 2件）、右の見出しの記録は「記録済み」のまま',
+      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(REC, (b) => /記録済み/.test(b.textContent)).catch(() => false)));
 
     await openRecord(page); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
 
@@ -233,6 +237,7 @@ function scriptureSamples() {
     check('F 別の章（ローマ2章）では出ない（その章の一覧を読む）', n2 === 0 && collReads(db).some((r) => /chapter=eq\.2/.test(r.search)));
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
+    await openRecord(page);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="collected"] .cmp-coll-i'), null, { timeout: 10000 }).catch(() => {});
     check('F 元の箇所に戻ると出る', (await chipCount(page)) === 2);
 
@@ -260,10 +265,12 @@ function scriptureSamples() {
   {
     const dbf = { rows: [], fail: true };
     const { ctx, page } = await newPage(browser, dbf, { extra: { compare_config_v1: JSON.stringify({ uiv: 615, layout: '2h', panes: ['text', 'insp'], insp: { tab: 'collected' } }) } });
+    /* #901：前の版で「記録」のタブを開いたまま終えた設定からは、右の面は「比較」で始まる。記録は左の面から開く */
     await page.goto(`${base}${placeUrl(REF)}`);
+    await settle(page); await page.click('.cmp-side [data-side-act="rec"]');
     await page.waitForFunction(() => /読み込めませんでした/.test((document.querySelector('.cmp-pane[data-unit="collected"] .cmp-body') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     const t = await page.textContent('.cmp-pane[data-unit="collected"] .cmp-body').catch(() => '');
-    const textOk = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse', (l) => l.length).catch(() => 0);
+    const textOk = await page.$$eval('.cmp-pane[data-unit="read"] .cmp-verse', (l) => l.length).catch(() => 0);
     check('H 読み込みに失敗したらその旨と「読み込み直す」を出し、本文の面は出る', /読み込めませんでした/.test(t) && (await page.$('[data-coll="reload"]')) && textOk === 7, t);
     dbf.fail = false;
     dbf.rows.push({ id: 'x1', kind: 'memo', book: 'ROM', chapter: 1, verse: 4, verse_end: null, body: '回復後のメモ', created_at: '2026-12-08T00:00:00Z' });

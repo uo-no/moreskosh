@@ -352,7 +352,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const g2 = await w.page.evaluate(() => {
         const a = document.createElement('a'); a.className = 'cmp-wordlink'; a.href = '#'; a.textContent = '語ページへ'; document.querySelector('.cmp-root, body').appendChild(a);
         const wl = getComputedStyle(a); const out = { link: wl.color, deco: wl.textDecorationLine }; a.remove();
-        const on = document.querySelector('.cmp-rtab.on'); out.tab = on ? getComputedStyle(on).borderBottomColor : '';   /* #666：本文の面の選択中タブ（下線の色） */
+        const on = document.querySelector('.cmp-itab.on'); out.tab = on ? getComputedStyle(on).borderBottomColor : '';   /* #901：右の面の選択中タブ（下線の色） */
         /* #719：スマホの読む／比較は区切りの切り替え（.cmp-seg）。印は下線でなく白い地のカプセル（地の色と影） */
         out.seg = !!(on && on.closest('.cmp-seg')); if (out.seg) { out.segBg = getComputedStyle(on).backgroundColor; out.segShadow = getComputedStyle(on).boxShadow; }
         const pn = document.querySelector('.cmp-pn-b.on'); if (pn) { const t = document.createElement('i'); t.style.color = 'var(--accent-mid)'; document.body.appendChild(t); out.pnBg = getComputedStyle(pn).backgroundColor; out.pnWant = getComputedStyle(t).color; t.remove(); }

@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
+const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 
@@ -190,13 +191,12 @@ async function compare(browser, base) {
 
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
-  await page.click('#cmp-bar [data-look="lookup"]');
-  await page.locator(LK + '[data-lk="build"]').first().waitFor({ timeout: 20000 });
+  await openLookup(page);
+  await page.locator('.cmp-dt [data-lk="build"]').waitFor({ timeout: 20000 });
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid);
-  await page.click('#cmp-bar [data-look="read"]'); await page.click('#cmp-bar [data-look="lookup"]');
-  await page.waitForFunction(() => { const b = document.querySelector('#cmp-lookup [data-lk="run-sel"]'); return b && !b.disabled; }, null, { timeout: 40000 });
-  await page.click(LK + '[data-lk="run-sel"]');
+  await closeLookup(page); await openLookup(page);
+  await runSel(page);   /* #901：PC も開いた語の「この語の用例を調べる」 */
   await rowsReady(page);
   check('S6 PC の行は「1節ずつ比べる」のまま（プレビューは無い）', !!(await page.$(LK + '.cmp-lk-r [data-lk="open"]')) && !(await page.$(LK + '[data-lk="peek"]')));
   await ctx.close();

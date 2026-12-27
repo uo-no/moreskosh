@@ -409,14 +409,14 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
   {
     /* 別の端末でアカウント側が新しくなっている：端末へ反映し、1回だけ読み込み直す */
     const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now(), extra: { acct_save_target_v1: JSON.stringify({ prep: 'account' }), compare_config_v1: JSON.stringify({ layout: '2v', font: 1 }) } });
-    state.remoteSetting = { key: 'prep.compare_config', value: { uiv: 615, layout: '3h', font: 2 }   /* #615：インスペクタ版の構成（それより前の構成は初回に標準レイアウトへ戻る） */, updated_at: '2026-12-08T05:00:00Z' };
+    state.remoteSetting = { key: 'prep.compare_config', value: { uiv: 901, layout: '1', panes: ['read'], font: 2 }   /* #901：3面の構成（それより前の構成は初回に3面へ読み替える） */, updated_at: '2026-12-08T05:00:00Z' };
     let loads = 0;
     page.on('load', () => { loads++; });
     await page.goto(base + '/prep/rom/1-1-3');
     await page.waitForTimeout(3000);
     await page.waitForFunction(() => window.__compare && !document.querySelector('.cmp-loading'), null, { timeout: 30000 });
     const cfg = await page.evaluate(() => window.__compare.config);
-    check('I /prep アカウント側が新しければ端末へ反映して1回だけ読み込み直す（構成がアカウントの値になる）', loads === 2 && cfg.layout === '3h' && cfg.font === 2, `読み込み ${loads} 回・layout=${cfg.layout} font=${cfg.font}`);
+    check('I /prep アカウント側が新しければ端末へ反映して1回だけ読み込み直す（構成がアカウントの値になる）', loads === 2 && cfg.layout === '1' && cfg.font === 2, `読み込み ${loads} 回・layout=${cfg.layout} font=${cfg.font}`);
     await page.reload(); await page.waitForTimeout(2000);
     check('I /prep 反映済みの版では読み込み直さない（ループしない）', loads === 3);
     await ctx.close();

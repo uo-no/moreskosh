@@ -30,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { openTab, closeTab, openLookup, closeLookup, openCollected } = require('./lib/prep-mobile-nav.cjs');
+const { openTab, closeTab, openLookup, closeLookup, openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -266,8 +266,8 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     if (touch) { await wcReady(page); await closeTab(page); }
     const st = () => page.evaluate(() => {
       const s = window.__compare.state;
-      const body = [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-body')].find((b) => b.scrollHeight > b.clientHeight + 40) || document.querySelector('.cmp-pane .cmp-body');
-      const panel = document.querySelector('#cmp-pn .cmp-dt') || document.getElementById('cmp-lookup'), pill = document.querySelector('#cmp-bar .cmp-place-b');
+      const body = document.querySelector('#cmp-main > .cmp-pane[data-idx="0"] .cmp-body');
+      const panel = document.querySelector('.cmp-dt'), pill = document.querySelector('#cmp-bar .cmp-place-b');
       const vis = (e) => !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
       return { url: location.pathname, sel: s.selVid, verse: s.selVerse, mats: window.__compare.orderedMats().join(), units: window.__compare.visibleUnits().join(), top: body ? body.scrollTop : -1,
         panel: vis(panel), text: vis(panel) ? panel.textContent : '', main: vis(document.getElementById('cmp-main')), pill: vis(pill),
@@ -281,11 +281,9 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await page.waitForTimeout(150);
     const b = await st();
     await shot(page, `k-${w}-lookup`);
-    /* #903：スマホは辞書タブ（上部に語を探す欄と「条件を組み立てる」。Greekn の入口は #871 で外した） */
-    if (touch) check(`K ${w}：辞書タブに調べるの入口が出る。本文が見えたまま。横にあふれない`,
-      b.panel && b.main && !b.pill && /探す/.test(b.text) && /条件を組み立てる/.test(b.text) && !/Greekn/.test(b.text) && b.over <= 0, JSON.stringify(b));
-    else check(`K ${w}：「調べる」で調べる面が出る（箇所と選択中の語を示し、検索への入口がある）。横にあふれない`,
-      b.panel && !b.main && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
+    /* #903・#901：「調べる」は辞書タブの上部（語を探す欄と「条件を組み立てる」）。Greekn の入口は PC だけ（スマホは #871 で外した） */
+    check(`K ${w}：辞書タブに調べるの入口が出る。本文が見えたまま。横にあふれない`,
+      b.panel && b.main && !b.pill && /探す/.test(b.text) && /条件を組み立てる/.test(b.text) && /Greekn で検索/.test(b.text) === !touch && b.over <= 0, JSON.stringify(b));
     if (touch) {
       await openCollected(page); await page.waitForTimeout(300);
       const c = await page.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden || !!document.querySelector('.cmp-dt'), units: window.__compare.visibleUnits().join() }));
@@ -294,10 +292,10 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
       const d = await st();
       check(`K ${w}：読むへ戻ると「調べる」の状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
     }
-    await closeLookup(page);
+    if (touch) await closeLookup(page);    /* #901：PC の辞書は開いたまま（本文はずっと見えている） */
     await page.waitForTimeout(200);
     const e = await st();
-    check(`K ${w}：「本文」へ戻ると、箇所・材料・面が同じ`, !e.panel && e.main && e.url === a.url && e.mats === a.mats && e.units === a.units, JSON.stringify({ a, e }));
+    check(`K ${w}：「本文」へ戻ると、箇所・材料・面が同じ`, e.panel === !touch && e.main && e.url === a.url && e.mats === a.mats && e.units === a.units, JSON.stringify({ a, e }));
     if (!touch) check(`K ${w}：選択中の節と語・スクロールの位置が同じ（PC）`, e.sel === a.sel && e.verse === a.verse && e.top === a.top, JSON.stringify({ a, e }));
     else {
       await openLookup(page); await closeLookup(page); await page.waitForTimeout(200);
@@ -414,7 +412,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await tapWord(page, LOGOS);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});
     const pc = await page.evaluate(() => ({ hidden: !document.getElementById('cmp-pn'), open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, seg: [...document.querySelectorAll('#cmp-bar .cmp-look-b')].map((b) => b.textContent).join(), nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
-    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーは検索ボタンでなく［本文｜調べる］（#738）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '本文,調べる' && pc.nav === 'none', JSON.stringify(pc));
+    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーに検索ボタンも［本文｜調べる］も無い（#901：検索は右の面のタブ）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '' && pc.nav === 'none', JSON.stringify(pc));
     await shot(page, 'pc-1-unchanged');
     /* スマホで開いていたパネルは PC 幅で閉じる */
     await page.setViewportSize(MOB);

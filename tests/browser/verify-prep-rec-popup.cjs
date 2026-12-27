@@ -134,7 +134,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
   await go(); await saveSheet(page, 'はじめからのメモ'); await page.waitForTimeout(500);
   const both = rows().length === (isWord ? 1 : 2) && memo() === 'はじめからのメモ';
   const kept = JSON.stringify(rows());
-  const ub = await page.$('#cmp-pn [data-pnrec="undo"]') || await page.$(`${toast} button`);
+  const ub = await page.$('[data-pnrec="undo"]') || await page.$(`${toast} button`);
   if (ub) await ub.click();
   await page.waitForTimeout(800);
   check(`P5 ${name}：はじめからメモつきで保存でき、「取り消す」で全部消える`, both && rows().length === 0, `${kept} → ${JSON.stringify(rows())}`);
@@ -161,13 +161,13 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
         await entry(`${W}：${kind === 'parallel' ? '並行箇所' : '相互参照'}`, { page, db, btn: `${sec} [data-link="rec"][data-ref="${tag}"]`, kind, title: /\d+:\d+/, verse: v, tag, undo: show });
         errors.push(...page.errors); await ctx.close();
       });
-      /* 語（スマホ＝パネルの右上・PC＝辞書のカード） */
+      /* 語（スマホ＝パネルの右上・PC＝右の面の見出し。#901） */
       jobs.push(async () => {
         const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
         await ready(page);
         const show = async () => { await word(page, 1, 1); if (mob) await tab(page, 'dict'); await page.waitForTimeout(1200); };
         await show();
-        await entry(`${W}：語`, { page, db, btn: mob ? '#cmp-pn [data-pnrec]' : '.cmp-card.is-open .cmp-coll-add', kind: 'word_card', title: /1:1 の語/, verse: 1, undo: show, reopen: mob ? async () => { await page.evaluate(() => window.__compare.selectVerse(5)); await page.waitForTimeout(200); await show(); } : null });
+        await entry(`${W}：語`, { page, db, btn: mob ? '#cmp-pn [data-pnrec]' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]', kind: 'word_card', title: /1:1 の語/, verse: 1, undo: show, reopen: async () => { await page.evaluate(() => window.__compare.selectVerse(5)); await page.waitForTimeout(200); await show(); } });
         errors.push(...page.errors); await ctx.close();
       });
       /* パネルの右上（語を選んでいないとき＝節）・本文の下端 */
@@ -189,13 +189,22 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
         check(`P1 ${W}：本文の下端の「記録する」もポップアップを通る`, t === '記録する' && quiet && last.kind === 'word_card' && last.body === '下端から', JSON.stringify([t, quiet, last]));
         errors.push(...page.errors); await ctx.close();
       });
+      /* #901：PC の節（語を選んでいないとき）も、右の面の見出しから同じポップアップ */
+      if (!mob) jobs.push(async () => {
+        const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
+        await ready(page);
+        const show = async () => { await page.evaluate(() => window.__compare.selectVerse(5)); await page.waitForTimeout(200); await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(300); };
+        await show();
+        await entry(`${W}：右の面の見出し（節）`, { page, db, btn: '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]', kind: 'passage', title: /1:7/, verse: 7, tag: 'JHN 1:7', undo: show, reopen: show });
+        errors.push(...page.errors); await ctx.close();
+      });
       /* 調べた結果 */
       jobs.push(async () => {
         const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
         await ready(page);
         const show = async () => {
           await word(page, 4, 1); await page.waitForTimeout(1200);
-          if (mob) await tab(page, 'dict');
+          if (mob) await tab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]');
           await page.waitForSelector('.cmp-card.is-open [data-lk="run-token"]', { timeout: 15000 });
           await page.evaluate(() => document.querySelector('.cmp-card.is-open [data-lk="run-token"]').click());
           await page.waitForSelector('#cmp-lookup [data-lk="scope"][data-c="book"]', { state: 'attached', timeout: 20000 });
@@ -220,7 +229,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
         const { ctx, page, db } = await open(browser, `${base}/prep/luk/1-1-4`, vp, HL());
         await ready(page);
         const show = async () => {
-          if (mob) { await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]'); } else await page.click('.cmp-itab[data-itab="collected"]');
+          if (mob) { await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]'); } else await page.click('.cmp-side [data-side-act="rec"]');
           await page.waitForSelector('.cmp-hl-here', { timeout: 15000 }); await page.waitForTimeout(500);
         };
         await show();
@@ -313,7 +322,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       await word(page, 1, 1); await page.waitForTimeout(300);
       if (vp.width <= 760) await tab(page, 'dict');
       await page.waitForTimeout(1200);
-      const btn = vp.width <= 760 ? '#cmp-pn [data-pnrec]' : '.cmp-card.is-open .cmp-coll-add';
+      const btn = vp.width <= 760 ? '#cmp-pn [data-pnrec]' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';
       await page.waitForFunction((s) => { const b = document.querySelector(s); return b && !b.disabled; }, btn, { timeout: 15000 });
       await page.click(btn); await page.waitForSelector(SHEET); await page.waitForTimeout(400);
       const s = await shape(page);
@@ -334,7 +343,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-14`, PC);
       await ready(page);
       await word(page, 1, 1); await page.waitForTimeout(1200);
-      await page.click('.cmp-card.is-open .cmp-coll-add'); await page.waitForSelector(SHEET); await page.waitForTimeout(300);
+      await page.click('.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]'); await page.waitForSelector(SHEET); await page.waitForTimeout(300);
       const s = await shape(page);
       check('C4 PC は下からのシートのまま', Math.abs(s.b) <= 1 && Math.abs(s.l - s.r) <= 1 && s.radius === '16px 16px 0px 0px', JSON.stringify(s));
       errors.push(...page.errors); await ctx.close();

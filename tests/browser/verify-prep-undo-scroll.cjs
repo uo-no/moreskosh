@@ -30,7 +30,7 @@ const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const SHOTS = process.env.SHOTS || '';
-const CONF = JSON.stringify({ uiv: 615, layout: '2h', panes: ['text', 'insp'], insp: { tab: 'dict', dist: 'author' } });
+const CONF = JSON.stringify({ uiv: 901, rv: 666, layout: '2h', panes: ['read', 'insp'], insp: { tab: 'dict', dist: 'author' } });
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -100,7 +100,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
 
 /* 本文の面の中での、節の位置（面の上端からの px）と、面の中に見えているか */
 const verseInfo = (page, v) => page.evaluate((v) => {
-  const body = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body');
+  const body = document.querySelector('.cmp-pane[data-unit="read"] .cmp-body');
   const el = body && body.querySelector(`.cmp-verse[data-v="${v}"]`);
   if (!el) return null;
   const br = body.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -123,18 +123,18 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     await settle(page);
     /* 16節を本文の面の中ほどまで送ってから選ぶ */
     await page.evaluate(() => {
-      const body = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body');
+      const body = document.querySelector('.cmp-pane[data-unit="read"] .cmp-body');
       const el = body.querySelector('.cmp-verse[data-v="16"]');
       body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 200;
     });
-    await page.click('.cmp-pane[data-unit="text"] .cmp-vh[data-v="16"]');
+    await page.click('.cmp-pane[data-unit="read"] .cmp-vh[data-v="16"]');
     await page.waitForTimeout(300);
     const b0 = await verseInfo(page, 16);
     await shot(page, '664-1-before-close.png');
 
     /* L1：閉じる操作のラベル */
     const xl = await page.$eval('.cmp-pane[data-insp="1"] [data-act="close"]', (b) => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label') })).catch(() => null);
-    const tok = await page.$('.cmp-pane[data-unit="text"] .cmp-verse[data-v="16"] [data-token-id]');
+    const tok = await page.$('.cmp-pane[data-unit="read"] .cmp-verse[data-v="16"] [data-token-id]');
     if (tok) await tok.click();
     await page.waitForFunction(() => { const b = document.querySelector('.cmp-wsel'); return b && !b.hidden; }, null, { timeout: 10000 }).catch(() => {});
     const wl = await page.$eval('.cmp-wsel-x', (b) => b.textContent.trim()).catch(() => '');
@@ -153,14 +153,14 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     check('S1 閉じた直後の知らせは結果を書き、「取り消す」を持つ', L1.toast === '右の欄を閉じました。' && (await page.$eval('#cmp-toast .cmp-toast-b', (b) => b.textContent).catch(() => '')) === '取り消す', JSON.stringify(L1));
 
     /* 閉じた後で本文を少し送ってから取り消す（取り消しは閉じる前の位置へ戻す） */
-    await page.evaluate(() => { document.querySelector('.cmp-pane[data-unit="text"] .cmp-body').scrollTop += 600; });
+    await page.evaluate(() => { document.querySelector('.cmp-pane[data-unit="read"] .cmp-body').scrollTop += 600; });
     await page.click('#cmp-toast .cmp-toast-b');
     await settle(page);
     const a2 = await verseInfo(page, 16);
     const L2 = await layoutInfo(page);
     await shot(page, '664-3-after-undo.png');
     check('S2 「取り消す」で面・選択節（16節）・本文の位置が戻り、知らせは消える',
-      L2.layout === '2h' && /text/.test(L2.units) && L2.toast === null && a2 && a2.inView && a2.sel === 16 && a2.made && Math.abs(a2.off - b1.off) <= 4, JSON.stringify({ b1, a2, L2 }));
+      L2.layout === '2h' && /read/.test(L2.units) && L2.toast === null && a2 && a2.inView && a2.sel === 16 && a2.made && Math.abs(a2.off - b1.off) <= 4, JSON.stringify({ b1, a2, L2 }));
 
     /* S3：閉じてから「＋ 面を追加」 */
     await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
@@ -200,7 +200,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     await page.goto(`${base}/prep/rom/1`);
     await settle(page);
     await page.evaluate(() => {
-      const body = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body');
+      const body = document.querySelector('.cmp-pane[data-unit="read"] .cmp-body');
       const el = body.querySelector('.cmp-verse[data-v="22"]');
       body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top;
     });
@@ -224,24 +224,24 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     const { ctx, page } = await newPage(browser, db);
     await page.goto(`${base}/prep/rom/1-1-7`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('.cmp-coll-add:not([disabled])'), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card'), null, { timeout: 15000 }).catch(() => {});
 
     /* U1：集める → 取り消す */
-    const vid = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card .cmp-coll-add:not([disabled])'); return b ? b.dataset.vid : null; });
+    const vid = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card'); return b ? b.dataset.vid : null; });
     if (vid) {
       await page.evaluate((v) => window.__compare.selectToken(v), vid);
       await page.waitForTimeout(300);
-      await page.click(`.cmp-card[data-vid="${vid}"] .cmp-coll-add`);
+      await page.click('.cmp-pn-rec [data-pnrec="word"]:not([disabled])');   /* #901：右の面の見出し */
       await page.click('#cmp-memo [data-memo="save"]');   /* #876 */
     }
-    await page.waitForFunction(() => /を記録しました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    await page.waitForFunction(() => /記録しました/.test((document.querySelector('.cmp-pn-rec') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
     const n0 = db.rows.length;
-    const t1 = await layoutInfo(page);
-    await page.click('#cmp-toast .cmp-toast-b').catch(() => {});
+    const t1 = await page.$eval('.cmp-pn-rec', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '');
+    await page.click('.cmp-pn-rec [data-pnrec="undo"]').catch(() => {});
     await page.waitForFunction(() => /取り消しました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
-    const btnAfter = vid ? await page.$eval(`.cmp-coll-add[data-vid="${vid}"]`, (b) => ({ t: b.textContent, d: b.disabled })).catch(() => null) : null;
-    check('U1 「集める」の直後に「取り消す」付きの知らせ。取り消すと加えた行だけが消え、ボタンは「集める」に戻る',
-      n0 === 6 && /を記録しました/.test(t1.toast || '') && t1.toastKind === 'coll' && db.rows.length === 5 && dels(db).length === 1 && /^c\d+/.test(new URL('http://x' + dels(db)[0].search).searchParams.get('id').slice(3)) && btnAfter && btnAfter.t === '＋ 記録する' && !btnAfter.d,
+    const btnAfter = vid ? await page.$eval('.cmp-pn-rec [data-pnrec]', (b) => ({ t: b.textContent, d: b.disabled })).catch(() => null) : null;
+    check('U1 「記録する」の直後に、右の見出しに「記録しました／取り消す」（#901：置き場所は右の面の1か所）。取り消すと加えた行だけが消え、ボタンは「記録する」に戻る',
+      n0 === 6 && /記録しました.*取り消す/.test(t1) && db.rows.length === 5 && dels(db).length === 1 && /^c\d+/.test(new URL('http://x' + dels(db)[0].search).searchParams.get('id').slice(3)) && btnAfter && btnAfter.t === '＋ 記録する' && !btnAfter.d,
       JSON.stringify({ n0, t1, rows: db.rows.length, dels: dels(db).map((d) => d.search), btnAfter }));
 
     /* 集めたものを右の面に出す */
@@ -285,6 +285,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     const committed = dels(db).length === before + 1 && !db.rows.some((r) => r.id === 'm3');
     await page.reload();
     await settle(page);
+    await openRecord(page);   /* #901：開き直すと右は前のタブ。記録は左の面から */
     await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-i').length >= 4, null, { timeout: 10000 }).catch(() => {});
     const afterReload = await collItems(page);
     check('U3 取り消さなければ知らせが消えた時点でサーバーから削除され、開き直しても戻らない',

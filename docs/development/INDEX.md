@@ -319,6 +319,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-word-tap-record.md](fishgate-word-tap-record.md)（FishGate「読む」、#876：口語訳・WEB の語のタップ、語とメモをまとめた「＋ 記録する」のポップアップ、言語を足す「＋」。SQL・直した検査・未確認）
 - [fishgate-record-popup-883.md](fishgate-record-popup-883.md)（FishGate、#883：「＋ 記録する」は必ずポップアップ経由、入口ごとのメモの入る所、パネルを閉じた後の白い帯。SQL は無し）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
+- [fishgate-pc-three.md](fishgate-pc-three.md)（FishGate PCワークスペースの3面、#901：左「この箇所の備え」・中央の本文・右［比較｜関連｜辞書（「調べる」を含む）］と固定の「＋記録する」。旧構成の読み替えと、無くした配置・入口の一覧）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

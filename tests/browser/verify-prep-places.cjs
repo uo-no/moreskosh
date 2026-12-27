@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser, SB, USER } = require('./lib/account-session.cjs');
+const { openRecord } = require('./lib/open-mine.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 
@@ -87,7 +88,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
   const browser = signInBrowser(await chromium.launch());
   try {
     /* ───── M1・M2・M4：節を選んでメモ ───── */
-    for (const [name, vp] of [['PC', PC], ['390', SP390], ['375', SP375]]) {
+    for (const [name, vp] of [['390', SP390], ['375', SP375]]) {
       const db = newDb();
       const { ctx, page } = await open(browser, db, vp);
       await page.goto(base + '/prep/jhn/1-1-5');
@@ -118,17 +119,44 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       check(`M1 ${name}：保存すると元の画面のまま（面も節も変わらない）`, after.units === units && after.verse === 3 && /3節にメモを保存しました/.test(after.toast), JSON.stringify(after));
       const m = db.items[0] || {};
       check(`M2 ${name}：記録と同じ形（memo・節・本文）で保存`, db.items.length === 1 && m.kind === 'memo' && m.book === 'JHN' && m.chapter === 1 && m.verse === 3 && m.body === '「すべて」の位置に注目', JSON.stringify(db.items));
-      if (vp === PC) await page.click('.cmp-itab[data-itab="collected"]');
-      else await openCollected(page);
+      await openCollected(page);
       await page.waitForSelector('.cmp-coll-body');
       check(`M2 ${name}：記録の面に同じメモが出る。「加える」も残る`, (await page.textContent('.cmp-coll-body')) === '「すべて」の位置に注目' && !!(await page.$('.cmp-coll-form')));
       check(`M1 ${name}：エラーなし`, page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
     }
-    /* 取り消し */
+    /* #901：PC の節の記録は、右の面の見出しの「＋ 記録する」1つ（本文の下端の「3節にメモ」は無い）。節とメモを保存し、面も節も変わらない */
     {
       const db = newDb();
       const { ctx, page } = await open(browser, db, PC);
+      await page.goto(base + '/prep/jhn/1-1-5');
+      await wsReady(page);
+      await page.evaluate(() => window.__compare.selectVerse(3));
+      await page.waitForSelector('.cmp-pn-rec [data-pnrec="add"]:not([disabled])', { timeout: 10000 });
+      const units = await page.evaluate(() => window.__compare.visibleUnits().join());
+      check('M1 PC：記録の入口は右の面の見出しの1つで、対象（1:3）が横に出る', (await page.$$('.cmp-memofab, [data-pnrec]')).length === 1 && (await page.textContent('.cmp-pn-tgt')).trim() === '1:3');
+      await page.click('.cmp-pn-rec [data-pnrec="add"]');
+      await page.waitForSelector('#cmp-memo:not([hidden]) textarea');
+      await page.fill('#cmp-memo textarea', '「すべて」の位置に注目');
+      await page.keyboard.press('Escape');
+      await page.click('.cmp-pn-rec [data-pnrec="add"]');
+      check('M4 PC：閉じても書きかけは残る', (await page.inputValue('#cmp-memo textarea')) === '「すべて」の位置に注目' && db.items.length === 0);
+      await page.click('[data-memo="save"]');
+      await page.waitForSelector('#cmp-memo[hidden]', { state: 'attached' });
+      const after = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), verse: window.__compare.state.selVerse }));
+      const m = db.items.find((x) => x.kind === 'memo') || {};
+      check('M1 PC：保存すると元の画面のまま（面も節も変わらない）', after.units === units && after.verse === 3, JSON.stringify(after));
+      check('M2 PC：節（passage）とメモ（memo）を、その節に保存', db.items.length === 2 && db.items.some((x) => x.kind === 'passage' && x.verse === 3) && m.book === 'JHN' && m.chapter === 1 && m.verse === 3 && m.body === '「すべて」の位置に注目', JSON.stringify(db.items));
+      await openRecord(page);
+      await page.waitForSelector('.cmp-coll-body');
+      check('M2 PC：記録の一覧に同じメモが出る。メモの欄も残る', (await page.textContent('.cmp-insp-2, .cmp-pane[data-unit="collected"] .cmp-body')).length > 0 && (await page.$$eval('.cmp-coll-body', (a) => a.map((x) => x.textContent))).includes('「すべて」の位置に注目') && !!(await page.$('.cmp-coll-form')));
+      check('M1 PC：エラーなし', page.errors.length === 0, page.errors.join(' | '));
+      await ctx.close();
+    }
+    /* 取り消し */
+    {
+      const db = newDb();
+      const { ctx, page } = await open(browser, db, SP390);
       await page.goto(base + '/prep/jhn/1-1-5');
       await wsReady(page);
       await page.evaluate(() => window.__compare.selectVerse(2));

@@ -9,7 +9,7 @@
  *   O2. もう一度押すと閉じる。別の語を押すと切り替わる（開くのは1語）。押した塊は画面の見える位置に残る
  *   R1. 開いた状態の「＋ 記録する」で語の記録のポップアップが開く
  *   N1. 320px 幅で横にはみ出さない
- *   P1. PC の右の欄は変わらない（タブ［記録｜語義｜用例｜関連箇所］と縦一列のカード）
+ *   P1. PC の右の欄は変わらない（タブ［比較｜関連｜辞書］と縦一列のカード）
  *
  * 実行：node tests/browser/verify-prep-dict-inter.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -181,7 +181,7 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     await settle(pc.page);
     await pc.page.waitForSelector('.cmp-pane[data-unit="dict"] .cmp-card');
     const d = await pc.page.evaluate(() => ({ tabs: [...document.querySelectorAll('.cmp-itab')].map((x) => x.textContent.replace(/\d+$/, '')).join(), inter: !!document.querySelector('.cmp-inter, .cmp-card-ja, .cmp-use'), sum: !!document.querySelector('.cmp-card-sum') }));
-    check('P1 PC は従来の形', d.tabs === '記録,語義,用例,関連箇所' && !d.inter && d.sum, JSON.stringify(d));
+    check('P1 PC はタブ3つと縦一列のカード（#901）', d.tabs === '比較,関連,辞書' && !d.inter && d.sum, JSON.stringify(d));
     await pc.ctx.close();
   } finally {
     await browser.close();

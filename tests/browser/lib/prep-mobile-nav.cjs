@@ -2,7 +2,7 @@
  * prep-mobile-nav.cjs — FishGate（/prep）の面の切り替えをテストから行う共通の手順（キュー #775）
  *
  * スマホ幅では、比較・関連・辞書は「読む」の切り替えの帯から開くパネル（#903：「調べる」は辞書タブの中）、記録の面は「書き出す」のシートの「記録を開く」。
- * PC 幅では従来どおり、上のバーの［本文｜調べる］。幅を見て、利用者と同じ操作（押す）で切り替える。
+ * PC 幅では、右の面のタブ［比較｜関連｜辞書］（#901。「調べる」は同じく辞書タブの中。本文はいつも中央）。幅を見て、利用者と同じ操作（押す）で切り替える。
  */
 'use strict';
 const mob = (page) => page.evaluate(() => matchMedia('(max-width: 760px)').matches);
@@ -19,12 +19,17 @@ async function closeTab(page) {
   const b = page.locator('#cmp-pn.is-open .cmp-pn-b.on');
   if (await b.count()) { await b.click(); await page.waitForTimeout(200); }
 }
-/* 調べるを開く・本文へ戻る（スマホ幅は辞書タブ。結果・組み立ての途中ならそのまま、そうでなければ語の塊と上部の入口） */
-async function openLookup(page) { if (await mob(page)) await openTab(page, 'dict'); else await page.locator('#cmp-bar [data-look="lookup"]').click(); }
-async function closeLookup(page) { if (await mob(page)) await closeTab(page); else await page.locator('#cmp-bar [data-look="read"]').click(); }
+/* PC：右の面のタブを替える（右の面を閉じていれば開いてから） */
+async function pcTab(page, id) {
+  if (!(await page.locator('.cmp-pane[data-insp]').count())) await page.click('[data-act="add-pane"]');
+  await page.locator(`.cmp-itab[data-itab="${id}"]`).click();
+}
+/* 調べる（辞書タブ）を開く・離れる。結果・組み立ての途中ならそのまま、そうでなければ語の一覧と上部の入口 */
+async function openLookup(page) { if (await mob(page)) await openTab(page, 'dict'); else { await pcTab(page, 'dict'); await page.waitForTimeout(300); } }
+async function closeLookup(page) { if (await mob(page)) await closeTab(page); else await pcTab(page, 'cmp'); }
 
-/* ── #903：「調べる」の操作。PC は従来の場所を押す。スマホ幅は、利用者と同じように畳みを開いてから押す ── */
-const LK = '#cmp-lookup ', DT = '#cmp-pn .cmp-dt ', CARD = '#cmp-pn .cmp-card.is-open ';
+/* ── #903：「調べる」の操作。利用者と同じように、畳みを開いてから押す（PC もスマホ幅も同じ） ── */
+const LK = '#cmp-lookup ', DT = '.cmp-dt ', CARD = '.cmp-card.is-open ';
 /* 結果の画面の条件（1行の要約）を開く */
 async function openCond(page) {
   if (await page.$eval(LK + '.cmp-lk-cond', (d) => !d.open && d.offsetParent !== null).catch(() => false)) { await page.click(LK + '.cmp-lk-cond > summary'); await page.waitForTimeout(100); }
@@ -38,7 +43,6 @@ async function openFold(page, id) {
 }
 /* sel：[data-lk] のボタン（.cmp-lk-item:has-text("…") を前に付けて項目を指してもよい） */
 async function lkClick(page, sel) {
-  if (!(await mob(page))) return page.click(LK + sel);
   if (await page.locator('#cmp-lookup').isVisible()) {
     if (await page.locator(LK + '.cmp-lk-cond ' + sel).count()) await openCond(page);
     return page.click(LK + sel);
@@ -55,9 +59,9 @@ async function lkClick(page, sel) {
   }
   return page.click(DT + sel);
 }
-/* 選んでいる語の既定の条件で調べる（PC は「調べる」の一覧、スマホ幅は開いた語の「この語の用例を調べる」） */
+/* 選んでいる語の既定の条件で調べる（開いた語の「この語の用例を調べる」） */
 async function runSel(page) {
-  const b = (await mob(page)) ? CARD + '[data-lk="run-token"]' : LK + '[data-lk="run-sel"]';
+  const b = CARD + '[data-lk="run-token"]';
   await page.waitForSelector(b + ':not([disabled])', { timeout: 40000 });
   await page.waitForTimeout(500);   /* 語義などが入って描き直されるのを待つ */
   await page.click(b);
@@ -68,4 +72,4 @@ async function openCollected(page) {
   await page.locator('#cmp-export [data-exp="coll"]').first().click();
   await page.waitForTimeout(300);
 }
-module.exports = { mob, openTab, closeTab, openLookup, closeLookup, openCollected, openCond, openFold, lkClick, runSel, DT };
+module.exports = { mob, pcTab, openTab, closeTab, openLookup, closeLookup, openCollected, openCond, openFold, lkClick, runSel, DT };

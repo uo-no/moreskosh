@@ -109,7 +109,7 @@ const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_i
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
 const INSP = '.cmp-pane[data-insp="1"]';
 const tabsOf = (page) => page.$$eval(`${INSP} .cmp-itab`, (bs) => bs.map((b) => b.dataset.itab + (b.classList.contains('on') ? '*' : '')).join('|')).catch(() => '');
-const state = (page) => page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), insp: Object.assign({}, window.__compare.config.insp), layout: window.__compare.config.layout, chip: (document.querySelector('.cmp-itab[data-itab="collected"]') || { getAttribute: () => null }).getAttribute('aria-selected') }));
+const state = (page) => page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), insp: Object.assign({}, window.__compare.config.insp), layout: window.__compare.config.layout, on: !!document.querySelector('.cmp-side [data-side-act="rec"].on') }));
 const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare.state.range.find((x) => Number(x.verse) === v); return t ? { vid: t.verseId, tid: String(Number(t.tokenId)) } : null; }, verse);
 
 (async () => {
@@ -131,33 +131,26 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     const { ctx, page } = await newPage(browser, db, { width: 1400, height: 900 });
     await page.goto(`${base}${placeUrl(REF)}`);
     await settle(page);
-    await page.waitForFunction(() => document.querySelector('.cmp-itab[data-itab="collected"] .cmp-itab-n:not([hidden])'), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => /3件/.test((document.querySelector('.cmp-side [data-side-act="rec"] .cmp-side-c') || {}).textContent), null, { timeout: 10000 }).catch(() => {});
     const t0 = await tabsOf(page);
-    const nums = await page.evaluate(() => ({ header: document.querySelectorAll('#cmp-bar .cmp-coll-n, #cmp-bar [data-act="collected"]').length, tab: Number((document.querySelector('.cmp-itab[data-itab="collected"] .cmp-itab-n') || {}).textContent || 0) }));
-    check('T1 初期表示：右の面のタブは［記録｜語義｜用例｜関連箇所］（#685）（語義が押下状態）', t0 === 'collected|dict*|dist|xref', t0);
-    check('T2 件数は「記録」タブだけに出る（3件。#771：ヘッダーのボタンは無い）', nums.header === 0 && nums.tab === 3, JSON.stringify(nums));
+    const nums = await page.evaluate(() => ({ header: document.querySelectorAll('#cmp-bar .cmp-coll-n, #cmp-bar [data-act="collected"]').length, tab: document.querySelectorAll('.cmp-itab-n').length, side: (document.querySelector('.cmp-side [data-side-act="rec"] .cmp-side-c') || {}).textContent }));
+    check('T1 初期表示：右の面のタブは［比較｜関連｜辞書］（#901。比較が押下状態）', t0 === 'cmp*|xref|dict', t0);
+    check('T2 記録の件数は左の面だけに出る（3件。#771：ヘッダーのボタンは無い）', nums.header === 0 && nums.tab === 0 && nums.side === '3件', JSON.stringify(nums));
 
     /* 集めたもの → 本文の語を押す（語義へ移る）→ タブは残り、1操作で集めたものへ */
-    await page.click(`${INSP} .cmp-itab[data-itab="collected"]`); await settle(page);
+    await page.click('.cmp-side [data-side-act="rec"]'); await settle(page);
     const tok = await tokOf(page, 2);
-    await page.click(`.cmp-pane[data-idx="0"] .cmp-gk [data-token-id="${tok.tid}"]`); await settle(page);
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${tok.tid}"]`); await settle(page);
     const t1 = await tabsOf(page);
-    check('T1 語を押すと語義タブへ移るが、「集めたもの」タブは残る', t1 === 'collected|dict*|dist|xref' && (await state(page)).units === 'text,dict', t1);
+    check('T1 記録の一覧を出したまま本文の語を押すと「辞書」へ移る', t1 === 'cmp|xref|dict*' && (await state(page)).units === 'read,dict', t1);
     await shot(page, 'pc-word-selected-tabs');
-    await page.click(`${INSP} .cmp-itab[data-itab="collected"]`); await settle(page);
+    await page.click('.cmp-side [data-side-act="rec"]'); await settle(page);
     const s1 = await state(page);
-    check('T1 語を選んだ状態から「集めたもの」タブ1回で集めたものに戻れる（語の選択は保たれる）', s1.units === 'text,collected' && (await tabsOf(page)) === 'collected*|dict|dist|xref' && await page.evaluate((v) => window.__compare.state.selVid === v, tok.vid), JSON.stringify(s1));
-    /* 分布タブでも残る */
-    await page.click(`${INSP} .cmp-itab[data-itab="dist"]`); await settle(page);
-    check('T1 分布タブでも「集めたもの」タブは残る', (await tabsOf(page)) === 'collected|dict|dist*|xref');
-
-    /* T2：箇所バーのショートカットはタブと同じ状態に着く */
+    check('T1 語を選んだ状態から左の「記録」1回で記録の一覧に戻れる（語の選択は保たれる）', s1.units === 'read,collected' && s1.on && (await tabsOf(page)) === 'cmp|xref|dict' && await page.evaluate((v) => window.__compare.state.selVid === v, tok.vid), JSON.stringify(s1));
+    /* 一覧から戻る：前のタブへ */
+    await page.click(`${INSP} [data-act="rec-back"]`); await settle(page);
+    check('T2 一覧の「戻る」で前のタブ（辞書）へ戻り、左の「記録」の選択も外れる', (await tabsOf(page)) === 'cmp|xref|dict*' && !(await state(page)).on);
     await openRecord(page); await settle(page);
-    const viaChip = await state(page);
-    await page.click(`${INSP} .cmp-itab[data-itab="dict"]`); await settle(page);
-    await page.click(`${INSP} .cmp-itab[data-itab="collected"]`); await settle(page);
-    const viaTab = await state(page);
-    check('T2 箇所バーの「集めたもの」とタブの「集めたもの」は同じ状態（面・インスペクタのタブ・バーの押下状態）', JSON.stringify(viaChip) === JSON.stringify(viaTab) && viaTab.units === 'text,collected' && viaTab.chip === 'true', JSON.stringify({ viaChip, viaTab }));
 
     /* T5：既存のものがそのまま出る */
     const lane = `${INSP} .cmp-body`;

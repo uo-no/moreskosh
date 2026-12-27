@@ -325,8 +325,8 @@ async function others(browser, base) {
   {
     const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`, { vp: PC });
     await page.locator('.cmp-pane [data-token-id]').nth(4).click(); await page.waitForTimeout(1200);
-    const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn, [data-pnrec]').length, add: document.querySelectorAll('.cmp-card.is-open .cmp-coll-add').length, sel: !!window.__compare.state.selVid }));
-    check('H9 PC：パネルは無く、語のカードの「＋ 記録する」はそのまま', p.pn === 0 && p.add === 1 && p.sel, JSON.stringify(p));
+    const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, add: document.querySelectorAll('[data-pnrec]').length, card: document.querySelectorAll('.cmp-coll-add').length, sel: !!window.__compare.state.selVid }));
+    check('H9 PC：パネルは無く、「＋ 記録する」は右の面の見出しの1つだけ（#901）', p.pn === 0 && p.add === 1 && p.card === 0 && p.sel, JSON.stringify(p));
     check('エラーなし（PC）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
