@@ -30,6 +30,10 @@
     "seriesIndex": "記事一覧",
     "credits": "出典"
   },
+  "footerLinks": [
+    { "url": "/search", "label": "聖書を検索する" },
+    { "url": "/prep", "label": "FishGate（説教の備え）" }
+  ],
   "credits": [
     "ギリシャ語本文：SBLGNT（© SBL / Faithlife、CC BY 4.0）",
     "語義：NTSDB（本プロジェクト作成）"

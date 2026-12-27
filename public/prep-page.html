@@ -208,6 +208,9 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 /* スポルジョンの引用（#731）：流れの中、該当する段の下に置く。左の線と出典で引用として示す */
 .fg-sp { margin: var(--space-xl) 0 0; }
 .fg-words h3 { margin-bottom: var(--space-lg); }
+/* #910：語ページへのリンク。段の本文より小さく添える */
+.fg-step .fg-wordlink { margin-top: var(--space-md); font-size: var(--text-body); }
+.fg-wordlink a { display: inline-block; padding-block: var(--space-xs); color: var(--text-sub); }
 /* 実画面（scripts/capture-prep-screens.cjs で撮った画像そのまま）：端末の枠は付けず、角丸と影だけ。冒頭の端末見本とは別の見せ方にする（#743） */
 /* #755・#757：3枚は同じ表示枠（幅 310px・9:19.5、高さ約 672px）のスマホ画面として置く。画像は帯（ステータスバー相当）まで同じ比率で撮ってある */
 .fg-shot { display: block; box-sizing: border-box; width: 310px; max-width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
@@ -650,6 +653,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         <h3>本文を確かめる</h3>
                         <div>
                             <p><span class="fg-ph">本文に記される</span><span class="fg-ph">語ごとに、</span><span class="fg-ph">その箇所での意味の判定と根拠を確かめます。</span></p>
+                            <!-- キュー #910：語ページへの内部リンク（右の画面の語） -->
+                            <p class="fg-wordlink"><a href="/ja/word/G3056/"><span lang="grc">λόγος</span> の語ページ</a></p>
                         </div>
                         <figure class="fg-sp">
                             <blockquote><p><span class="fg-ph">説教は原則として本文から湧き出るべきであり、</span><span class="fg-ph">それが明らかであればあるほどよいのです。</span></p></blockquote>
@@ -814,6 +819,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
     <a href="/privacy">プライバシーポリシー</a>
     <a href="/terms">利用規約</a>
     <a href="/tokushoho">特定商取引法に基づく表記</a>
+    <a href="/about-lxx">七十人訳の出典とライセンス</a>
 </footer>
 <script src="/app/prep/landing-fit.js" defer></script>
 <script src="/app/prep/landing.js" defer></script>
