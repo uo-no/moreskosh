@@ -74,7 +74,7 @@ node scripts/check-index-styles.cjs                    # R-f RF-3/RF-4/RF-5: ind
 | `build:ln-final` | build-reading-ln-final.cjs | scripts/data/reading-ln-gloss-data.js・reading-ln-curation.js | public/assets/data/reading-ln-final-data.js |
 | `migrate:semantic-keys` | migrate-semantic-keys.cjs | bible_data/ と語彙データ（旧注釈フィールドの再混入時） | 同ファイルを内部キーへ置換（`check:semantic-keys` で残存検査） |
 | （npm なし） | build-igsd-index.cjs ほか build-igsd-*.cjs | public/assets/data/igsd/lemmas/*.json（一部は abbott-smith.tsv・bible_data/） | public/assets/data/igsd/（索引・分布・逆引き・別名・共起・判断の分かれる箇所）・scripts/data/igsd/（書物別の分布・逆引きの候補・語源）（順番は [../docs/maintenance.md](../docs/maintenance.md) §4-1、索引は [README-igsd.md](README-igsd.md)） |
-| （npm なし） | build-static-pages.cjs | igsd/, bible_data/, translations/ | words/（語ページ）・public/{ja,en}/book/・public/sitemap-pages.xml（`--check`） |
+| （npm なし） | build-static-pages.cjs | igsd/, bible_data/, translations/ | words/（語ページ）・public/{ja,en}/book/・public/sitemap-pages-{ja,en,sv}.xml（`--check`） |
 | （npm なし） | build-divided-page.cjs | igsd/divided.json | public/ntsdb-divided-page.html（`--check`） |
 | （npm なし） | build-booklet-data.cjs | bible_data/, igsd/, proper-nouns/ | public/assets/data/booklet/・proper-nouns/identifications.json（`--check`） |
 | （npm なし） | build-blog.cjs | tools/blog/ | public/ja/blog/・sitemap-blog.xml（`--check`） |

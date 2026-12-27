@@ -6,7 +6,7 @@
  * words/{lang}/word/{Strong}/index.html ・ public/{lang}/book/{BOOK}/{chapter}/index.html に書き出す。
  * words/ は第2の Pages プロジェクト（moreskosh-words）の公開ルート。語ページの URL は本体のままで、
  * public/_worker.js が /{ja,en,es,sv}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
- * あわせて public/sitemap-pages.xml を生成する（sitemap.xml は index 形式。sitemap-core.xml は既存 URL 群）。
+ * あわせて public/sitemap-pages-{ja,en,sv}.xml を生成する（sitemap.xml は index 形式で ja だけを載せる。#906。sitemap-core.xml は既存 URL 群）。
  *
  * 語ページの出どころは NGSD データ（assets/data/igsd/index.json・lemmas/*.json・sense-map-gi.json）。キュー #408。
  * 章ページの「頻出語」は #214 の 385 語のまま（CHAPTER_WORDS）。語ページの無い語はリンクにしない。
@@ -656,32 +656,28 @@ for (const lang of WORD_LANGS) {
   });
 }
 
-/* sitemap-pages.xml（各 URL に hreflang の相互参照） */
-const sm = [];
-sm.push('<?xml version="1.0" encoding="UTF-8"?>');
-sm.push('<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->');
-sm.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">');
-const addUrl = (urlFn) => {
-  for (const l of LANGS) {
+/* sitemap-pages-{ja,en,sv}.xml（言語別。#906。各 URL に hreflang の相互参照）。
+   sitemap.xml（index）に載せるのは ja だけ。en・sv は作るが載せない（巡回の優先を日本語に寄せる。ページ・URL・hreflang は変えない） */
+const sitemapOf = (lang) => {
+  const sm = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ];
+  const addUrl = (urlFn, alts) => {
     sm.push('  <url>');
-    sm.push(`    <loc>${ORIGIN}${urlFn(l)}</loc>`);
-    for (const a of LANGS) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${urlFn(a)}"/>`);
+    sm.push(`    <loc>${ORIGIN}${urlFn(lang)}</loc>`);
+    for (const a of alts) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${urlFn(a)}"/>`);
     sm.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${urlFn('ja')}"/>`);
     sm.push('  </url>');
-  }
+  };
+  /* sv の語ページ（#441）：hreflang は sv 側のみ 3 言語で相互参照を持つ。章ページは無い */
+  for (const rep of pageSet) addUrl((l) => wordUrl(l, rep), LANGS.includes(lang) ? LANGS : WORD_LANGS);
+  if (LANGS.includes(lang)) for (const c of chapters) addUrl((l) => chapterUrl(l, c.book.key, c.ch), LANGS);
+  sm.push('</urlset>');
+  return sm.join('\n') + '\n';
 };
-for (const rep of pageSet) addUrl((l) => wordUrl(l, rep));
-for (const c of chapters) addUrl((l) => chapterUrl(l, c.book.key, c.ch));
-/* sv の語ページ（#441）：既存の URL エントリは変えず、末尾に追加する。hreflang は sv 側のみ 4 言語で相互参照を持つ */
-for (const rep of pageSet) {
-  sm.push('  <url>');
-  sm.push(`    <loc>${ORIGIN}${wordUrl('sv', rep)}</loc>`);
-  for (const a of WORD_LANGS) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${wordUrl(a, rep)}"/>`);
-  sm.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${wordUrl('ja', rep)}"/>`);
-  sm.push('  </url>');
-}
-sm.push('</urlset>');
-files.set(path.join(PUB, 'sitemap-pages.xml'), sm.join('\n') + '\n');
+for (const lang of WORD_LANGS) files.set(path.join(PUB, `sitemap-pages-${lang}.xml`), sitemapOf(lang));
 
 /* 語ページ側のプロジェクト：本体の _headers の全パス共通ヘッダーを引き継ぐ（中継した応答には本体の _headers が掛からない）。
    404.html が無いと Pages は SPA 扱いになり、無い語でも 200 を返すので置く。 */
@@ -709,6 +705,8 @@ for (const lang of WORD_LANGS) {
   const old = path.join(PUB, lang, 'word'); // 方式A以前の出力
   if (fs.existsSync(old)) drop(old);
 }
+const oldSitemap = path.join(PUB, 'sitemap-pages.xml'); // #906 以前の1本にまとめた出力
+if (fs.existsSync(oldSitemap)) drop(oldSitemap);
 const ms = Date.now() - t0;
 const total = stats.wordFiles + stats.chapterFiles;
 console.log(JSON.stringify({
