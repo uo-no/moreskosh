@@ -16299,6 +16299,7 @@ JOB	JOB 42:9	glyph	人手	Φαιμανείτης	Θαιμανείτης	2.601
 JOB	JOB 42:9	glyph	人手	Σαωφὰρ	Σωφὰρ	2.601
 JOB	JOB 42:10	glyph	人手	ἧν	ἦν	2.601
 JOB	JOB 42:11	glyph	人手	αὐτόν.	αὐτόν,	2.601
+JOB	JOB 42:11	glyph	人手	ᾖλθον	ἦλθον	2.601
 JOB	JOB 1:1	glyph	人手	δίκαιος.	δίκαιος,	2.519
 JOB	JOB 1:1	glyph	人手	ἣν	ἦν	2.519
 JOB	JOB 1:1	glyph	人手	Ἰὼβ·	Ἰώβ·	2.519
@@ -19006,6 +19007,63 @@ DAN	DAN 9:21	iota	半機械	τῆ	τῇ
 DAN	DAN 11:4	iota	半機械	στῆ	στῇ	
 DAN	DAN 11:16	iota	半機械	τῆ	τῇ	
 HOS	HOS 4:6	glyph	人手	σέ	σὲ	3.4
+HOS	HOS 1:2	glyph	人手	Ὡσκῆε.	Ὡσῆε.	3.1
+HOS	HOS 1:9	glyph	人手	εἰμι	εἰμὶ	3.1-2
+HOS	HOS 1:10	glyph	人手	ἐξαριθμηθήσεται	ἐξαριθμηθήσεται·	3.2
+HOS	HOS 2:1	glyph	人手	μου.	μου,	3.2
+HOS	HOS 2:2	glyph	人手	γυνὴ	γυνή	3.2
+HOS	HOS 2:7	glyph	人手	ἡ	ἢ	3.2
+HOS	HOS 2:16	glyph	人手	μου.	μου,	3.3
+HOS	HOS 2:18	merge	人手	ἐλπ ίδι.	ἐλπίδι.	3.3
+HOS	HOS 2:23	glyph	人手	εἰ	εἶ	3.3
+HOS	HOS 3:1	glyph	人手	ἀγαπῷ	ἀγαπᾷ	3.3-4
+HOS	HOS 3:3	glyph	人手	οὐδέ	οὐδὲ	3.4
+HOS	HOS 3:4	glyph	人手	οὕσης	οὔσης	3.4
+HOS	HOS 5:4	glyph	人手	πνεῖμα	πνεῦμα	3.5
+HOS	HOS 5:8	glyph	人手	Ὡν,	Ὤν,	3.6
+HOS	HOS 5:12	glyph	人手	Ἐφράιμ.	Ἐφράιμ,	3.6
+HOS	HOS 5:14	glyph	人手	ἐγῶ	ἐγὼ	3.6
+HOS	HOS 6:1	glyph	人手	μέ	μὲ	3.6
+HOS	HOS 6:3	glyph	人手	ἤξει	ἥξει	3.6
+HOS	HOS 6:6	glyph	人手	ἡ	ἢ	3.6
+HOS	HOS 6:10	glyph	人手	Ἰούδα.	Ἰουδά.	3.7
+HOS	HOS 7:5	glyph	人手	τῶυ	τῶν	3.7
+HOS	HOS 7:6	merge	人手	ἐνεπλήσθηπρωὶ	ἐνεπλήσθη· πρωὶ	3.7
+HOS	HOS 7:11	glyph	人手	Αἵγυπτον	Αἴγυπτον	3.7
+HOS	HOS 7:12	glyph	人手	τά πετεινά	τὰ πετεινὰ	3.7-8
+HOS	HOS 7:14	glyph	人手	ἡ	ἢ	3.8
+HOS	HOS 7:14	glyph	人手	μέ	μὲ	3.8
+HOS	HOS 7:15	glyph	人手	ἐμέ	ἐμὲ	3.8
+HOS	HOS 8:2	glyph	人手	ἐμέ	ἐμὲ	3.8
+HOS	HOS 8:6	glyph	人手	σοιυ,	σου,	3.8
+HOS	HOS 8:10	glyph	人手	τοί	τοῦ	3.8
+HOS	HOS 8:10	glyph	人手	διὸ	διὰ	3.8
+HOS	HOS 9:1	glyph	人手	λαοί	λαοί·	3.9
+HOS	HOS 9:1	glyph	人手	μηδέ	μηδὲ	3.9
+HOS	HOS 9:7	glyph	人手	ἀδεκιῶν	ἀδικιῶν	3.9
+HOS	HOS 9:7	glyph	人手	ήμέραι	ἡμέραι	3.9
+HOS	HOS 9:11	glyph	人手	δίνων	ὠδίνων	3.9
+HOS	HOS 9:11	glyph	人手	δόξας	δόξαι	3.9
+HOS	HOS 9:12	glyph	人手	ἀνθρώπαων·	ἀνθρώπων·	3.9-10
+HOS	HOS 9:13	glyph	人手	αὐτῶν.	αὐτῶν,	3.10
+HOS	HOS 10:2	glyph	人手	νῦυ	νῦν	3.10
+HOS	HOS 10:8	glyph	人手	τρίδολοι	τρίβολοι	3.10
+HOS	HOS 10:8	glyph	人手	Ὤν	Ὤν,	3.10
+HOS	HOS 10:13	glyph	人手	ἵυα	ἵνα	3.11
+HOS	HOS 11:6	glyph	人手	ῥομφαίᾳ	ῥομφαία	3.11
+HOS	HOS 11:9	glyph	人手	ἐγὼ	ἐγώ	3.12
+HOS	HOS 12:1	glyph	人手	Αἵγυπτον	Αἴγυπτον	3.12
+HOS	HOS 12:11	glyph	人手	τά	τὰ	3.13
+HOS	HOS 12:11	glyph	人手	ἤσαν	ἦσαν	3.13
+HOS	HOS 13:1	glyph	人手	αὐτά	αὐτὰ	3.13
+HOS	HOS 13:2	glyph	人手	ἀνθρώπους.	ἀνθρώπους,	3.13
+HOS	HOS 13:4	glyph	人手	παρέξ	παρὲξ	3.13
+HOS	HOS 13:6	glyph	人手	πλησμομήν,	πλησμονήν,	3.13
+HOS	HOS 13:10	glyph	人手	οὕτος;	οὗτος;	3.13
+HOS	HOS 13:10	glyph	人手	βασιλεὺς	βασιλεύς	3.13
+HOS	HOS 13:15	glyph	人手	διαστελεῖ	διαστελεῖ.	3.14
+HOS	HOS 14:5	glyph	人手	ὀργὴν	ὀργήν	3.14
+HOS	HOS 14:10	glyph	人手	ἡ	ἢ	3.15
 HOS	HOS 7:2	semi	半機械	αὐτῶυ.	αὐτῶν.	
 HOS	HOS 7:3	semi	半機械	αὐτῶυ	αὐτῶν	
 HOS	HOS 10:2	sign	機械	§		
@@ -19038,15 +19096,92 @@ AMO	AMO 9:3	glyph	人手	θαλάσσης.	θαλάσσης,	3.26
 AMO	AMO 9:3	glyph	人手	αὐτοὺς·	αὐτούς·	3.26
 AMO	AMO 9:4	glyph	人手	ἐντελοῖμαι	ἐντελοῦμαι	3.26
 AMO	AMO 9:4	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.26
+AMO	AMO 1:2	glyph	人手	Ἰερουσαλήμ	Ἰερουσαλὴμ	3.16
+AMO	AMO 1:5	glyph	人手	Χάρράν,	Χαρράν,	3.16
+AMO	AMO 1:9	glyph	人手	Γύρου	Τύρου	3.16-17
+AMO	AMO 1:11	glyph	人手	γῆς.	γῆς,	3.17
+AMO	AMO 2:1	glyph	人手	ὅν	ὧν	3.17
+AMO	AMO 2:10	glyph	人手	Ἀμοραίων·	Ἀμορραίων·	3.18
+AMO	AMO 2:13	glyph	人手	ἄμαξα	ἅμαξα	3.18
+AMO	AMO 3:4	glyph	人手	τί;	τι;	3.19
+AMO	AMO 3:8	glyph	人手	προφητεύσε;	προφητεύσει;	3.19
+AMO	AMO 3:8	glyph	人手	φοβηθήσεται	φοβηθήσεται;	3.19
+AMO	AMO 3:9	glyph	人手	Σαμαρείας.	Σαμαρείας,	3.19
+AMO	AMO 3:15	glyph	人手	θερινὸν,	θερινόν,	3.19-20
+AMO	AMO 4:1	glyph	人手	ὅπαως	ὅπως	3.20
+AMO	AMO 4:1	glyph	人手	καταδυυαστεύουσαι	καταδυναστεύουσαι	3.20
+AMO	AMO 4:2	glyph	人手	λφδητας	λέβητας	3.20
+AMO	AMO 4:4	glyph	人手	ἡσεβήσατε,	ἠσεβήσατε,	3.20
+AMO	AMO 4:6	glyph	人手	ὀδόυτων	ὀδόντων	3.20
+AMO	AMO 4:7	glyph	人手	βραχῆσεται,	βραχήσεται,	3.20
+AMO	AMO 4:7	merge	人手	βρέξωμερlς	βρέξω· μερὶς	3.20
+AMO	AMO 4:7	merge	人手	μηνῶντοῦ	μηνῶν τοῦ	3.20
+AMO	AMO 4:10	glyph	人手	οἱδ’	οὐδ’	3.20
+AMO	AMO 4:10	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.20
+AMO	AMO 4:11	glyph	人手	ὧς	ὣς	3.20-21
+AMO	AMO 4:13	merge	人手	ἐπιβαίνωνἐπὶἐπὶ	ἐπιβαίνων ἐπὶ	3.21
+AMO	AMO 5:1	glyph	人手	θρθῆνον	θρῆνον	3.21
+AMO	AMO 5:2	glyph	人手	ἄναστήσων	ἀναστήσων	3.21
+AMO	AMO 5:6	glyph	人手	οἵκῳ	οἴκῳ	3.21
+AMO	AMO 5:11	glyph	人手	ἀυθ’	ἀνθ’	3.22
+AMO	AMO 5:12	glyph	人手	ἐυ	ἐν	3.22
+AMO	AMO 5:12	glyph	人手	ἀνταλλάγμστα	ἀνταλλάγματα	3.22
+AMO	AMO 5:12	glyph	人手	ἵσχυραὶ	ἰσχυραὶ	3.22
+AMO	AMO 5:14	glyph	人手	εἵπατε	εἴπατε	3.22
+AMO	AMO 5:15	glyph	人手	ὴγαπήκαμεν	ἠγαπήκαμεν	3.22
+AMO	AMO 5:16	glyph	人手	θρθῆνον,	θρῆνον,	3.22
+AMO	AMO 5:16	glyph	人手	γεαωργὸς	γεωργὸς	3.22
+AMO	AMO 5:16	glyph	人手	οὐαί	οὐαί·	3.22
+AMO	AMO 5:16	glyph	人手	ὀηθήσεται	ῥηθήσεται	3.22
+AMO	AMO 5:16	glyph	人手	σλατείαις	πλατείαις	3.22
+AMO	AMO 5:18	glyph	人手	κυρίου	κυρίου;	3.22
+AMO	AMO 5:20	glyph	人手	φῶς	φῶς;	3.22
+AMO	AMO 5:23	glyph	人手	ἥχον	ἦχον	3.23
+AMO	AMO 5:25	glyph	人手	ἐρήμᾳῳ	ἐρήμῳ	3.23
+AMO	AMO 5:26	glyph	人手	Μολόχ	Μόλοχ	3.23
+AMO	AMO 6:1	glyph	人手	πεποιθόσιυ	πεποιθόσιν	3.23
+AMO	AMO 6:2	glyph	人手	εί	εἰ	3.23
+AMO	AMO 6:2	glyph	人手	Ἐμὰθ Ραββά,	Ἑμὰθ Ῥαββά,	3.23
+AMO	AMO 6:4	glyph	人手	ἒσθοντες	ἔσθοντες	3.23
+AMO	AMO 6:4	glyph	人手	ἐλεφαντίναων	ἐλεφαντίνων	3.23
+AMO	AMO 6:6	glyph	人手	οὐδέν	οὐδὲν	3.23
+AMO	AMO 6:6	glyph	人手	οἰνον,	οἶνον,	3.23
+AMO	AMO 6:8	glyph	人手	ὠμοσεν	ὤμοσεν	3.23
+AMO	AMO 6:9	glyph	人手	μιῷ,	μιᾷ,	3.23
+AMO	AMO 6:10	glyph	人手	Οὐκ ἔτι	Οὐκ ἔτι·	3.23
+AMO	AMO 6:10	glyph	人手	σοί	σοί;	3.23
+AMO	AMO 6:10	merge	人手	καὶλήμψονται	καὶ λήμψονται	3.23
+AMO	AMO 6:11	glyph	人手	όάγμασιν.	ῥάγμασιν.	3.23-24
+AMO	AMO 6:12	glyph	人手	; εί	; εἰ	3.24
+AMO	AMO 6:12	glyph	人手	κζ	εἰ	3.24
+AMO	AMO 6:14	glyph	人手	Ἐμὰθ	Ἑμὰθ	3.24
+AMO	AMO 6:14	merge	人手	ἐκθλί ψουσιν	ἐκθλίψουσιν	3.24
+AMO	AMO 6:14	glyph	人手	δυνάμεων.	δυνάμεων,	3.24
+AMO	AMO 7:8	merge	人手	οὐκ ἔτι	οὐκέτι	3.24
+AMO	AMO 7:8	glyph	人手	ὁρᾷς. Ἀμώς	ὁρᾷς, Ἀμώς;	3.24
+AMO	AMO 7:9	glyph	人手	όομφαίᾳ.	ῥομφαίᾳ.	3.24
+AMO	AMO 7:10	glyph	人手	οἵκου	οἴκου	3.24
+AMO	AMO 7:11	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.24
+AMO	AMO 8:1	glyph	人手	Τί οὺ	Τί σὺ	3.25
+AMO	AMO 8:9	glyph	人手	μεσημβρίας.	μεσημβρίας,	3.26
+AMO	AMO 8:11	glyph	人手	Κύριος.	Κύριος,	3.26
+AMO	AMO 8:12	glyph	人手	εἰρωσιν.	εὕρωσιν.	3.26
+AMO	AMO 8:12	glyph	人手	σαλευθἡσονται	σαλευθήσονται	3.26
+AMO	AMO 9:5	glyph	人手	Κυριος	Κύριος	3.26-27
+AMO	AMO 9:6	glyph	人手	Ιαντοκράτωρ	Παντοκράτωρ	3.27
+AMO	AMO 9:10	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.27
+AMO	AMO 9:13	glyph	人手	ἔδοὺ	ἰδοὺ	3.27
+AMO	AMO 9:14	latin	人手	oἶυον οὐτῶν,	οἶνον αὐτῶν,	3.27-28
+AMO	AMO 9:15	glyph	人手	παντοκοάταωρ.	παντοκράτωρ.	3.28
+AMO	AMO 1:1	glyph	人手	Οζείου	Ὀζείου	3.16
+AMO	AMO 1:1	glyph	人手	ὑπέρ	ὑπὲρ	3.16
+AMO	AMO 1:1	glyph	人手	οἱ	οἳ	3.16
 AMO	AMO 1:3	sign	機械	§ἐχούσας	ἐχούσας	
 AMO	AMO 1:10	sign	機械	τὰ¶	τὰ	
 AMO	AMO 3:4	punct	機械	ἔχων ;	ἔχων;	
-AMO	AMO 4:7	homo	半機械	βρέξωμερlς	βρέξωμερΙς	
-AMO	AMO 4:7	midCapital	機械	βρέξωμερΙς	βρέξωμερις	
 AMO	AMO 6:12	punct	機械	ἵπποι ;	ἵπποι;	
 AMO	AMO 8:1	digit	機械	(1)Οὕτως	Οὕτως	
 AMO	AMO 8:1	digit	機械	¹καὶ	καὶ	
-AMO	AMO 9:14	homo	半機械	oἶυον	οἶυον	
 AMO	AMO 5:13	iota	半機械	τῶ	τῷ	
 AMO	AMO 9:11	iota	半機械	τῆ	τῇ	
 OBA	OBA 1:14	glyph	人手	μηδέ	μηδὲ	3.46
@@ -19076,6 +19211,27 @@ MIC	MIC 6:11	glyph	人手	εζ	εἰ	3.35
 MIC	MIC 6:11	glyph	人手	ὄικαιωθήσεται	δικαιωθήσεται	3.35
 MIC	MIC 6:12	glyph	人手	ψεύδη,	ψευδῆ,	3.35
 MIC	MIC 6:14	glyph	人手	όομφαίαν	ῥομφαίαν	3.35
+MIC	MIC 1:5	glyph	人手	οἵκου	οἴκου	3.29
+MIC	MIC 1:5	glyph	人手	Σαμάρεια	Σαμάρεια;	3.29
+MIC	MIC 1:8	glyph	人手	ἔυεκεν	ἕνεκεν	3.30
+MIC	MIC 1:9	glyph	人手	ἥλθεν	ἦλθεν	3.30
+MIC	MIC 1:11	glyph	人手	Σεναάρ,	Σενναάρ,	3.30
+MIC	MIC 1:12	glyph	人手	ἡρξατο	ἤρξατο	3.30
+MIC	MIC 1:13	glyph	人手	λαχεἱς	Λαχεὶς	3.30
+MIC	MIC 1:14	merge	人手	ματαί ους,	ματαίους,	3.30
+MIC	MIC 1:15	glyph	人手	ἤξει,	ἥξει,	3.30
+MIC	MIC 1:15	glyph	人手	Λάχεις·	Λαχείς·	3.30
+MIC	MIC 1:15	glyph	人手	τοῖς	τοὺς	3.30
+MIC	MIC 1:16	glyph	人手	ήχμαλωτεύθησαν	ᾐχμαλωτεύθησαν	3.30
+MIC	MIC 2:1	glyph	人手	ἥραν	ἦραν	3.30
+MIC	MIC 2:1	glyph	人手	ἄμα	ἅμα	3.30
+MIC	MIC 2:1	glyph	人手	κοίταῖς	κοίταις	3.30
+MIC	MIC 2:3	glyph	人手	ὄρθοὶ	ὀρθοὶ	3.30
+MIC	MIC 2:3	glyph	人手	ὦν	ὧν	3.30
+MIC	MIC 2:3	supply	人手	τοῦτο	τοῦτο τάδε	3.30
+MIC	MIC 1:1	glyph	人手	ὑπέρ	ὑπὲρ	3.28
+MIC	MIC 1:1	glyph	人手	Ἐζεκίου	Ἑζεκίου	3.28
+MIC	MIC 2:4	glyph	人手	αλαιπωρίᾳ	Ταλαιπωρίᾳ	3.29
 MIC	MIC 1:1	homo	半機械	ΚAI	ΚΑΙ	
 MIC	MIC 1:12	punct	機械	ὀδύνας ;	ὀδύνας;	
 MIC	MIC 2:1	breathing	機械	’Εγένοντο	Ἐγένοντο	
