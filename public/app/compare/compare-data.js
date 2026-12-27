@@ -49,6 +49,28 @@
     return parts.filter(Boolean).join('／');
   }
 
+  /* #899：辞書の語の塊に添える略記。区切りを入れず詰めて書く。
+       動詞＝法・態・時制・人称数（例：直接能動現在3単／分詞能動アオ主男複／不定受動アオ）。品詞名は書かない
+       格のある語＝品詞＋格性数（例：名詞主女複／代名属女複）。変化しない語＝品詞名（接続詞・前置詞・副詞）
+     分詞は「法態時制」と「格性数」の間だけで折り返せる（ゼロ幅の区切り）。値の無い項目・表に無い値は出さない */
+  const POS_SHORT = { noun: '名詞', adj: '形容', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定', pron: '代名', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
+  const MORPH_SHORT = {
+    person: { 1: '1', 2: '2', 3: '3' }, number: { singular: '単', plural: '複' },
+    gender: { masculine: '男', feminine: '女', neuter: '中' },
+    case: { nominative: '主', genitive: '属', dative: '与', accusative: '対', vocative: '呼' },
+    tense: { present: '現在', imperfect: '未完了', future: '未来', aorist: 'アオ', perfect: '完了', pluperfect: '過完' },
+    voice: { active: '能動', middle: '中動', passive: '受動' },
+    mood: { indicative: '直接', subjunctive: '接続', optative: '希求', imperative: '命令', infinitive: '不定', participle: '分詞' },
+  };
+  function morphShortJa(token, decoded) {
+    const d = decoded || {};
+    const s = (k) => (d[k] && MORPH_SHORT[k][d[k]]) || '';
+    const verb = s('mood') + s('voice') + s('tense');
+    const agree = s('person') + s('case') + s('gender') + s('number');
+    if (verb) return [verb, agree].filter(Boolean).join('\u200B');
+    return (POS_SHORT[token && token.class] || '') + agree;
+  }
+
   /* ?ref=ROM.1.1-7 ／ ROM.1.5 ／ ROM.1（章全体）。書名コードは bible_data/nt のディレクトリ名。
      books は books.json の NT 配列（{ key, chapters }）。読めないものは null（静寂）。 */
   function parseRef(s, books) {
@@ -1037,7 +1059,7 @@
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, parsePlacePath, placePath, rangeExists, verseNumbers, clampRange, shiftRange,
-    morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
+    morphLabelJa, morphShortJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
     LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, SEARCH_SUMMARY_MAX,
