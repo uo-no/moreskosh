@@ -81,7 +81,7 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
     return {
       inputs: [...body.querySelectorAll(I)].map((x) => x.className || x.tagName),
       pops: [...body.querySelectorAll('[data-mine="pop"]')].map((b) => b.textContent),
-      buttons: [...body.querySelectorAll('button:not(.cmp-vh)')].filter((b) => !b.closest('.cmp-xr-sec') && !b.closest('[data-link]')).map((b) => b.textContent).filter((t) => t),
+      buttons: [...body.querySelectorAll('button:not(.cmp-vh)')].filter((b) => !b.closest('.cmp-xr-sec') && !b.closest('[data-link]') && !b.closest('.cmp-range')/* #890：本文の末尾の前後の範囲は移動の操作 */).map((b) => b.textContent).filter((t) => t),
       guide: (body.querySelector('.cmp-mine-empty .cmp-mine-guide') || {}).textContent || '',
       rows: body.querySelectorAll('.cmp-mine-t').length,
     };

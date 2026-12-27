@@ -164,17 +164,23 @@ const bodyBox = (page) => page.evaluate(() => {
   const browser = await chromium.launch();
   const allErrors = [];
 
-  /* ───── #820：行き先の書名が長くても、前／次の範囲は画面内（書名・章節は省略しない） ───── */
+  /* ───── #820・#890：箇所シートの「開く」と、本文の末尾の前／次の範囲は画面内（行き先を省略しない） ───── */
   for (const width of [390, 360, 320]) {
     const { ctx, page } = await newPage(browser, { width, height: 740 });
     await page.goto(base + '/prep/rom/8-1-4');
     await wsReady(page);
-    await page.click('#cmp-pn [data-act="place"]');
-    await page.waitForTimeout(200);
-    const r = await page.evaluate(() => [...document.querySelectorAll('#cmp-place .cmp-sheet-nav .cmp-sbtn, #cmp-place [data-act="pk-go"]')].map((e) => {
+    const nav = await page.evaluate(() => [...document.querySelectorAll('#cmp-main .cmp-range .cmp-sbtn')].map((e) => {
+      e.scrollIntoView({ block: 'nearest' });
       const q = e.getBoundingClientRect(); const t = e.querySelector('.cmp-sheet-sub');
       return { l: Math.round(q.left), r: Math.round(q.right), cut: !!t && t.scrollWidth > t.clientWidth + 1 };
     }));
+    await page.click('#cmp-pn [data-act="place"]');
+    await page.waitForTimeout(200);
+    const go = await page.evaluate(() => [...document.querySelectorAll('#cmp-place [data-act="pk-go"]')].map((e) => {
+      const q = e.getBoundingClientRect(); const t = e.querySelector('.cmp-sheet-sub');
+      return { l: Math.round(q.left), r: Math.round(q.right), cut: !!t && t.scrollWidth > t.clientWidth + 1 };
+    }));
+    const r = nav.concat(go);
     check(`#820 ${width}px：「開く」と前／次の範囲が画面内（ローマ 8:1–4）`, r.length === 3 && r.every((x) => x.l >= 0 && x.r <= width && !x.cut), JSON.stringify(r));
     await ctx.close();
   }
@@ -262,24 +268,22 @@ const bodyBox = (page) => page.evaluate(() => {
     const sh = await page.evaluate(() => {
       const s = document.getElementById('cmp-place');
       const vis = (id) => { const e = document.getElementById(id) || document.querySelector(id); return !!e && e.offsetParent !== null; };
-      return { open: !s.hidden, book: vis('cmp-pk-book'), ch: vis('cmp-pk-ch'), v: vis('cmp-pk-v'), steps: [...document.querySelectorAll('#cmp-pk-steps .cmp-pk-step')].map((e) => e.textContent).join('|'), go: vis('#cmp-place [data-act="pk-go"]'), prev: vis('#cmp-place [data-act="prev"]'), next: vis('#cmp-place [data-act="next"]'), sel: !!document.getElementById('cmp-book'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
+      return { open: !s.hidden, book: vis('cmp-pk-book'), ch: vis('cmp-pk-ch'), v: vis('cmp-pk-v'), steps: [...document.querySelectorAll('#cmp-pk-steps .cmp-pk-step')].map((e) => e.textContent).join('|'), go: vis('#cmp-place [data-act="pk-go"]'), nav: document.querySelectorAll('#cmp-place [data-act="prev"], #cmp-place [data-act="next"]').length, body: document.querySelectorAll('#cmp-main .cmp-range .cmp-nav').length, sel: !!document.getElementById('cmp-book'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
     });
-    check('K3 箇所名を押すと箇所シート（［書｜章｜節］で切り替え、開くと章の面・開く・前／次の範囲。ドロップダウンは無い）', sh.open && !sh.book && sh.ch && !sh.v && sh.steps === '書 ヨハネ|章 1|節 全体'.replace('全体', '1–5') && sh.go && sh.prev && sh.next && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
+    check('K3 箇所名を押すと箇所シート（［書｜章｜節］で切り替え、開くと章の面・開く。前／次の範囲は本文の末尾。ドロップダウンは無い）', sh.open && !sh.book && sh.ch && !sh.v && sh.steps === 'ヨハネ|1章|1–5節' && sh.go && sh.nav === 0 && sh.body === 2 && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
     /* 格子の寸法（項目 44px 以上・文字 14.4px 以上、5列・正方形）と、シートが下部ナビに隠れないこと */
     const dim = await page.evaluate(() => {
       const items = [...document.querySelectorAll('#cmp-place .cmp-pk-i')].filter((e) => e.getClientRects().length);
       const c = document.getElementById('cmp-pk-ch'); const cells = items.filter((e) => c.contains(e)).map((e) => e.getBoundingClientRect());
       const grid = { cols: new Set(cells.map((r) => Math.round(r.left))).size, square: cells.every((r) => Math.abs(r.width - r.height) < 1), scroll: getComputedStyle(c).overflowY };
       const go = document.querySelector('#cmp-place [data-act="pk-go"]').getBoundingClientRect();
-      const nx = document.querySelector('#cmp-place [data-act="next"]').getBoundingClientRect();
       const hitGo = document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2);
-      const hitNx = document.elementFromPoint(nx.left + nx.width / 2, nx.top + nx.height / 2);
       return { minH: Math.min(...items.map((e) => e.getBoundingClientRect().height)), fs: Math.min(...items.map((e) => parseFloat(getComputedStyle(e).fontSize))), grid,
-        go: !!(hitGo && hitGo.closest('[data-act="pk-go"]')), nx: !!(hitNx && hitNx.closest('#cmp-place [data-act="next"]')), nxB: Math.round(nx.bottom), h: innerHeight,
+        go: !!(hitGo && hitGo.closest('[data-act="pk-go"]')), goB: Math.round(go.bottom), h: innerHeight,
         nav: getComputedStyle(document.getElementById('cmp-mnav')).visibility, goTxt: document.querySelector('#cmp-place [data-act="pk-go"]').textContent };
     });
     check('K3 章は5列・正方形の格子で縦にスクロール。項目 44px 以上・文字 14.4px 以上', dim.minH >= 44 && dim.fs >= 14.4 && dim.grid.cols === 5 && dim.grid.square && dim.grid.scroll === 'auto', JSON.stringify(dim));
-    check('K3 シートは下部ナビに隠れない（開く・次の範囲が押せる位置にあり、画面内。ナビはシートの間は隠れる）', dim.go && dim.nx && dim.nxB <= dim.h && dim.nav === 'hidden', JSON.stringify(dim));
+    check('K3 シートは下部ナビに隠れない（開くが押せる位置にあり、画面内。ナビはシートの間は隠れる）', dim.go && dim.goB <= dim.h && dim.nav === 'hidden', JSON.stringify(dim));
     check('K3 開いたときは今の箇所が選ばれている（ヨハネ 1:1–5 を開く）', dim.goTxt === 'ヨハネ 1:1–5 を開く', dim.goTxt);
     const pk = (page) => page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden, place: document.querySelector('.cmp-place-t').textContent, go: document.querySelector('#cmp-place [data-act="pk-go"]').textContent,
       on: { book: [...document.querySelectorAll('#cmp-pk-book .cmp-pk-i.on')].map((e) => e.dataset.v).join(), ch: [...document.querySelectorAll('#cmp-pk-ch .cmp-pk-i.on')].map((e) => e.dataset.v).join(), v: [...document.querySelectorAll('#cmp-pk-v .cmp-pk-i.on')].map((e) => e.dataset.v).join() }, nCh: document.querySelectorAll('#cmp-pk-ch .cmp-pk-i').length }));
@@ -328,18 +332,14 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.click('#cmp-pk-v [data-v="26"]');
     await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
-    await page.click('#cmp-pn [data-act="place"]');
-    await page.waitForTimeout(150);
-    await page.click('#cmp-place [data-act="next"]');
+    await page.click('#cmp-main .cmp-range [data-act="next"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-    check('K3 「次の範囲」で移り、シートは閉じる', st.path !== '/prep/rom/3-21-26' && /^\/prep\/rom\//.test(st.path) && !st.open, JSON.stringify(st));
-    await page.click('#cmp-pn [data-act="place"]');
-    await page.waitForTimeout(150);
-    await page.click('#cmp-place [data-act="prev"]');
+    check('K3 本文の末尾の「次の範囲」で移る', st.path !== '/prep/rom/3-21-26' && /^\/prep\/rom\//.test(st.path) && !st.open, JSON.stringify(st));
+    await page.click('#cmp-main .cmp-range [data-act="prev"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-    check('K3 「前の範囲」でも移り、シートは閉じる', st.path !== '/prep/rom/3-26-31' && /^\/prep\/rom\/3-/.test(st.path) && !st.open, JSON.stringify(st));
+    check('K3 本文の末尾の「前の範囲」でも移る', st.path !== '/prep/rom/3-26-31' && /^\/prep\/rom\/3-/.test(st.path) && !st.open, JSON.stringify(st));
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(150);
     await page.keyboard.press('Escape');

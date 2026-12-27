@@ -318,7 +318,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       check('P11 箇所を押すと今の書・章の選択が開く（パネルは開かない）', sh.open && /申命/.test(sh.book) && /3/.test(sh.ch) && !sh.pn, JSON.stringify(sh));
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);
       check('P11 Esc で閉じ、焦点は箇所に戻る', await page.evaluate(() => document.getElementById('cmp-place').hidden && document.activeElement.dataset.act === 'place'));
-      await page.click('#cmp-pn [data-act="place"]'); await page.click('#cmp-place [data-act="next"]'); await page.waitForTimeout(1500);
+      await page.click('#cmp-main .cmp-range [data-act="next"]'); await page.waitForTimeout(1500);
       b = await band();
       check('P11 箇所を移ると帯の箇所も替わる', b.label !== '申命記 3:1' && /^申命記 \d+:\d/.test(b.label), b.label);
       for (const [u, want] of [['1th/4-13-18', '第一テサロニケ 4:13–18'], ['psa/119-105-112', '詩篇 119:105–112'], ['eph/1-3-14', 'エペソ 1:3–14']]) {
