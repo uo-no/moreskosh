@@ -10,6 +10,10 @@
 @font-face{font-family:'Noto Serif';src:local('Noto Serif Italic'),local('NotoSerif-Italic'),url(/assets/fonts/notoserif/NotoSerif-Italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
 .bl-grc{font-family:var(--font-greek-inline);font-size:1.06em;letter-spacing:0.01em}
 
+/* 索引のフッターの導線（キュー #910） */
+.bl-foot-links{display:flex;flex-wrap:wrap;gap:var(--space-lg);margin-top:0}
+.bl-foot-links a{padding-block:var(--space-xs)}
+
 /* パンくず */
 .bl-crumbs ol{list-style:none;margin:0 0 var(--space-lg);padding:0;display:flex;flex-wrap:wrap;gap:var(--space-xs);font-size:var(--text-caption);color:var(--text-sub)}
 .bl-crumbs li+li::before{content:"›";margin-right:var(--space-xs);color:var(--text-hint)}

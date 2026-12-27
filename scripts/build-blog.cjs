@@ -263,7 +263,9 @@ const seriesLabel = (a) => (a.fm.series === 'case' ? cfg.series.case.label : `${
 /* ───────── 殻 ───────── */
 const L = cfg.labels;
 function jsonldTag(obj) { return `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>\n`; }
-function shell({ title, desc, canon, ogType, jsonld, body, noindex }) {
+// 索引のフッターの導線（キュー #910）。検索と FishGate へ各1件。記事ページには置かない
+const footerLinks = `<p class="bl-foot-links">${cfg.footerLinks.map((l) => `<a href="${l.url}">${esc(l.label)}</a>`).join('')}</p>\n`;
+function shell({ title, desc, canon, ogType, jsonld, body, noindex, withFooterLinks }) {
   return `<!doctype html>
 <html lang="${LANG}">
 <head>
@@ -286,7 +288,7 @@ ${jsonld ? jsonldTag(jsonld) : ''}</head>
 ${body}
 </main>
 <footer class="sp-foot">
-<h2>${esc(L.credits)}</h2>
+${withFooterLinks ? footerLinks : ''}<h2>${esc(L.credits)}</h2>
 <ul>
 ${cfg.credits.map((c) => `<li>${esc(c)}</li>`).join('\n')}
 </ul>
@@ -383,14 +385,14 @@ function buildTop() {
   const all = [...published].sort(byDateDesc);
   const body = [`<h1>${esc(cfg.blogLabel)}</h1>`, `<section class="bl-index"><h2>${esc(L.seriesIndex)}</h2>${articleList(all)}</section>`, ...seriesBlocks].join('\n');
   const desc = `${cfg.series.category.description}${cfg.series.case.description}`;
-  return { html: shell({ title: `${cfg.blogLabel}｜BibleGreen`, desc, canon: BLOG_URL, ogType: 'website', body, noindex: !all.length }), count: all.length };
+  return { html: shell({ title: `${cfg.blogLabel}｜BibleGreen`, desc, canon: BLOG_URL, ogType: 'website', body, noindex: !all.length, withFooterLinks: true }), count: all.length };
 }
 function buildCluster(c) {
   const list = clusterArticles(c.id);
   const crumbList = [{ name: 'BibleGreen', url: `/${LANG}` }, { name: cfg.blogLabel, url: BLOG_URL }, { name: c.label, url: `${BLOG_URL}${c.id}/` }];
   const body = [crumbs(crumbList), `<p class="bl-series">${esc(cfg.series.category.label)}</p>`, `<h1>${esc(c.label)}</h1>`, `<p class="bl-lead">${plain(c.description)}</p>`,
     list.length ? `<ol class="bl-list">${list.map(articleItem).join('')}</ol>` : `<p class="bl-empty">${esc(cfg.emptyText)}</p>`].join('\n');
-  return { html: shell({ title: pageTitle(c.label), desc: c.description, canon: `${BLOG_URL}${c.id}/`, ogType: 'website', body, noindex: !list.length }), count: list.length };
+  return { html: shell({ title: pageTitle(c.label), desc: c.description, canon: `${BLOG_URL}${c.id}/`, ogType: 'website', body, noindex: !list.length, withFooterLinks: true }), count: list.length };
 }
 function buildCaseIndex() {
   const list = caseArticles();
