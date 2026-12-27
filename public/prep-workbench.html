@@ -934,8 +934,8 @@ a.cmp-btn { text-decoration: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .red-detail { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); max-height: 30vh; }
   body:has(.cmp-mnav:not(:empty)) .cmp-pn-c .red-detail { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 40vh; }
 
-  /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の本文の行の下、本文＝違いのある節の番号の横の「*」（#889。押すと1節ずつのその節へ） ── */
-  .cmp-vd-box { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); font-size: var(--text-caption); }
+  /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の翻訳の一覧の上（#898）、本文＝違いのある節の番号の横の「*」（#889。押すと1節ずつのその節へ） ── */
+  .cmp-vd-box { align-self: stretch; margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); font-size: var(--text-caption); }
   .cmp-vd-h { margin: 0 0 var(--space-xs); color: var(--text-sub); font-weight: var(--weight-semibold); }
   .cmp-vd-n { font-weight: normal; }
   .cmp-vd-box .cmp-gk-l { font-family: var(--font-greek); font-size: var(--text-body); }
