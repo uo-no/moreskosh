@@ -245,36 +245,57 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
     }
 
     })(), (async () => {
-    /* ───── M1：ホーム画面から開いたとき。Chromium では display-mode を真似られないので、配信する HTML の条件だけを必ず成り立つものに替えて測る ───── */
+    /* ───── M1：ホーム画面から開いたとき（#880・#885）。navigator.standalone を iOS と同じ true にして開く。
+       モヤそのものは iOS の描画なので出せない。代わりに iOS が帯を見つける条件（端の中央から 4px 内側を当てた先が、固定・不透明・全幅・10px 超の実要素）を測る ───── */
     const strips = (page) => page.evaluate(() => {
-      const g = (p) => { const c = getComputedStyle(document.body, p); return c.content === 'none' ? null : { h: parseFloat(c.height), bg: c.backgroundColor, pos: c.position, w: parseFloat(c.width) }; };
+      const at = (y) => {
+        let el = document.elementFromPoint(innerWidth / 2, y);
+        while (el && !/^(fixed|sticky)$/.test(getComputedStyle(el).position)) el = el.parentElement;
+        if (!el) return null;
+        const c = getComputedStyle(el), r = el.getBoundingClientRect();
+        return { cls: el.className, top: r.top, bottom: r.bottom, h: r.height, w: r.width, bg: c.backgroundColor, op: c.opacity, z: c.zIndex };
+      };
       const r = (q) => document.querySelector(q).getBoundingClientRect();
-      return { t: g('::before'), b: g('::after'), pane: r('#cmp-main > .cmp-pane').top, navTop: innerHeight - r('#cmp-mnav').top, page: getComputedStyle(document.body).backgroundColor };
+      return { t: at(4), b: at(innerHeight - 4), tab: r('.cmp-text-h').top, tabs: r('.cmp-ltabs').top, pane: r('#cmp-main > .cmp-pane').top, navTop: r('#cmp-mnav').top, vh: innerHeight, page: getComputedStyle(document.body).backgroundColor,
+        edges: [...document.querySelectorAll('.cmp-edge')].filter((e) => getComputedStyle(e).display !== 'none').length, pseudo: getComputedStyle(document.body, '::before').content };
     });
-    const alwaysOn = (ctx) => ctx.route((u) => /^\/prep\/mat\//.test(u.pathname), async (route) => {
-      const res = await route.fetch(); const t = await res.text();
-      return route.fulfill({ response: res, body: t.replace('(max-width: 760px) and (display-mode: standalone)', '(max-width: 760px)') });
-    });
+    const solid = (e) => !!e && e.w === 390 && e.h > 10 && e.op === '1' && /^rgb\(/.test(e.bg);
+    const topOk = (m, want) => solid(m.t) && m.t.top === 0 && m.t.h === want && m.t.bg === m.page && m.pane === want && m.tab >= m.t.bottom && m.tabs >= m.t.bottom;
+    const asApp = (ctx) => ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }));
     for (const inset of [0, 59]) {
       const area = async (ctx, page) => { const c = await ctx.newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: inset, bottom: inset ? 34 : 0 } }); };
-      const o = await open(browser, base + '/prep/mat/25', { before: alwaysOn, page: area });
-      const m = await strips(o.page), want = Math.max(inset, 12);
-      check(`M1 standalone（上の安全域 ${inset}px）：上端に ${want}px の不透明な帯、中身はその下から。下端はナビの後ろまで`, m.t && m.t.h === want && m.t.w === 390 && m.t.pos === 'fixed' && m.t.bg === m.page && m.pane === want && m.b && Math.abs(m.b.h - m.navTop) <= 1 && m.b.w === 390 && /^rgb\(/.test(m.b.bg), JSON.stringify(m));
-      await shot(o.page, `standalone-${inset}`);
-      await pick(o.page, 'ROM', 8);
-      check(`M1 standalone（${inset}px）：戻るが出ても中身は帯の下から`, (await state(o.page)).paneTop === want);
-      await shot(o.page, `standalone-back-${inset}`);
+      const o = await open(browser, base + '/prep/mat/25', { before: asApp, page: area }), { page } = o;
+      const want = Math.max(inset, 12);
+      let m = await strips(page);
+      check(`M1 standalone（上の安全域 ${inset}px）：上端の当たり判定で ${want}px の不透明な帯が見つかり、言語のタブはその下から`, topOk(m, want), JSON.stringify(m));
+      check(`M1 standalone（${inset}px）：下端も帯が見つかり、ナビの後ろまで覆う（ナビより下の重なり）`, solid(m.b) && m.b.bottom === m.vh && Math.abs(m.b.top - m.navTop) <= 1 && Number(m.b.z) < 28, JSON.stringify(m.b));
+      await shot(page, `standalone-${inset}`);
+      const y = await page.evaluate(() => { const b = document.querySelector('.cmp-pane .cmp-body'); b.scrollTop = 600; return b.scrollTop; });
+      await page.waitForTimeout(200);
+      m = await strips(page);
+      check(`M1 standalone（${inset}px）：スクロールの途中でも同じ`, y > 300 && topOk(m, want) && solid(m.b), `scrollTop=${y}`);
+      await shot(page, `standalone-scrolled-${inset}`);
+      await page.click('.cmp-pn-band [role="tab"], .cmp-pn-band [data-pn]'); await page.waitForTimeout(600);
+      m = await strips(page);
+      const opened = await page.evaluate(() => !!document.querySelector('.cmp-pn.is-open'));
+      check(`M1 standalone（${inset}px）：パネルを開いていても上端は同じ`, opened && topOk(m, want), JSON.stringify({ opened, t: m.t }));
+      await shot(page, `standalone-panel-${inset}`);
       await done(o);
+      const q = await open(browser, base + '/prep/mat/25', { before: asApp, page: area });
+      await pick(q.page, 'ROM', 8);
+      check(`M1 standalone（${inset}px）：戻るが出ても中身は帯の下から`, topOk(await strips(q.page), want));
+      await shot(q.page, `standalone-back-${inset}`);
+      await done(q);
       const n = await open(browser, base + '/prep/mat/25', { page: area });
       const k = await strips(n.page);
-      check(`M1 ブラウザで開いたとき（${inset}px）：帯は無い（中身は安全域の下から）`, !k.t && !k.b && k.pane === inset, JSON.stringify(k));
+      check(`M1 ブラウザで開いたとき（${inset}px）：帯は無い（中身は安全域の下から）`, k.edges === 0 && !k.t && k.pseudo === 'none' && k.pane === inset, JSON.stringify(k));
       await done(n);
     }
     {
-      const o = await open(browser, base + '/prep/mat/25', { vp: PC, before: alwaysOn });
-      const m = await o.page.evaluate(() => ({ t: getComputedStyle(document.body, '::before').content, b: getComputedStyle(document.body, '::after').content, sb: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content, tc: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor }));
+      const o = await open(browser, base + '/prep/mat/25', { vp: PC, before: asApp });
+      const m = await o.page.evaluate(() => ({ app: document.documentElement.classList.contains('is-app'), edges: [...document.querySelectorAll('.cmp-edge')].filter((e) => getComputedStyle(e).display !== 'none').length, sb: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content, tc: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor }));
       const hex = '#' + m.bg.match(/\d+/g).map((x) => Number(x).toString(16).padStart(2, '0')).join('');
-      check('M1 PC では帯を出さない。meta の色はページの背景と同じ', m.t === 'none' && m.b === 'none' && m.sb === 'default' && m.tc === hex, JSON.stringify(m));
+      check('M1 PC では帯を出さない。meta の色はページの背景と同じ', m.app && m.edges === 0 && m.sb === 'default' && m.tc === hex, JSON.stringify(m));
       await done(o);
     }
     })()]);
