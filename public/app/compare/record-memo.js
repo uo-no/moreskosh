@@ -86,9 +86,13 @@
 
   /* シートの操作（要素は使い回す。1回だけ呼ぶ）。fit() は開いた直後に呼ぶ */
   function bind(el, { onClose, onSave, onInput }) {
-    /* スマホで文字入力の盤が出ている間は、その分だけシートを持ち上げる */
+    /* 文字入力の盤が出ている間は、隠れる下の分（--memo-kb）と、画面が上へ送られた分（--memo-top。#902）を除いた所にシートを置く */
     const vv = root.visualViewport;
-    const fit = () => { if (vv && !el.hidden) el.style.setProperty('--memo-kb', `${Math.max(0, Math.round(root.innerHeight - vv.height - vv.offsetTop))}px`); };
+    const fit = () => {
+      if (!vv || el.hidden) return;
+      el.style.setProperty('--memo-kb', `${Math.max(0, Math.round(root.innerHeight - vv.height - vv.offsetTop))}px`);
+      el.style.setProperty('--memo-top', `${Math.max(0, Math.round(vv.offsetTop))}px`);
+    };
     if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-memo]');
