@@ -152,7 +152,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       for (const [kind, sec, ref] of [['parallel', '.cmp-xr-pl', 'MRK 15:47'], ['xref', '.cmp-xr-ref', null]]) jobs.push(async () => {
         const { ctx, page, db } = await open(browser, `${base}/prep/mat/27-57-61`, vp);
         await ready(page);
-        const show = async () => { await page.evaluate((v) => window.__compare.selectVerse(v), kind === 'parallel' ? 61 : 60); if (mob) await tab(page, 'xref'); else await page.click('.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(900); };
+        const show = async () => { await page.evaluate((v) => window.__compare.selectVerse(v), kind === 'parallel' ? 61 : 60); if (mob) await tab(page, 'xref'); else await page.click('.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(900); if (kind === 'xref') { await page.click('.cmp-relsw-b[data-side="xr"]'); await page.waitForTimeout(200); } };
         await show();
         const at = ref ? `${sec} [data-link="rec"][data-ref="${ref}"]` : `${sec} .cmp-link-i:not(.is-dup) [data-link="rec"]`;
         await page.waitForSelector(at, { timeout: 15000 });

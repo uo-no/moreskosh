@@ -410,6 +410,7 @@
     pnR: null,            /* #775：パネルの高さ（画面の高さに対する比）。null＝既定（PN_DEF） */
     naFocus: null,        /* #726：本文の「本文の違い」の印から1節ずつへ移るとき、その節の「本文の違い」を見える位置へ寄せる */
     xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
+    relXref: '',          /* #896：「関連箇所」で相互参照の側を選んでいる範囲（「書.章:節-節」）。ほかの範囲では既定の並行箇所 */
     na28Closed: false,    /* #666：本文の下の「本文の違い」の注釈を閉じた（この画面を開いている間だけ。既定は開く） */
     anchors: null,        /* #664：レイアウトを組み直す前に控えた本文の位置（{ gen, map: { 単位 → 位置 } }）。描き終えた面から当てて消す */
   };
@@ -3654,8 +3655,28 @@
     if (!all && list.length > shown.length) h += `<p class="cmp-link-more-p"><button type="button" class="cmp-btn cmp-link-more app-btn app-btn--sm" data-link="more" data-key="${esc(key)}">もっと見る（残り${list.length - shown.length}件）</button></p>`;
     return { n: list.length, h };
   }
-  /* 右の欄の「関連箇所」（#771）：並行箇所（開いている範囲）と相互参照（選択中の節）を、件数つきの見出しでまとめる。0件の見出しは出さない。
-     #888：並行箇所（ほかの節の分も）を相互参照より前に置き、出典は末尾にまとめる */
+  /* 右の欄の「関連箇所」（#771）：並行箇所（開いている範囲）と相互参照（選択中の節）。
+     #896：先頭の1行の切り替え「並行箇所 n件｜相互参照 m件」で、選んだ側の一覧だけを出す（既定は並行箇所。件数は両方見せ、0件の側は押せない）。
+     上のタブ（比較｜関連｜辞書｜検索）と同じ形にしない。出典は切り替えの外、末尾にまとめる（#888。どちらの側でも両方を出す） */
+  const rangeKey = () => `${S.ref.book}.${S.ref.ch}:${S.ref.from}-${S.ref.to}`;
+  function relSwitchHtml(n, m, v) {
+    const b = (side, label, k, name) => `<button type="button" class="cmp-relsw-b" data-link="side" data-side="${side}" aria-label="${esc(name)}"${k ? '' : ' disabled'}>${label} ${k}件</button>`;
+    return `<div class="cmp-relsw" role="group" aria-label="関連箇所の切り替え" data-par="${n}" data-xr="${m}">`
+      + b('par', '並行箇所', n, `並行箇所 ${n}件`)
+      + '<span class="cmp-relsw-sep" aria-hidden="true">｜</span>'
+      + b('xr', '相互参照', m, `相互参照 ${m}件（${v}節）`)
+      + `<span class="cmp-relsw-v">${esc(v)}節</span></div>`;
+  }
+  /* 選んだ側を出す。選んだ側が0件のときは、もう一方を出す（選択そのものは変えない） */
+  function relSideShow(body) {
+    const sw = body.querySelector(':scope > .cmp-relsw');
+    if (!sw) return;
+    const n = Number(sw.dataset.par), m = Number(sw.dataset.xr);
+    const side = m && (S.relXref === rangeKey() || !n) ? 'xr' : 'par';
+    sw.querySelectorAll('[data-side]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+    sw.querySelector('.cmp-relsw-v').hidden = side !== 'xr';
+    body.querySelectorAll(':scope > [data-rel]').forEach((el) => { el.hidden = el.dataset.rel !== side; });
+  }
   async function renderXref(body, gen) {
     const v = S.selVerse;
     body.dataset.v = String(v);
@@ -3672,15 +3693,18 @@
     const rest = one ? items.filter((it) => Number(it.v) !== v) : [];
     const listHtml = (a) => `<ol class="cmp-link-list">${a.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol>`;
     let h = '';
-    if (here.length) h += `<section class="cmp-xr cmp-xr-pl"><h3 class="cmp-xr-t">${one ? `${esc(v)}節の` : ''}並行箇所（${here.length}件）</h3>${listHtml(here)}</section>`;
+    /* #896：件数は切り替えの行にある。見出しは、選んだ節の分とほかの節の分が両方あるときの、選んだ節の分にだけ付ける */
+    if (here.length) h += `<section class="cmp-xr cmp-xr-pl" data-rel="par">${rest.length ? `<h3 class="cmp-xr-t">${esc(v)}節の並行箇所（${here.length}件）</h3>` : ''}${listHtml(here)}</section>`;
     if (rest.length) {
-      if (!here.length && !(r && r.n)) h += `<p class="cmp-empty">${esc(v)}節の関連箇所はありません。</p>`;
-      h += `<details class="cmp-xr cmp-xr-rest cmp-rest"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${listHtml(rest)}</details>`;
+      if (!here.length && !(r && r.n)) h += `<p class="cmp-empty" data-rel="par">${esc(v)}節の関連箇所はありません。</p>`;
+      h += `<details class="cmp-xr cmp-xr-rest cmp-rest" data-rel="par"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${listHtml(rest)}</details>`;
     }
-    if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref"><h3 class="cmp-xr-t">${esc(v)}節の相互参照（${r.n}件）</h3>${r.h}</section>`;
+    if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref" data-rel="xr">${r.h}</section>`;
+    if (h) h = relSwitchHtml(items.length, r ? r.n : 0, v) + h;
     const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '');
     if (src) h += `<div class="cmp-link-srcs">${src}</div>`;
     body.innerHTML = h || NO_LINKS;
+    relSideShow(body);
     await fillLinkTexts(body, gen);
   }
   const NO_LINKS = '<p class="cmp-empty">関連箇所はありません。</p>';
@@ -3717,6 +3741,11 @@
   async function linkAction(btn) {
     const act = btn.dataset.link;
     if (act === 'go') { linkGo(btn.dataset.ref); return; }
+    if (act === 'side') {   /* #896：描き直さずに出し分ける（開いた折りたたみはそのまま）。切り替えた一覧は先頭から */
+      S.relXref = btn.dataset.side === 'xr' ? rangeKey() : '';
+      main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body').forEach((b) => { relSideShow(b); b.scrollTop = 0; });
+      return;
+    }
     if (act === 'more') {
       S.xrefMore = btn.dataset.key || '';
       main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body').forEach((b) => { b.dataset.v = ''; });
