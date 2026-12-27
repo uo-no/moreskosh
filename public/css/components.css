@@ -117,6 +117,11 @@
 /* Google の既製ボタンは高さ約 40px の iframe。読み込みの前後で下の段が動かないように、場所を先に取る */
 .login-google { min-height: 48px; display: flex; align-items: center; justify-content: center; }
 .login-google-slot { color-scheme: light; }
+/* #908：「メールでログイン」は上の Google のボタンと同じ大きさ。
+   Google の既製ボタン（size: large）は高さ 40px・幅は最大 400px・角丸 pill。従来の方式（redirect）は両方とも .app-btn--lg のまま。
+   指で押せる範囲は ::after で上下に 4px 広げて 48px を保つ */
+.login-google:not([data-google="redirect"]) + .login-email-open { position: relative; align-self: center; max-width: 400px; min-height: 40px; }
+.login-google:not([data-google="redirect"]) + .login-email-open::after { content: ''; position: absolute; inset: -4px 0; }
 .login-methods .login-msg { font-size: var(--text-body); line-height: 1.7; color: var(--text-main); margin: 0; }
 .login-methods .login-msg.err { color: var(--color-negative); }
 
