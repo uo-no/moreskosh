@@ -8,7 +8,7 @@
  *   Z1. スマホ（390×844）の「関連」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）。本文・比較の中には続けない
  *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「関連」の見出しの節が替わる）
  *   Z4. 本文の違い：比較ではその節の頁の本文の行の下に「本文の違い」。本文の下（末尾の注釈）には出さない。
- *       本文（読む）では違いのある節の番号の横に小さい印だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
+ *       本文（読む）では違いのある節の番号の横に「*」（#889）だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
  *   Z5. 記録する導線：カードの「＋ 記録する」が残り、保存すると記録される
  *   Z6. 本文の最後の行は帯の上で終わる（帯に隠れない）
  *   Z7. 旧約の箇所（スマホ）でも同じ
@@ -133,10 +133,13 @@ async function ready(page) {
       const marks = await page.evaluate(() => {
         const ms = [...document.querySelectorAll('.cmp-body .cmp-vd')];
         const r = ms[0] && ms[0].getBoundingClientRect();
-        return { vs: ms.map((m) => m.dataset.v), prevIsVh: ms.every((m) => m.previousElementSibling && m.previousElementSibling.matches('.cmp-vh')), w: r ? Math.round(r.width) : 0, label: ms[0] ? ms[0].getAttribute('aria-label') : '',
+        const hit = (m) => { const c = getComputedStyle(m, '::before'), b = m.getBoundingClientRect(); return { w: b.width - parseFloat(c.left) - parseFloat(c.right), h: b.height - parseFloat(c.top) - parseFloat(c.bottom) }; };
+        const star = ms.every((m) => getComputedStyle(m, '::after').content === '"*"' && getComputedStyle(m).backgroundColor === 'rgba(0, 0, 0, 0)' && m.textContent === '');
+        return { star, hit: ms[0] ? hit(ms[0]) : null, vs: ms.map((m) => m.dataset.v), prevIsVh: ms.every((m) => m.previousElementSibling && m.previousElementSibling.matches('.cmp-vh')), w: r ? Math.round(r.width) : 0, label: ms[0] ? ms[0].getAttribute('aria-label') : '',
           note: document.querySelectorAll('#cmp-main > .cmp-pane .cmp-na28-note, #cmp-main > .cmp-pane .cmp-vd-box').length };
       });
       check('Z4 本文：違いのある節の番号の横に小さい印だけ（本文の違いの中身は出さない）', marks.vs.includes('1') && !marks.vs.includes('2') && marks.prevIsVh && marks.w <= 12 && marks.note === 0 && /本文の違い/.test(marks.label), JSON.stringify(marks));
+      check('Z4 本文：印は丸い点ではなく「*」。押せる範囲は点のとき（30×34px）以上（#889）', marks.star && !!marks.hit && marks.hit.w >= 30 && marks.hit.h >= 34, JSON.stringify({ star: marks.star, hit: marks.hit }));
       await shot(page, 'sp-read-mark');
       await page.click('.cmp-body .cmp-vd[data-v="4"]');
       await ready(page);
