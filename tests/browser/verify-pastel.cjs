@@ -51,6 +51,9 @@ const both = () => {
     await page.click('#pl-go');
     await page.waitForSelector('#pl-result:not([hidden])');
   }
+  /* 証人のカードに出す抜粋（著者ごとに先頭の1件）は、下の一覧に繰り返さない（#872） */
+  const aboveOf = (r) => { const m = new Map(); for (const e of r.fathers.concat(r.background)) if (!m.has(e.author_en)) m.set(e.author_en, e.id); return new Set(m.values()); };
+  const below = (r, l) => (l || r.fathers).map((e) => e.id).filter((i) => !aboveOf(r).has(i));
   const ids = (page, sel) => page.$$eval(sel + ' li[data-id]', (l) => l.map((x) => x.dataset.id));
 
   const { ctx, page } = await open({ viewport: { width: 1280, height: 800 } });
@@ -69,14 +72,14 @@ const both = () => {
   check('E 空のまま押しても進まない', (await vis(page, '#pl-form')) && !(await vis(page, '#pl-place')) && !(await vis(page, '#pl-lead')));
   await paste(page, textOf('ルカ2:1-7'));
   check('E 参照の無い文：確認を挟まずに引用へ進み、箇所を示す', (await page.textContent('#pl-ref')) === 'ルカ 2:1–7' && (await vis(page, '#pl-result')) && !(await vis(page, '#pl-place')), await page.textContent('#pl-ref'));
-  check('E 引用は特定した箇所のもの', (await ids(page, '#pl-fathers')).join() === PI.select(ix, 'LUK', 2, 1, 7).fathers.map((e) => e.id).join());
+  check('E 引用は特定した箇所のもの', (await ids(page, '#pl-fathers')).join() === below(PI.select(ix, 'LUK', 2, 1, 7)).join());
   await page.click('#pl-fix');
   check('E 「箇所を直す」で、今の箇所が入った箇所入力が開く', (await vis(page, '#pl-place')) && (await page.inputValue('#pl-place')) === 'ルカ 2:1–7' && (await page.getAttribute('#pl-fix', 'aria-expanded')) === 'true');
   await page.fill('#pl-place', 'どこか'); await page.click('#pl-place-go');
   check('E 読めない箇所は、書き方の例を出して進まない', (await page.textContent('#pl-place-msg')).includes('例') && (await page.textContent('#pl-ref')) === 'ルカ 2:1–7');
   await page.fill('#pl-place', 'イザヤ 53章'); await page.click('#pl-place-go'); await settle(page);
   await page.waitForFunction(() => document.getElementById('pl-ref').textContent.startsWith('イザヤ'));
-  check('E 直すと引用が切り替わり、貼った文は残り、箇所入力はしまう（書名の短い形「イザヤ 53章」）', (await ids(page, '#pl-fathers')).join() === PI.select(ix, 'ISA', 53).fathers.map((e) => e.id).join()
+  check('E 直すと引用が切り替わり、貼った文は残り、箇所入力はしまう（書名の短い形「イザヤ 53章」）', (await ids(page, '#pl-fathers')).join() === below(PI.select(ix, 'ISA', 53)).join()
     && (await page.textContent('#pl-pasted')) === textOf('ルカ2:1-7') && !(await vis(page, '#pl-place')));
   for (const [name, hint] of [['昔話', ''], ['定型句（主はモーセに言われた）', ''], ['文の途中の参照だけの文は決めず、入力欄に入れる', 'ヨハネ 3:16']]) {
     await paste(page, textOf(name));
@@ -94,13 +97,33 @@ const both = () => {
     await ask(page, place);
     const want = PI.select(ix, b, c);
     const got = await ids(page, '#pl-fathers'), bg = await ids(page, '#pl-josephus');
-    check(`${place}：教父は索引の選び方どおり（5件まで・直接引用→言及・時代順）`, got.join() === want.fathers.map((e) => e.id).join() && got.length <= 5, `${got.length}件`);
-    check(`${place}：ヨセフスは背景の段だけ`, bg.join() === want.background.map((e) => e.id).join() && got.every((i) => !i.startsWith('PL-J')), `${bg.length}件`);
+    const above = aboveOf(want), rest = (l) => below(want, l);
+    check(`${place}：教父は索引の選び方から、証人のカードの分を除いた残り（直接引用→言及・時代順）`, got.join() === rest(want.fathers).join() && want.fathers.length <= 5, `${got.length}件`);
+    check(`${place}：ヨセフスは背景の段だけ`, bg.join() === rest(want.background).join() && got.every((i) => !i.startsWith('PL-J')), `${bg.length}件`);
     const h3 = await page.$$eval('#pl-fathers h3', (l) => l.map((x) => x.textContent));
-    check(`${place}：言及があれば「言及」の二段目`, want.fathers.some((e) => e.grade === 'B') ? h3.join() === '言及' : !h3.length);
-    const cards = await page.$$eval('#pl-result li[data-id]', (l) => l.map((x) => x.textContent));
+    check(`${place}：残りに言及があれば「言及」の二段目`, want.fathers.some((e) => e.grade === 'B' && !above.has(e.id)) ? h3.join() === '言及' : !h3.length);
+    const cards = await page.$$eval('#pl-result [data-id]', (l) => l.map((x) => x.textContent));
     check(`${place}：全カードに「未確認の下訳」・出典・ライセンス`, cards.length > 0 && cards.every((t) => t.includes('未確認の下訳') && t.includes('時代の目安') && /出典 (GLAUx|First1KGreek)/.test(t) && t.includes('CC BY-SA 4.0')));
     check(`${place}：貼った本文が主役の位置にある`, (await page.textContent('#pl-pasted')) === PASTED + '\n' + place);
+  }
+  /* #872：1つの抜粋は画面に1回だけ。全文を開いても増えない */
+  for (const [place, b, c, from, to] of [['イザヤ書 53:1-12', 'ISA', 53, 1, 12], ['ヨハネ 1:1-14', 'JHN', 1, 1, 14]]) {
+    await page.reload({ waitUntil: 'load' });
+    await ask(page, place);
+    const want = PI.select(ix, b, c, from, to), key = place.startsWith('イザヤ') ? 'Clement of Rome' : 'Irenaeus of Lyons';
+    const e = want.fathers.find((x) => x.author_en === key), ja = JSON.parse(fs.readFileSync(path.join(PUB, `assets/data/pastel/${e.file}.json`), 'utf8')).ja[e.id];
+    await page.locator(`#pl-voice [data-face="${key}"]`).click();
+    const head = ja.slice(0, 20), times = () => page.evaluate((h) => document.getElementById('pl-result').textContent.split(h).length - 1, head);
+    const shownIds = await page.$$eval('#pl-result [data-id]', (l) => l.map((x) => x.dataset.id));
+    await page.locator('#pl-voice [data-full]').click();
+    check(`${place}：${key} の抜粋は1か所だけ。「全文を読む」はその場で開く`, shownIds.filter((i) => i === e.id).length === 1 && (await page.textContent('#pl-voice .pl-said .pl-quote')) === ja && (await times()) === 1);
+    check(`${place}：初めての出会いは紹介だけ（引用文なし）`, (await page.locator('#pl-meet .pl-scene').count()) > 0 && (await page.locator('#pl-meet .pl-quote, #pl-meet svg').count()) === 0);
+    /* 時代の表示は、著者ごとに1通り */
+    const eras = await page.evaluate(() => [...document.querySelectorAll('#pl-meet .pl-scene')].map((x) => [x.querySelector('.pl-who').textContent, x.querySelector('.pl-src').textContent]));
+    const all = want.fathers.concat(want.background);
+    check(`${place}：時代の表示がカード間で一致する`, eras.every(([who, era]) => era === `時代の目安 ${all.find((x) => x.author_ja === who).era}`), JSON.stringify(eras));
+    if (key === 'Irenaeus of Lyons') check('ヨハネ 1:1-14：範囲の重なる抜粋（1.18と1.18–1.19）は長い方に畳む', want.fathers.filter((x) => x.author_en === key).map((x) => x.id).join() === 'PL-T2-0012' && !shownIds.includes('PL-T2-0011'));
+    await shot(page, 'once-' + b);
   }
   check('確認済みと名乗る表示が無い', !/確認済/.test(await page.textContent('body')));
   await page.locator('#pl-result [data-copy]').first().click();
@@ -110,7 +133,7 @@ const both = () => {
   await shot(page, 'desktop-result');
 
   await ask(page, '申命記 3章');
-  check('申命記3章（空振り）：当たりが無いことと、別の箇所を貼るボタンだけ', (await page.locator('#pl-none').isVisible()) && (await page.locator('#pl-result li').count()) === 0
+  check('申命記3章（空振り）：当たりが無いことと、別の箇所を貼るボタンだけ', (await page.locator('#pl-none').isVisible()) && (await page.locator('#pl-result li, #pl-result [data-id]').count()) === 0
     && (await page.locator('#pl-again').isVisible()) && !(await page.locator('#pl-foot').isVisible()) && !/4世紀/.test(await page.textContent('body')));
   await shot(page, 'desktop-empty');
 
@@ -126,7 +149,7 @@ const both = () => {
   await li.page.waitForFunction(() => window.PastelSave && !window.PastelSave.state.checking);
   check('ログイン中でも、保存先の表がまだ無い（SQL の実行前）うちは、保存の表示も入口も出さない', !(await li.page.locator('#pl-saved').isVisible()) && !(await li.page.locator('#pl-door').isVisible()));
   await ask(li.page, 'イザヤ書 53章');
-  check('同上：引用は見られ、保存の知らせと「記録する」は出ない', (await li.page.locator('#pl-result li').count()) > 0 && !(await li.page.locator('#pl-save').isVisible()) && !(await li.page.locator('[data-rec]:visible').count()));
+  check('同上：引用は見られ、保存の知らせと「記録する」は出ない', (await li.page.locator('#pl-result [data-id]').count()) > 0 && !(await li.page.locator('#pl-save').isVisible()) && !(await li.page.locator('[data-rec]:visible').count()));
   await li.ctx.close();
 
   const m = await open({ ...devices['iPhone 13'], defaultBrowserType: undefined }, true);
