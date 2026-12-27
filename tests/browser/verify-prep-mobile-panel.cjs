@@ -4,7 +4,7 @@
  *
  *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［比較｜関連｜辞書｜検索］がナビの上に常にあり、本文が土台（read）
  *   P2. 帯を押すと画面の6割のパネルが上がり、帯はその上端に移る。本文は消えず、位置も動かない。タブを替えても本文の要素は同じ
- *   P3. 各タブの中身：関連＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝［語義｜用例］
+ *   P3. 各タブの中身：関連＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝語の塊（#899）
  *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
  *   P5. 閉じると帯が元の位置に戻り、本文は元の読み位置のまま（本文を動かしていれば動かした位置のまま）
  *   P6. 本文の語を押すとパネルの「辞書」が開き、閉じても選択が残る（#776。細目は verify-prep-mobile-handoff.cjs）
@@ -131,10 +131,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await tab(page, 'dict');
       i = await info(page);
       await shot(page, '03-dict');
-      check('P3 辞書に［語義｜用例］', i.unit === 'dict' && await page.locator('#cmp-pn .cmp-itab').allTextContents().then((x) => x.join('|') === '語義|用例'), i.unit);
-      await page.click('#cmp-pn .cmp-itab[data-itab="dist"]'); await page.waitForTimeout(600);
-      i = await info(page);
-      check('P3 用例に切り替わる', i.open && ['author', 'cooc', 'syntax', 'domains'].includes(i.unit), i.unit);
+      check('P3 辞書に語の塊（#899。タブは無い）', i.unit === 'dict' && await page.locator('#cmp-pn .cmp-inter .cmp-card').count() > 0 && await page.locator('#cmp-pn .cmp-itab').count() === 0, i.unit);
       await tab(page, 'cmp');
       await page.waitForTimeout(800);
       i = await info(page);

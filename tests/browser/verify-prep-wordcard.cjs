@@ -115,7 +115,7 @@ const wcState = (page) => page.evaluate(() => {
   const s = window.__compare.state;
   const pn = document.querySelector('#cmp-pn.is-open'), w = pn && pn.querySelector('.cmp-card.is-open');
   const T = (e) => (e ? e.textContent.trim() : '');
-  const r = w && w.getBoundingClientRect(), b = w && w.closest('.cmp-body').getBoundingClientRect();
+  const r = w && (w.querySelector('.cmp-card-h') || w).getBoundingClientRect(), b = w && w.closest('.cmp-body').getBoundingClientRect();
   return {
     vis: !!w, vid: w ? w.dataset.vid : '', sel: s.selVid, verse: s.selVerse, units: window.__compare.visibleUnits().join(), on: s.panel,
     lemma: T(w && w.querySelector('.cmp-card-m .cmp-gk-l')), ref: T(pn && pn.querySelector('.cmp-pn-tgt')), sense: T(w && w.querySelector('.cmp-sense, .cmp-fb')),
