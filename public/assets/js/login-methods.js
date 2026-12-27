@@ -171,7 +171,7 @@
     host.classList.add('login-methods');
     host.dataset.return = o.returnTo;
     host.innerHTML = `<div data-login-google></div>
-      <button class="login-btn app-btn app-btn--lg" id="${p}-email-open" type="button" aria-expanded="false" aria-controls="${p}-email-form">メールでログイン</button>
+      <button class="login-btn login-email-open app-btn app-btn--lg" id="${p}-email-open" type="button" aria-expanded="false" aria-controls="${p}-email-form">メールでログイン</button>
       <form class="login-email" id="${p}-email-form" autocomplete="on" hidden>
         <input class="app-input app-input--lg" id="${p}-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="メールアドレス" required>
         <button class="login-btn app-btn app-btn--primary app-btn--lg" id="${p}-email-go" type="submit">リンクを送る</button>
