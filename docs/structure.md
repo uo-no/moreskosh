@@ -34,7 +34,7 @@ GitHub main
 | `/`、`/{書}/{章}`、`/ja/…`・`/en/…`・`/sv/…`（上記以外すべて） | `index.html`（読書モード） | `app/state/` `app/loaders/` `app/renderers/` `app/ui/` `app/boot.js` |
 | `/search`、`/ja/search` | `search-tool.html` | `app/search/search-tool.js` |
 | `/prep` | `prep-page.html`（案内） | `app/prep/` |
-| `/prep/start`、`/prep/dashboard` | `prep-start.html`、`prep-dashboard.html` | `app/prep/` |
+| `/prep/start`、`/prep/home` | `prep-start.html`、`prep-dashboard.html` | `app/prep/` |
 | `/prep/{書}/{範囲}` | `prep-workbench.html`（FishGate の作業台） | `app/compare/`、`app/red/` |
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
 | `/pastel`（`#collection`＝集まったもの） | `pastel-page.html` | `app/pastel/` |

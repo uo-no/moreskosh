@@ -469,7 +469,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const nav = await page.evaluate(() => ({ l: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()), ico: document.querySelectorAll('#cmp-mnav .pnav-i svg.pnav-ico').length, home: (document.querySelector('#cmp-mnav a[data-pnav="home"]') || {}).getAttribute?.('href'), cur: [...document.querySelectorAll('#cmp-mnav [aria-current="page"]')].map((b) => b.dataset.pnav) }));
     const spBody = await page.evaluate(() => /教父|データ準備中/.test(document.body.textContent) || !!document.querySelector('[data-unit="fathers"], .cmp-fathers'));
     const noSplit = await page.evaluate(() => ({ split: document.querySelectorAll('[data-act="split"], .cmp-split').length, dash: document.querySelectorAll('#cmp-bar .cmp-dash-link').length, brand: (document.querySelector('#cmp-bar .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), note: !!document.querySelector('#cmp-coll-note') }));
-    check('5 （#646→#719）下部ナビは3項目（#775：ホーム・読む・書き出す）、アイコンと文字の両方、ホームはダッシュボードへ、現在地は読む。教父なし', nav.l.join() === 'ホーム,読む,書き出す' && nav.ico === 3 && nav.home === '/prep/dashboard' && nav.cur.join() === 'text' && !spBody, JSON.stringify(nav));
+    check('5 （#646→#719）下部ナビは3項目（#775：ホーム・読む・書き出す）、アイコンと文字の両方、ホームはダッシュボードへ、現在地は読む。教父なし', nav.l.join() === 'ホーム,読む,書き出す' && nav.ico === 3 && nav.home === '/prep/home' && nav.cur.join() === 'text' && !spBody, JSON.stringify(nav));
     check('5 （#646）分割ボタンが無く、集めたものの知らせの行も無い。ホームは下部ナビだけ（#719 で上部左の FishGate は外した。メニューの導線も無い）', noSplit.split === 0 && noSplit.dash === 0 && !noSplit.brand && !noSplit.note, JSON.stringify(noSplit));
     await openTab(page, 'cmp'); await settle(page);   /* #775：1節ずつは帯の「比較」 */
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (xs) => xs.map((x) => x.dataset.code));
@@ -503,7 +503,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await sv.ctx.close();
     /* PC は現行の分割のまま。下部ナビは出さない */
     const pc = await open(PC, '/prep/rom/1-1-7');
-    const pcu = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: document.querySelectorAll('.cmp-pane').length, nav: getComputedStyle(document.querySelector('#cmp-mnav')).display, navItems: document.querySelectorAll('#cmp-mnav .pnav-i').length, dash: document.querySelectorAll('#cmp-bar .cmp-brand[href="/prep/dashboard"]').length }));
+    const pcu = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: document.querySelectorAll('.cmp-pane').length, nav: getComputedStyle(document.querySelector('#cmp-mnav')).display, navItems: document.querySelectorAll('#cmp-mnav .pnav-i').length, dash: document.querySelectorAll('#cmp-bar .cmp-brand[href="/prep/home"]').length }));
     check('5 （#646）PC 幅は現行の分割（本文＋インスペクタ）のまま、下部ナビは出さない（ホームは上部左の FishGate。#660）', JSON.stringify(pcu.u) === '["text","dict"]' && pcu.panes === 2 && pcu.nav === 'none' && pcu.navItems === 0 && pcu.dash === 1, JSON.stringify(pcu));
     await pc.ctx.close();
   }
@@ -1677,7 +1677,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* #643：/prep/compare は完全廃止（書き換え・転送とも無し）。/build/compare の転送も消した。規則はダッシュボードと箇所URLの書き換えだけ */
     /* #642：入口ページ /prep/ の書き換えが1行加わる（/prep は正規表現の対象外） */
     /* #668：はじめの3問 /prep/start の書き換えが加わる（ダッシュボードの前） */
-    const want = ['/prep/ /prep-page 200', '/prep/start /prep-start 200', '/prep/start/ /prep-start 200', '/prep/dashboard /prep-dashboard 200', '/prep/dashboard/ /prep-dashboard 200', '/prep/:book/:range /prep-workbench 200', '/prep/:book/:range/ /prep-workbench 200'];
+    const want = ['/prep/ /prep-page 200', '/prep/start /prep-start 200', '/prep/start/ /prep-start 200', '/prep/home /prep-dashboard 200', '/prep/home/ /prep-dashboard 200', '/prep/dashboard /prep/home 301', '/prep/dashboard/ /prep/home 301', '/prep/:book/:range /prep-workbench 200', '/prep/:book/:range/ /prep-workbench 200'];
     check('9 公開側のファイルに旧 /prep/compare への参照なし。_redirects の /prep/ の規則は入口・はじめの3問・ダッシュボード・箇所URLだけ（#642・#643・#668）', hits.length === 0 && redir.length === want.length && want.every((w, i) => redir[i] === w), `参照=${hits.join(' ') || 'なし'} 規則=${redir.join(' ／ ')}`);
     /* 素のステータスコード（末尾に ! を付けない。! 付きは Cloudflare Pages で無言で無効になる） */
     check('547 /build/compare の転送は残っていない（#643）。規則は素のコード', !redir.some((l) => l.startsWith('/build/')) && redir.every((l) => l.split(/\s+/).length === 3 && /\s\d+$/.test(l)));

@@ -53,7 +53,7 @@ const CASES = [
     await page.waitForTimeout(300);
   };
   const pick = async (page, v) => {
-    await page.goto(base + '/account?return=%2Fprep%2Fdashboard#fishgate');
+    await page.goto(base + '/account?return=%2Fprep%2Fhome#fishgate');
     await page.waitForSelector('#acct-shelf', { state: 'visible', timeout: 20000 });
     const before = await page.inputValue('#acct-shelf');
     if (v) await page.selectOption('#acct-shelf', v);

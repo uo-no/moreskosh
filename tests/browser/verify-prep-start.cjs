@@ -100,7 +100,7 @@ async function stuck(page, n) {
     const ctas = [...lp.body.matchAll(/<a class="fg-btn" href="([^"]+)">([^<]+)<\/a>/g)];
     check('S1 LP の CTA 2か所は「あなただけのワークスペースをつくろう」→ /prep/start', ctas.length === 2 && ctas.every((m) => m[1] === '/prep/start' && m[2] === 'あなただけのワークスペースをつくろう'), JSON.stringify(ctas.map((m) => m.slice(1))));
     check('S1 LP の CTA の下に「カード登録なし。3つの質問ですぐ試せます。」の1行（#733 で注意書きを1行にした）', (lp.body.match(/カード登録なし。<\/span><span class="fg-ph">3つの質問ですぐ試せます。/g) || []).length === 2);
-    check('S1 LP に /prep/dashboard への CTA が残っていない', !/class="fg-btn" href="\/prep\/dashboard"/.test(lp.body));
+    check('S1 LP に /prep/home への CTA が残っていない', !/class="fg-btn" href="\/prep\/home"/.test(lp.body));
 
     /* ── S2〜S4 未ログイン ── */
     const ctx = await browser.newContext({ viewport: SP });
@@ -265,9 +265,9 @@ async function stuck(page, n) {
       let sawSurvey = false;
       p.on('framenavigated', async () => { /* noop */ });
       await p.goto(base + '/prep/start');
-      await p.waitForURL('**/prep/dashboard', { timeout: 15000 });
+      await p.waitForURL('**/prep/home', { timeout: 15000 });
       await p.waitForSelector('#dsh-in:not([hidden])', { timeout: 15000 });
-      check('S8 使える状態（契約）で /prep/start を開くと dashboard へ。回答キーは消える', new URL(p.url()).pathname === '/prep/dashboard' && (await ansOf(p)) === null);
+      check('S8 使える状態（契約）で /prep/start を開くと dashboard へ。回答キーは消える', new URL(p.url()).pathname === '/prep/home' && (await ansOf(p)) === null);
       void sawSurvey;
       await c.close();
     }
@@ -280,7 +280,7 @@ async function stuck(page, n) {
       await p.goto(base + '/prep/start', { waitUntil: 'networkidle' });
       await p.waitForSelector('#st-in:not([hidden])');
       check('S8 使えない状態（トライアル終了）：アンケートの完成画面に、終了の案内。開始ボタンは出ない', !(await p.isVisible('#st-trial')) && (await p.isVisible('#st-used-note')) && !!(await ansOf(p)));
-      await p.goto(base + '/prep/dashboard', { waitUntil: 'networkidle' });
+      await p.goto(base + '/prep/home', { waitUntil: 'networkidle' });
       await p.waitForSelector('#dsh-in:not([hidden])', { timeout: 15000 });
       check('S8 使えない状態で dashboard を開いても回答キーは残る（再開できる）', !!(await ansOf(p)));
       await c.close();

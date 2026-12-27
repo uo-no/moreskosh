@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- FishGate のホーム（/prep/dashboard、#643。#738 で「続きから」を主役に組み替えた）。ワークスペースの外にあり、どの箇所を開くかを選ぶ入口だけを置く。
+<!-- FishGate のホーム（/prep/home、#643。#738 で「続きから」を主役に組み替えた）。ワークスペースの外にあり、どの箇所を開くかを選ぶ入口だけを置く。
      上から 続きから → 別の箇所を開く → 履歴（備えの棚）→ 状態の1行＋過去の記録を探す（記録があるときだけ）→ ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
      スマホ幅（#840）は 続きから → 履歴（過去のワークスペース全部）→ 過去の記録を探す。箇所の入力は画面下の固定の枠（#dsh-dock）だけ。下部ナビは置かない。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない。 -->
 <meta name="robots" content="noindex, nofollow">
-<title>FishGate</title>
+<title>FishGate：ホーム</title>
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="FishGate">
@@ -152,8 +152,8 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
     <div class="dsh-acct" id="dsh-acct" hidden>
         <button type="button" class="dsh-menu-b app-btn app-btn--sm" id="dsh-menu-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-menu" aria-label="メニュー（アカウント）" title="アカウント"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg></button>
         <nav class="dsh-menu app-menu" id="dsh-menu" aria-label="アカウント" hidden>
-            <a class="dsh-mi app-menu-item" id="dsh-mi-account" href="/account?return=%2Fprep%2Fdashboard">アカウント設定<small id="dsh-mail"></small></a>
-            <a class="dsh-mi app-menu-item" href="/account?return=%2Fprep%2Fdashboard#records">記録の書き出し・削除</a>
+            <a class="dsh-mi app-menu-item" id="dsh-mi-account" href="/account?return=%2Fprep%2Fhome">アカウント設定<small id="dsh-mail"></small></a>
+            <a class="dsh-mi app-menu-item" href="/account?return=%2Fprep%2Fhome#records">記録の書き出し・削除</a>
             <a class="dsh-mi app-menu-item" href="/terms">利用規約</a>
             <a class="dsh-mi app-menu-item" href="/privacy">プライバシーポリシー</a>
         </nav>

@@ -8,7 +8,7 @@
 | 主要動線（`tests/browser/verify-main-flows.cjs`） | A 箇所を開く→語を押す→記録する→書き出す／B 検索→箇所へ→戻る／C 比較の節送り。スマホ幅と PC 幅 | `npm run test:flows` |
 | 見た目（`tests/browser/verify-visual.cjs`） | 8画面×スマホ幅（390×844）・PC 幅（1280×800）の16枚を基準画像と比べる | `npm run test:visual` |
 
-撮る画面：`home`（`/`）、`read`（`/JHN/3`）、`search`（検索結果）、`lp`（`/prep`、未ログイン）、`dashboard`（`/prep/dashboard`）、
+撮る画面：`home`（`/`）、`read`（`/JHN/3`）、`search`（検索結果）、`lp`（`/prep`、未ログイン）、`dashboard`（`/prep/home`）、
 `workspace`（`/prep/jhn/3-16-18`）、`export`（ワークスペースの「書き出す」）、`pdf`（`/pdf`）。撮るのは開いた直後の見える範囲だけで、
 スクロールした先、開いていないパネル、`/account` などの画面は比べていない。
 

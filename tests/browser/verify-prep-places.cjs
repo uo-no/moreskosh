@@ -77,7 +77,7 @@ const wsReady = (page) => page.waitForFunction(() => window.__compare && window.
 const homeReady = (page) => page.waitForFunction(() => { const p = document.getElementById('dsh-plan'); return p && p.textContent && !/確かめています/.test(p.textContent) && !/記録を確かめています/.test(document.body.innerText); }, null, { timeout: 20000 }).then(() => page.waitForTimeout(300));
 const shot = async (page, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 /* #770：消す操作と保存先はアカウント設定の「FishGate の設定」にある */
-const goAccount = async (page, base) => { await page.goto(base + '/account?return=%2Fprep%2Fdashboard#fishgate'); await page.waitForSelector('#acct-clear', { state: 'visible', timeout: 20000 }); };
+const goAccount = async (page, base) => { await page.goto(base + '/account?return=%2Fprep%2Fhome#fishgate'); await page.waitForSelector('#acct-clear', { state: 'visible', timeout: 20000 }); };
 const clearSaid = (page, re) => page.waitForFunction((src) => new RegExp(src).test(document.getElementById('acct-clear-msg').textContent), re.source, { timeout: 10000 });
 const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
 
@@ -181,7 +181,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       for (const [name, vp] of [['PC', PC], ['390', SP390], ['375', SP375]]) {
         const copy = newDb({ items: db.items, places: JSON.parse(JSON.stringify(db.places)) });
         const b = await open(browser, copy, vp);
-        await b.page.goto(base + '/prep/dashboard');
+        await b.page.goto(base + '/prep/home');
         await homeReady(b.page);
         const read = () => b.page.evaluate(() => ({ cont: (document.querySelector('#dsh-cont') || { getAttribute: () => null }).getAttribute('href'), rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((x) => [x.getAttribute('href'), x.textContent]), over: document.documentElement.scrollWidth - innerWidth }));
         const d = await read();
@@ -206,7 +206,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
         /* #768：「元に戻す」で、消す前の続きから・最近の備えに戻る */
         await b.page.click('#acct-clear-undo');
         await clearSaid(b.page, /元に戻しました/);
-        await b.page.goto(base + '/prep/dashboard');
+        await b.page.goto(base + '/prep/home');
         await homeReady(b.page);
         const undone = await read();
         check(`P3 ${name}：「元に戻す」で消す前の表示に戻る`, undone.cont === d.cont && JSON.stringify(undone.rows) === JSON.stringify(d.rows) && copy.places.last_path === '/prep/luk/1-1-2' && !copy.places.cleared_at, JSON.stringify({ undone, w: copy.places }));
@@ -215,7 +215,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
         await b.page.click('#acct-clear-go');
         await clearSaid(b.page, /^消しました/);
         await shot(b.page, `account-cleared-${name}`);
-        await b.page.goto(base + '/prep/dashboard');
+        await b.page.goto(base + '/prep/home');
         await homeReady(b.page);
         const after = await read();
         const w = copy.places;
@@ -235,14 +235,14 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       const { ctx, page } = await open(browser, db, SP390);
       await page.goto(base + '/prep/luk/1-1-2');
       await wsReady(page);
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await homeReady(page);
       check('P4 表が無くても、端末の最後の箇所が続きからに出る', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/luk/1-1-2');
       await goAccount(page, base);
       await page.click('#acct-clear');
       await page.click('#acct-clear-go');
       await clearSaid(page, /消しました/);
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await homeReady(page);
       check('P4 表が無くても、「消す」は端末の分に効く', !(await page.$('#dsh-cont')) && page.errors.length === 0, page.errors.join(' | '));
       await ctx.close();
@@ -251,13 +251,13 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     {
       const db = newDb({ failPut: true });
       const { ctx, page } = await open(browser, db, SP390, { local: { prep_last_place_v1: '/prep/rom/8' } });
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await homeReady(page);
       await goAccount(page, base);
       await page.click('#acct-clear');
       await page.click('#acct-clear-go');
       await clearSaid(page, /消せませんでした/);
-      await page.goto(base + '/prep/dashboard');
+      await page.goto(base + '/prep/home');
       await homeReady(page);
       check('P5 消せないときは知らせて、何も消さない', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/rom/8');
       await ctx.close();

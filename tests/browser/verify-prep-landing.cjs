@@ -4,14 +4,14 @@
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  *   - /prep・/prep/ で入口ページが出る（読書画面に落ちない）。核の説明文が一字一句一致。価格・学生無料・「読むことと検索は無料のまま」。
- *   - CTA は /prep/dashboard。noindex なし。canonical と sitemap-core.xml の /prep が一致。
+ *   - CTA は /prep/home。noindex なし。canonical と sitemap-core.xml の /prep が一致。
  *   - 色は無彩色のみ（BibleGreen の緑を持ち込まない）。BibleGreen の名称・読書画面へのリンクなし。
  *   - /fish-gate・/fish-gate/ は 301 で /prep。
- *   - 既存の書き換え（/prep/dashboard・箇所URL・/prep/sw.js・/privacy・/terms・/pdf・/search・/* フォールバック）が壊れていない。
+ *   - 既存の書き換え（/prep/home・箇所URL・/prep/sw.js・/privacy・/terms・/pdf・/search・/* フォールバック）が壊れていない。
  *   - PC 幅とスマホ幅で横にはみ出さない。
- *   - #650（方向性 v2）：フッターに /tokushoho、ボタン（/prep/dashboard へのリンク）は1つだけ、「AI が聖書を翻訳することはありません。」を明記、
+ *   - #650（方向性 v2）：フッターに /tokushoho、ボタン（/prep/home へのリンク）は1つだけ、「AI が聖書を翻訳することはありません。」を明記、
  *     prefers-reduced-motion: reduce では動きを付けない（.fg-motion なし・全要素が不透明度1）、動きありでもスクロールすれば全部見える。
- *   - #653（v3）：冒頭の小さな行（魚の門／英語の行）なし。ボタンは冒頭と最下部の2つで、文言「あなただけのワークスペースをつくろう」・行き先 /prep/dashboard が同じ。
+ *   - #653（v3）：冒頭の小さな行（魚の門／英語の行）なし。ボタンは冒頭と最下部の2つで、文言「あなただけのワークスペースをつくろう」・行き先 /prep/home が同じ。
  *     冒頭のボタンはスマホ幅でも最初の画面に入る。ワークスペースの再現の中身は白のまま（黒くしない）。
  *     項目8：冒頭は FishGate → コピー → 説明文 → CTA の順。ネヘミヤ記 3:3 の引用が口語訳の本文（translations/JA1955）と一字一句一致。
  *     ワークスペースの再現では、節ごとのギリシャ語本文に「SBLGNT」のラベル（口語訳・WEB のラベルと同じ大きさ）。PC 幅・スマホ幅とも。
@@ -115,7 +115,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
     }
     const sw = await raw(base, '/prep/sw.js');
     check('C /prep/sw.js は従来どおり JS で配信', sw.status === 200 && /javascript/.test(sw.headers['content-type'] || '') && sw.body === fs.readFileSync(path.join(PUB, 'prep/sw.js'), 'utf8'));
-    const keep = [['/prep/dashboard', 'prep-dashboard.html'], ['/prep/jhn/1', 'prep-workbench.html'], ['/privacy', 'privacy-page.html'], ['/terms', 'terms-page.html'], ['/pdf', 'pdf-page.html'], ['/search', 'search-tool.html'], ['/mat/5', 'index.html']];
+    const keep = [['/prep/home', 'prep-dashboard.html'], ['/prep/jhn/1', 'prep-workbench.html'], ['/privacy', 'privacy-page.html'], ['/terms', 'terms-page.html'], ['/pdf', 'pdf-page.html'], ['/search', 'search-tool.html'], ['/mat/5', 'index.html']];
     for (const [p, f] of keep) {
       const r = await raw(base, p);
       check(`D 既存の書き換え ${p} → ${f}`, r.status === 200 && r.body === fs.readFileSync(path.join(PUB, f), 'utf8'), `status=${r.status}`);

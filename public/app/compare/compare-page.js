@@ -148,7 +148,7 @@
   /* #666：本文の面の単位は2つ（読む・比較）だけなので、本文の面が3つ要る配置（田型。プリセットには出していない旧配置）は、
      面を閉じたときと同じ形（左が上下2段＋右1面）で開く */
   const fitLayout = (lid) => (LAYOUTS[lid] && paneCount(lid) - (INSP_SLOT[lid] >= 0 ? 1 : 0) > TEXT_UNITS.length ? 'L2R1' : lid);
-  /* モバイルの下部ナビ（app/prep/prep-nav.js の項目）。#775 からホーム／読む／書き出すの3つ。ホームは /prep/dashboard へのリンク、書き出すは書き出すシート。
+  /* モバイルの下部ナビ（app/prep/prep-nav.js の項目）。#775 からホーム／読む／書き出すの3つ。ホームは /prep/home へのリンク、書き出すは書き出すシート。
      読む（id は text）の土台は本文（read）の1面だけ。比較／関連／辞書／検索は、本文の上に重なるパネル（renderPanel）の中に出す。
      記録の面（collected）は、書き出すシートの「記録を開く」から開く */
   const MOBILE_NAV = { text: ['read'], collected: ['collected'] };
@@ -553,7 +553,7 @@
     /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝調べる・書き出す・アカウント（#771：記録は右の欄のタブだけ）。
        主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
-      <a class="cmp-brand" href="/prep/dashboard" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
+      <a class="cmp-brand" href="/prep/home" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
         <select class="app-input app-input--sm" id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（手元の訳だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
@@ -5823,7 +5823,7 @@
     nav.hidden = false;
     nav.innerHTML = window.PrepNav.html({
       current: mobileNavOf(visibleUnits()[0]),
-      href: { home: '/prep/dashboard' },
+      href: { home: '/prep/home' },
       badge: { export: collInRange().length },
       disabled: {},
     });
@@ -6647,7 +6647,7 @@
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
       <h1 id="cmp-gate-h">この箇所は見つかりませんでした</h1>
       <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/luk/1-1-2（ルカ 1:1–2）の形で指定します。</p>
-      <a class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" href="/prep/dashboard" data-gate-dashboard>ホームへ戻る</a>
+      <a class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" href="/prep/home" data-gate-dashboard>ホームへ戻る</a>
       <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;
     document.title = 'FishGate：箇所が見つかりません';

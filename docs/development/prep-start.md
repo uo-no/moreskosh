@@ -5,7 +5,7 @@ Change Type: FEATURE（UX）。仕様の正本は Notion「Claude 実行キュ�
 ## 流れ
 
 LP の CTA「あなただけのワークスペースをつくろう」→ `/prep/start`（登録なしで3問）→ 完成画面（材料の要約チップ）→
-「保存して、2週間無料ではじめる」→ 登録（Google／メールリンク。戻り先は `/prep/start`）→ 「2週間無料ではじめる」（`Account.trial.start()`）→ `/prep/dashboard`。
+「保存して、2週間無料ではじめる」→ 登録（Google／メールリンク。戻り先は `/prep/start`）→ 「2週間無料ではじめる」（`Account.trial.start()`）→ `/prep/home`。
 学生・モニター・契約・トライアル中（`Account.prepAccess().allowed`）のアカウントは、`/prep/start` を開くとアンケートを出さず dashboard へ送る。
 
 ## 端末内の保存（サーバーには何も送らない）

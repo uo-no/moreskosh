@@ -447,7 +447,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true });
-    await page.goto(base + '/prep/dashboard');
+    await page.goto(base + '/prep/home');
     await page.waitForFunction(() => !document.getElementById('dsh-in').hidden, null, { timeout: 30000 }).catch(() => {});
     check('ホームに下部ナビは無い（#840）', (await page.isVisible('#dsh-in')) && (await page.$$('.pnav, .pnav-i')).length === 0);
     await ctx.close();

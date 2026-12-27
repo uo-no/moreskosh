@@ -466,14 +466,14 @@
   /* ───────── 起動 ───────── */
   async function boot() {
     if (A) {
-      /* 既に使える状態のアカウントは、アンケートを出さず dashboard へ（回答キーは開く直前に消す）。
+      /* 既に使える状態のアカウントは、アンケートを出さずホームへ（回答キーは開く直前に消す）。
          #869：3問に答え終えてからログインした人は送らない（下の完成画面の続き＝renderAccount が、答えの形でワークスペースを開く） */
       let st = null;
       try { st = await A.init(); } catch (_) { st = null; }
       if (st && st.user) {
         let acc = null;
         try { acc = await A.prepAccess(); } catch (_) { acc = null; }
-        if (acc && acc.allowed && !ans.done) { clearAnswers(); setReg(false); location.assign('/prep/dashboard'); return; }
+        if (acc && acc.allowed && !ans.done) { clearAnswers(); setReg(false); location.assign('/prep/home'); return; }
       }
     }
     if (ans.done) showDone(); else show(ans.step);
