@@ -2,7 +2,7 @@
 /**
  * verify-prep-mobile-panel.cjs — FishGate スマホ幅の下部ナビ3項目・切り替えの帯・パネル（キュー #775）のブラウザ検証
  *
- *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［関連｜辞書｜比較｜検索］がナビの上に常にあり、本文が土台（read）
+ *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［比較｜関連｜辞書｜検索］がナビの上に常にあり、本文が土台（read）
  *   P2. 帯を押すと画面の6割のパネルが上がり、帯はその上端に移る。本文は消えず、位置も動かない。タブを替えても本文の要素は同じ
  *   P3. 各タブの中身：関連＝関連箇所、比較＝1節ずつのページ送り、検索＝調べる、辞書＝［語義｜用例］
  *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
@@ -114,12 +114,17 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       const a = await info(page);
       await shot(page, '01-closed');
       check('P1 下部ナビは ホーム／読む／書き出す', a.navs.join('|') === 'ホーム|読む|書き出す' && a.cur === 'text', a.navs.join('|') + ' / ' + a.cur);
-      check('P1 帯は4項目・閉じた状態でナビのすぐ上', a.tabs.join('|') === '関連|辞書|比較|検索' && !a.open && a.pn.bottom <= a.nav.top && a.nav.top - a.pn.bottom <= 12, JSON.stringify([a.tabs, a.pn, a.nav]));
+      check('P1 帯は4項目・閉じた状態でナビのすぐ上', a.tabs.join('|') === '比較|関連|辞書|検索' && !a.open && a.pn.bottom <= a.nav.top && a.nav.top - a.pn.bottom <= 12, JSON.stringify([a.tabs, a.pn, a.nav]));
+      const order = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-pn-band > *')].filter((x) => x.getClientRects().length).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).map((x) => x.dataset.act || x.dataset.pn).join('|'));
+      const closedOrder = await order();
+      check('#886 閉じた帯は左から 箇所｜比較｜関連｜辞書｜検索', closedOrder === 'place|cmp|xref|dict|lookup', closedOrder);
       check('P1 土台は本文（read）', a.base === 'read' && a.scroll > 0, `${a.base} ${a.scroll}`);
 
       await tab(page, 'xref');
       let i = await info(page);
       await shot(page, '02-xref');
+      const openOrder = await order();
+      check('#886 開いたパネルのタブは左から 比較｜関連｜辞書｜検索', openOrder === 'cmp|xref|dict|lookup' && i.tabs.join('|') === '比較|関連|辞書|検索', openOrder);
       check('P2 6割の高さで開き、帯が上端に移る', i.open && near(i.pn.h, i.H * 0.6) && i.pn.bottom === i.H && i.band.top - i.pn.top < 56 && i.on === 'xref', JSON.stringify([i.pn, i.band]));
       check('P2 本文は同じ要素・同じ位置で、パネルの上に見えている', i.same && i.scroll === a.scroll && i.pn.top - i.baseBody.top > 150, JSON.stringify([i.same, i.scroll, i.baseBody]));
       check('P3 関連に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-xr-t').allTextContents().then((x) => /並行箇所/.test(x[0]) && /相互参照/.test(x[1])), i.unit);
@@ -279,7 +284,11 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
     {
       const { ctx, page } = await open(browser, `${base}/prep/gen/1-1-5`);
       let i = await info(page);
-      check('P9 旧約の帯は辞書なしの3項目', i.tabs.join('|') === '関連|比較|検索', i.tabs.join('|'));
+      check('P9 旧約の帯は辞書なしの3項目（比較｜関連｜検索）', i.tabs.join('|') === '比較|関連|検索', i.tabs.join('|'));
+      await tab(page, 'xref');
+      const otOpen = await info(page);
+      check('#886 旧約の開いたパネルも 比較｜関連｜検索', otOpen.open && otOpen.tabs.join('|') === '比較|関連|検索', otOpen.tabs.join('|'));
+      await tab(page, 'xref');
       const b0 = i.base;
       await tab(page, 'cmp'); await page.waitForTimeout(800);
       i = await info(page);
@@ -325,7 +334,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       }
       await tab(page, 'xref');
       b = await band();
-      check('P11 開いているときの帯は4タブだけ（箇所は出さない）', b.first === 'xref' && b.tabs === 4 && b.entries === 0, JSON.stringify(b));
+      check('P11 開いているときの帯は4タブだけ（箇所は出さない）', b.first === 'cmp' && b.tabs === 4 && b.entries === 0, JSON.stringify(b));
       await tab(page, 'xref');
       b = await band();
       check('P11 閉じると箇所が戻る', b.first === 'place' && b.entries === 1, JSON.stringify(b));
