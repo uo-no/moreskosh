@@ -513,6 +513,18 @@ span.cmp-link-t { display: block; }
 .cmp-link-dup { margin-left: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
 .cmp-xr-t { margin: 0 0 var(--space-sm); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
 .cmp-xr + .cmp-xr { margin-top: var(--space-lg); }
+/* #896：「関連箇所」の先頭の切り替え「並行箇所 n件｜相互参照 m件」。上のタブ（下線の形）と重ならない、小さい文字の行。
+   長い一覧の途中でも替えられるように、上に残す */
+.cmp-relsw { position: sticky; top: calc(-1 * var(--space-sm)); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-xs); margin: calc(-1 * var(--space-sm)) 0 var(--space-xs); padding: var(--space-xs) 0; background: var(--bg); font-size: var(--text-caption); }
+.cmp-relsw-b { font: inherit; color: var(--text-sub); background: transparent; border: 0; border-radius: var(--radius-s); min-height: 32px; padding: 0 var(--space-sm); cursor: pointer; white-space: nowrap; }
+.cmp-relsw-b:hover { background: var(--accent-light); }
+.cmp-relsw-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.cmp-relsw-b[aria-pressed="true"] { background: var(--accent-light); color: var(--accent-dark); font-weight: var(--weight-semibold); }
+.cmp-relsw-b:disabled { color: var(--text-hint); background: transparent; cursor: default; }
+.cmp-relsw-sep { color: var(--text-hint); }
+.cmp-relsw-v { margin-left: auto; color: var(--text-sub); }
+.cmp-relsw-v[hidden] { display: none; }
+.cmp-xr.cmp-xr-ref[data-rel] { margin-top: 0; }   /* 並行箇所の側は隠れているので、間を空けない */
 .cmp-link-src { margin: var(--space-sm) 0 0; color: var(--text-hint); font-size: var(--text-caption); }
 /* #888：「関連箇所」の出典は一覧の末尾にまとめる。ほかの節の並行箇所の折りたたみは、見出しと同じ大きさで示す */
 .cmp-link-srcs { margin-top: var(--space-lg); padding-top: var(--space-xs); border-top: 1px solid var(--border); font-size: var(--text-caption); }

@@ -127,7 +127,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       check('#886 開いたパネルのタブは左から 比較｜関連｜辞書｜検索', openOrder === 'cmp|xref|dict|lookup' && i.tabs.join('|') === '比較|関連|辞書|検索', openOrder);
       check('P2 6割の高さで開き、帯が上端に移る', i.open && near(i.pn.h, i.H * 0.6) && i.pn.bottom === i.H && i.band.top - i.pn.top < 56 && i.on === 'xref', JSON.stringify([i.pn, i.band]));
       check('P2 本文は同じ要素・同じ位置で、パネルの上に見えている', i.same && i.scroll === a.scroll && i.pn.top - i.baseBody.top > 150, JSON.stringify([i.same, i.scroll, i.baseBody]));
-      check('P3 関連に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-xr-t').allTextContents().then((x) => /並行箇所/.test(x[0]) && /相互参照/.test(x[1])), i.unit);
+      check('P3 関連に関連箇所', i.unit === 'xref' && await page.locator('#cmp-pn .cmp-relsw-b').allTextContents().then((x) => /^並行箇所 /.test(x[0]) && /^相互参照 /.test(x[1])), i.unit);
       await tab(page, 'dict');
       i = await info(page);
       await shot(page, '03-dict');
