@@ -1,4 +1,4 @@
-/* 「＋ 記録する」・「N節にメモ」で下から開く入力シート（#740・#876・#883）。
+/* 「＋ 記録する」・「N節にメモ」で開く入力シート（#740・#876・#883）。PC は下から、スマホは画面中央のポップアップ（#902）。
    ワークスペース（prep-workbench.html）と Greekn（search-tool.html。app/search/fishgate-link.js が要るときだけ読む）で同じもの。HTML は app/compare/record-memo.js */
 .cmp-memo { position: fixed; inset: 0; z-index: 47; }
 .cmp-memo[hidden] { display: none; }
@@ -19,5 +19,20 @@
 .cmp-memo-pl { font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
 .cmp-memo-from, .cmp-memo-snip { color: var(--text-sub); line-height: 1.6; }
 .cmp-memo-snip:empty { display: none; }
+/* #902：スマホ（縦は幅 760px 以下。横向きは指で操作する低い画面）は、画面中央に浮かぶポップアップ。形は #894「比較する翻訳」にそろえる
+   （背景の濃さは上の 32%。角丸・影・幅・安全域の内側への収まりも同じ値）。
+   入力の盤が出ている間は、見えている範囲（上 --memo-top・下 --memo-kb を除いた所）の中央に置き、高さもその中に収める。
+   高さが足りないときは、先に対象の情報、次にメモ欄が縮み、なお足りなければ中で送る（見出しと × は上に残る） */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .cmp-memo-p { --memo-gap: max(var(--space-lg), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)); left: 50%; right: auto; bottom: auto; top: calc(50% + (var(--memo-top, 0px) - var(--memo-kb, 0px)) / 2); transform: translate(-50%, -50%); margin: 0; width: min(560px, calc(100% - 2 * max(var(--space-md), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)))); max-height: calc(100% - var(--memo-top, 0px) - var(--memo-kb, 0px) - 2 * var(--memo-gap)); padding: 0 var(--space-md) var(--space-md); border-radius: var(--radius-l); box-shadow: 0 8px 32px -8px rgba(0,0,0,0.35); overscroll-behavior: contain; }
+  .cmp-memo-top { flex: none; position: sticky; top: 0; z-index: 1; padding-top: var(--space-xs); background: var(--bg); }
+  .cmp-memo-w { flex: 0 100 auto; min-height: 0; }
+  .cmp-memo-in { flex: 0 1 auto; min-height: 3.6em; }
+  .cmp-memo-save, .cmp-memo-msg, .cmp-memo-note { flex: none; }
+}
+/* 低い画面（横向き）は上下の余白を詰める */
+@media (max-height: 500px) and (pointer: coarse) {
+  .cmp-memo-p { --memo-gap: max(var(--space-xs), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)); }
+}
 /* Greekn の画面：下に固定の「元の箇所へ戻る」（150）・ログイン後の1行（151）より手前 */
 .cmp-memo.fg-recsheet { z-index: 200; }

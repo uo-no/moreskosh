@@ -9,6 +9,7 @@
  *      P4 記録済みなら「記録済み・メモを足す」。同じポップアップでメモを足す・直す・消す。対象は二重に記録しない。開き直してもメモは結び付いている
  *      P5 はじめからメモつきで保存できる（語カードは body、ほかは起点の節のメモを別の行に）。「取り消す」で両方消える
  *   F. 失敗：対象が保存できない／メモだけ保存できない（やり直してもメモだけが送られる）
+ *   C. 形（#902）：スマホ幅・横向きは画面中央のポップアップ（背景・角丸は #894 の「比較する翻訳」と同じ値）。入力の盤が出た状態でもメモ欄と「保存」が隠れない。PC は下から
  *   W. 白い帯：語を選んでパネルを閉じた後も、本文の面は画面の下端まで届く（ボタンの有無で高さが変わらない）。ボタンの左でも本文が見える。
  *      パネルを開いている間・閉じた後とも、本文の最後の行をボタンの上まで送れる
  *
@@ -276,6 +277,65 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       db.fail = '';
       await saveSheet(page); await page.waitForTimeout(400);
       check('F 対象が保存できない → 何も作らない。メモだけ失敗 → やり直すとメモだけ送る', /保存できませんでした/.test(m1) && r1 === 0 && /記録しました。メモは保存できませんでした/.test(m2) && r2 === 'parallel' && db.rows.map((r) => r.kind).join() === 'parallel,memo', JSON.stringify([m1, r1, m2, r2, db.rows.map((r) => r.kind)]));
+      errors.push(...page.errors); await ctx.close();
+    });
+
+    /* C：形（#902） */
+    const shape = (page) => page.evaluate((q) => {
+      const e = document.querySelector(q), p = e.querySelector('.cmp-memo-p'), bg = e.querySelector('.cmp-memo-bg'), r = p.getBoundingClientRect(), b = bg.getBoundingClientRect(), cs = getComputedStyle(p);
+      const at = (x, y) => document.elementFromPoint(x, y);
+      return { l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom, radius: cs.borderRadius, shadow: cs.boxShadow, bg: getComputedStyle(bg).backgroundColor,
+        full: b.width === innerWidth && b.height === innerHeight, under: at(innerWidth / 2, 3) === bg && at(innerWidth / 2, innerHeight - 3) === bg && at(3, innerHeight / 2) === bg };
+    }, SHEET);
+    const centered = (s) => s.t > 0 && s.b > 0 && s.l > 0 && s.r > 0 && Math.abs(s.t - s.b) <= 1 && Math.abs(s.l - s.r) <= 1;
+    /* 入力の盤：見えている範囲（visualViewport）の高さと上の位置を差し替える */
+    const keyboard = (page, height, offsetTop) => page.evaluate(([h, o]) => {
+      Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => h });
+      Object.defineProperty(window.visualViewport, 'offsetTop', { configurable: true, get: () => o });
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    }, [height, offsetTop]);
+    /* メモ欄と「保存」が、見えている範囲の中で実際に触れる位置にある */
+    const reach = (page, top, bottom) => page.evaluate(async ([q, tp, bt]) => {
+      const e = document.querySelector(q), out = {};
+      for (const [k, sel] of [['ta', 'textarea'], ['save', '[data-memo="save"]'], ['x', '.cmp-memo-top [data-memo="close"]']]) {
+        const n = e.querySelector(sel);
+        if (k !== 'x') n.scrollIntoView({ block: 'nearest' });
+        const r = n.getBoundingClientRect();
+        out[k] = r.top >= tp - 1 && r.bottom <= bt + 1 && n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }
+      return out;
+    }, [SHEET, top, bottom]);
+    for (const [vp, kb] of [[SP, [480, 0]], [SP, [420, 60]], [{ width: 320, height: 568 }, [300, 0]], [{ width: 844, height: 390 }, [200, 0]], [{ width: 667, height: 375 }, [190, 20]]]) jobs.push(async () => {
+      const name = `${vp.width}×${vp.height}（盤 ${kb[0]}・${kb[1]}）`;
+      const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
+      await ready(page);
+      await word(page, 1, 1); await page.waitForTimeout(300);
+      if (vp.width <= 760) await tab(page, 'dict');
+      await page.waitForTimeout(1200);
+      const btn = vp.width <= 760 ? '#cmp-pn [data-pnrec]' : '.cmp-card.is-open .cmp-coll-add';
+      await page.waitForFunction((s) => { const b = document.querySelector(s); return b && !b.disabled; }, btn, { timeout: 15000 });
+      await page.click(btn); await page.waitForSelector(SHEET); await page.waitForTimeout(400);
+      const s = await shape(page);
+      check(`C1 ${name}：中央のポップアップ。背景は全面を覆う。濃さ・角丸・影は #894 の値`, centered(s) && s.full && s.under && s.radius === '16px' && /0\.32\)$|\/ 0\.32\)$/.test(s.bg) && /0px 8px 32px -8px/.test(s.shadow), JSON.stringify(s));
+      await shot(page, `shape-${vp.width}x${vp.height}-${kb[0]}`);
+      await keyboard(page, ...kb); await page.focus(`${SHEET} textarea`); await page.waitForTimeout(200);
+      const top = kb[1], bottom = kb[1] + kb[0];
+      const g = await reach(page, top, bottom);
+      const box = await shape(page);
+      check(`C2 ${name}：入力の盤が出ても、ポップアップは見えている範囲の中。メモ欄・「保存」・× に届く`, g.ta && g.save && g.x && box.t >= top - 1 && vp.height - box.b <= bottom + 1, JSON.stringify({ g, box }));
+      await shot(page, `kb-${vp.width}x${vp.height}-${kb[0]}`);
+      await page.fill(`${SHEET} textarea`, '盤を出して保存');
+      await saveSheet(page); await page.waitForTimeout(300);
+      check(`C3 ${name}：そのまま入力して保存できる`, db.rows.length === 1 && db.rows[0].body === '盤を出して保存', JSON.stringify(db.rows));
+      errors.push(...page.errors); await ctx.close();
+    });
+    jobs.push(async () => {
+      const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-14`, PC);
+      await ready(page);
+      await word(page, 1, 1); await page.waitForTimeout(1200);
+      await page.click('.cmp-card.is-open .cmp-coll-add'); await page.waitForSelector(SHEET); await page.waitForTimeout(300);
+      const s = await shape(page);
+      check('C4 PC は下からのシートのまま', Math.abs(s.b) <= 1 && Math.abs(s.l - s.r) <= 1 && s.radius === '16px 16px 0px 0px', JSON.stringify(s));
       errors.push(...page.errors); await ctx.close();
     });
 
