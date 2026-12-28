@@ -315,6 +315,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-panel-2.md](fishgate-mobile-panel-2.md)（FishGate スマホ表示2、#776：本文の語→辞書・節→関連の受け渡し、閉じても続きから、右上の「＋ 記録する」。消した重複の入口・テストの直し・未確認）
 - [fishgate-mobile-panel-3.md](fishgate-mobile-panel-3.md)（FishGate スマホ表示3、#777：検索結果はパネル内でプレビュー→「この箇所を読む」、戻ると元の箇所とパネルの状態に復帰）
 - [fishgate-dict-search-903.md](fishgate-dict-search-903.md)（FishGate スマホ、#903：検索タブを辞書タブに統合してタブを3つに。入口の置き場所・戻り先・結果の並び・共通部品とスマホ専用部品の分かれ方・残る「検索」の文言）
+- [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)（FishGate、#918：検索の入口を開いた語の「この語の用例を調べる」1つに。保存・最近・組み立ては結果の画面の中、同じ語の押し直しは条件を保つ、旧約は入口なし、辞書タブの節の表示と出す語の切り替えを外した）
 - [fishgate-dict-flow-907.md](fishgate-dict-flow-907.md)（FishGate スマホ、#907：辞書タブの語の塊の枠と影を外して文の流れに並べる。文字の大きさの関係・行の下に開く仕組み・押せる範囲）
 - [fishgate-word-tap-record.md](fishgate-word-tap-record.md)（FishGate「読む」、#876：口語訳・WEB の語のタップ、語とメモをまとめた「＋ 記録する」のポップアップ、言語を足す「＋」。SQL・直した検査・未確認）
 - [fishgate-record-popup-883.md](fishgate-record-popup-883.md)（FishGate、#883：「＋ 記録する」は必ずポップアップ経由、入口ごとのメモの入る所、パネルを閉じた後の白い帯。SQL は無し）

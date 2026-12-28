@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { pcTab, openLookup, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { pcTab, openLookup, openCond, enterLookup, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -243,7 +243,7 @@ async function flow(browser, base, w, h) {
     await click('[data-lk="pin"]'); await page.reload(); await wsReady(page);
     await openLookup(page);
     ok('C7 節検索だけの画面・入口は増えていない', !/節検索/.test(await text(page, mob ? '#cmp-pn' : '.cmp-pane[data-insp]')));
-    await click('[data-lk="run-item"]');
+    await enterLookup(page, DID); await click('[data-lk="run-item"]');
     ok('C6 保存した探し方が、同じ条件・同じ件数で動く', (await count(page)) === n0 && (await fxv(page)) === saved, n0 + ' ' + saved);
     ok('C7 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));
   } catch (e) { ok('流れの途中で止まった', false, String(e.stack || e).slice(0, 700)); await shot(page, 'error-' + w); }

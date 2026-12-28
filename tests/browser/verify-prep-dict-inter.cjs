@@ -112,7 +112,7 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     check('B1 語情報の略記（法・時制・態・人称・格・性・数）', mo('ἦσαν') === '直接能動未完了\u200B3複' && mo('μωραὶ') === '形容主女複' && mo('αὐτῶν') === '代名属女複' && mo('δὲ') === '接続詞', got.map((g) => g.texts[2]).join(' '));
     check('B1 短い訳は日本語（英字なし）・番号と読みなし', got.every((g) => g.texts[1] && !/[A-Za-z0-9]/.test(g.texts[1])));
     check('B2 語義／用例のタブが無い', await page.locator(`${P} .cmp-itabs, ${P} .cmp-ichips, ${P} .cmp-pane-h`).count() === 0);
-    check('B2 節の表示と出す語の切り替えは残る', (await page.textContent(`${P} .cmp-dict-ref`)) === '2節' && await page.locator(`${P} [data-df]`).count() === 2);
+    check('B2 節の表示・出す語の切り替え・調べる欄は無い（#918）', await page.locator(`${P} :is(.cmp-dict-ref, .cmp-dict-h, [data-df], .cmp-dt, [data-lk-find])`).count() === 0);
     const look = await page.evaluate((P) => {
       const cards = [...document.querySelectorAll(`${P} .cmp-card`)];
       const boxes = cards.map((c) => c.querySelector('.cmp-card-h').getBoundingClientRect());

@@ -162,21 +162,17 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-part h3 { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
 .cmp-lk-part .cmp-lk-sl { display: none; }   /* 見出しと重なるので、組み立ての画面では出さない */
 .cmp-lk-part .cmp-lk-scopes { margin-top: 0; }
-/* #903：スマホ幅の辞書タブの上部（語を探す欄・小さな「条件を組み立てる」・畳んだ保存した探し方と最近） */
-.cmp-dt { margin: 0 0 var(--space-sm); }
-.cmp-dt-row { display: flex; align-items: center; gap: var(--space-xs) var(--space-sm); }
-.cmp-dt-row .cmp-lk-find { flex: 1 1 auto; min-width: 0; gap: var(--space-xs); margin: 0; }
-.cmp-dt-build { flex: none; margin: 0; }
-@media (max-width: 374px) { .cmp-dt-row { gap: var(--space-xs); } .cmp-dt-row .cmp-lk-find input { padding: 0 var(--space-sm); } .cmp-dt-row .cmp-btn { padding: 0 var(--space-sm); } }   /* いちばん狭い端末でも1行に収める */
-.cmp-dt-folds { display: flex; margin: var(--space-xs) 0 0; border-bottom: 1px solid var(--border-soft); }
-.cmp-dt-fold { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; margin-right: var(--space-lg); padding: 0; font: inherit; font-size: var(--text-caption); color: var(--text-main); background: none; border: 0; cursor: pointer; }
+/* #918：結果の画面の中の「条件を組み立てる」と、畳んだ保存した探し方・最近（compare-lookup.js の toolsHtml） */
+.cmp-dt { margin: var(--space-sm) 0 0; }
+.cmp-dt-folds { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-lg); border-bottom: 1px solid var(--border-soft); }
+.cmp-dt-build { margin: var(--space-xs) 0 var(--space-xs) auto; }
+.cmp-dt-fold { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0; font: inherit; font-size: var(--text-caption); color: var(--text-main); background: none; border: 0; cursor: pointer; }
 .cmp-dt-fold[aria-expanded="true"] { font-weight: var(--weight-semibold); box-shadow: inset 0 -2px 0 var(--accent); }
 .cmp-dt-fold svg, .cmp-lk-cond-b svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .cmp-dt-fold[aria-expanded="true"] svg, .cmp-lk-cond[open] .cmp-lk-cond-b svg { transform: rotate(180deg); }
 .cmp-dt-n { color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .cmp-dt .cmp-lk-items { margin-top: 0; }
 .cmp-dt .cmp-lk-item:first-child { border-top: 0; }
-.cmp-dt > [data-lk="results"] { margin-top: var(--space-sm); }
 .cmp-dt-it { display: flex; align-items: center; gap: var(--space-xs); }
 .cmp-dt-it .cmp-lk-run { flex: 1 1 auto; min-width: 0; }
 .cmp-dt-more { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; color: var(--text-sub); background: none; border: 0; border-radius: var(--radius-s); cursor: pointer; }
@@ -185,7 +181,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-dt-ops { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs) 0; }
 .cmp-dt-ops .cmp-btn { margin: 0; min-height: 40px; }
 .cmp-dt-ops [data-lk="del"] { margin-left: auto; }   /* 「消す」は、ほかの操作から離す */
-.cmp-dt [lang="grc"] { font-family: var(--font-greek); }
 .cmp-dt [data-lk-dest]:empty { display: none; }
 .cmp-dt button:focus-visible, .cmp-lk-cond > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* #903：スマホ幅の結果。条件は1行の要約に畳む。開いた中では、入っている条件＝塗りと✓、外れている条件＝白、この箇所の関係の候補＝角の四角い形、足す＝破線 */
@@ -348,9 +343,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-dict-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border); margin-bottom: var(--space-sm); }
 .cmp-dict-ref { font-weight: var(--weight-semibold); }
 .cmp-dict-n { font-size: var(--text-caption); color: var(--text-sub); }
-.cmp-dict-f { margin-left: auto; display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-s); overflow: hidden; }
-.cmp-dict-f button { font: inherit; font-size: var(--text-caption); border: none; background: var(--bg); color: var(--text-sub); padding: 2px var(--space-sm); cursor: pointer; }
-.cmp-dict-f button.on { background: var(--accent-light); color: var(--accent-dark); }
 .cmp-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
 .cmp-card { padding: 0; }
 .cmp-card-h { width: 100%; display: flex; align-items: baseline; gap: var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); cursor: pointer; color: inherit; }
@@ -564,9 +556,8 @@ span.cmp-link-t { display: block; }
 .cmp-body > .cmp-xr { font-size: var(--text-caption); }
 .cmp-xr .cmp-link-go { font-size: var(--text-body); }
 .cmp-linkback { white-space: nowrap; }
-/* #695（A3）：Greekn への入口（箇所バーの「検索」）と、検索結果へ戻る操作（a 要素を .cmp-btn の見た目で） */
+/* #695（A3）：Greekn の検索結果へ戻る操作（a 要素を .cmp-btn の見た目で） */
 a.cmp-btn { text-decoration: none; }
-.cmp-btn svg.cmp-search-ico { fill: none; stroke: currentColor; stroke-width: 2; }
 .cmp-coll-src { flex: 1 1 100%; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-bar-break { display: none; }
 /* #666：「○○を読む」は範囲を通して1つの流れで出す（節番号は文の中に小さく置く） */

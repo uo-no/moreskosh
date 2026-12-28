@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
-const { pcTab, openLookup, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { pcTab, openLookup, openCond, enterLookup, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -252,8 +252,8 @@ async function flow(browser, base, w, h) {
     /* R4 保存 → 再読み込み */
     await write(`lemma = "${LEG}" AND NOT subject(lemma = "${IES}", source = text)\nIN JHN`);
     const saved = await fxv(page);
-    await click('[data-lk="pin"]'); await page.reload(); await wsReady(page);
-    await openLookup(page); await click('[data-lk="run-item"]');
+    await click('[data-lk="pin"]'); await page.goto(base + '/prep/jhn/3-3-5'); await wsReady(page);   /* 同じ語（λέγω）のある箇所で開く（#918：当て直す先は開いた語） */
+    await openLookup(page); await enterLookup(page, LEG); await click('[data-lk="run-item"]');
     await is('R4 保存した関係の条件が残る', (t) => L(t) === LEG && args(t, ['SUBJECT']).length > 0 && !subjIn(t, IES));
     ok('R4 式も同じ', (await fxv(page)) === saved, await fxv(page));
     ok('R5 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));

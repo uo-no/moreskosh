@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { openLookup, openCond, lkClick } = require('./lib/prep-mobile-nav.cjs');
+const { openLookup, openCond, enterLookup, lkClick } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -230,7 +230,7 @@ async function flow(browser, base, w, h) {
     const sum = await fxv(page);
     await click('[data-lk="pin"]');
     await page.reload(); await wsReady(page);
-    await openLookup(page); await click('[data-lk="run-item"]');
+    await openLookup(page); await enterLookup(page, LOG); await click('[data-lk="run-item"]');
     await count(page);
     ok('E4 保存した探し方は、式のまま残る', (await fxv(page)) === sum, await fxv(page));
     await click('.cmp-lk-tree [data-lk="x-sel"][data-p="1"]'); await click('[data-lk="x-del"]'); await page.waitForTimeout(250);
