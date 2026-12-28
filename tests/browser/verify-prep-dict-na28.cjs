@@ -4,7 +4,7 @@
  *
  *   N1. 390・1440：NA28 と違う節では、語の並びの下に違いの読みと「違いのある語」が出る。違いの無い節・追加だけの節に、開く語は出ない
  *   N2. 違いの語を押すと、語の並びと同じ形（語義と2つの入口だけ）で開く。もう一度で閉じ、別の語で切り替わる。開くのは押した側だけ
- *   N3. 2つの入口は、新しいタブのリンク（↗つき）。元のタブは開いたまま。新しいタブで用例の結果・語の詳細が出る
+ *   N3. 2つの入口は、新しいタブのリンク（↗つき。#930：PC は ↗ だけが新しいタブで、本体は4つ目の面＝verify-prep-entry-four.cjs）。元のタブは開いたまま。新しいタブで用例の結果・語の詳細が出る
  *   N4. 開ける語の決め方（na28TextWords）：本文にちょうど1か所ある読みだけ。決められないときは空
  *
  * 実行：node tests/browser/verify-prep-dict-na28.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -38,7 +38,7 @@ const WD = '.cmp-pane[data-unit="word"]';
     await page.waitForSelector('.cmp-cards .cmp-card');
     await settle(page);
   }
-  const openCards = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-card.is-open')].map((c) => ({ diff: !!c.closest('.cmp-dna'), gk: c.querySelector('.cmp-card-gk').textContent, sense: !!c.querySelector('.cmp-sense, .cmp-fb'), acts: [...c.querySelectorAll('.cmp-card-a > *')].map((a) => a.textContent.trim()), tags: [...c.querySelectorAll('.cmp-card-a > *')].map((a) => `${a.tagName} ${a.target} ${a.getAttribute('href')}`), more: c.querySelectorAll('.cmp-use-s, .cmp-gc').length })));
+  const openCards = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-card.is-open')].map((c) => ({ diff: !!c.closest('.cmp-dna'), gk: c.querySelector('.cmp-card-gk').textContent, sense: !!c.querySelector('.cmp-sense, .cmp-fb'), acts: [...c.querySelectorAll('.cmp-card-a > *')].map((a) => a.textContent.trim()), tags: [...c.querySelectorAll('.cmp-card-a a[target="_blank"]')].map((a) => `${a.tagName} ${a.target} ${a.getAttribute('href')}`), more: c.querySelectorAll('.cmp-use-s, .cmp-gc').length })));
 
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const mobile = w <= 760, at = `${w}px`;
@@ -62,7 +62,7 @@ const WD = '.cmp-pane[data-unit="word"]';
     await first.click(); await page.waitForTimeout(300);
     let o = await openCards(page);
     check(`N2 ${at}：違いの語を押すと、その側だけが開く。語義と2つの入口だけ`, o.length === 1 && o[0].diff && o[0].sense && o[0].acts.join('|') === '用例を調べる↗|もう少し見る↗' && !o[0].more, o);
-    check(`N3 ${at}：2つの入口は新しいタブのリンクで、入口は1つずつ`, o[0].tags.length === 2 && o[0].tags.every((t) => /^A _blank \/prep\/mat\/20-30#t=30\.\d+&open=(use|word)$/.test(t)) && await page.locator('[data-lk="run-token"]:visible').count() === 1 && await page.locator('[data-word="open"]:visible').count() === 1, o[0].tags);
+    check(`N3 ${at}：2つの入口に新しいタブのリンク（PC は右端の ↗。#930）があり、入口は1つずつ`, o[0].tags.length === 2 && o[0].tags.every((t) => /^A _blank \/prep\/mat\/20-30#t=30\.\d+&open=(use|word)$/.test(t)) && await page.locator('[data-lk="run-token"]:visible').count() === 1 && await page.locator('[data-word="open"]:visible').count() === 1, o[0].tags);
     if (SHOTS) { await page.locator(DNA + ' .cmp-card.is-open .cmp-card-a').scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `n2-${w}.png`) }); }
     await second.click(); await page.waitForTimeout(300);
     const o2 = await openCards(page);
@@ -77,7 +77,7 @@ const WD = '.cmp-pane[data-unit="word"]';
 
     for (const kind of ['use', 'word']) {
       const url = page.url();
-      const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click(`.cmp-card.is-open a[href$="open=${kind}"]`)]);
+      const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click(`.cmp-card.is-open a[target="_blank"][href$="open=${kind}"]`)]);
       await tab.setViewportSize({ width: w, height: h });
       /* #927：開いた先は中身だけのページ（本文の面は無い）。形は verify-prep-solo.cjs で確かめる */
       await tab.waitForSelector(kind === 'use' ? '#cmp-lookup .cmp-lk-say' : WD + ' .cmp-use', { timeout: 60000 });

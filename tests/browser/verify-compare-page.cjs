@@ -243,7 +243,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         const body = document.querySelector('.cmp-pane[data-unit="dict"] .cmp-body');
         const card = body.querySelector(`.cmp-card[data-vid="${vid}"]`);
         if (!card) return null;
-        const br = body.getBoundingClientRect(), cr = card.getBoundingClientRect();
+        const br = body.getBoundingClientRect(), cr = card.querySelector('.cmp-card-h').getBoundingClientRect();   /* 開いた語の li は display:contents（#930） */
         return {
           open: card.classList.contains('is-open'),
           others: body.querySelectorAll('.cmp-card.is-open').length,
@@ -288,7 +288,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await page.evaluate((v) => window.__compare.selectVerse(v), v);
       await settle(page);
       const r = await page.$$eval('.cmp-pane[data-unit="dict"] .cmp-card', (cards) => cards.map((c) => ({
-        kind: c.className, sum: (c.querySelector('.cmp-card-sum') || {}).textContent.trim(),
+        kind: c.className, sum: (c.querySelector('.cmp-card-ja') || {}).textContent.trim(),
         has: !!c.querySelector('.cmp-sense, .cmp-fb'),
       })));
       total += r.length;
@@ -518,8 +518,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* #666：本文の違いは面の単位ではなく、どちらのタブでも本文の下の注釈（旧構成の na28 の面は「ギリシャ語を読む」に読み替える） */
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['na28', 'text'] }) } });
     await settle(page);
-    const none = await page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), read: window.__compare.readNow(), marks: document.querySelectorAll('.cmp-vd, .cmp-vd-box, .cmp-na28').length, side: document.querySelector('.cmp-side-d').innerText.replace(/\s+/g, ' ').trim() }));
-    check('#545 違いのない箇所（ROM 1:1–7）は本文にも比較にも何も出さず、左の面に「本文の違い なし」だけ（#901。旧 na28 の面は「ギリシャ語を読む」に）', none.marks === 0 && none.side === '* 本文の違い なし' && none.read === 'greek' && none.u === 'read,text', JSON.stringify(none));
+    const none = await page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), read: window.__compare.readNow(), marks: document.querySelectorAll('.cmp-vd, .cmp-vd-box, .cmp-na28').length, side: document.querySelector('.cmp-side [data-side-act="diff"]').innerText.replace(/\s+/g, ' ').trim() }));
+    check('#545 違いのない箇所（ROM 1:1–7）は本文にも比較にも何も出さず、左の面に「本文の違い なし」だけ（#901。印は #930 から線画。旧 na28 の面は「ギリシャ語を読む」に）', none.marks === 0 && none.side === '本文の違い なし' && none.read === 'greek' && none.u === 'read,text', JSON.stringify(none));
     /* 全章をたどって件数を照合（範囲の絞り込みの関数を、全章×全節で呼ぶ） */
     const tot = await page.evaluate((items) => {
       const CD = window.CompareData; const seen = new Set(); let n = 0, aff = 0;
@@ -2096,7 +2096,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const bd = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ panes: ['da', 'dict'] }) } });
     const bi = await bd.page.evaluate(() => [...document.querySelectorAll('.cmp-pane')].map((p) => { const h = p.querySelector('.cmp-pane-h'); const cs = getComputedStyle(h); const hb = h.getBoundingClientRect(); return { u: p.dataset.unit, bg: cs.backgroundColor, bgBody: getComputedStyle(p.querySelector('.cmp-body')).backgroundColor, top: cs.borderTopWidth, y: Math.round(hb.top) }; }));
     await bd.page.screenshot({ path: process.env.CMP_SHOT || '/tmp/cmp-618-boundary.png' });
-    check('#618-3 面ヘッダーに帯の背景（本体と異なる緑の薄色）と上の線があり、面の境目が判別できる', bi.length === 2 && bi.every((x) => x.bg !== x.bgBody && parseFloat(x.top) >= 3), JSON.stringify(bi));
+    check('#618-3 面ヘッダーに帯の背景（本体と異なる色）があり、面の境目が判別できる（#930：上の線は無くした）', bi.length === 2 && bi.every((x) => x.bg !== x.bgBody), JSON.stringify(bi));
     await bd.ctx.close();
   }
 

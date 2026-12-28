@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-pc-three.cjs — FishGate の PC ワークスペースの3面（左＝この箇所の備え｜中央＝本文｜右＝詳細。キュー #901）のブラウザ検証
+ * verify-prep-pc-three.cjs — FishGate の PC ワークスペースの3面（左＝件数の行と最近開いた箇所｜中央＝本文｜右＝詳細。キュー #901・#930）のブラウザ検証
  *
  *   T1. 1440・1280：3面が同時に見える。左は件数と節番号だけ（本文・記録の中身・説明を出さない）、中央は1節ずつの行、
  *       右は［比較｜関連｜辞書］と固定の「＋ 記録する」（どのタブでも同じ位置・画面に1つ）。横はみ出しなし
@@ -61,7 +61,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const side = document.querySelector('.cmp-side'), mid = document.querySelector('.cmp-pane[data-idx="0"]'), right = document.querySelector('.cmp-pane[data-insp]');
     const recs = [...document.querySelectorAll('.cmp-pn-rec button, .cmp-memofab, .cmp-card [data-coll="card"]')].filter((b) => b.getClientRects().length);
     return {
-      side: r(side), mid: r(mid), right: r(right), rail: !!side && side.classList.contains('is-rail'), sideText: side ? side.innerText.replace(/\s+/g, ' ').trim() : '',
+      side: r(side), mid: r(mid), right: r(right), rail: !!side && side.classList.contains('is-rail'), sideText: side ? side.innerText.replace(/\s+/g, ' ').replace(/ ?(ピン留め済み|最近開いた箇所) .*$/, '').trim() : '',   /* 履歴（#930）は verify-prep-place-history.cjs で見る */
       tabs: right ? [...right.querySelectorAll('.cmp-itab')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|') : '',
       unit: right ? right.dataset.unit : null, rec: recs.length, recAt: r(recs[0]), over: document.documentElement.scrollWidth - innerWidth,
       sel: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse.cmp-vsel')].map((x) => x.dataset.v).join(),
@@ -85,7 +85,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     check(`T1 ${w}：左・中央・右の3面が左から順に同時に見える`, a.side && a.mid && a.right && !a.rail && a.side.r <= a.mid.x + 1 && a.mid.r <= a.right.x && a.side.w > 150 && a.mid.w > 400 && a.right.w > 400, a);
     check(`T1 ${w}：右のタブは［比較｜関連｜辞書］、開くのは比較`, a.tabs === '比較*|関連|辞書' && a.unit === 'text', a.tabs);
     check(`T1 ${w}：横はみ出しなし`, a.over <= 0, a.over);
-    check(`T1 ${w}：左は件数と節番号だけ`, a.sideText === 'この箇所の備え 記録 4件 メモ2 箇所1 節1 * 本文の違い 1節 16 並行箇所 23件 手元の訳 ない' && !a.sideText.includes(BODY), a.sideText);
+    check(`T1 ${w}：左は件数と節番号だけ`, a.sideText === '記録 4件 メモ2 箇所1 節1 本文の違い 1節 16節 並行箇所 23件 手元の訳 なし' && !a.sideText.includes(BODY), a.sideText);
     await shot(page, `t1-${w}`);
     if (w === 1280) { await ctx.close(); return; }
     const rows = await page.evaluate(() => ({ n: document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse').length, rec: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh.has-rec')].map((b) => b.dataset.v).join(), star: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), link: document.querySelectorAll('.cmp-side a').length }));
@@ -182,7 +182,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
   async function ot() {
     const { ctx, page } = await open(1280, 800, '/prep/gen/1-1-5', { conf: { uiv: 901, rv: 666, layout: '2h', panes: ['read', 'insp'], insp: { tab: 'dict', dist: 'author' } }, texts: { 'GEN.1': { entries: [{ label: '貼った訳', verses: { 1: 'あ' } }], set: ['貼った訳'] } } });
     const s = await st(page);
-    check('T5 旧約：左に「本文の違い」は出ない。手元の訳は「ある」', s.sideText === 'この箇所の備え 記録 0件 並行箇所 0件 手元の訳 ある', s.sideText);
+    check('T5 旧約：左に「本文の違い」は出ない。手元の訳は「あり」', s.sideText === '記録 0件 並行箇所 0件 手元の訳 あり', s.sideText);
     check('T5 旧約：右のタブは 比較・関連（#918）。新約で選んでいた辞書は変えずに比較を出す', s.tabs === '比較*|関連' && s.cfg.insp.tab === 'dict' && s.over <= 0, s.tabs);
     await act(page, '.cmp-side [data-side-act="rec"]');
     check('T5 旧約：記録の行 → 右に記録の一覧', (await st(page)).unit === 'collected');

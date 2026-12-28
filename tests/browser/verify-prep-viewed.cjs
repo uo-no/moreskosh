@@ -117,7 +117,8 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
     const t2 = toks.find((t) => t.verseId === vid2);
     check('B 辞書の面のカードを押すと、レーンは dict で別の行として貯まる', db.rows.length === 2 && r2.lane === 'dict' && r2.lemma === t2.lemma && r2.strong === t2.strong && r2.verse === Number(t2.verse), JSON.stringify(r2));
 
-    /* 同じ語を別の面（本文）で押す → 別の行 */
+    /* 同じ語を別の面（本文）で押す → 別の行。開いている語を押すと閉じるので（#930）、先に閉じる */
+    await page.click('.cmp-card.is-open .cmp-card-x');
     const id2 = String(Number(t2.tokenId));
     await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id2}"]`);
     await flush();
@@ -125,6 +126,8 @@ const writes = (db, table, methods) => db.log.filter((r) => r.path === '/rest/v1
 
     /* D：同じ語を同じ面で続けて（辞書で閉じて開く）→ 増えない */
     const n = db.rows.length;
+    await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id2}"]`);   /* 閉じる（#930） */
+    await flush();
     await page.click(`.cmp-pane[data-unit="read"] [data-token-id="${id2}"]`);
     await flush();
     check('D 同じ語を同じ面で続けて押しても1回だけ', db.rows.length === n, String(db.rows.length));

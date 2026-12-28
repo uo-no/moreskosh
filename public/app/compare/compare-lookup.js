@@ -397,7 +397,7 @@
     const sentence = (q, o) => LC.sentence(q, LABELS, q.scope === 'author' && q.author ? `${q.author.label}の書` : scopeName(q.scope, o, q));
     const sentenceHtml = (q, o) => `<p class="cmp-lk-say" data-lk-say>${esc(sentence(q, o) || 'まだ条件がありません。「何を」から1つ以上選んでください。')}</p>`;
     /* 語の詳細（語義のカード）の中の、ただ1つの入口（#771・#918）：条件のチップは並べず、「用例を調べる」1つ。条件は、押した先の結果の画面で見せる */
-    const entryHtml = (vid) => env.entryLink(vid, 'use', 'data-lk="run-token"', 'search', '用例を調べる');   /* #923：新しいタブで開く */
+    const entryHtml = (vid) => env.entryLink(vid, 'use', 'data-lk="run-token"', 'search', '用例を調べる');   /* 開き方は compare-page.js の entryLinkHtml */
 
     /* 条件を変える欄 */
     async function fillEdit(q) {
@@ -718,7 +718,7 @@
       + (R.splits ? `<p class="cmp-lk-note" data-lk-split>うち${n(R.splits)}語は、主語の注記が2通りに分かれている語です（点線の印）。subjref と frame の A0 が違う語を指していて、どちらかが条件に合えば数えています。</p>` : '');
     const errHtml = (q, o) => `<p class="cmp-lk-err" role="status">${esc(LK.err)}</p>${ix && !(LC.relUsed(q) && !(ix.hasRel && (ix.hasNeg || !LC.polUsed(q)))) ? fxHtml(q, o) : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="retry">もう一度</button>'}`;
     /* 結果の「← 戻る」（辞書の語へ） */
-    const homeBtn = () => (env.solo() ? '' : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="辞書へ戻る" title="辞書へ戻る">← 戻る</button>');   /* #927：中身だけのページには戻る先の辞書が無い */
+    const homeBtn = () => (env.solo() || !env.isMobile() ? '' : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="辞書へ戻る" title="辞書へ戻る">← 戻る</button>');   /* #927：中身だけのページには戻る先の辞書が無い。#930：PC は4つ目の面の「×」 */
     /* いまの条件を保存する・やめる。一覧から消した直後（it が無い）でも、もう一度保存できる */
     const pinBtn = (it, label) => { const on = !!it && it.pin; return `<button type="button" class="cmp-btn${on ? ' on' : ''} app-btn app-btn--sm" data-lk="pin" data-id="${esc(it ? it.id : '')}" aria-pressed="${on}"${on || label === 'この探し方を保存' ? '' : ' aria-label="この探し方を保存"'}>${ICO('pin', 16)}<span>${on ? '保存済み' : label}</span></button>`; };
     /* #903（スマホ幅）：件数と結果の行を先に出す。条件は1行の要約に畳み、開くとチップ・範囲・並べ方・名前。緩める階段・注記・検索式は行の下 */
@@ -755,8 +755,7 @@
       if (env.solo()) return soloResultHtml();
       if (env.isMobile()) return mobileResultHtml();
       const q = LK.q, o = LK.origin, it = list.find((x) => x.id === LK.hid);
-      let h = (env.solo() ? '' : `<div class="cmp-lk-top">${homeBtn()}</div>`)
-        + sentenceHtml(q, o)
+      let h = sentenceHtml(q, o)
         + fromHtml()
         + chipsHtml(q) + scopesHtml(q, o) + showsHtml(q)
         + condNotes(q) + toolsBox();
@@ -863,9 +862,9 @@
     function syncOrigin() {
       if (LK.view === 'home') return;
       const now = env.place();
-      /* 本文で別の語（スマホ幅は別の節も）を選んでから来た、または関係のない箇所へ移った：辞書の語の塊を出す。
+      /* スマホ幅で、本文で別の語・節を選んでから来た（#930：PC は4つ目の面なので、選び直しても残す）、または関係のない箇所へ移った：辞書の語の塊を出す。
          条件と結果は消さず、元の箇所の同じ語から開き直せるように持っておく（#918） */
-      const other = now.key === LK.origin.key ? (now.sel && now.sel !== LK.origin.sel) || (env.isMobile() && now.verse !== LK.origin.verse) : !env.backKeys().includes(LK.origin.key);
+      const other = now.key === LK.origin.key ? env.isMobile() && ((now.sel && now.sel !== LK.origin.sel) || now.verse !== LK.origin.verse) : !env.backKeys().includes(LK.origin.key);
       if (other) { LK.view = 'home'; LK.edit = ''; }
     }
     function render() {

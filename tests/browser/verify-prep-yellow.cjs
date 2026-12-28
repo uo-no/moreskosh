@@ -85,11 +85,11 @@ function audit() {
       await page.goto(base + url, { waitUntil: 'networkidle' });
       return { ctx, page };
     };
-    const inspect = async (page, label, key) => {
+    const inspect = async (page, label, key, heads = [AMBER]) => {
       await page.waitForTimeout(400);
       const a = await page.evaluate(audit);
       check(`Y2 ${label}：文字のコントラスト（${a.n} 要素）`, a.n > 3 && a.low.length === 0, a.low.slice(0, 6).join(' ／ '));
-      check(`Y3 ${label}：地は中立色で黄色い面なし、本文は黒に近く、見出しは琥珀色`, FACE.includes(a.bg) && a.yellow.length === 0 && a.text === 'rgb(31, 29, 26)' && a.h.every((c) => c === AMBER), `${a.bg} ${a.text} h=${a.h.join()} ${a.yellow.slice(0, 5).join(' ／ ')}`);
+      check(`Y3 ${label}：地は中立色で黄色い面なし、本文は黒に近く、見出しは琥珀色`, FACE.includes(a.bg) && a.yellow.length === 0 && a.text === 'rgb(31, 29, 26)' && a.h.every((c) => heads.includes(c)), `${a.bg} ${a.text} h=${a.h.join()} ${a.yellow.slice(0, 5).join(' ／ ')}`);
       check(`Y4 ${label}：横にはみ出さない`, a.over <= 1, String(a.over));
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${key}.png`), fullPage: key.startsWith('lp') }); }
     };
@@ -128,7 +128,7 @@ function audit() {
       await s.page.waitForTimeout(500);
       if (sp) await openCollected(s.page); else await s.page.click('.cmp-side [data-side-act="rec"]');
       await s.page.waitForTimeout(800);
-      await inspect(s.page, `記録する ${w}`, `record-${w}`);
+      await inspect(s.page, `記録する ${w}`, `record-${w}`, sp ? [AMBER] : [AMBER, 'rgb(31, 29, 26)']);   /* #930：PC のワークスペースの見出しは本文と同じ黒 */
       await s.ctx.close();
 
       s = await open(vp, '/prep/jhn/1-1-3');

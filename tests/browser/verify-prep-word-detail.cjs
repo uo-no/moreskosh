@@ -73,7 +73,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     const vid = await vidOf(page, 'ἄνθρωπος', 14);
     await press(page, vid);
     const c = await page.evaluate(() => { const k = document.querySelector('.cmp-card.is-open'); const bs = [...k.querySelectorAll('.cmp-card-a > *')]; return { acts: bs.map((b) => b.textContent.trim()), tag: bs.map((b) => b.tagName + '|' + b.className), ico: bs.map((b) => b.querySelectorAll('svg').length), h: bs.map((b) => Math.round(b.getBoundingClientRect().height)), links: k.querySelectorAll('a').length, sense: !!k.querySelector('.cmp-sense-d'), txt: k.textContent, six: k.querySelectorAll('.cmp-gc, .cmp-use, .cmp-acard').length, chips: document.querySelectorAll('.cmp-ichip').length }; });
-    check(`W1 ${at}：語義と2つの入口だけ。同じ形で、どちらもアイコンつき`, c.sense && c.acts.join('|') === '用例を調べる↗|もう少し見る↗' && c.tag[0] === c.tag[1] && c.ico.join() === '1,1' && c.h[0] === c.h[1] && c.links === 2, c);
+    check(`W1 ${at}：語義と2つの入口だけ。同じ形で、どちらもアイコンつき`, c.sense && c.acts.map((x) => x.replace(/\s+/g, '')).join('|') === '用例を調べる↗|もう少し見る↗' && c.tag[0] === c.tag[1] && c.ico.join() === '1,1' && c.h[0] === c.h[1] && c.links === (mobile ? 2 : 4), c);   /* #930：PC は本体と ↗ の2つずつ */
     check(`W1 ${at}：6項目は辞書に出ない`, c.six === 0 && c.chips === 0 && SIX.every((x) => !c.txt.includes(x)), c);
     check(`W1 ${at}：語の詳細への入口は画面に1つ`, await page.locator('[data-word="open"]:visible').count() === 1);
     await shot(page, `w1-${w}`);
@@ -136,12 +136,12 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     const { ctx, page } = await open(w, h, '/prep/mat/25-14');
     const at = `${w}px`, vid = await vidOf(page, 'ἄνθρωπος');
     await press(page, vid);
-    if (w > 760) { await page.click(OPEN); await page.waitForSelector(WD + ' .cmp-use'); }
+    if (w > 760) { await page.click(OPEN); await page.waitForSelector(WD + ' .cmp-use'); }   /* #930：用例を開くと、同じ面の中身が替わる */
     await runSel(page);
     await page.waitForSelector('#cmp-lookup .cmp-lk-r', { timeout: 60000 });
     await openCond(page);
     check(`W5 ${at}：結果・組み立てへの入口が画面の中にある`, await page.locator('#cmp-lookup .cmp-lk-r').count() > 0 && await page.locator('#cmp-lookup [data-lk="build"]').count() === 1);
-    if (w > 760) check(`W5 ${at}：調べた結果と語の詳細を並べて見られる`, (await areas(page)).map((x) => x.u).join() === 'side,read,lookup,word');
+    if (w > 760) check(`W5 ${at}：用例は語の詳細と入れ替わり、面は4つのまま（#930）`, (await areas(page)).map((x) => x.u).join() === 'side,read,dict,lookup');
     await shot(page, `w5-${w}`);
     check(`W5 ${at}：「最近」が開く`, await openFold(page, 'hist'));
     await lkClick(page, '[data-lk="build"]');
@@ -157,7 +157,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     } else await page.locator('#cmp-lookup [data-lk="open"]').nth(1).click();
     await page.waitForFunction(() => document.querySelector('.cmp-linkback')); await settle(page);
     check(`W5 ${at}：結果の節も /prep の中で開く`, /^\/prep\//.test(new URL(page.url()).pathname) && page.navs.every((x) => /^\/prep\//.test(x)), page.navs);
-    if (w > 760) check(`W5 ${at}：語の詳細は、当たった語に替わって残る`, /^ἄνθρωπος /.test((await detail(page) || {}).title || '') && (await detail(page)).v !== vid, await detail(page));
+    if (w > 760) check(`W5 ${at}：結果の節を開いても、用例は4つ目の面に残る`, (await areas(page)).map((x) => x.u).join() === 'side,read,dict,lookup', await areas(page));
     await page.locator('.cmp-linkback').first().click(); await settle(page);
     const z = await page.evaluate(() => ({ path: location.pathname, sel: window.__compare.state.selVid }));
     check(`W5 ${at}：「← 戻る」で元の箇所と語へ`, z.path === '/prep/mat/25-14' && z.sel === vid, z);

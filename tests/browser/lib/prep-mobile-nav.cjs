@@ -2,7 +2,7 @@
  * prep-mobile-nav.cjs — FishGate（/prep）の面の切り替えをテストから行う共通の手順（キュー #775）
  *
  * スマホ幅では、比較・関連・辞書は「読む」の切り替えの帯から開くパネル（#903：「調べる」は辞書タブの中）、記録の面は「書き出す」のシートの「記録を開く」。
- * PC 幅では、右の面のタブ［比較｜関連｜辞書］（#901。「調べる」は同じく辞書タブの中。本文はいつも中央）。幅を見て、利用者と同じ操作（押す）で切り替える。
+ * PC 幅では、右の面のタブ［比較｜関連｜辞書］（#901。本文はいつも中央。「調べる」の結果は4つ目の面、#930）。幅を見て、利用者と同じ操作（押す）で切り替える。
  */
 'use strict';
 const mob = (page) => page.evaluate(() => matchMedia('(max-width: 760px)').matches);
@@ -26,10 +26,11 @@ async function pcTab(page, id) {
 }
 /* 調べる（辞書タブ）を開く・離れる。結果・組み立ての途中ならそのまま、そうでなければ語の並び */
 async function openLookup(page) { if (await mob(page)) await openTab(page, 'dict'); else { await pcTab(page, 'dict'); await page.waitForTimeout(300); } }
-async function closeLookup(page) { if (await mob(page)) await closeTab(page); else await pcTab(page, 'cmp'); }
+async function closeLookup(page) { if (await mob(page)) await closeTab(page); else { if (await page.locator(PC_X).count()) await page.click(PC_X); await pcTab(page, 'cmp'); } }
 
 /* ── #903・#918：「調べる」の操作。入口は、開いた語の「用例を調べる」だけ。
    条件の組み立て・保存した探し方・最近は、結果の画面の中（スマホ幅は「条件」を開いた中）。利用者と同じように、開いてから押す ── */
+const PC_X = '.cmp-pane[data-unit="lookup"] [data-word="close"]';   /* #930：PC の用例は4つ目の面。辞書へ戻る操作は「×」 */
 const LK = '#cmp-lookup ', DT = '#cmp-lookup .cmp-dt ', CARD = '.cmp-card.is-open ';
 /* 結果の画面の条件（1行の要約）を開く */
 async function openCond(page) {
@@ -61,6 +62,7 @@ async function openFold(page, id) {
 }
 /* sel：[data-lk] のボタン（.cmp-lk-item:has-text("…") を前に付けて項目を指してもよい） */
 async function lkClick(page, sel) {
+  if (sel === '[data-lk="home"]' && !(await mob(page))) { if (!(await page.locator(PC_X).count())) await enterLookup(page); return page.click(PC_X); }
   const all = page.locator(LK + sel);
   if (!(await page.locator('#cmp-lookup').isVisible()) || !(await all.count())) await enterLookup(page);
   if (!(await all.count())) {   /* 畳んだ一覧の中 */
@@ -89,7 +91,7 @@ async function openCollected(page) {
   await page.locator('#cmp-export [data-exp="coll"]').first().click();
   await page.waitForTimeout(300);
 }
-/* #923：開いた語の「用例を調べる」「もう少し見る」は新しいタブで開く。結果・語の詳細の中身を確かめる検査は、
+/* #923：スマホ幅の「用例を調べる」「もう少し見る」は新しいタブで開く（#930：PC は本体を押すとこの画面の4つ目の面なので、そのまま押せる）。結果・語の詳細の中身を確かめる検査は、
    行き先（openEntry）を同じタブで呼んで読む。リンクそのもの（新しいタブ・行き先の URL）は verify-prep-dict-na28.cjs で確かめる */
 function sameTabEntries(browser) {
   const orig = browser.newContext.bind(browser);

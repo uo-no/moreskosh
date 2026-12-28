@@ -4,6 +4,8 @@
 > #924 で変えた：語の情報の出し方・並びの形・色は [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md) が正。
 > #920（辞書タブを語義と2つの入口だけにし、「用例を調べる」「もう少し見る」に改める）は未実施だったため、この変更に含めた。
 
+> **#930 で変えた（PC）**：2つの入口の本体は4つ目の面で開き、右端の `↗` だけが新しいタブ。用例も4つ目の面に出る。[fishgate-pc-side-930.md](fishgate-pc-side-930.md) が正。
+
 対象：`app/compare/compare-page.js`・`compare-lookup.js`・`prep-workbench.html`・`prep/sw.js`（`SHELL_VERSION`）。検査：`tests/browser/verify-prep-word-detail.cjs`。
 
 ## 1. 形

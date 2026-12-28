@@ -68,7 +68,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
 
     for (const kind of ['use', 'word']) {
       const store0 = await stored(page);
-      const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click(`.cmp-card.is-open a[href$="open=${kind}"]`)]);
+      const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click(`.cmp-card.is-open a[target="_blank"][href$="open=${kind}"]`)]);
       await tab.setViewportSize({ width: w, height: h });
       await ready(tab, kind);
       const z = await look(tab), nm = kind === 'use' ? '用例の結果' : '語の詳細';

@@ -327,7 +327,8 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-record-popup-883.md](fishgate-record-popup-883.md)（FishGate、#883：「＋ 記録する」は必ずポップアップ経由、入口ごとのメモの入る所、パネルを閉じた後の白い帯。SQL は無し）
 - [fishgate-lookup-record-921.md](fishgate-lookup-record-921.md)（FishGate、#921：「用例を調べる」の結果の「＋ 記録する」に見出し語・語義の識別を残し、メモと用例を結び付ける。一覧・書き出し・コピーにも出る。SQL は無し）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
-- [fishgate-pc-three.md](fishgate-pc-three.md)（FishGate PCワークスペースの3面、#901：左「この箇所の備え」・中央の本文・右［比較｜関連｜辞書（「調べる」を含む）］と固定の「＋記録する」。旧構成の読み替えと、無くした配置・入口の一覧）
+- [fishgate-pc-three.md](fishgate-pc-three.md)（FishGate PCワークスペースの3面、#901：左の面・中央の本文・右［比較｜関連｜辞書（「調べる」を含む）］と固定の「＋記録する」。旧構成の読み替えと、無くした配置・入口の一覧）
+- [fishgate-pc-side-930.md](fishgate-pc-side-930.md)（FishGate PC、#930：左の面を件数の行・ピン留め済み・最近開いた箇所に。アカウント保存の表と SQL の適用手順、「用例を調べる」「もう少し見る」を4つ目の面か新しいタブで開く、辞書の語をスマホと同じ流れに並べて行の下に開く、中央・右の面の見た目の強弱、検査・未確認）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)
