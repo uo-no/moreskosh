@@ -1598,7 +1598,8 @@
     const lead = [], trail = [];
     /* 書名は箇所名（ピル）の1か所だけ。ページの見出しは章:節だけ（#647 M3 の決まり） */
     let seen = false;
-    for (const el of items) { if (el.matches('.cmp-verse[data-v]')) { seen = true; continue; } (seen ? trail : lead).push(el); }
+    const none = items.find((el) => el.matches('.cmp-otcmp-none'));   /* #919：最後の「注釈」の頁に送らず、最初の節の頁の下に置く */
+    for (const el of items) { if (el.matches('.cmp-verse[data-v]')) { seen = true; continue; } if (el === none) continue; (seen ? trail : lead).push(el); }
     verses.forEach((sec, i) => {
       sec.classList.add('cmp-page');
       /* #887：節の表示は送りの行（章:節）の1か所だけ。頁の中の節番号と見出しは出さない */
@@ -1611,6 +1612,7 @@
         sec.prepend(box);
       }
     });
+    if (none) verses[0].appendChild(none);
     const rest = trail.filter((el) => !el.matches('.red-detail'));
     if (rest.length) {
       const x = document.createElement('section');
@@ -6311,7 +6313,6 @@
       }
     }
     if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? '' : failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`));
-    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章の手元の訳はまだありません。 ' + MINE_POP_BTN + '</p>';
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       if (n.heb) {
@@ -6329,6 +6330,8 @@
       if (n.labels.length) h += mineMemoRows(v);
       h += '</div></section>';
     }
+    /* #919：手元の訳が無い章の案内と持ち込みの入口は、本文の並びに割り込ませず、節の一覧の後に置く（スマホは最初の節の頁の下：pageify） */
+    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章の手元の訳はまだありません。 ' + MINE_POP_BTN + '</p>';
     if (n.heb && ok) h += RR.sourceHtml(d);
     if (lxRows && lxx.ok) h += LX.creditHtml(lxx, lxRows);
     body.innerHTML = h;
