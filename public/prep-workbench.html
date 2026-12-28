@@ -486,6 +486,12 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-rv-main, .cmp-mine-rv-sub, .cmp-mine-step-nav { flex-wrap: wrap; }
 .cmp-mine-rv-x { font-family: var(--font-prose); font-size: var(--text-body); line-height: 1.7; white-space: pre-line; color: var(--text-main); }
 .cmp-mine-rows li.is-out .cmp-mine-rv-x, .cmp-mine-step.is-out .cmp-mine-rv-x { color: var(--text-hint); }
+/* #926：確認画面の参考の口語訳。手元の訳（本文の色・大きさ）と分けて、沈めた地に小さく置く */
+.cmp-mine-ref { display: flex; flex-direction: column; gap: 2px; padding: var(--space-xs) var(--space-sm); background: var(--bg-inset); border-radius: var(--radius-m); font-family: var(--font-prose); font-size: var(--text-caption); line-height: 1.7; color: var(--text-sub); }
+.cmp-mine-ref:empty { display: none; }
+.cmp-mine-ref-t { font-family: var(--font-ui); color: var(--text-hint); }
+.cmp-mine-ref-v { margin: 0; }
+.cmp-mine-ref-n { margin-right: var(--space-xs); color: var(--text-hint); font-variant-numeric: tabular-nums; }
 .cmp-mine-step { display: flex; flex-direction: column; gap: var(--space-sm); scroll-margin-top: var(--space-sm); }
 .cmp-mine-step-h { display: flex; align-items: baseline; gap: var(--space-sm); }
 .cmp-mine-step-p { font-size: var(--text-caption); color: var(--text-hint); font-variant-numeric: tabular-nums; }

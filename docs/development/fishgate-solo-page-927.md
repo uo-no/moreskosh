@@ -2,7 +2,7 @@
 
 > 種別：設計・実装の記録（UX）。スマホ・PC とも。前提：[fishgate-dict-na28-923.md](fishgate-dict-na28-923.md) §2、[fishgate-word-detail-922.md](fishgate-word-detail-922.md)。
 
-対象：`app/compare/compare-page.js`（`S.solo`・`renderSolo`・`soloUse`）・`compare-lookup.js`・`prep-workbench.html`・`prep/sw.js`（`SHELL_VERSION` 68）。検査：`tests/browser/verify-prep-solo.cjs`。
+対象：`app/compare/compare-page.js`（`S.solo`・`renderSolo`・`soloUse`）・`compare-lookup.js`・`prep-workbench.html`・`prep/sw.js`（`SHELL_VERSION` 69）。検査：`tests/browser/verify-prep-solo.cjs`。
 
 ## 1. 形
 
