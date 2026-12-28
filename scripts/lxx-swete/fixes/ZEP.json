@@ -1,5 +1,11 @@
 {
 "edits": [
-  {"at": "ZEP 2:9", "from": "ἃλωνος", "to": "ἅλωνος", "kind": "glyph", "why": "3.66"}
+  {"at": "ZEP 2:9", "from": "ἃλωνος", "to": "ἅλωνος", "kind": "glyph", "why": "3.66"},
+  {"at": "ZEP 1:1", "from": "ΑΟΓΟΣ", "to": "ΛΟΓΟΣ", "kind": "glyph", "why": "3.64"},
+  {"at": "ZEP 3:1", "from": "Ἐγὼ", "to": "Ἐγώ", "kind": "glyph", "why": "3.67"},
+  {"at": "ZEP 3:6", "from": "ὑπάρχειν μηδέ", "to": "ὑπάρχειν μηδὲ", "kind": "glyph", "why": "3.67"},
+  {"at": "ZEP 3:11", "from": "ὃτι", "to": "ὅτι", "kind": "glyph", "why": "3.68"},
+  {"at": "ZEP 3:14", "from": "Καῖρε,", "to": "Χαῖρε,", "kind": "glyph", "why": "3.68"},
+  {"at": "ZEP 3:17", "from": "σέ", "to": "σὲ", "kind": "glyph", "why": "3.68"}
 ]
 }

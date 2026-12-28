@@ -93,11 +93,13 @@ function loadSwete(b, dirs, lexicon, log = () => {}) {
   for (const e of verses) for (const w of e.words) { w.v = e.ch + '.' + e.v; w.at = at(e); add(A, key(e.ch), w); }
   for (const w of glaux) { w.ref = w.ch + ':' + w.v; if (!w.fill) add(G, key(w.ch), { form: w.form, v: w.ch + '.' + w.v, w }); }
   for (const [k, g] of G) if (k.includes(' ')) { const o = k.split(' '); g.sort((x, y) => o.indexOf(x.w.ch) - o.indexOf(y.w.ch)); }
+  /* from と to が同じ edits＝印刷版で確かめた形。下書きのイオタを補わない */
+  const asPrinted = new Set(FIX.edits.filter((x) => x.from === x.to).map((x) => x.at + ' ' + x.to.normalize('NFC')));
   const gaps = [];
   for (const [k, a] of A) {
     const g = G.get(k) || [];
     let r = L.align(a, g);
-    const cand = a.map((w, i) => (r[i] ? null : withIota(w.form, lexicon.lex)));
+    const cand = a.map((w, i) => (r[i] || asPrinted.has(w.at + ' ' + w.form.normalize('NFC')) ? null : withIota(w.form, lexicon.lex)));
     if (cand.some(Boolean)) {
       const r2 = L.align(a.map((w, i) => (cand[i] ? { form: cand[i], v: w.v } : w)), g);
       cand.forEach((y, i) => { if (y && (r2[i] || SURE.has(L.key0(a[i].form)))) { log('iota', a[i].at, a[i].form, y); a[i].form = y; } });
