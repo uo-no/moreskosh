@@ -6,6 +6,7 @@
  *   T2. 元のタブの表示（DOM・URL・保存した構成）は変わらない
  *   T3. 再読み込みしても同じページ。Esc・左右キー・幅の変更・記録のポップアップでも崩れない
  *   T4. 用例の節を本文で開くと、ふつうの画面になる。「← 戻る」で、変えた条件のまま中身だけのページに戻る（本文側で再読み込みしても戻れる）
+ *   T6. 見せ方（#928）：先頭は語 → 語義 → 箇所。説明・枠・同じ数の繰り返しが無い。候補は件数だけの一覧
  *   T5. 範囲に無い語・#t だけの URL は、ふつうの画面で開く
  *
  * 実行：node tests/browser/verify-prep-solo.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -97,7 +98,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
         if (mobile) await tab.click('#cmp-memo button[data-memo="close"]'); else await tab.keyboard.press('Escape');
         await tab.waitForSelector('#cmp-memo', { state: 'hidden' });
         /* 範囲を替えてから、節を本文で開いて戻る */
-        if (mobile) await tab.click('#cmp-lookup .cmp-lk-cond > summary');
+        await tab.click('#cmp-lookup .cmp-lk-cond > summary');   /* #928：PC も条件を1行に畳んである */
         const count = () => tab.$eval('#cmp-lookup .cmp-lk-count', (x) => x.textContent);
         const c0 = await count();
         await tab.locator('#cmp-lookup [data-lk="scope"]:not(.on):not([aria-pressed="true"])').last().click();
@@ -126,6 +127,58 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
         check(`T4 ${at}：本文側で再読み込みした後も戻れる`, only(await look(tab), kind), await look(tab));
       }
       await tab.close();
+    }
+
+    /* ───── T6（#928）：φρόνιμος（マタイ 25:2、語義が1つ）と μωρός（候補が複数） ───── */
+    {
+      const p = await ctx.newPage();
+      const open = async (k, kind) => { await p.goto('about:blank'); await p.goto(`${base}/prep/mat/25-2#t=${k}&open=${kind}`); await ready(p, kind); await p.waitForTimeout(300); };
+      const head = () => p.evaluate(() => {
+        const s = document.querySelector('.cmp-root .cmp-subj'), y = (q) => Math.round(s.querySelector(q).getBoundingClientRect().top), c = document.querySelector('#cmp-lookup .cmp-lk-count');
+        const rgb = (e) => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).map(Number);
+        return { gk: s.querySelector('.cmp-word-t').textContent.normalize('NFC'), sense: [...s.querySelectorAll('.cmp-subj-s')].filter((x) => !x.hidden).map((x) => x.textContent).join(), cands: s.querySelectorAll('.cmp-badge.is-cand').length, place: s.querySelector('.cmp-subj-p').textContent,
+          order: y('.cmp-word-t') < y('.cmp-subj-p') && y('.cmp-word-t') < 80 && (!c || y('.cmp-subj-p') < c.getBoundingClientRect().top),
+          brown: [...document.querySelectorAll('.is-solo :is(h2, h3)')].filter((e) => e.checkVisibility()).map(rgb).filter(([r, , b]) => r - b > 30).length };
+      });
+      await open('2.9', 'use');
+      const h1 = await head();
+      check(`T6 ${at}：用例は、件数より先に 語 → 語義 → 箇所`, h1.gk === 'φρόνιμος' && h1.sense === '思慮深い・賢明な' && h1.place === 'マタイの福音書 25:2' && h1.order && !h1.brown, h1);
+      const u = await p.evaluate(() => {
+        const L = document.querySelector('#cmp-lookup'), say = L.querySelector('.cmp-lk-say'), lad = L.querySelector('.cmp-lk-ladder'), st = [...lad.querySelectorAll('.cmp-lk-step')];
+        const framed = [...L.querySelectorAll('.app-btn')].filter((b) => b.checkVisibility() && parseFloat(getComputedStyle(b).borderTopWidth) > 0).map((b) => b.dataset.lk || b.type);
+        const help = [...L.querySelectorAll('.cmp-lk-fx .cmp-lk-note')].map((x) => !!x.closest('.cmp-lk-fxh') && !x.closest('.cmp-lk-fxh').open);
+        return { cut: say.scrollWidth > say.clientWidth + 1, text: L.innerText, border: getComputedStyle(lad).borderTopWidth, card: lad.matches('.app-card'), steps: st.map((b) => b.textContent), arrows: st.every((b) => b.querySelector('.cmp-go svg')), wide: st.every((b) => b.offsetWidth > L.querySelector('.cmp-lookup-in').clientWidth * 0.8 && b.offsetHeight >= 40), framed, help };
+      });
+      check(`T6 ${at}：条件の要約が切れない。「緩める」の説明・記録の説明が無い`, !u.cut && !/上から順に重ねて|の記録に入ります/.test(u.text), u);
+      check(`T6 ${at}：「緩める」は枠が無く、行全体が押せて、件数の右に矢印`, !u.card && u.border === '0px' && u.steps.length === 5 && u.arrows && u.wide, u);
+      check(`T6 ${at}：枠のあるボタンは「保存」だけ（検索式を閉じているとき）。書き方は畳んである`, u.framed.join() === 'pin' && u.help.length === 1 && u.help[0], u);
+      await p.click('#cmp-lookup .cmp-lk-fx > summary');
+      const fx = await p.$$eval('#cmp-lookup [data-lk-fxform] button', (bs) => bs.map((b) => [b.textContent, b.matches('.app-btn--primary')]));
+      check(`T6 ${at}：主要ボタンは「式を反映する」だけ`, JSON.stringify(fx) === JSON.stringify([['式を反映する', true], ['元に戻す', false], ['式をコピー', false]]), fx);
+      await p.click('#cmp-lookup .cmp-lk-cond > summary');
+      await p.click('#cmp-lookup [data-lk="toggle"][data-c="sense"]'); await ready(p, 'use');
+      check(`T6 ${at}：語義の条件を外すと、見出しの語義も消える（絞っていないものを出さない）`, (await head()).sense === '', await head());
+      await p.click('#cmp-lookup [data-lk="toggle"][data-c="word"]'); await ready(p, 'use');
+      const nw = await head();
+      check(`T6 ${at}：語の条件を外すと、条件の文が見出しになる`, /を探します。$/.test(nw.gk) && !/φρόνιμος/.test(nw.gk), nw);
+
+      await open('2.9', 'word');
+      const h2 = await head();
+      check(`T6 ${at}：語の詳細も 語 → 語義 → 箇所`, h2.gk === 'φρόνιμος' && h2.sense === '思慮深い・賢明な' && h2.place === 'マタイの福音書 25:2' && h2.order && !h2.brown, h2);
+      const d = await p.evaluate(() => {
+        const W = document.querySelector('.cmp-pane[data-unit="word"]'), q = (s) => [...W.querySelectorAll(s)];
+        return { text: W.innerText, uses: (W.innerText.match(/この語(義)?の用例/g) || []).length, authors: q('[data-use="author"] .cmp-adist-r').map((r) => r.querySelector('.cmp-adist-n').textContent), zero: (W.querySelector('.cmp-adist-zero') || {}).textContent, cur: q('[data-use="author"] [aria-current]').map((x) => x.dataset.author).length,
+          candBars: q('.cmp-syn-cand .cmp-adist-bar').length, cand: q('.cmp-cand-l > li').length, note: q('.cmp-syn-note').map((x) => x.textContent).join(), credit: q('.cmp-dom-credit').length,
+          path: parseFloat(getComputedStyle(W.querySelector('.cmp-dom-path')).fontSize), same: parseFloat(getComputedStyle(W.querySelector('.cmp-dom-list')).fontSize), num: parseFloat(getComputedStyle(W.querySelector('.cmp-dom-num')).fontSize) };
+      });
+      check(`T6 ${at}：用例の総数は1回だけ。0件の説明が無い`, d.uses === 1 && !/前置詞支配/.test(d.text) && !/判定した用例/.test(d.text), d);
+      check(`T6 ${at}：著者は用例のある人だけ棒、無い人は1行`, d.authors.join() === '7,2,5' && /^0件：マルコ・/.test(d.zero) && d.cur === 1, d);
+      check(`T6 ${at}：構文候補は件数だけの一覧で、「確定した用法ではありません」を残す`, !d.candBars && d.cand === 4 && /確定した用法ではありません/.test(d.note) && d.credit === 1, d);
+      check(`T6 ${at}：意味の分類は、分類の階層 ＞ 同じ分類の語義 ＞ 語義番号`, d.path > d.same && d.same > d.num, d);
+      await open('2.6', 'word');
+      const h3 = await head();
+      check(`T6 ${at}：語義の候補が複数なら、全部を「候補」と付けて並べる（1つに決めない）`, h3.gk === 'μωρός' && h3.cands === 3, h3);
+      await p.close();
     }
 
     const p2 = await ctx.newPage();

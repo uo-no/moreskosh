@@ -2101,6 +2101,8 @@
   const numJa = (x) => { const v = Number(x); if (!isFinite(v)) return '0'; if (v > 0 && v < 1) return '1未満'; return Math.round(v).toLocaleString('ja-JP'); };
   /* #771：用例の各面の見出しは1行だけ（見出し語＋要る所だけ語義の名前＋数）。語形・Strong 番号・語義番号は「語義」のカードにだけ出す */
   function useHeadHtml(c, { sense = false, all = '' } = {}) {
+    /* #928（中身だけのページ）：語と語義はページの先頭にあるので繰り返さない。語義の候補が複数で、どれの項目か要るときだけ名前を出す */
+    if (S.solo) return sense && c.sense.candidate ? `<div class="cmp-acard-h"><b class="cmp-sense-l">${esc(c.sense.label)}</b>${all ? `<span class="cmp-acard-all">${all}</span>` : ''}</div>` : '';
     return `<div class="cmp-acard-h"><span class="cmp-gk-l cmp-acard-lem">${esc(c.lemma)}</span>`
       + (sense ? `${c.sense.candidate ? `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">候補</span>` : ''}<b class="cmp-sense-l">${esc(c.sense.label)}</b>` : '')
       + (all ? `<span class="cmp-acard-all">${all}</span>` : '') + '</div>';
@@ -2121,15 +2123,20 @@
       .map((c) => Object.assign(c, { dist: CD.senseByAuthor(data, c.sense.strong, c.sense.id) }))
       .filter((c) => c.dist);
     const n = numJa;
-    const note = `<b>太字</b>＝この書の著者（${esc(author.label)}）`;
+    const solo = !!S.solo;
+    const note = solo ? '' : `<b>太字</b>＝この書の著者（${esc(author.label)}）`;
     const items = [];
+    let whole = null;
     for (const c of cards) {
       const max = Math.max(1, ...c.dist.map((d) => d.count));
       const all = c.dist.reduce((x, d) => x + d.count, 0);
+      if (!c.sense.candidate) whole = { label: 'この語義の用例', n: n(all) };
+      /* #928：用例のある著者を先に棒で出し、無い著者は名前だけを1行に */
+      const rows = solo ? c.dist.filter((d) => d.count) : c.dist, zero = solo ? c.dist.filter((d) => !d.count) : [];
       items.push(`<li class="cmp-acard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}">${useHeadHtml(c, { sense: true, all: `この語義の用例 ${n(all)}` })}`
-        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${c.dist.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}" data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol></li>`);
+        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${rows.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}"${solo && d.id === author.id ? ' aria-current="true"' : ''} data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol>${zero.length ? `<p class="cmp-adist-zero">0件：${esc(zero.map((d) => d.label).join('・'))}</p>` : ''}</li>`);
     }
-    return { items, note };
+    return { items, note, all: whole };
   }
   /* 語別の共起分布（#549）：語義の割り当て済みの語について、
      同じ文（編集句読点 . · ; で区切った近似）に一緒に出る内容語（名詞・動詞・形容詞）の上位8件を横棒＋件数で出す。
@@ -2156,6 +2163,7 @@
     const note = `同じ文に出る語・多い順に${COOC_TOP}語まで`;
     const items = [];
     for (const c of cards) {
+      if (S.solo && !(c.cooc && c.cooc.pairs.length)) continue;   /* #928：無いものは説明せずに省く */
       const head = useHeadHtml(c, { all: c.cooc ? `この語の用例 ${n(c.cooc.total)}` : '' });
       let b;
       if (!c.content) b = '<p class="cmp-cooc-none">名詞・動詞・形容詞だけを数えています。</p>';
@@ -2169,7 +2177,8 @@
       }
       items.push(`<li class="cmp-acard cmp-ccard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}${b}</li>`);
     }
-    return { items, note };
+    const c0 = cards.find((c) => c.cooc);
+    return { items, note, all: c0 ? { label: 'この語の用例', n: n(c0.cooc.total) } : null };
   }
   /* 構文パターンの分布（#551）：語義の割り当て済みの語について。
      2層に分けて出す（本人決定）：
@@ -2200,22 +2209,23 @@
     };
     const sec = (title, note, inner, cls) => inner ? `<div class="cmp-syn-sec${cls ? ' ' + cls : ''}"><div class="cmp-syn-t">${esc(title)}${note ? `<span class="cmp-syn-tn">${esc(note)}</span>` : ''}</div>${inner}</div>` : '';
     const sumOf = (o) => Object.values(o || {}).reduce((a, x) => a + Number(x), 0);
-    const items = [];
+    const items = [], solo = !!S.solo;
     for (const c of cards) {
       const syn = c.syn;
+      const nOf = (label, k) => (solo && n(k) === n(syn.total) ? '' : label + n(k));   /* #928：分母が語の用例と同じなら繰り返さない */
       const cls = c.tok ? c.tok.class : '';
       const head = useHeadHtml(c, { all: syn ? `この語の用例 ${n(syn.total)}` : '' });
       let fixed = '';
-      if (!syn) fixed = '<p class="cmp-cooc-none">この語の集計はありません。</p>';
+      if (!syn) fixed = solo ? '' : '<p class="cmp-cooc-none">この語の集計はありません。</p>';
       else if (cls === 'verb') {
         if (syn.comp) {
           const rows = syn.comp.top.map(([sig, k]) => ({ key: sig, label: CD.synSigLabelJa(sig), count: Number(k) }));
-          fixed += sec('補語パターン', `主語を除く項の形・項の順（上位${rows.length}）／数えた用例 ${n(syn.comp.n)}`,
+          fixed += sec('補語パターン', `主語を除く項の形・項の順（上位${rows.length}）${nOf('／数えた用例 ', syn.comp.n)}`,
             distHtml(rows, syn.comp.n, { gk: true, aria: '補語パターンと件数' })
             + `<p class="cmp-syn-subj" data-subj="${syn.comp.subj}" data-n="${syn.comp.n}">主語が明示された用例 ${n(syn.comp.subj)}／${n(syn.comp.n)}（${CD.pct(syn.comp.subj, syn.comp.n)}）</p>`, 'cmp-syn-comp');
         }
         /* 文に出る前置詞句（#551 追記）：補語パターンとは別のブロック。その語の補語とは限らないので注記を必ず添える */
-        if (syn.ppSentN) {
+        if (syn.ppSentN && !(solo && !(syn.ppSent || []).length)) {
           const rows = (syn.ppSent || []).map(([p, cs, k]) => ({ key: `${p}|${cs}`, label: CD.synPrepLabelJa(`${p}|${cs}`), count: Number(k) }));
           fixed += sec('文に出る前置詞句', `この動詞を含む文 ${n(syn.ppSentN)}・上位${rows.length}（3件以上）`,
             `<p class="cmp-syn-ppnote">${esc(SYN_PPSENT_NOTE)}</p>`
@@ -2228,25 +2238,28 @@
         if (syn.case) fixed += sec('格', '', distHtml(CD.synDist(syn.case, CD.MORPH_JA.case), sumOf(syn.case), { aria: '格の件数' }), 'cmp-syn-case');
         if (syn.prep) {
           const rows = syn.prep.top.map(([key, k]) => ({ key, label: CD.synPrepLabelJa(key), count: Number(k) }));
-          fixed += sec('前置詞支配', `前置詞＋格（上位${rows.length}）／名詞・形容詞の用例 ${n(syn.prep.n)}`,
+          if (rows.length || !solo) fixed += sec('前置詞支配', `前置詞＋格（上位${rows.length}）${nOf('／名詞・形容詞の用例 ', syn.prep.n)}`,
             rows.length ? distHtml(rows, syn.prep.n, { gk: true, aria: '前置詞と格ごとの件数' }) : '<p class="cmp-cooc-none">前置詞に支配される用例はありません。</p>', 'cmp-syn-prep');
         }
-      } else {
+      } else if (!solo) {
         fixed += '<p class="cmp-cooc-none">補語・形態・格の集計は動詞・名詞・形容詞だけを数えています。</p>';
       }
       if (syn && syn.role) {
         const rows = CD.synDist(syn.role.d, CD.SYN_ROLE_JA);
-        fixed += sec('役割', `役割の分かる用例 ${n(syn.role.n)}／${n(syn.total)}（${CD.pct(syn.role.n, syn.total)}）`, distHtml(rows, syn.role.n, { aria: '役割の件数' }), 'cmp-syn-role');
+        fixed += sec('役割', solo ? nOf('役割の分かる用例 ', syn.role.n) : `役割の分かる用例 ${n(syn.role.n)}／${n(syn.total)}（${CD.pct(syn.role.n, syn.total)}）`, distHtml(rows, syn.role.n, { aria: '役割の件数' }), 'cmp-syn-role');
       }
       let cand = '';
       if (syn) {
         const rows = syn.cand ? syn.cand.top.map(([id, k]) => ({ key: id, label: CD.synCandLabel(data, id, lang), count: Number(k) })) : [];
-        cand = `<section class="cmp-syn-cand" aria-label="構文候補"><div class="cmp-syn-ch">構文候補<span class="cmp-syn-tag">候補</span><span class="cmp-syn-tn">判定した用例 ${n(syn.total)}</span></div><p class="cmp-syn-note">${esc(SYN_CAND_NOTE)}</p>`
+        /* #928：確定した値は棒、ルール判定の候補は件数だけの一覧 */
+        if (solo) cand = rows.length ? `<section class="cmp-syn-cand" aria-label="構文候補"><div class="cmp-syn-ch">構文候補<span class="cmp-syn-tag">候補</span></div><p class="cmp-syn-note">${esc(SYN_CAND_NOTE)}</p><ul class="cmp-cand-l" aria-label="構文候補と候補件数">${rows.map((r) => `<li data-key="${esc(r.key)}"><span>${esc(r.label)}</span><span class="cmp-adist-n">${n(r.count)}</span></li>`).join('')}</ul></section>` : '';
+        else cand = `<section class="cmp-syn-cand" aria-label="構文候補"><div class="cmp-syn-ch">構文候補<span class="cmp-syn-tag">候補</span><span class="cmp-syn-tn">判定した用例 ${n(syn.total)}</span></div><p class="cmp-syn-note">${esc(SYN_CAND_NOTE)}</p>`
           + (rows.length ? distHtml(rows, 0, { cand: true, aria: '構文候補と候補件数' }) : '<p class="cmp-cooc-none">2件以上の候補はありません。</p>') + '</section>';
       }
-      items.push(`<li class="cmp-acard cmp-scard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>`);
+      if (!solo || fixed || cand) items.push(`<li class="cmp-acard cmp-scard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-strong="${esc(c.strong)}">${head}<div class="cmp-syn-fixed">${fixed}</div>${cand}</li>`);
     }
-    return { items };
+    const s0 = cards.find((c) => c.syn);
+    return { items, all: s0 ? { label: 'この語の用例', n: n(s0.syn.total) } : null };
   }
   /* 意味領域の分布（#557）：語義の割り当て済みの語について。
      主表示＝その語義の領域パス（上位領域 › 小領域の日本語訳）＋Louw-Nida 番号（参照用・小さく）。
@@ -2270,26 +2283,26 @@
     for (const c of cards) {
       const head = useHeadHtml(c, { sense: true });
       let b;
-      if (!c.dom) b = '<p class="cmp-dom-none">この語義の分類はありません。</p>';
+      if (!c.dom) b = S.solo ? '' : '<p class="cmp-dom-none">この語義の分類はありません。</p>';
       else {
         const d = c.dom;
         b = `<div class="cmp-dom-path" data-code="${esc(d.code)}"><span class="cmp-dom-top">${esc(d.top.ja)}</span>${d.sub ? `<span class="cmp-dom-sep" aria-hidden="true">›</span><span class="cmp-dom-sub">${esc(d.sub.ja)}</span>` : ''}</div>`;
         const same = CD.sameDomainSenses(data, c.sid, DOM_SAME_MAX);
         const shown = same.ids.length < same.total ? `・上位${same.ids.length}件` : '';
-        b += `<div class="cmp-syn-sec cmp-dom-same"><div class="cmp-syn-t">同じ分類の語義<span class="cmp-syn-tn" data-total="${same.total}">全${n(same.total)}件${shown}</span></div>`;
+        if (same.ids.length || !S.solo) b += `<div class="cmp-syn-sec cmp-dom-same"><div class="cmp-syn-t">同じ分類の語義<span class="cmp-syn-tn" data-total="${same.total}">全${n(same.total)}件${shown}</span></div>`;
         if (same.ids.length) {
           b += `<ol class="cmp-dom-list">${same.ids.map((id) => {
             const e = CD.senseEntryOf(_indexMap, id);
-            return `<li data-sid="${esc(id)}"><span class="cmp-gk-l" lang="el">${esc(e.lemma)}</span><span class="cmp-dom-num">語義 ${esc(e.num)}</span><span class="cmp-dom-lab">${esc(e.label)}</span></li>`;
+            return `<li data-sid="${esc(id)}"><span class="cmp-gk-l" lang="el">${esc(e.lemma)}</span>${S.solo ? `<span class="cmp-dom-lab">${esc(e.label)}</span><span class="cmp-dom-num">語義 ${esc(e.num)}</span>` : `<span class="cmp-dom-num">語義 ${esc(e.num)}</span><span class="cmp-dom-lab">${esc(e.label)}</span>`}</li>`;
           }).join('')}</ol>`;
-        } else b += '<p class="cmp-cooc-none">同じ分類の語義はほかにありません。</p>';
-        b += '</div>';
+        } else if (!S.solo) b += '<p class="cmp-cooc-none">同じ分類の語義はほかにありません。</p>';
+        if (same.ids.length || !S.solo) b += '</div>';
       }
       const others = CD.otherSensesOfWord(data, c.sid).filter((o) => o.dom);
       if (others.length) {
         b += `<div class="cmp-dom-others"><span class="cmp-dom-ot">この語の他の語義</span>${others.map((o) => `<span class="cmp-dom-o" data-sid="${esc(o.id)}">語義 ${esc(o.num)}：${esc(o.dom.sub ? o.dom.sub.ja : o.dom.top.ja)}</span>`).join('')}</div>`;
       }
-      items.push(`<li class="cmp-acard cmp-dcard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>`);
+      if (b || !S.solo) items.push(`<li class="cmp-acard cmp-dcard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}" data-sid="${esc(c.sid)}">${head}${b}</li>`);
     }
     return { items, credit: domCreditHtml() };
   }
@@ -4047,10 +4060,19 @@
   const wordToken = () => (S.wd && !S.ot ? S.byVid.get(S.wd) || null : null);
   const wordShown = () => !!wordToken() && (isMobile() ? S.wd === S.selVid : cfg.layout !== '1');
   const wordPane = () => main.querySelector(':scope > .cmp-pane[data-unit="word"]');   /* PC の4つ目の面 */
+  /* #928：中身だけのページの先頭。見出し語 → 語義（sense は HTML）→ 出発点の箇所。語が決まらない探し方では、条件の文（say）を見出しにする */
+  const subjectHtml = ({ lemma, say = '', sense = '', place }) => `<div class="cmp-subj"><h2 class="cmp-word-t${lemma ? '' : ' is-say'}">${lemma ? `<span lang="grc">${esc(lemma)}</span>` : esc(say)}</h2><p class="cmp-subj-s"${sense ? '' : ' hidden'}>${sense}</p><p class="cmp-subj-p">${esc(place)}</p></div>`;
+  /* その語の語義の名前。候補が複数なら全部を並べる（1つに決めない）。割り当てが無い・読めないときは空 */
+  async function wordSenseHtml(t) {
+    const [senseMap, alias] = await Promise.all([dictData.senseMap(), dictData.alias()]);
+    await ensureLemmas(CD.lemmaStrongsFor([t], senseMap, alias));
+    return CD.expandCandidates(CD.buildCards([t], { senseMap, alias, lemmaOf: (s) => _lemmaDone.get(s) || null }).filter((c) => c.kind === 'sense'))
+      .map((c) => `<span>${esc(c.sense.label)}${c.sense.candidate ? `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">候補</span>` : ''}</span>`).join('');
+  }
   function wordHeadHtml() {
     const t = wordToken();
     const name = `<h2 class="cmp-word-t"><span lang="grc">${esc(t.lemma || t.text)}</span> <span class="cmp-word-p">${Number(S.ref.ch)}:${Number(t.verse)}</span></h2>`;
-    if (S.solo) return `<header class="cmp-pane-h cmp-word-h">${name}</header>`;   /* #927 */
+    if (S.solo) return `<header class="cmp-pane-h cmp-word-h">${subjectHtml({ lemma: t.lemma || t.text, place: placeText({ book: S.ref.book, ch: S.ref.ch, from: Number(t.verse), to: Number(t.verse) }) })}</header>`;   /* #927・#928。語義は renderWord が入れる */
     return `<header class="cmp-pane-h cmp-word-h">${isMobile()
       ? `<button type="button" class="app-btn app-btn--sm" data-word="close" title="辞書に戻る">← 戻る</button>${name}`
       : `${name}<button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon cmp-x" data-word="close" aria-label="語の詳細を閉じる" title="語の詳細を閉じる">${ICO('close', 18)}</button>`}</header>`;
@@ -4107,7 +4129,7 @@
   const _wordMemo = new Map();   /* 書.章:verseId → HTML（全部を読み込めたものだけ） */
   async function wordFacesHtml(t) {
     let complete = true;
-    const sec = (id, title, inner) => `<section class="cmp-use-s" data-use="${id}"><h3 class="cmp-use-t">${esc(title)}</h3>${inner}</section>`;
+    const sec = (id, title, inner, all) => `<section class="cmp-use-s" data-use="${id}"><h3 class="cmp-use-t">${esc(title)}${all ? `<span class="cmp-use-all">${esc(all.label)} ${all.n}</span>` : ''}</h3>${inner}</section>`;
     const parts = await Promise.all([
       grammarHtml(t).catch((e) => { console.error(e); return null; }).then((h) => {
         if (h !== null) return h;
@@ -4119,15 +4141,22 @@
         try { f = await face(t); } catch (e) { console.error(e); f = FACE_FAIL(); }
         if (f.miss) { complete = false; return sec(id, title, f.miss); }
         if (!f.items.length) return '';
-        return sec(id, title, (f.note ? `<p class="cmp-use-n">${f.note}</p>` : '') + `<ol class="cmp-acards">${f.items.join('')}</ol>` + (f.credit || ''));
+        return (all) => sec(id, title, (f.note ? `<p class="cmp-use-n">${f.note}</p>` : '') + `<ol class="cmp-acards">${f.items.join('')}</ol>` + (f.credit || ''), all(f.all));
       }),
     ]);
-    return { html: parts.join(''), complete };
+    /* #928（中身だけのページ）：用例の総数は節の見出しに1回。直前に出した数と同じなら繰り返さない */
+    let last = '';
+    const all = (a) => { if (!S.solo || !a || a.n === last) return null; last = a.n; return a; };
+    return { html: parts.map((p) => (typeof p === 'function' ? p(all) : p)).join(''), complete };
   }
   async function renderWord(body) {
     const t = wordToken();
     if (!t) return;
-    const key = `${S.ref.book}.${S.ref.ch}:${t.verseId}`;
+    const key = `${S.solo ? 'solo ' : ''}${S.ref.book}.${S.ref.ch}:${t.verseId}`;
+    if (S.solo) {   /* #928：見出し語の下の語義。読めなければ出さないだけ */
+      const s = $('.cmp-subj-s', body.parentElement);
+      wordSenseHtml(t).then((x) => { if (x && s && s.isConnected) { s.innerHTML = x; s.hidden = false; } }).catch((e) => console.error(e));
+    }
     let h = _wordMemo.get(key);
     if (h === undefined) {
       const r = await wordFacesHtml(t);
@@ -6030,7 +6059,7 @@
     account: acct, copy: (text) => collCopyWrite('md', { markdown: text }),   /* #752：保存した探し方のアカウント保存、検索式のコピー */
     panel: $('#cmp-lookup'), esc, ICO, getJson, dict: dictData, offline: isOffline,
     toast: (t, o) => showToast(t, o), bookName: (k) => { const b = bookList().find((x) => x.key === k); return b ? b.name : k; }, domCredit: domCreditHtml, placeName: placeNameOf, place: lookPlace,
-    isMobile, solo: () => !!S.solo, flip: () => (S.solo ? null : isMobile() ? renderPanel() : flipInsp()),   /* #903：辞書タブ */
+    isMobile, solo: () => !!S.solo, subject: subjectHtml, flip: () => (S.solo ? null : isMobile() ? renderPanel() : flipInsp()),   /* #903：辞書タブ */
     dictOn: () => (S.solo ? S.solo.kind === 'use' && !gated : isMobile() ? S.panel === 'dict' && panelAllowed() : !gated && !!S.ref && inspIdx() >= 0 && !S.recView && inspTab() === 'dict'),
     tokenOf: (vid) => S.byVid.get(vid) || null,
     entryLink: entryLinkHtml,   /* #923：「用例を調べる」のリンク（新しいタブ） */

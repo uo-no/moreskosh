@@ -81,7 +81,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-root.is-solo:has(> .cmp-lookup:not([hidden])) > .cmp-main { display: none; }
 .cmp-root.is-solo .cmp-pane { border: 0; background: var(--bg); }
 .cmp-root.is-solo .cmp-word-h, .cmp-root.is-solo .cmp-pane > .cmp-body { padding-left: max(var(--space-md), calc((100% - 34rem) / 2)); padding-right: max(var(--space-md), calc((100% - 34rem) / 2)); }
-.cmp-root.is-solo .cmp-word-h { flex: none; border: 0; background: none; padding-top: var(--space-md); }
+.cmp-root.is-solo .cmp-word-h { flex: none; border: 0; background: none; padding-top: var(--space-lg); padding-bottom: 0; }
 .cmp-root.is-solo .cmp-pane > .cmp-body, .cmp-root.is-solo .cmp-lookup-in { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); }
 .cmp-lookup-h { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
 /* #739：調べる（語から組み立てた条件のチップ・緩め方・節の行・保存した探し方）。描画は app/compare/compare-lookup.js */
@@ -1032,6 +1032,72 @@ a.cmp-btn { text-decoration: none; }
 .cmp-dockl { display: none; }   /* PC 幅では出さない（スマホの規則は上の @media の中。:not([hidden]) で上書き） */
 .cmp-place-b:focus-visible, .cmp-mat-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .red-note-x { float: right; margin: -6px -4px 0 var(--space-xs); }
+
+/* ───── #928：中身だけのページの見せ方（.is-solo の中だけ。元のタブの同じ部品には効かない）─────
+   主題（語 → 語義 → 箇所）を先頭に。見出しは黒に近い色で、琥珀色は選んだ語・この書の著者の棒だけ。
+   枠は入力欄と条件のチップだけ。ボタンの形は主な操作と「保存」だけで、補助の操作は下線の文字、移る操作は右矢印、開くものは下矢印 */
+.cmp-root.is-solo :is(h2, h3) { color: var(--text-main); }
+.cmp-root.is-solo .cmp-pane { overflow-y: auto; }   /* 先頭の主題も中身と一緒に送る */
+.cmp-root.is-solo .cmp-pane > .cmp-body { flex: none; overflow: visible; padding-top: var(--space-lg); }
+.cmp-subj { flex: 1 1 auto; min-width: 0; }
+.cmp-subj p { margin: 0; }
+.cmp-root.is-solo .cmp-word-t { overflow: visible; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.cmp-root.is-solo .cmp-word-t [lang="grc"] { font-size: var(--text-display); font-weight: normal; }
+.cmp-root.is-solo .cmp-word-t.is-say { font-size: var(--text-body-lg); line-height: 1.7; }
+.cmp-subj-s { font-size: var(--text-title); line-height: 1.5; }
+.cmp-subj-s > span { display: block; }
+.cmp-subj-s .cmp-badge { margin-left: var(--space-sm); vertical-align: middle; }
+.cmp-subj .cmp-subj-p { margin-top: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
+.is-solo .cmp-lk-subj { display: flex; align-items: flex-start; gap: var(--space-md); }
+.is-solo .cmp-lk-subj > .app-btn { flex: none; margin: var(--space-xs) 0 0; }
+.is-solo .cmp-lk-cond { margin: var(--space-md) 0 0; border: 0; border-radius: 0; }
+.is-solo .cmp-lk-cond > summary { padding: 0; }
+.is-solo .cmp-lk-cond .cmp-lk-say { padding: var(--space-xs) 0; font-size: var(--text-body); white-space: normal; overflow: visible; }
+.is-solo .cmp-lk-cond-in { padding: var(--space-xs) 0 var(--space-md); border-top: 0; }
+.is-solo .cmp-lookup-in > .cmp-lk-count { margin: var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); }
+.is-solo .cmp-lookup-in > .cmp-lk-count b { font-weight: normal; }
+.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, [data-lk="pin"]) { padding: 0; border: 0; border-radius: var(--radius-s); background: none; text-decoration: underline; text-decoration-color: var(--text-hint); text-underline-offset: 4px; }
+.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, [data-lk="pin"]):is(:hover, :active) { text-decoration-color: currentColor; }
+.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, [data-lk="pin"]):disabled { text-decoration: none; }
+.is-solo .cmp-lookup :is(.cmp-lk-ra, .cmp-lk-acts, .cmp-dt-ops, .cmp-lk-rw) { column-gap: var(--space-lg); }
+.is-solo .cmp-go { flex: none; display: inline-flex; color: var(--text-sub); }
+.is-solo :is(.cmp-go, .cmp-lk-fx summary) svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.is-solo .cmp-lk-ladder { margin-top: var(--space-lg); }
+.is-solo .cmp-lk-ladder h3 { font-size: var(--text-caption); color: var(--text-sub); }
+.is-solo .cmp-lk-ladder ol { padding-left: var(--space-3); border-left: 1px solid var(--border); }
+.is-solo .cmp-lk-step { gap: var(--space-sm); min-height: 44px; border-top: 0; }
+.is-solo .cmp-lk-step > span:first-child { flex: 1 1 auto; min-width: 0; }
+.is-solo .cmp-lk-step b { font-weight: normal; font-variant-numeric: tabular-nums; }
+.is-solo :is(.cmp-lk-step, .cmp-lk-dr):hover { background: var(--bg-panel); }
+.is-solo .cmp-lk-dr { grid-template-columns: 9em minmax(0, 1fr) auto 16px; }
+.is-solo .cmp-lk-dr .cmp-adist-bar > span { background: var(--text-hint); }
+.is-solo .cmp-lk-fx { margin-top: var(--space-lg); }
+.is-solo .cmp-lk-fx summary { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; list-style: none; }
+.is-solo .cmp-lk-fx summary::-webkit-details-marker { display: none; }
+.is-solo .cmp-lk-fx summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.is-solo :is(.cmp-lk-fx, .cmp-lk-fxh)[open] > summary svg { transform: rotate(180deg); }
+.is-solo .cmp-lk-fxh .cmp-lk-note { margin-top: 0; }
+/* 語の詳細 */
+.is-solo .cmp-use > :not(:first-child) { margin-top: var(--space-xl); }
+.is-solo .cmp-use-s:not(:first-child) { padding-top: 0; border-top: 0; }
+.is-solo .cmp-use-t { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); font-size: var(--text-body-lg); }
+.cmp-use-all { font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.cmp-adist-zero { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-hint); }
+.is-solo .cmp-gc { padding: 0; border: 0; background: none; }
+.is-solo .cmp-gc-h { font-size: var(--text-body-lg); }
+.is-solo .cmp-gc-note { font-size: var(--text-caption); }
+.is-solo .cmp-gc-axis { padding-top: 0; border-top: 0; margin-top: var(--space-md); }
+.is-solo .cmp-syn-sec:not(:first-child) { margin-top: var(--space-3); }
+.is-solo .cmp-syn-t { padding: 0; }
+.is-solo .cmp-syn-cand { margin: var(--space-md) 0 0; padding: 0; border: 0; background: none; }
+.is-solo .cmp-syn-cand > * { padding-left: 0; padding-right: 0; }
+.cmp-cand-l { list-style: none; margin: 0; padding: 0; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-cand-l > li { display: flex; justify-content: space-between; gap: var(--space-md); padding: 2px 0; }
+.is-solo .cmp-dom-path { padding: 0; font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.5; }
+.is-solo .cmp-dom-list { padding: 0; font-size: var(--text-label); }
+.is-solo .cmp-dom-list .cmp-dom-num { font-size: var(--text-caption); }
+.is-solo .cmp-dom-others { padding: 0; }
+.is-solo .cmp-dom-credit { margin-top: var(--space-lg); padding: 0; border-top: 0; color: var(--text-hint); }
 
 /* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。作業台の中だけに効く） ─────
    語順チップ（.wlv-chip）・ギリシャ語の語（.gk-word）・動詞の視覚文法（.dp-*）・文の構造（.da-*）・語の役割（.role-*／.sd-*）。
