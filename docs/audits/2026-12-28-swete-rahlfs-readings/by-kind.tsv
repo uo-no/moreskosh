@@ -1,0 +1,23 @@
+区分	種類	か所
+drop	数字の略記	49
+drop	活用語尾の異形	15
+drop	語の区切り	151
+func	Rahlfs にだけある語	1011
+func	Swete にだけある語	537
+func	機能語の入れ替え	98
+keep	1字違いの別の語	713
+keep	Rahlfs にだけある語	2125
+keep	Swete にだけある語	842
+keep	位置の違い	9
+keep	別の固有名詞	92
+keep	別の語	1692
+keep	同じ語の別の形	1224
+keep	複合	652
+keep	語順	346
+name	固有名詞の綴り	1870
+near	同じ音の綴り	282
+keepの長さ	1語	5231
+keepの長さ	2語	1359
+keepの長さ	6〜10語	188
+keepの長さ	3〜5語	845
+keepの長さ	11語以上	72
