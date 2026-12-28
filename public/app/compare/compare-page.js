@@ -981,8 +981,8 @@
   /* #925：「並べる順」の一覧（比較に出ているものが2つ以上のとき）。items＝[{ k, name, builtin }] */
   function orderListHtml(items) {
     if (items.length < 2) return '';
-    const btn = (it, d, off) => `<button type="button" class="cmp-ord-b app-btn app-btn--sm" data-act="mats-move" data-k="${esc(it.k)}" data-d="${d}" aria-label="「${esc(it.name)}」を${d < 0 ? '前へ' : '後ろへ'}"${off ? ' disabled' : ''}>${d < 0 ? '↑' : '↓'}</button>`;
-    return `<fieldset class="cmp-ord"><legend>並べる順</legend><ol>${items.map((it, i) => `<li data-k="${esc(it.k)}"><span class="cmp-ord-n"${it.builtin ? ' data-builtin' : ''}>${esc(it.name)}</span>${btn(it, -1, i === 0)}${btn(it, 1, i === items.length - 1)}</li>`).join('')}</ol></fieldset>`;
+    const btn = (it, d, off) => `<button type="button" class="cmp-ord-b app-btn ${isMobile() ? 'app-btn--lg' : 'app-btn--sm'}" data-act="mats-move" data-k="${esc(it.k)}" data-d="${d}" aria-label="「${esc(it.name)}」を${d < 0 ? '前へ' : '後ろへ'}"${off ? ' disabled' : ''}>${d < 0 ? '↑' : '↓'}</button>`;
+    return `<div class="cmp-ord"><p class="cmp-mat-g">並べる順</p><ol aria-label="並べる順">${items.map((it, i) => `<li data-k="${esc(it.k)}"><span class="cmp-ord-n"${it.builtin ? ' data-builtin' : ''}>${esc(it.name)}</span>${btn(it, -1, i === 0)}${btn(it, 1, i === items.length - 1)}</li>`).join('')}</ol></div>`;
   }
   /* #867：「比較する翻訳（n）」の数。空の置き場所（案内だけの欄）は数えない（一覧のチェックの数と同じ） */
   const shownCount = () => shownMats().filter((k) => !isSlot(k)).length;

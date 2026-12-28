@@ -1162,13 +1162,11 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 /* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・並べる順・比較の行の名前・列の見出し */
 .cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-col-h[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after, .cmp-root .cmp-ord-n[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
 /* #925：「比較する翻訳」の中の並べる順 */
-.cmp-tmenu .cmp-ord { margin: var(--space-md) 0 0; min-width: 0; }
-.cmp-ord legend { padding: 0; font-size: var(--text-caption); color: var(--text-sub); }
+.cmp-ord { margin: var(--space-md) 0 0; }
 .cmp-ord ol { list-style: none; margin: 0; padding: 0; }
 .cmp-ord li { display: flex; align-items: center; gap: var(--space-xs); padding: 2px 0; border-bottom: 1px solid var(--border-soft); }
 .cmp-ord-n { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.cmp-ord-b { flex: none; min-width: 32px; }
-@media (max-width: 760px) { .cmp-ord-b { min-width: 44px; min-height: 44px; } }
+.cmp-ord-b { flex: none; }
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
 .cmp-otcmp-none { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); }
