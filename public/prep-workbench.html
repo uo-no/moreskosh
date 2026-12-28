@@ -1141,7 +1141,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 }
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
-.cmp-otcmp-none { margin: 0 0 var(--space-sm); }
+.cmp-otcmp-none { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); }
+/* #919：比較（新約の text・旧約の otcmp）の本文は、言語ごとに拡大せず訳文の大きさ（--cmp-tr）にそろえる。「読む」面は変えない */
+.cmp-root .cmp-pane:is([data-unit="text"], [data-unit="otcmp"]) :is(.cmp-gk, .red-text, .cmp-lxx-t) { font-size: var(--cmp-tr, var(--text-body)); }
 /* #757：七十人訳（LXX）。本文はギリシャ語の字体、番号・種別・補完の印は小さい文字 */
 .cmp-lxx-guide, .cmp-lxx-base { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
 .cmp-lxx-base { color: var(--text-main); }
