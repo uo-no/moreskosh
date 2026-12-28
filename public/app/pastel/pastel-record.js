@@ -34,7 +34,7 @@
       for (const btn of buttons()) if (have.some((x) => CD.samePastel(x, rowOf(btn)))) setRecorded(btn);
     }
     function say(btn, text, plan) {
-      const li = btn.closest('li');
+      const li = btn.closest('li, .pl-said');
       li.querySelectorAll('.pl-rec-msg').forEach((x) => x.remove());
       if (!text) return;
       li.insertAdjacentHTML('beforeend', `<div class="pl-rec-msg" role="status"><span class="pl-src">${esc(text)}</span>${plan ? `<a class="app-btn app-btn--sm" href="/account?return=${encodeURIComponent(back)}#acct-billing">ご利用プランを見る</a>` : ''}</div>`);

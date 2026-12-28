@@ -111,6 +111,9 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   globalThis.AccountExport = AE;
   const cp = mod('app/compare/compare-copy.js').build({ place: { label: 'イザヤ書 53章', url: 'https://example.com/' }, items: [rec] });
   check('FishGate のコピー（3つの形）にも、下訳の状態と CC BY-SA の注記つきで入る', [cp.html, cp.text, cp.markdown].every((s) => s.includes('PasteL の引用') && s.includes('【未確認の下訳】') && s.includes('この節だけ')));
+  const isRef = (l) => /^ヨハネの福音書 1章$|^イザヤ書 53:1-12$/.test(l);
+  check('#873 表示では末尾の箇所の行・©の行・空行を除く。本文の途中は残し、全部が除かれる時は元のまま',
+    C.trimTail('本文一\n\n本文二\nイザヤ書 53:1-12\n聖書 新改訳2017©2017新日本聖書刊行会\n', isRef) === '本文一\n\n本文二' && C.trimTail('ヨハネの福音書 1章\n本文', isRef) === 'ヨハネの福音書 1章\n本文' && C.trimTail('ヨハネの福音書 1章', isRef) === 'ヨハネの福音書 1章');
   console.log(ng ? `\n${ng} 件 FAIL` : '\nすべて PASS');
   process.exit(ng ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

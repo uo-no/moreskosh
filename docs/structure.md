@@ -14,6 +14,7 @@ GitHub main
   │      ├ _routes.json Worker を通すパスの一覧
   │      └ _worker.js ─┬ /{ja,en,sv}/word/*  ─▶ Pages「moreskosh-words」（words/ を配信）
   │                    ├ /en・/sv の OGP 書き換え、/es は 410
+  │                    ├ /ja/{書}/{章}[/{節}]：index.html に箇所名と口語訳の冒頭を差し込む
   │                    └ /api/billing/*      ─▶ Stripe・Supabase・Resend
   ├─▶ Pages「moreskosh-words」   words/ を配信（語ページ）
   └─▶ Pages「bible-text」        用途は未確認（コミットのチェックに出るだけで、リポジトリに設定がない）
@@ -71,7 +72,7 @@ assets/data/igsd/lemmas/*.json（1ファイル＝1見出し語。手で直す正
   ├─ build-igsd-index.cjs ─▶ index.json・sense-map.json・sense-map-gi.json
   │     ├─ build-igsd-sense-distribution.cjs ─▶ 書物別・著者別の分布
   │     ├─ build-igsd-reverse.cjs ─▶ 逆引き reverse-*.json
-  │     ├─ build-static-pages.cjs ─▶ words/（語ページ）・public/{ja,en}/book/・sitemap-pages.xml
+  │     ├─ build-static-pages.cjs ─▶ words/（語ページ）・public/{ja,en}/book/・sitemap-pages-{ja,en,sv}.xml・sitemap-pastel.xml
   │     └─ build-booklet-data.cjs ─▶ assets/data/booklet/（/pdf の冊子）
   └─ build-igsd-divided.cjs ─▶ divided.json ─ build-divided-page.cjs ─▶ /ntsdb-divided
 

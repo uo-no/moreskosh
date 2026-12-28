@@ -36,6 +36,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { openTab, closeTab, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -161,7 +162,7 @@ const bodyBox = (page) => page.evaluate(() => {
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   const allErrors = [];
 
   /* ───── #820・#890：箇所シートの「開く」と、本文の末尾の前／次の範囲は画面内（行き先を省略しない） ───── */
@@ -445,12 +446,10 @@ const bodyBox = (page) => page.evaluate(() => {
       return { base: window.__compare.visibleUnits()[0], unit: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit, on: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn, nav: vis(document.getElementById('cmp-mnav')), open: open ? open.dataset.vid : '', tabs: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|') };
     });
     check('K6 語を押すとパネルの「辞書」が開く（#775：全画面の詳細はやめた。本文と下部ナビは見えたまま）', wd.base === 'read' && wd.unit === 'dict' && wd.on === 'dict' && wd.nav, JSON.stringify(wd));
-    check('K6 選んだ語（4節の最初の語）の語義が開いている。タブは［語義｜用例］', wd.open === pre.sel && wd.tabs === '語義|用例', JSON.stringify(wd));
+    check('K6 選んだ語（4節の最初の語）の語義が開いている。タブは無い（#899）', wd.open === pre.sel && wd.tabs === '', JSON.stringify(wd));
     await shot(page, 'm-6-word-detail');
-    await page.click('#cmp-pn .cmp-itab[data-itab="dist"]');
-    await wsReady(page);
-    const dist = await page.evaluate(() => ({ unit: document.querySelector('#cmp-pn .cmp-pane').dataset.unit, on: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn }));
-    check('K6 用例へ切り替えても「辞書」のタブのまま', dist.on === 'dict' && dist.unit !== 'dict', JSON.stringify(dist));
+    const dist = await page.evaluate(() => ({ unit: document.querySelector('#cmp-pn .cmp-pane').dataset.unit, on: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn, use: document.querySelectorAll('#cmp-pn .cmp-use, #cmp-pn .cmp-gc').length, more: document.querySelectorAll('#cmp-pn .cmp-card.is-open [data-word="open"]').length }));
+    check('K6 用例の4つは辞書の中に出さず、「もう少し見る」1つから開く（#899→#922）', dist.on === 'dict' && dist.unit === 'dict' && dist.use === 0 && dist.more === 1, JSON.stringify(dist));
     await closeTab(page);
     await wsReady(page);
     await page.waitForTimeout(400);
@@ -550,11 +549,11 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.goto(base + '/prep/jhn/1-1-5');
     await wsReady(page);
     const pc = await page.evaluate(() => ({
-      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: document.querySelectorAll('#cmp-bar .cmp-look-b').length === 2 && !document.querySelector('#cmp-bar [data-act="search"]'),
+      brand: !!document.querySelector('#cmp-bar .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place #cmp-book'), search: document.querySelectorAll('#cmp-bar .cmp-look-b').length === 0 && !document.querySelector('#cmp-bar [data-act="search"]'),
       exp: !!document.querySelector('#cmp-bar .cmp-btn-primary[data-act="export"]'), placeB: !!document.querySelector('.cmp-place-b'), matB: !!document.querySelector('.cmp-mat-b'), sheet: !!document.querySelector('.cmp-sheet'),
-      rtab: [...document.querySelectorAll('.cmp-rtab')].map((b) => b.textContent).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
+      rtab: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
     }));
-    check('K12 PC 幅は従来の上部バー（FishGate・書の select・本文／調べる・黒い書き出す。#738）と面のタブのまま。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && /1節ずつ比較して読む/.test(pc.rtab) && pc.nav && !pc.wd, JSON.stringify(pc));
+    check('K12 PC 幅は従来の上部バー（FishGate・書の select・黒い書き出す）と、右の面のタブ［比較｜関連｜辞書］（#901）。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && pc.rtab === '比較|関連|辞書' && pc.nav && !pc.wd, JSON.stringify(pc));
     await tapWord(page, LOGOS);
     await page.waitForTimeout(600);
     const pcw = await page.evaluate(() => ({ insp: window.__compare.inspector(), card: !!document.getElementById('cmp-pn') }));

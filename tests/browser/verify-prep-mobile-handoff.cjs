@@ -6,9 +6,9 @@
  *   H2. 対象がパネルに隠れるときだけ本文を寄せ、見える位置に出す。もともと見えていれば動かさない
  *   H3. 閉じても語・節・タブ・読んでいた位置を保つ（閉じた帯に印。上へ払うとそのタブで開く）。箇所を移ると語の選択だけ外れる
  *   H4. 語を選んでいない辞書は節の語一覧。「語義のある語」に絞っていても、本文で押した語は出る
- *   H5. 「＋ 記録する」は4つのタブで同じ場所。記録してもパネルは開いたまま「記録しました・取り消す」。取り消すと行が消える。失敗・記録済み
+ *   H5. 「＋ 記録する」は3つのタブで同じ場所。記録してもパネルは開いたまま「記録しました・取り消す」。取り消すと行が消える。失敗・記録済み
  *   H6. 同じ対象の記録の入口は1つだけ（語のカード・辞書のカードの「記録する」は無い）。記録の一覧はホームの棚と「書き出す」から
- *   H7. 検索の初期条件：節だけ＝節の語から選ぶ／語＝その語。直した条件は、別の語を選んでも残る
+ *   H7. 調べる語：節だけ＝節の語の塊から選ぶ／語＝その語。直した条件の結果は、別の語を選んでも「さきほどの結果を開く」に残る（#903）
  *   H8. 旧約：節番号で「関連」、記録は節
  *   H9. PC（1280×900）は変わらない
  *
@@ -18,9 +18,11 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { lkClick, openCond, runSel } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -128,7 +130,7 @@ async function mobile(browser, base) {
   check('H2 押した語は、パネルに隠れない位置に見えている', i.seen && i.scroll > s0, JSON.stringify([s0, i.scroll, i.y]));
   await shot(page, '02-word-dict');
   const s1 = i.scroll;
-  await tab(page, 'xref'); await tab(page, 'lookup'); await tab(page, 'dict');
+  await tab(page, 'xref'); await tab(page, 'cmp'); await tab(page, 'dict');
   i = await info(page);
   check('H2 もう見えているときは、タブを替えても本文を動かさない', i.scroll === s1 && i.seen, String(i.scroll));
 
@@ -152,8 +154,8 @@ async function mobile(browser, base) {
   await tapVerse(page, 7);
   i = await info(page);
   check('H1 節番号を押すと、関連がその節で開く', i.on === 'xref' && i.verse === 7 && !i.vid && i.xv === '7' && i.seen, JSON.stringify([i.on, i.verse, i.xv, i.y]));
-  const xr = await page.evaluate(() => ({ t: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((x) => x.textContent), vs: [...document.querySelectorAll('#cmp-pn .cmp-xr:not(.cmp-xr-rest) .cmp-link-i')].map((x) => x.dataset.v), rest: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i').length, open: !!document.querySelector('#cmp-pn .cmp-xr-rest[open]') }));
-  check('H1 関連は、その節のものだけを先に出し、ほかの節の並行箇所は折りたたむ', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t.every((t) => t.startsWith('7節の')) && xr.rest > 0 && !xr.open, JSON.stringify([xr.t, xr.rest]));
+  const xr = await page.evaluate(() => ({ t: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((x) => x.textContent), vs: [...document.querySelectorAll('#cmp-pn .cmp-xr:not(.cmp-xr-rest) .cmp-link-i')].map((x) => x.dataset.v), rest: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i').length, seen: [...document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i')].filter((x) => x.getClientRects().length).length, fold: document.querySelectorAll('#cmp-pn .cmp-pane[data-unit="xref"] details').length }));
+  check('H1 関連は、その節のものだけを先に出し、ほかの節の並行箇所は下に見出しと一覧で出す（#916：折りたたまない）', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t[0].startsWith('7節の') && xr.t[1] === `この箇所のほかの節の並行箇所（${xr.rest}件）` && xr.rest > 0 && xr.seen === xr.rest && !xr.fold, JSON.stringify([xr.t, xr.rest, xr.seen]));
   check('H5 節の記録の対象は、その節', i.tgt === '1:7', i.tgt);
   await shot(page, '04-verse-xref');
   await tapVerse(page, 7);
@@ -161,9 +163,9 @@ async function mobile(browser, base) {
   check('H1 もう一度押すと、選択だけやめる（パネルは開いたまま）', i.open && !i.made, JSON.stringify([i.open, i.made]));
   await tapVerse(page, 7);
 
-  /* H5：4つのタブで記録・取り消し */
+  /* H5：3つのタブで記録・取り消し（#903 で検索タブは辞書へ） */
   const pos = [];
-  for (const id of ['xref', 'dict', 'cmp', 'lookup']) {
+  for (const id of ['xref', 'dict', 'cmp']) {
     if ((await info(page)).on !== id) await tab(page, id);
     i = await info(page);
     const before = db.rows.length, at = i.recX, was = i.rec;
@@ -178,7 +180,7 @@ async function mobile(browser, base) {
     check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ 記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ 記録する' && !b.toast,
       JSON.stringify([was, added, a.rec, a.toast, b.rec, b.toast]));
   }
-  check('H5 ボタンは4つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
+  check('H5 ボタンは3つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
 
   /* H5：語の記録（語義のポインタつき）・記録済み・失敗 */
   await tapWord(page, vid);
@@ -205,50 +207,53 @@ async function mobile(browser, base) {
   check('H6 語のカード・辞書のカードの「記録する」は無い', await page.locator('.cmp-wcard, #cmp-pn .cmp-card .cmp-coll-add').count() === 0);
   check('H6 右上の「＋ 記録する」は画面に1つ', await page.locator('[data-pnrec]').count() === 1);
 
-  /* H4：絞り込み中でも、本文で押した語は出る */
-  await page.click('#cmp-pn [data-df="assigned"]'); await settle(page);
-  const noSense = await page.evaluate(async (BASE) => {
-    const S = window.__compare.state, shown = new Set([...document.querySelectorAll('#cmp-pn .cmp-card')].map((x) => x.dataset.vid));
-    const v = S.selVerse;
-    const t = S.range.find((x) => Number(x.verse) === v && x.lemma && !shown.has(x.verseId) && document.querySelector(`${BASE} [data-token-id="${Number(x.tokenId)}"]`));
+  /* H4：出す語の切り替えは無く（#918）、語義の印が無い語も本文で押せば出る */
+  const noSense = await page.evaluate((BASE) => {
+    const S = window.__compare.state, t = S.range.find((x) => x.lemma.normalize('NFC') === 'ὁ'.normalize('NFC') && x.verseId !== S.selVid && document.querySelector(`${BASE} [data-token-id="${Number(x.tokenId)}"]`));
     return t && t.verseId;
   }, BASE);
   if (noSense) {
     await tapWord(page, noSense);
     i = await info(page);
-    check('H4 「語義のある語」に絞っていても、押した語は出る', i.card === noSense, `${i.lemma}`);
-  } else check('H4 「語義のある語」に絞っていても、押した語は出る', false, '対象の語が見つからない');
-  await page.click('#cmp-pn [data-df="all"]'); await settle(page);
+    check('H4 語義の印が無い語（冠詞）も、押せば出る。切り替えは無い', i.card === noSense && await page.locator('#cmp-pn [data-df]').count() === 0, `${i.lemma}`);
+  } else check('H4 語義の印が無い語（冠詞）も、押せば出る', false, '対象の語が見つからない');
 
-  /* H7：検索の初期条件 */
+  /* H7：語から調べる（#903：辞書タブの中。語の並びは語の塊が兼ねる） */
   await tapVerse(page, 5);
-  await tab(page, 'lookup'); await page.waitForTimeout(600);
-  const words = await page.locator('#cmp-lookup .cmp-lk-w').allTextContents();
-  check('H7 節だけのときは、その節の語を並べて選んでもらう', words.length > 5 && await page.locator('#cmp-lookup [data-lk="run-sel"]').count() === 0, words.slice(0, 5).join(' '));
+  if ((await info(page)).on !== 'dict') await tab(page, 'dict');
+  await page.waitForTimeout(600);
+  const words = await page.locator('#cmp-pn .cmp-inter .cmp-card').count();
+  check('H7 節だけのときは、その節の語の塊から選んでもらう（調べるボタンはまだ無い）', words > 5 && await page.locator('#cmp-pn [data-lk="run-token"]:visible').count() === 0, String(words));
   await shot(page, '06-search-verse');
-  await page.locator('#cmp-lookup .cmp-lk-w').nth(0).click(); await page.waitForTimeout(1200);
+  await page.locator('#cmp-pn .cmp-inter .cmp-card .cmp-card-h').nth(0).click(); await page.waitForTimeout(1200);
   i = await info(page);
-  const chips = () => page.locator('#cmp-lookup .cmp-lk-chips').first().innerText();
-  const ctx1 = () => page.locator('#cmp-lookup .cmp-lk-state').innerText();
-  check('H7 選ぶと、その語の条件が組み立てられる', !!i.vid && (await ctx1()).includes(i.lemma) && await page.locator('#cmp-lookup [data-lk="run-sel"]').count() === 1, i.lemma);
-  await tapWord(page, vid); await tab(page, 'lookup'); await page.waitForTimeout(800);
-  const L = (await info(page)).lemma;
-  check('H7 直していなければ、選んだ語の条件に替わる', (await ctx1()).includes(L) && await page.locator('#cmp-lookup [data-lk="hold-off"]').count() === 0, L);
-  await page.locator('#cmp-lookup [data-lk="toggle"]').first().click(); await page.waitForTimeout(400);
-  const edited = await chips();
+  const say = () => page.locator('#cmp-lookup [data-lk-say]').innerText().then((t) => t.normalize('NFC'));
+  const nfc = (t) => String(t).normalize('NFC');
+  const isResult = () => page.locator('#cmp-lookup .cmp-lk-count').isVisible();
+  check('H7 語の塊を開くと、その語の「用例を調べる」が1つ', !!i.vid && i.card === i.vid && await page.locator('#cmp-pn [data-lk="run-token"]:visible').count() === 1, i.lemma);
+  await tapWord(page, vid);
+  await runSel(page); await page.waitForSelector('#cmp-lookup .cmp-lk-count b');
+  const L = nfc((await info(page)).lemma);
+  check('H7 選んだ語の条件で結果が出る', (await say()).includes(`「${L}」`), await say());
+  await openCond(page);
+  await page.locator('#cmp-lookup [data-lk="scope"][data-c="nt"]').click(); await page.waitForTimeout(400);
+  const edited = await say();
   const other = await page.evaluate((v) => { const S = window.__compare.state, t = S.byVid.get(v); return S.range.find((x) => x.verse === t.verse && x.lemma && x.lemma !== t.lemma).verseId; }, vid);
-  await tapWord(page, other); await tab(page, 'lookup'); await page.waitForTimeout(800);
-  check('H7 直した条件は、別の語を選んでも残る', (await ctx1()).includes(L) && await chips() === edited && await page.locator('#cmp-lookup [data-lk="hold-off"]').count() === 1, `${L} のまま`);
-  await shot(page, '07-search-held');
-  await page.click('#cmp-lookup [data-lk="hold-off"]'); await page.waitForTimeout(800);
+  await tapWord(page, other); await page.waitForTimeout(800);
   i = await info(page);
-  check('H7 押せば、いまの語の条件に替えられる', (await ctx1()).includes(i.lemma) && await page.locator('#cmp-lookup [data-lk="hold-off"]').count() === 0, i.lemma);
+  check('H7 結果を出しているときに別の語を押すと、その語の塊に替わる', i.on === 'dict' && i.card === other && !(await isResult()), `${L} → ${i.lemma}`);
+  await shot(page, '07-search-held');
+  await tapWord(page, vid); await runSel(page); await page.waitForSelector('#cmp-lookup .cmp-lk-count b');
+  check('H7 直した条件の結果は、元の語でもう一度押すと続きから開く（#918）', await isResult() && /^新約全体から/.test(edited) && await say() === edited, edited);
+  await page.click('#cmp-lookup [data-lk="home"]'); await settle(page);
+  check('H7 戻ると、いまの語の塊', (await info(page)).card === vid);
 
   /* H3：箇所を移る */
   await page.click(`${BASE} [data-act="place"], [data-act="place"]`).catch(() => {});
   await page.keyboard.press('Escape');
   if ((await info(page)).on !== 'xref') await tab(page, 'xref');
-  await page.locator('#cmp-pn [data-link="go"]:visible').first().click();   /* #888：ほかの節の並行箇所（閉じた折りたたみ）が相互参照より前に来たので、見えている行を押す */
+  await page.click('#cmp-pn .cmp-relsw-b[data-side="xr"]');   /* #896：相互参照の側へ切り替えて、見えている行を押す */
+  await page.locator('#cmp-pn [data-link="go"]:visible').first().click();
   await page.waitForTimeout(1200); await ready(page);
   i = await info(page);
   check('H3 箇所を移ると語・節の選択は外れ、タブは残る', !i.vid && !i.made && i.on === 'xref', JSON.stringify([i.vid, i.on]));
@@ -317,8 +322,8 @@ async function others(browser, base) {
   {
     const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`, { vp: PC });
     await page.locator('.cmp-pane [data-token-id]').nth(4).click(); await page.waitForTimeout(1200);
-    const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn, [data-pnrec]').length, add: document.querySelectorAll('.cmp-card.is-open .cmp-coll-add').length, sel: !!window.__compare.state.selVid }));
-    check('H9 PC：パネルは無く、語のカードの「＋ 記録する」はそのまま', p.pn === 0 && p.add === 1 && p.sel, JSON.stringify(p));
+    const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, add: document.querySelectorAll('[data-pnrec]').length, card: document.querySelectorAll('.cmp-coll-add').length, sel: !!window.__compare.state.selVid }));
+    check('H9 PC：パネルは無く、「＋ 記録する」は右の面の見出しの1つだけ（#901）', p.pn === 0 && p.add === 1 && p.card === 0 && p.sel, JSON.stringify(p));
     check('エラーなし（PC）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -327,7 +332,7 @@ async function others(browser, base) {
 (async () => {
   const srv = await serve();
   const base = srv.url || `http://127.0.0.1:${srv.address ? srv.address().port : srv.port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   try {
     const r = await Promise.allSettled([mobile(browser, base), others(browser, base)]);
     r.forEach((x) => { if (x.status === 'rejected') check('途中で止まらない', false, x.reason && x.reason.stack); });

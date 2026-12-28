@@ -7,7 +7,7 @@
  *   （高さのドラッグ・払う・キーボードは verify-prep-mobile-panel.cjs の P4）。
  *   Z1. スマホ（390×844）の「関連」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）。本文・比較の中には続けない
  *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「関連」の見出しの節が替わる）
- *   Z4. 本文の違い：比較ではその節の頁の本文の行の下に「本文の違い」。本文の下（末尾の注釈）には出さない。
+ *   Z4. 本文の違い：比較ではその節の頁の翻訳の一覧の上に「本文の違い」（#898）。本文の下（末尾の注釈）には出さない。
  *       本文（読む）では違いのある節の番号の横に「*」（#889）だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
  *   Z5. 記録する導線：カードの「＋ 記録する」が残り、保存すると記録される
  *   Z6. 本文の最後の行は帯の上で終わる（帯に隠れない）
@@ -85,14 +85,15 @@ async function ready(page) {
       const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8');
       await openTab(page, 'xref');
       await page.waitForSelector('#cmp-pn .cmp-xr-ref .cmp-link-i', { timeout: 15000 }).catch(() => {});
-      const heads = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.tagName + ':' + h.textContent));
+      /* #896：見出し2つの代わりに、切り替えの行（件数と、相互参照の節） */
+      const heads = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-relsw-b')].map((b) => b.getAttribute('aria-label')));
       const z1 = await page.evaluate(() => {
         const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-pl .cmp-link-i')];
         return { details: document.querySelectorAll('#cmp-pn .cmp-xr details').length, n: li.length, card: !!li[0] && !!li[0].querySelector('.cmp-link-go') && !!li[0].querySelector('.cmp-link-rec'), xr: document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i').length,
           mz: document.querySelectorAll('.cmp-mz').length, inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note)').length };
       });
       const h1 = await heads();
-      check('Z1 「関連」に見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^H3:並行箇所/.test(h1[0]) && /^H3:1節の相互参照/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
+      check('Z1 「関連」に切り替え「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^並行箇所 \d+件$/.test(h1[0]) && /^相互参照 \d+件（1節）$/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
       check('Z1 本文の下には並行箇所・相互参照・本文の違いを続けない（置き場所も無い）', z1.inBody === 0 && z1.mz === 0, JSON.stringify(z1));
       await shot(page, 'sp-xref');
 
@@ -112,7 +113,7 @@ async function ready(page) {
       await openTab(page, 'xref');
       await page.waitForTimeout(800);
       const h2 = await heads();
-      check('Z3 比較で次の頁へ送ると、「関連」の見出しの節が替わる（1節 → 2節）', h2.some((h) => /^H3:2節の相互参照/.test(h)), JSON.stringify(h2));
+      check('Z3 比較で次の頁へ送ると、「関連」の相互参照の節が替わる（1節 → 2節）', h2.some((h) => /^相互参照 \d+件（2節）$/.test(h)), JSON.stringify(h2));
       await openTab(page, 'cmp');
       await ready(page);
 
@@ -122,10 +123,10 @@ async function ready(page) {
         const p1 = pages.find((p) => p.dataset.v === '1');
         const box = p1 && p1.querySelector(':scope > .cmp-vd-box');
         const rows = p1 ? [...p1.children].map((c) => c.className) : [];
-        return { has: !!box, head: box ? box.querySelector('.cmp-vd-h').textContent : '', na28: box ? box.querySelector('.cmp-na28-r').textContent : '', afterRows: rows.indexOf('cmp-vd-box') > rows.indexOf('cmp-verse-b'),
+        return { has: !!box, head: box ? box.querySelector('.cmp-vd-h').textContent : '', na28: box ? box.querySelector('.cmp-na28-r').textContent : '', beforeRows: rows.indexOf('cmp-vd-box') >= 0 && rows.indexOf('cmp-vd-box') === rows.indexOf('cmp-verse-b') - 1,
           others: pages.filter((p) => p.dataset.v !== '1' && p.querySelector('.cmp-vd-box')).map((p) => p.dataset.v), noteEnd: !!document.querySelector('.cmp-body .cmp-na28-note') };
       });
-      check('Z4 1節ずつ：違いのある節（1:1）の頁の本文の行の下に「本文の違い」。違いの無い節の頁と本文の末尾には出さない', v1.has && v1.head.startsWith('本文の違い') && /NA28/.test(v1.na28) && v1.afterRows && !v1.noteEnd && !v1.others.includes('2') && !v1.others.includes('3'), JSON.stringify(v1));
+      check('Z4 1節ずつ：違いのある節（1:1）の頁の翻訳の一覧の上に「本文の違い」。違いの無い節の頁と本文の末尾には出さない', v1.has && v1.head.startsWith('本文の違い') && /NA28/.test(v1.na28) && v1.beforeRows && !v1.noteEnd && !v1.others.includes('2') && !v1.others.includes('3'), JSON.stringify(v1));
 
       /* Z4：本文（読む）の印 → 1節ずつのその節 */
       await closeTab(page);
@@ -168,12 +169,32 @@ async function ready(page) {
       await ctx.close();
     }
 
+    /* ───── Z9：マタイの違いのある節・無い節（#898）───── */
+    for (const [ch, v, has] of [[23, 4, true], [24, 16, true], [25, 2, false]]) {
+      const { ctx, page } = await open(browser, `${base}/prep/mat/${ch}-${v}`);
+      await openTab(page, 'cmp');
+      await ready(page);
+      const r = await page.evaluate((n) => {
+        const pg = document.querySelector(`.cmp-body.cmp-paged > .cmp-page[data-v="${n}"]`);
+        const box = pg.querySelector('.cmp-vd-box'), list = pg.querySelector(':scope > .cmp-verse-b');
+        const nav = document.querySelector('.cmp-pg-n').getBoundingClientRect(), pr = pg.getBoundingClientRect();
+        const br = box && box.getBoundingClientRect();
+        return { n: pg.querySelectorAll('.cmp-vd-box').length, inList: list.querySelectorAll('.cmp-vd-box, .cmp-na28').length, under: document.querySelectorAll('.cmp-pane .cmp-na28-note, .cmp-pane .cmp-na28-none').length,
+          head: box ? box.querySelector('.cmp-vd-h').textContent : '', order: !!box && nav.bottom <= br.top && br.bottom <= list.getBoundingClientRect().top, seen: !!br && br.top >= pr.top && br.top < pr.bottom, top: pg.scrollTop, wide: !!box && Math.abs(br.width - list.getBoundingClientRect().width) <= 1 };
+      }, v);
+      check(`Z9 マタイ${ch}:${v}：` + (has ? '送りの行の下・最初の翻訳の上に「本文の違い」（翻訳の下には無い）' : '違いが無い節は欄も空の枠も出さない'),
+        has ? r.n === 1 && r.inList === 0 && r.under === 0 && /^本文の違い（\d+件）$/.test(r.head) && r.order && r.seen && r.top === 0 && r.wide : r.n === 0 && r.inList === 0 && r.under === 0, JSON.stringify(r));
+      await shot(page, `sp-mat-${ch}-${v}`);
+      errors.push(...page.errors);
+      await ctx.close();
+    }
+
     /* ───── Z7：旧約の箇所（スマホ）───── */
     {
       const { ctx, page } = await open(browser, base + '/prep/deu/6-4-9');
       await openTab(page, 'xref');
       await page.waitForSelector('#cmp-pn .cmp-link-i', { timeout: 10000 }).catch(() => {});
-      const ot = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((h) => h.textContent), inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec)').length }));
+      const ot = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#cmp-pn .cmp-relsw-b')].map((h) => h.textContent), inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec)').length }));
       check('Z7 旧約の箇所（申命記 6:4–9）でも「関連」に並行箇所・相互参照', /^並行箇所/.test(ot.heads[0]) && /相互参照/.test(ot.heads[1]) && ot.inBody === 0, JSON.stringify(ot));
       await shot(page, 'sp-ot');
       errors.push(...page.errors);
@@ -183,9 +204,9 @@ async function ready(page) {
     /* ───── Z8：PC ───── */
     {
       const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8', { vp: PC });
-      await page.waitForSelector('.cmp-body .cmp-pl-note', { timeout: 10000 }).catch(() => {});
-      const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, na28: document.querySelectorAll('.cmp-body .cmp-na28-note').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note details').length, vd: document.querySelectorAll('.cmp-vd, .cmp-vd-box').length }));
-      check('Z8 PC：本文の下は本文の違いの注釈だけ（並行箇所は「関連箇所」のタブへ。#771）。領域・印は無い', pc.zone === 0 && pc.na28 >= 1 && pc.pl === 0 && pc.vd === 0, JSON.stringify(pc));
+      await page.waitForSelector('.cmp-body .cmp-vd', { timeout: 10000 }).catch(() => {});
+      const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, na28: document.querySelectorAll('.cmp-body .cmp-na28-note').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note').length, vd: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-vd').length }));
+      check('Z8 PC：本文の下には何も付かず、本文の違いは該当節の印 * で示す（スマホと同じ。並行箇所は右の「関連」。#901）', pc.zone === 0 && pc.na28 === 0 && pc.pl === 0 && pc.vd >= 1, JSON.stringify(pc));
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       check('Z8 PC：比べるものの一覧に休眠の訳（Karl XII・RVR1909）は出ない', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());
       await shot(page, 'pc-compare');

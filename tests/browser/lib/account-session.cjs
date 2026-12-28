@@ -31,6 +31,8 @@ const COLLECTED_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\
 /* 見たもの（#590）の記録（語を選ぶたびの POST。日時・箇所・語・レーンだけ）。これも空の成功で返す */
 /* ハイライト（#692）の読み込み（自分の一覧の取得だけ。何も送らない）。空の一覧で返す */
 const HIGHLIGHTS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/highlights\?/;
+/* 保存した探し方（#752）の読み込み。スマホ幅は「辞書」を開いたとき（#903） */
+const LOOKUPS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/saved_lookups\?/;
 const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/viewed_items(\?|$)/;
 
 /* 続きから・最近の備え（#740）：自分の1行の読み書き（箇所と時刻だけ）。読み込みは空、書き込みは成功で返す */
@@ -50,7 +52,7 @@ async function signInContext(ctx) {
     const cors = { 'access-control-allow-origin': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: Object.assign({ 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, cors) });
     if (req.method() === 'GET' && COLLECTED_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
-    if (req.method() === 'GET' && HIGHLIGHTS_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
+    if (req.method() === 'GET' && (HIGHLIGHTS_READ.test(req.url()) || LOOKUPS_READ.test(req.url()))) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (PLACES.test(req.url())) return req.method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' }) : route.fulfill({ status: 201, headers: cors });
     if (req.method() === 'POST' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 201, headers: cors });
     if (ACCESS_CHECK.test(req.url())) {
@@ -76,4 +78,4 @@ function signInBrowser(browser) {
   return browser;
 }
 
-module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK, ACTIVE_SUB, sessionJson, signInContext, signInBrowser };
+module.exports = { STORAGE_KEY, USER, SB, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK, ACTIVE_SUB, sessionJson, signInContext, signInBrowser };

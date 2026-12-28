@@ -352,7 +352,7 @@
   }
 
   /* ───────── 当て直し（#752） ─────────
-     保存した探し方の中心の語だけを、いま開いている語に差し替える。q は変えない。
+     保存した探し方・最近（#918）の中心の語だけを、いま開いている語に差し替える。q は変えない。
      中心の語：チップの形ならその語。木なら、「ではない」の外にある見出し語が1種類だけのとき、その語（決められなければ ''） */
   function signedAtoms(n, neg = false) {
     return n.op === 'not' ? signedAtoms(n.arg, !neg) : isGroup(n) ? n.args.flatMap((a) => signedAtoms(a, neg)) : [{ a: n, neg }];
@@ -373,7 +373,7 @@
     if (!old) return no('この探し方には、差し替える中心の語が1つに決まりません。');
     if (q.expr) {
       const ss = signedAtoms(q.expr).filter((x) => x.a.f === 'sense');
-      if (ss.length && (ss.length > 1 || ss[0].neg)) return no('この探し方は語義の条件を組み合わせているため、語だけを差し替えられません。探し方を開いて、語義の条件を外すか替えてから使ってください。');
+      if (ss.length && (ss.length > 1 || ss[0].neg)) return no(`この探し方は語義の条件を組み合わせているため、語だけを差し替えられません。「${old}」を開いてから使ってください。`);
       if (ss.length && !w.sense) return no(`「${w.lemma}」には語義の記載がないため、語義の条件を当て直せません。`);
       const go = (n) => (n.op === 'not' ? { op: 'not', arg: go(n.arg) } : isGroup(n) ? { op: n.op, args: n.args.map(go) }
         : n.f === 'lemma' && n.v === old ? { f: 'lemma', v: nfc(w.lemma), strong: w.strong || '' }

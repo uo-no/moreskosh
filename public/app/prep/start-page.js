@@ -63,7 +63,7 @@
      #869（本人決定）：日本語と英語の両方を選んだ人には、どの組み合わせでも口語訳と WEB の両方を続けて並べる（このときは3つを超えてよい）。
      「持ち込んだ訳」「自分の訳文」は場所（slot:imp／slot:own）。取り込む前・書く前は、作業台が空欄として出す（compare-page.js の expandSlots）。
      列が場所だけになる組み合わせ（例：日本語だけ＋see＋取り込む）では、内蔵の訳を1つ足す（本文の無い画面を作らない）。
-     右の面（PC）の最初のタブ：tool → 分布（著者別）／paper・see → 語義。語を選ぶ前は、どちらも最初の節の語が対象（作業台の既定）。
+     右の面（PC）の最初のタブ：比較で開く人 → 比較（#901）、読むで開く人 → 語義。語を選ぶ前は、どちらも最初の節の語が対象（作業台の既定）。
      旧 Q3（look）の完了済み回答は従来どおり（材料＝ギリシャ語 → 日本語 → 英語、読むで開く） */
   const TR_OF = { ja: 'tr:JA1955', en: 'tr:WEB' };
   const SLOT_IMP = 'slot:imp', SLOT_OWN = 'slot:own';
@@ -111,29 +111,20 @@
   }
   function writeConfig(p, base) {
     const cur = base || readConfig();
-    const c = cur || { layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666 };
+    const c = cur || { layout: '2h', panes: ['read', 'insp'], uiv: 901, rv: 666 };
     if (p.mats.length) {
       c.mats = p.mats; c.read = p.read;
       /* #723：最初の列の並びは回答どおりに保つ（作業台が既定の並び替えをしない）。旧回答の並びは従来どおり */
       if (p.keep) c.matsKeep = true; else delete c.matsKeep;
+      delete c.order;   /* #925：並びを答えで決め直すので、作業台で変えた順は引き継がない */
     }
     const tabs = tabsOf(ans);
     if (tabs.length) c.tabs = tabs;
-    c.insp = p.insp;
-    /* 左面の初期タブ：構成の panes（左の本文面の単位。read／text）と、スマホの本文の初期タブ（m.lane）に持つ。新しい項目は足さない。
-       配置・インスペクタの位置・ほかの面の単位は触らない（もう一方の本文面が left を持っていたら入れ替える） */
-    if (p.left) {
-      const panes = Array.isArray(c.panes) ? c.panes.slice() : ['text', 'insp'];
-      const isText = (x) => x === 'text' || x === 'read';
-      const i = panes.findIndex(isText);
-      if (i >= 0) {
-        const j = panes.findIndex((x, k) => k !== i && x === p.left);
-        if (j >= 0) panes[j] = panes[i];
-        panes[i] = p.left;
-        c.panes = panes;
-      }
-      c.m = Object.assign({}, c.m || {}, { lane: p.left, text: p.left });
-    }
+    /* #901：1節ずつの比較で始める人は、PC の右の面を「比較」で開く（中央はいつも本文）。#901 より前の構成は、作業台の読み替え（一度だけ）を通さずここで3面の形にする */
+    c.insp = p.left === 'text' ? Object.assign({}, p.insp, { tab: 'cmp' }) : p.insp;
+    if (c.uiv !== 901) { c.layout = c.uiv === 615 && c.layout === '1' ? '1' : '2h'; c.panes = c.layout === '1' ? ['read'] : ['read', 'insp']; c.uiv = 901; }
+    /* スマホの本文の初期タブ（m.lane）。新しい項目は足さない */
+    if (p.left) c.m = Object.assign({}, c.m || {}, { lane: p.left, text: p.left });
     try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (_) { /* 静寂 */ }
     return c;
   }
@@ -278,16 +269,17 @@
     const mats = (cfg && Array.isArray(cfg.mats) ? cfg.mats : p.mats).filter((k) => matLabel(k)).slice(0, Math.max(MAX_COLS, p.mats.length));
     const read = cfg && typeof cfg.read === 'string' && matLabel(cfg.read) ? cfg.read : p.read;
     const isLane = (x) => x === 'text' || x === 'read';
-    const start = cfg && cfg.m && isLane(cfg.m.lane) ? cfg.m.lane
-      : cfg && Array.isArray(cfg.panes) && cfg.panes.find(isLane) ? cfg.panes.find(isLane) : p.left;
-    const tab = cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : p.insp.tab;
+    /* #901 より前の構成で中央に「1節ずつ比較」を出していた人は、作業台が右の「比較」に読み替える（compare-page.js の migrateThree と同じ） */
+    const oldCmp = !!cfg && cfg.uiv !== 901 && !(cfg.uiv === 615 && Array.isArray(cfg.panes) && cfg.panes.find(isLane) === 'read');
+    const tab = oldCmp ? 'cmp' : cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : p.insp.tab;
+    const start = cfg && cfg.m && isLane(cfg.m.lane) ? cfg.m.lane : tab === 'cmp' ? 'text' : p.left;
     return { mats, read, start, tab, grc: mats.includes('greek') || read === 'greek' };
   }
   function chipsOf(v) {
     const out = [v.start === 'text' ? '1節ずつの比較' : '読む'];
     out.push(...oneSlot(v.mats).map(matLabel));
     /* 右の面（PC）の最初のタブ。語を起点にする面なので、原語を置いた人にだけ出す */
-    if (v.grc) out.push(v.tab === 'dist' ? '分布' : '語義');
+    if (v.grc) out.push({ cmp: '1節ずつの比較', dist: '用例', xref: '関連' }[v.tab] || '語義');
     return out.filter((x, i, l) => x && l.indexOf(x) === i);
   }
   function waysOf(v) {

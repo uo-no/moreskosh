@@ -194,6 +194,7 @@ const memo = (page) => page.evaluate(() => {
       await page.evaluate(() => { document.querySelector('.cmp-main > .cmp-pane > .cmp-body').scrollTop = 0; });
       await page.locator('.cmp-main > .cmp-pane .cmp-vh[data-v="1"], .cmp-main > .cmp-pane .cmp-run-v[data-v="1"]').first().click();
       await openTab(page, 'xref');
+      await page.click('#cmp-pn .cmp-relsw-b[data-side="xr"]');   /* #896：相互参照の側へ切り替える */
       const link = page.locator('#cmp-pn .cmp-link-i[data-kind="xref"] [data-link="go"]').first();
       const none = await page.locator('.cmp-linkback:visible').count();
       await link.click(); await page.waitForTimeout(1500); await ready(page);
@@ -217,7 +218,10 @@ const memo = (page) => page.evaluate(() => {
       const mine = 'mine:私の試訳';
       const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:JA1955', 'tr:WEB'], read: 'greek' } } });
       let t = await tabs(page);
-      check('A3 構成の言語が並ぶ（ギリシャ語・口語訳・WEB）。押せる高さ', t.n.join() === 'ギリシャ語,口語訳,WEB' && t.cur === 'greek' && t.x === 3 && t.minH >= 40, JSON.stringify(t));
+      check('A3 構成の言語が並ぶ（SBLGNT・口語訳・WEB）。押せる高さ', t.n.join() === 'SBLGNT,口語訳,WEB' && t.cur === 'greek' && t.x === 3 && t.minH >= 40, JSON.stringify(t));
+      /* #897：本文の呼び名は「SBLGNT」（タブの表示・読み上げ名・title） */
+      const nm = await page.evaluate((q) => { const row = document.querySelector('.cmp-main > .cmp-pane .cmp-ltabs'); return { x: row.querySelector('.cmp-ltab-x[data-k="greek"]').getAttribute('aria-label'), all: [row, ...row.querySelectorAll('*')].map((e) => [e.textContent, e.getAttribute('aria-label'), e.getAttribute('title')].join(' ')).join(' ') }; }, R);
+      check('#897 タブの表示・読み上げ名・title に「ギリシャ語」が残らない', nm.x === 'SBLGNTのタブを消す' && !nm.all.includes('ギリシャ語'), JSON.stringify(nm.x));
       check('A3 言語を足す入口は「＋」の1つ（#876。押せる大きさ・読み上げの名前つき）', await page.evaluate((q) => { const b = document.querySelectorAll(q + ' .cmp-mat-b'); const r = b[0].getBoundingClientRect(); return b.length === 1 && b[0].textContent.trim() === '' && !!b[0].querySelector('.cmp-mat-plus svg') && /^読むもの/.test(b[0].getAttribute('aria-label')) && r.width >= 44 && r.height >= 44; }, R));
       await shot(page, 'a3-tabs');
       await tab(page, 'tr:JA1955');
@@ -233,13 +237,15 @@ const memo = (page) => page.evaluate(() => {
       await page.click(`${R} .cmp-mat-b`); await page.waitForTimeout(300); await shot(page, 'a2-read-sheet');
       const sh = await page.evaluate((q) => { const m = document.querySelector(q + ' .cmp-tmenu'); return { g: [...m.querySelectorAll('.cmp-mat-g')].map((x) => x.textContent).filter((x) => x === '手元の訳').length, b: [...m.querySelectorAll('[data-act="mats-import"]')].map((x) => x.textContent) }; }, R);
       check('A2 「読むもの」：見出し「手元の訳」1つ・「手元の訳を持ち込む」1つ', sh.g === 1 && sh.b.join() === '手元の訳を持ち込む', JSON.stringify(sh));
+      const op = await page.evaluate((q) => { const m = document.querySelector(q + ' .cmp-tmenu'); return { greek: m.querySelector('input[value="greek"]').parentElement.textContent.trim(), has: m.textContent.includes('ギリシャ語') }; }, R);
+      check('#897 「＋」の一覧の呼び名は「SBLGNT」', op.greek === 'SBLGNT' && !op.has, JSON.stringify(op));
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
       await pick('wo');
       t = await tabs(page);
-      check('A3 語順を選ぶとギリシャ語のタブが入り、その中の見せ方として出る', t.k.join() === 'tr:WEB,greek' && t.cur === 'greek' && t.sub === '語順', JSON.stringify(t));
+      check('A3 語順を選ぶと SBLGNT のタブが入り、その中の見せ方として出る', t.k.join() === 'tr:WEB,greek' && t.cur === 'greek' && t.sub === '語順', JSON.stringify(t));
       await shot(page, 'a3-wo');
       await tab(page, 'greek');
-      check('A3 そのタブを押すとギリシャ語の本文に戻る', (await cfg(page)).read === 'greek' && (await tabs(page)).sub === '');
+      check('A3 そのタブを押すと SBLGNT の本文に戻る', (await cfg(page)).read === 'greek' && (await tabs(page)).sub === '');
       for (const v of ['tr:JA1955', 'tr:BUN', 'tr:RVR1909']) if (await page.locator(`${R} input[name="cmp-read"][value="${v}"]`).count()) await pick(v);
       t = await tabs(page);
       check('A3 シートで選んだ言語が足され、多いと横スクロール。今のタブは見えている', t.k.length >= 4 && t.scroll && t.curIn && !(await overflow(page)), JSON.stringify(t));
@@ -251,6 +257,8 @@ const memo = (page) => page.evaluate(() => {
       await openTab(page, 'cmp');
       await page.click('#cmp-pn .cmp-mat-b'); await page.waitForTimeout(300); await shot(page, 'a2-cmp-sheet');
       const s2 = await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); return { g: [...m.querySelectorAll('.cmp-mat-g')].map((x) => x.textContent).filter((x) => x === '手元の訳').length, b: [...m.querySelectorAll('[data-act="mats-import"]')].map((x) => x.textContent) }; });
+      const cm = await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); return { greek: m.querySelector('input[value="greek"]').parentElement.textContent.trim(), has: m.textContent.includes('ギリシャ語') }; });
+      check('#897 「比較する翻訳」の一覧の呼び名は「SBLGNT」', cm.greek === 'SBLGNT' && !cm.has, JSON.stringify(cm));
       check('A2 「比較する翻訳」：見出し「手元の訳」1つ・「手元の訳を持ち込む」1つ', s2.g === 1 && s2.b.join() === '手元の訳を持ち込む', JSON.stringify(s2));
       /* 持ち込むとタブで読める */
       await page.click('#cmp-pn [data-act="mats-import"]');
@@ -272,6 +280,7 @@ const memo = (page) => page.evaluate(() => {
       const t = await tabs(page);
       check('A3 旧約もタブで並ぶ', !!t && t.k.length >= 1 && t.k.includes(t.cur), JSON.stringify(t));
       const o = await page.evaluate((q) => [...document.querySelectorAll(q + ' input[name="cmp-otread"], ' + q + ' .cmp-tmenu input[type="radio"]')].map((x) => x.value), R);
+      check('#897 旧約：SBLGNT はタブにも一覧にも出ない', !t.k.includes('greek') && !t.n.includes('SBLGNT') && !o.includes('greek') && !(await page.evaluate((q) => document.querySelector(q).textContent.includes('SBLGNT'), R)), JSON.stringify([t.n, o]));
       const add = o.find((x) => !t.k.includes(x));
       if (add) {
         await page.click(`${R} .cmp-mat-b`); await page.waitForTimeout(300);
@@ -291,9 +300,12 @@ const memo = (page) => page.evaluate(() => {
       const s = await page.evaluate(() => ({ t: document.querySelectorAll('.cmp-ltabs').length, chips: localStorage.getItem('prep_place_chips_v1'), back: document.querySelectorAll('.cmp-linkback').length }));
       check('PC：タブ・戻る・自動の箇所チップは出ない（従来どおり）', s.t === 0 && s.chips === null && s.back === 0, JSON.stringify(s));
       await page.locator('.cmp-main .cmp-vh[data-v="1"], .cmp-main .cmp-run-v[data-v="1"]').first().click(); await page.waitForTimeout(500);
-      const m = await page.evaluate(() => { const f = document.querySelector('.cmp-memofab'); if (!f) return null; const a = f.getBoundingClientRect(), b = f.parentElement.querySelector('.cmp-body').getBoundingClientRect(); return { a: a.top, b: b.bottom, end: a.bottom <= innerHeight }; });
-      check('PC：メモのボタンも本文に重ならない', !!m && m.a >= m.b - 0.5 && m.end, JSON.stringify(m));
+      const m = await page.evaluate(() => { const f = document.querySelector('.cmp-pn-rec [data-pnrec]'); if (!f) return null; const a = f.getBoundingClientRect(), b = f.closest('.cmp-pane').querySelector('.cmp-body').getBoundingClientRect(); return { a: a.bottom, b: b.top, fab: document.querySelectorAll('.cmp-memofab').length }; });
+      check('PC：「＋ 記録する」は右の面の見出しにあり、中身に重ならない（本文の下端には出ない。#901）', !!m && m.a <= m.b + 0.5 && m.fab === 0, JSON.stringify(m));
       await shot(page, 'pc');
+      const o = await page.locator('.cmp-main option[value="greek"]').textContent();
+      const pc = await page.evaluate(() => { const c = document.querySelector('.cmp-main input[name="cmp-mat"][value="greek"]'); return { c: c && c.parentElement.textContent.trim(), has: [...document.querySelectorAll('.cmp-pane-h, .cmp-rctl')].some((e) => e.textContent.includes('ギリシャ語')) }; });
+      check('#897 PC：プルダウン・比較する翻訳の呼び名は「SBLGNT」', o === 'SBLGNT' && pc.c === 'SBLGNT' && !pc.has, JSON.stringify([o, pc]));
       await ctx.close();
     }
     check('ページのエラーなし', errors.length === 0, errors.slice(0, 3).join(' / '));

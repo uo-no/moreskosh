@@ -107,7 +107,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
     /* ── 配信（_redirects） ── */
     for (const p of ['/prep', '/prep/']) {
       const r = await raw(base, p);
-      check(`A ${p} が入口ページ（prep-page.html）を 200 で返す`, r.status === 200 && r.body.includes('<title>FishGate ― 語るに備える、その側に。</title>'), `status=${r.status}`);
+      check(`A ${p} が入口ページ（prep-page.html）を 200 で返す`, r.status === 200 && r.body.includes('<title>説教準備はFishGate ― Logosと併用する、語るに備える机</title>'), `status=${r.status}`);
     }
     for (const p of ['/fish-gate', '/fish-gate/']) {
       const r = await raw(base, p);
@@ -201,7 +201,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
       && ['FishGate', 'ホーム', 'ヨハネの福音書', '記録', '本文', '調べる', '書き出す'].every((w) => info.wsBar.includes(w)) && info.wsArt.length === 2 && info.wsArt.every((t) => t === '［冠詞］')
       && ['箇所', 'ヨハネ 1:1–3', '1/3', '本文', '1節ずつ', 'ホーム', '読む', '記録する', '調べる'].every((w) => info.wsSp.includes(w)), JSON.stringify(info.wsPc));
     check('W6 見本画面にキャプションは無い（文言も代替も置かない・#736 追加指示4）。副文は見本画面の下に残る', info.capGone && info.coreAfterBand, String(info.cap));
-    check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚」と「まだ入れていないもの：旧約の語義と検索」（#743 追加指示4）に分けて正直に残す', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes(BROKEN.soft.replace('\n', '')) && !info.text.includes('蔵書と検索の自由度') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚']], ['まだ入れていないもの', ['旧約の語義と検索']]]) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
+    check('V4 今の学び方の節（#733 本人決定・案2）：見出しは1文「今の学び方を置き換えず、その横に置いて使います。」（旧2行は無い）。研究ソフトのカードと、紙の聖書や注解書のカード。「FishGate が持たないもの：注解書や辞典の本棚／旧約の語義と検索」の1つの枠で正直に残す（#912 で見出しを1つに統合）', info.addTitles.length === 2 && info.addTitles[0] === '研究ソフトを使っている方へ' && info.addTitles[1] === '紙の聖書や注解書で学んでいる方へ' && info.addText.includes(BROKEN.soft.replace('\n', '')) && !info.text.includes('蔵書と検索の自由度') && JSON.stringify(info.noHaveBoxes) === JSON.stringify([['FishGate が持たないもの', ['注解書や辞典の本棚', '旧約の語義と検索']]]) && info.h2s.includes('今の学び方を置き換えず、その横に置いて使います。') && !info.text.includes('置き換えるための道具ではありません') && !info.text.includes('机の横に置いて使います') && !info.text.includes('蔵書の幅') && !/劣|遅れ|不十分|古い/.test(info.addText), JSON.stringify(info.addTitles));
     check('V4b CTA（冒頭・最下部の両方）の下の注意書きは「カード登録なし。3つの質問ですぐ試せます。」の1行だけ。ログイン案内・流れの行は外した（#733）', info.ctaNotes.length === 0 && info.ctaTrial.length === 2 && info.ctaTrial.every((t) => t === 'カード登録なし。3つの質問ですぐ試せます。') && !info.text.includes('パスワードは要りません') && !info.text.includes('保存して、はじめます'), JSON.stringify(info.ctaTrial));
     check('V5 FAQ は5問：学生が無料になる条件・利用をやめたら・取り込んだ本文の保存先・パソコンとスマホ（#743）・Logos／Accordance との併用（#839、凍結文どおり）。AI・有料化の問いは外した（#733）。従来の答えはそのまま', JSON.stringify(info.faq) === JSON.stringify(['学生が無料になる条件は？', '利用をやめたら、記録はどうなりますか？', '取り込んだ本文は、どこに保存されますか？', 'パソコンでもスマホでも使えますか？', 'LogosやAccordanceを使っています。併用できますか。']) && info.faqTexts[4] === SHELF_A && info.faqText.includes('ブラウザで開けば、どちらでも使えます。続きは、アカウントでそろいます。') && info.faqText.includes('利用をやめても、アカウントとご自分の持ち物（記録・メモ・手元の訳）は残ります。アカウント設定から、テキストや Word でいつでも書き出せます。') && info.faqText.includes('あなたの端末の中だけに保存します。私たちのサーバーには送られません。') && info.faqText.includes('証明書類や収入の確認は求めません。') && !/聖書を翻訳するのですか|有料になりますか/.test(info.faqText + info.faq.join('')), JSON.stringify(info.faq));
     check('V7 比較表は FAQ の直前に1つ。列と行と各欄が凍結文どおり。FishGate の列だけ色が違う。見出しは無く、会社名・製品名・「研究ツール」は出さない（#743 追加指示2。製品名は FAQ の併用の1件だけ・#839）', JSON.stringify(info.cmp) === JSON.stringify(CMP) && info.cmpBeforeFaq && info.cmpHeads === 0 && info.cmpOwn && !/Logos|Accordance|BibleWorks|研究ツール/.test(info.textNoFaq), JSON.stringify(info.cmp));
@@ -539,7 +539,7 @@ const SHELF_A = 'できます。FishGateでは、普段使っている翻訳の�
 
     /* /fish-gate をブラウザで開くと /prep の入口ページに着く */
     await page.goto(base + '/fish-gate', { waitUntil: 'networkidle' });
-    check('S ブラウザで /fish-gate を開くと /prep の入口ページに着く', new URL(page.url()).pathname === '/prep' && (await page.title()) === 'FishGate ― 語るに備える、その側に。', page.url());
+    check('S ブラウザで /fish-gate を開くと /prep の入口ページに着く', new URL(page.url()).pathname === '/prep' && (await page.title()) === '説教準備はFishGate ― Logosと併用する、語るに備える机', page.url());
   } finally {
     await browser.close();
     srv.close();

@@ -49,6 +49,29 @@
     return parts.filter(Boolean).join('／');
   }
 
+  /* #899：辞書の語の塊に添える略記。区切りを入れず詰めて書く。
+       動詞＝法・態・時制・人称数（例：直接能動現在3単／分詞能動アオ主男複／不定受動アオ）。品詞名は書かない
+       格のある語＝品詞＋格性数（例：名詞主女複／代名属女複）。変化しない語＝品詞名（接続詞・前置詞・副詞）
+     分詞は「法態時制」と「格性数」の間だけで折り返せる（ゼロ幅の区切り）。値の無い項目・表に無い値は出さない */
+  const POS_SHORT = { noun: '名詞', adj: '形容', verb: '動詞', prep: '前置詞', conj: '接続詞', det: '限定', pron: '代名', adv: '副詞', ptcl: '添語', num: '数詞', intj: '間投詞' };
+  const MORPH_SHORT = {
+    person: { 1: '1', 2: '2', 3: '3' }, number: { singular: '単', plural: '複' },
+    gender: { masculine: '男', feminine: '女', neuter: '中' },
+    case: { nominative: '主', genitive: '属', dative: '与', accusative: '対', vocative: '呼' },
+    tense: { present: '現在', imperfect: '未完了', future: '未来', aorist: 'アオ', perfect: '完了', pluperfect: '過完' },
+    voice: { active: '能動', middle: '中動', passive: '受動' },
+    mood: { indicative: '直接', subjunctive: '接続', optative: '希求', imperative: '命令', infinitive: '不定', participle: '分詞' },
+  };
+  /* #924：画面では使っていない（文法情報は開いた語の「語形」＝morphLabelJa にだけ出す） */
+  function morphShortJa(token, decoded) {
+    const d = decoded || {};
+    const s = (k) => (d[k] && MORPH_SHORT[k][d[k]]) || '';
+    const verb = s('mood') + s('voice') + s('tense');
+    const agree = s('person') + s('case') + s('gender') + s('number');
+    if (verb) return [verb, agree].filter(Boolean).join('\u200B');
+    return (POS_SHORT[token && token.class] || '') + agree;
+  }
+
   /* ?ref=ROM.1.1-7 ／ ROM.1.5 ／ ROM.1（章全体）。書名コードは bible_data/nt のディレクトリ名。
      books は books.json の NT 配列（{ key, chapters }）。読めないものは null（静寂）。 */
   function parseRef(s, books) {
@@ -296,6 +319,27 @@
       out.push(Object.assign({ verseFrom: l.from, verseTo: l.to }, it));
     }
     return out.sort((a, b) => a.verseFrom - b.verseFrom);
+  }
+  /*
+   * 本文の違いのうち、この本文（SBLGNT）の側にあって NA28 の読みと違う語（辞書のタブで開ける語。#923）。
+   *   tokens は違いの節（verseFrom〜verseTo）の語を本文順に並べたもの。読みの語の並びが本文の中にちょうど1か所あるときだけ返す。
+   *   0か所・2か所以上は、どの語かを決められないので空（推測しない）。NA28 の側だけの語（追加）は本文に無いので含まれない。
+   */
+  const na28Bare = (w) => String(w || '').normalize('NFC').replace(/[^\p{L}\p{M}]/gu, '');
+  function na28TextWords(it, tokens) {
+    const a = na28Words(it && it.sbl).map(na28Bare).filter(Boolean), b = na28Words(it && it.na28).map(na28Bare).filter(Boolean);
+    const t = (tokens || []).map((x) => na28Bare(x.text));
+    if (!a.length || a.length > t.length) return [];
+    const at = [];
+    for (let i = 0; i + a.length <= t.length; i++) if (a.every((w, k) => t[i + k] === w)) at.push(i);
+    if (at.length !== 1) return [];
+    const out = [];
+    let i = 0;
+    for (const o of na28Ops(a, b)) {
+      if (o.t === 'del') out.push(tokens[at[0] + i]);
+      if (o.t !== 'ins') i++;
+    }
+    return out;
   }
   /*
    * 本文の違いの表示範囲（#729）：違う語の範囲＋前後最小限の文脈だけを出す。データ（sbl・na28 の読み）は変えず、表示の形だけを作る。
@@ -978,10 +1022,34 @@
     && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
   /* #741：「調べる」で記録した行か。kind は Greekn の検索と同じ search なので、要約の書き出し（compare-lookup.js の「調べる「…」」）で見分ける */
   const isLookupRow = (x) => !!x && x.kind === 'search' && String(x.body || '').startsWith('調べる「');
-  /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない） */
+  /* #921：「調べる」の結果の用例から記録する行。形は search の行のまま（列も SQL も足さない）。
+     word＝{ lemma, strong, ids }：調べた語の見出し語・Strong・語義番号（複数は候補の集合。無ければ付けない）。
+     Strong・語義番号は既存の列（strong・sense_no）に持ち、見出し語を含む人が読める形は要約の後ろに添える。辞書の文はコピーしない。
+     要約が長いときは、後ろに添える語が切れないように要約の側を詰める */
+  function lookupRow(anchor, citation, summary, word) {
+    const w = word || {};
+    if (!w.lemma) return null;
+    const ids = (w.ids || []).map(String).sort((a, b) => Number(a) - Number(b));
+    const tail = ` ${w.lemma}${w.strong ? `（${w.strong}）` : ''}${ids.length ? ` 語義 ${ids.join('・')}${ids.length > 1 ? '（候補）' : ''}` : ''}`;
+    const sum = String(summary == null ? '' : summary).replace(/\s+/g, ' ').trim();
+    const room = SEARCH_SUMMARY_MAX - tail.length - '調べる「」'.length;
+    if (!sum || room < 1) return null;
+    const row = searchRow(anchor, citation, `調べる「${sum.length > room ? sum.slice(0, room - 1) + '…' : sum}」${tail}`);
+    return row && Object.assign(row, { strong: w.strong || null, sense_no: ids.length ? ids.join('|') : null });
+  }
+  /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない）。
+     #921：b が「調べる」の行のときは、a も「調べる」の行で、語（Strong・語義番号）も同じもの。語を持たない以前の行は同じとみなす */
   function sameLink(a, b) {
-    return !!a && !!b && LINK_KINDS.includes(a.kind) && a.kind === b.kind && a.book === b.book
-      && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
+    if (!a || !b || !LINK_KINDS.includes(a.kind) || a.kind !== b.kind || a.book !== b.book
+      || Number(a.chapter) !== Number(b.chapter) || Number(a.verse) !== Number(b.verse) || a.citation !== b.citation) return false;
+    if (!isLookupRow(b)) return true;
+    const differ = (k) => !!a[k] && !!b[k] && String(a[k]) !== String(b[k]);
+    return isLookupRow(a) && !differ('strong') && !differ('sense_no');
+  }
+  /* 記録に付けたメモ（memo の行）の citation。同じ箇所の用例でも調べた語が違えば、メモを分ける（#921） */
+  function memoTag(row) {
+    if (!row.citation) return `${row.book} ${Number(row.chapter)}:${Number(row.verse)}`;
+    return isLookupRow(row) && row.strong ? `${row.citation} ${row.strong}` : row.citation;
   }
   /* #692：ハイライトの昇格で作る記録。1語のハイライト（token が1つ）は語カード（その語の見出し語・Strong。語義番号は持たない＝
      語義を1つに決めない）、節単位・複数語の範囲は「記録した節」（passage）。tok＝1語のときのその語のトークン（bible_data の1件） */
@@ -1031,16 +1099,16 @@
     domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
     MORPH_JA, POS_JA,
-    parseNa28Loc, na28ForRange, na28Excerpt,
+    parseNa28Loc, na28ForRange, na28Excerpt, na28TextWords,
     authorOfBook, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
     parseRef, parsePlacePath, placePath, rangeExists, verseNumbers, clampRange, shiftRange,
-    morphLabelJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
+    morphLabelJa, morphShortJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
-    LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, SEARCH_SUMMARY_MAX,
+    LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, lookupRow, memoTag, SEARCH_SUMMARY_MAX,
     highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -5,7 +5,7 @@
  * 確かめること：
  *   A. Worker：/es・/es/・/es/word/G3056/・/es/search・/es/book/ROM/1/ が 410（GET・HEAD とも）。日本語ページへは寄せない（Location 無し）
  *   B. 他言語は従来どおり：/en/word/*・/sv/word/*・/ja/word/* は語ページ側へ中継、/en の OGP は 410 にならない、/esther 等は 410 にならない
- *   C. sitemap：sitemap-core.xml・sitemap-pages.xml に /es の URL も hreflang="es" も無い
+ *   C. sitemap：sitemap-core.xml・sitemap-pages-{ja,en,sv}.xml に /es の URL も hreflang="es" も無い
  *   D. 言語メニュー：index.html・search-tool.html に es のボタンが無い。i18n.js の SUPPORTED に es が無い
  *   E. 英語の未確認の明示（凍結文）：全英語の語ページの冒頭（h1 の直後）、en.json の page.appinfo（AI 節）、日本語の出典・ポリシー（app-shell.js）に一字一句
  *   F. 眠らせて残す：words/es・public/es・assets/i18n/es.json が消えていない
@@ -71,13 +71,13 @@ const runAt = (host, p) => worker.fetch(new Request('https://' + host + p), env,
 }
 
 /* ---- C：sitemap ---- */
-for (const f of ['public/sitemap-core.xml', 'public/sitemap-pages.xml']) {
+for (const f of ['public/sitemap-core.xml', 'public/sitemap-pages-ja.xml', 'public/sitemap-pages-en.xml', 'public/sitemap-pages-sv.xml']) {
   const s = rd(f);
   ok(!/moreskosh\.com\/es(\/|"|<)/.test(s), `C ${f} に /es の URL が無い`);
   ok(!s.includes('hreflang="es"'), `C ${f} に hreflang="es" が無い`);
 }
 ok(rd('public/sitemap-core.xml').includes('hreflang="sv"'), 'C sv の hreflang は残る');
-ok(rd('public/sitemap-pages.xml').includes('/sv/word/G3056/'), 'C sv の語ページは sitemap に残る');
+ok(rd('public/sitemap-pages-sv.xml').includes('/sv/word/G3056/'), 'C sv の語ページは sitemap に残る');
 
 /* ---- D：言語メニュー ---- */
 for (const f of ['public/index.html', 'public/search-tool.html']) {

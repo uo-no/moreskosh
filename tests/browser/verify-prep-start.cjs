@@ -164,8 +164,8 @@ async function stuck(page, n) {
       /* #723：列はプリセットの並び（最大3）。内蔵の訳は日本語なら口語訳、日本語と英語の両方なら口語訳と WEB（#869。3つを超えてよい）。右の面の分布は著者別が最初（paper）。分布のチップは tool だけ */
       ['紙の横（#723：口語訳→原語→自分の訳文。語義・分布は著者別）', { langs: ['ja', 'grc'], imp: 'later', look: 'paper' }, { mats: ['tr:JA1955', 'greek', 'slot:own'], read: 'greek', tab: 'dict', dist: 'author', chip: '手元の訳', left: 'read' }],
       ['並び（see＋あとで＝内蔵の訳→原語。日本語と英語なら口語訳→WEB。#869）', { langs: ['en', 'grc', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'tr:WEB', 'greek'], read: 'greek', tab: 'dict' }],
-      ['3言語・ソフトの横（#869：4つ並ぶ）', { langs: ['ja', 'en', 'grc'], imp: 'later', look: 'tool' }, { mats: ['greek', 'slot:imp', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'dist', chip: 'WEB', left: 'text' }],
-      ['3言語・取り込む（#869：手元の訳→原語の後に口語訳→WEB）', { langs: ['ja', 'en', 'grc'], imp: 'yes', look: 'see' }, { mats: ['slot:imp', 'greek', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'dict', chip: 'WEB', left: 'text' }],
+      ['3言語・ソフトの横（#869：4つ並ぶ）', { langs: ['ja', 'en', 'grc'], imp: 'later', look: 'tool' }, { mats: ['greek', 'slot:imp', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'cmp', chip: 'WEB', left: 'text' }],
+      ['3言語・取り込む（#869：手元の訳→原語の後に口語訳→WEB）', { langs: ['ja', 'en', 'grc'], imp: 'yes', look: 'see' }, { mats: ['slot:imp', 'greek', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'cmp', chip: 'WEB', left: 'text' }],
       ['ギリシャ語なし：read は先頭の訳（#723：原語の列は置かない）', { langs: ['en', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'tr:WEB'], read: 'tr:JA1955', tab: 'dict' }],
     ]) {
       const c = await browser.newContext({ viewport: SP });
@@ -235,7 +235,7 @@ async function stuck(page, n) {
       await p.waitForFunction(() => window.__compare && window.__compare.state.ref && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
-      check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文、#869 日本語＋英語：口語訳→WEB／比較で開く／語義・分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own', 'tr:JA1955', 'tr:WEB']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'text' && ws.insp.tab === 'dict' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
+      check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文、#869 日本語＋英語：口語訳→WEB／#901：左は読む・右は「比較」で開く／分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own', 'tr:JA1955', 'tr:WEB']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'read' && ws.insp.tab === 'cmp' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
       check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に持ち込みの入口の案内が読める（#867）', !/取り込/.test(ws.hint) && /「比較する翻訳」の「手元の訳を持ち込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
       await shot(p, 'pc-workspace-after-start');
       await p.reload({ waitUntil: 'networkidle' });
@@ -332,7 +332,7 @@ async function stuck(page, n) {
       /* 完成画面：バーなし・Q3 ごとの最初に開く面とチップ */
       for (const [side, exp] of [
         /* #723：Q3 は開く面と列の並び（プリセット）を決める。tool の右の面は分布（著者別） */
-        ['tool', { panes0: 'text', lane: 'text', tab: 'dist', dist: 'author', mats: ['greek', 'slot:imp', 'tr:JA1955'], chips: ['1節ずつの比較', '原語', '手元の訳', '口語訳', '分布'] }],
+        ['tool', { panes0: 'read', lane: 'text', tab: 'cmp', dist: 'author', mats: ['greek', 'slot:imp', 'tr:JA1955'], chips: ['1節ずつの比較', '原語', '手元の訳', '口語訳'] }],
         ['paper', { panes0: 'read', lane: 'read', tab: 'dict', dist: 'author', mats: ['tr:JA1955', 'greek', 'slot:own'], chips: ['読む', '口語訳', '原語', '手元の訳', '語義'] }],
         ['see', { panes0: 'read', lane: 'read', tab: 'dict', mats: ['tr:JA1955', 'greek'], chips: ['読む', '口語訳', '原語', '語義'] }],
       ]) {
@@ -348,15 +348,16 @@ async function stuck(page, n) {
         await c2.close();
       }
       /* 左面の初期タブが読まれる：構成だけを渡してワークスペースを開く */
-      for (const [panes0, label] of [['read', '○○を読む'], ['text', '1節ずつ比較して読む']]) {
+      for (const [panes0, label] of [['read', '辞書'], ['text', '比較']]) {
         const c3 = await browser.newContext({ viewport: PC });
         await signInContext(c3);
         await c3.addInitScript(({ k, panes0 }) => { if (!sessionStorage.getItem('s11w')) { sessionStorage.setItem('s11w', '1'); localStorage.setItem(k, JSON.stringify({ layout: '2h', panes: [panes0, 'insp'], uiv: 615, rv: 666, mats: ['greek', 'tr:JA1955'], read: 'greek', insp: { tab: 'dict', dist: 'author', distPicked: true }, m: { lane: panes0, split: false, lower: 'dict', tr: 'JA1955' } })); } }, { k: CFG, panes0 });
         const w = await c3.newPage();
         await w.goto(base + '/prep/jhn/1-1-3', { waitUntil: 'networkidle' });
         await w.waitForSelector('.cmp-pane', { timeout: 20000 });
-        const first = await w.evaluate(() => { const t = document.querySelector('.cmp-pane [role=tab][aria-selected=true], .cmp-pane .cmp-tab.on, .cmp-pane [aria-selected=true]'); return t ? t.textContent.trim() : null; });
-        check(`S11 ワークスペース：左面の初期タブ ${panes0} で開くと左面のタブが「${label}」`, !!first && first.includes(label.replace('○○', '')), String(first));
+        /* #901：中央はいつも「読む」。旧い構成の「1節ずつ比較」は右の「比較」に読み替わる */
+        const first = await w.evaluate(() => ({ units: window.__compare.visibleUnits(), tab: (document.querySelector('.cmp-itab[aria-selected=true], .cmp-itab.on') || {}).textContent }));
+        check(`S11 ワークスペース：旧い構成の左面 ${panes0} で開くと、中央は「読む」・右のタブは「${label}」`, first.units[0] === 'read' && String(first.tab).trim() === label, JSON.stringify(first));
         await c3.close();
       }
       /* 旧形式の回答（look が dict／dist） */
@@ -374,7 +375,7 @@ async function stuck(page, n) {
         const { c4, q, e } = await legacy({ v: 1, step: 3, langs: ['ja', 'grc'], others: [], imp: 'later', look: 'dist', done: true, applied: true }, cfgBefore);
         await q.waitForSelector('#st-done:not([hidden])');
         const after = await cfgOf(q);
-        check('S11 旧回答（完了済み・look＝dist）：完成画面から再開でき、構成は書き換わらない（#723：チップは開く面（構成の左面＝比較）＋列＋右の面のタブ、原語の名前は「原語」）。バーは出ない。エラーなし', JSON.stringify(after) === JSON.stringify(cfgBefore) && JSON.stringify(await chipsOf(q)) === JSON.stringify(['1節ずつの比較', '原語', '文語訳', '分布']) && !(await q.isVisible('#st-bar')) && e.length === 0, JSON.stringify(await chipsOf(q)) + e.join('|'));
+        check('S11 旧回答（完了済み・look＝dist）：完成画面から再開でき、構成は書き換わらない（#723：チップは開く面（構成の左面＝比較）＋列＋右の面のタブ、原語の名前は「原語」）。バーは出ない。エラーなし', JSON.stringify(after) === JSON.stringify(cfgBefore) && JSON.stringify(await chipsOf(q)) === JSON.stringify(['1節ずつの比較', '原語', '文語訳']) && !(await q.isVisible('#st-bar')) && e.length === 0, JSON.stringify(await chipsOf(q)) + e.join('|'));
         await q.click('#st-redo');
         await q.click('#st-next'); await q.click('#st-next');
         check('S11 旧回答：答えなおすと新しい Q3 で未選択から答え直せる', (await q.textContent('#st-q3-h')) === '聖書研究で、横に何を置きますか？' && (await q.$$eval('input[name=side]', (l) => l.every((x) => !x.checked))) && (await stuck(q, 3)));

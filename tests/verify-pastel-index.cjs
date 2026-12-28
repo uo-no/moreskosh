@@ -75,6 +75,15 @@ check('空振り：無い書・無い章でも落ちない', !n('XXX', 1)[0] && 
 check('ルカ2章は当たりがある', n('LUK', 2)[0] > 0, n('LUK', 2).join('・'));
 check('イザヤ53章は5件を超える', n('ISA', 53)[0] > 5, n('ISA', 53).join('・'));
 
+/* 範囲の重なる抜粋は、長い方1件に畳む（#872） */
+const ex = (id, a, b, doc) => ({ id, doc: doc || 'd', section_start: a, section_end: b, grade: 'A', score: 1 });
+const fs1 = (...l) => PI.foldSections(l).map((e) => e.id + (e.folded.length ? '<' + e.folded.join(',') : '')).join(' ');
+check('1.18 と 1.18–1.19 は長い方に畳む（並び順に依らない）', fs1(ex('a', '1.18', '1.18'), ex('b', '1.18', '1.19')) === 'b<a' && fs1(ex('b', '1.18', '1.19'), ex('a', '1.18', '1.18')) === 'b<a');
+check('範囲が重ならない・文書が違う・範囲が無いものは畳まない', fs1(ex('a', '1.5', '1.6'), ex('b', '1.18', '1.19'), ex('c', '1.18', '1.18', 'e'), ex('d', '', ''), ex('f', '', '')) === 'a b c d f');
+check('番号の短い終わり（1.20〜2）は章の末まで。長い方に畳む', fs1(ex('a', '2.3', '2.3'), ex('b', '1.20', '2')) === 'b<a');
+const jn = PI.select(ix, 'JHN', 1, 1, 14).fathers.filter((e) => e.author_en === 'Irenaeus of Lyons');
+check('ヨハネ1:1-14：イレナイオスは1件（1.18–1.19）', jn.length === 1 && jn[0].id === 'PL-T2-0012' && jn[0].folded.includes('PL-T2-0011'), jn.map((e) => e.id).join());
+
 /* 後から層を足せる・状態を変えられる */
 const x = JSON.parse(JSON.stringify(ix));
 x.tiers.push({ id: 'T4', lane: 'fathers', era: '4世紀' }); x.docs.test = { ...x.docs['2042-001'], tier: 'T4', author_en: 'Test' };

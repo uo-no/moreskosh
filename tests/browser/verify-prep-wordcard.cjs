@@ -16,8 +16,8 @@
  *   W7. 記録の面へ移るとパネルは出ない。訳文の箱を押しても選択は変わらない
  *   W8. 下部ナビは3項目（#738：ホーム／読む／記録する）。上部バーに虫眼鏡が無い。読むの中に［本文｜調べる］
  *   K.  #738：［本文｜調べる］を切り替えても、箇所・選択中の節と語・材料・スクロールの位置が保たれる。記録する面では切り替えを出さない
- *   W9. 「調べる」側の検索ボタン（語を選んでいない）→「Greeknを開いています…」が出て、/ja/search?fg=… へ。戻る帯が出て、元の箇所へ戻れる
- *   W10. 辞書の「この条件で調べる」→ 探し方の一覧の「この語を Greekn で検索」（#739 で導線を移した）→ /ja/search/λόγος?fg=…&fgw=1.5。検索結果で「ワークスペースで開く」が実線の主操作、
+ *   W9. ワークスペースに Greekn の入口が無い（#918）。/ja/search?fg=… で開くと戻る帯が出て、元の箇所へ戻れる
+ *   W10. /ja/search/λόγος?fg=…&fgw=1.5 で開いた検索結果（Greekn 側の受け方は変えていない）で「ワークスペースで開く」が実線の主操作、
  *        「本文で読む」は控えめ、凡例1行（記録先・七十人訳）が読める。下部帯「FishGateから検索中」が切れない。戻ると λόγος が選ばれている
  *   W11. 初回の案内・記録の空状態の文が実挙動に合う文になっている
  *   W12. PC 幅（1366）：語を押すと右の面の語義が開き、パネルは出ない。PC の検索の入口は「調べる」側（#738）
@@ -30,7 +30,8 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { openTab, closeTab, openLookup, closeLookup, openCollected } = require('./lib/prep-mobile-nav.cjs');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
+const { openTab, closeTab, openLookup, closeLookup, openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -115,7 +116,7 @@ const wcState = (page) => page.evaluate(() => {
   const s = window.__compare.state;
   const pn = document.querySelector('#cmp-pn.is-open'), w = pn && pn.querySelector('.cmp-card.is-open');
   const T = (e) => (e ? e.textContent.trim() : '');
-  const r = w && w.getBoundingClientRect(), b = w && w.closest('.cmp-body').getBoundingClientRect();
+  const r = w && (w.querySelector('.cmp-card-h') || w).getBoundingClientRect(), b = w && w.closest('.cmp-body').getBoundingClientRect();
   return {
     vis: !!w, vid: w ? w.dataset.vid : '', sel: s.selVid, verse: s.selVerse, units: window.__compare.visibleUnits().join(), on: s.panel,
     lemma: T(w && w.querySelector('.cmp-card-m .cmp-gk-l')), ref: T(pn && pn.querySelector('.cmp-pn-tgt')), sense: T(w && w.querySelector('.cmp-sense, .cmp-fb')),
@@ -136,7 +137,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   const MOB = { width: 390, height: 844 };
 
   /* ───── スマホ：語のカード ───── */
@@ -151,7 +152,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const barSearch = await page.$$eval('#cmp-bar [data-act="search"]', (b) => b.length);
     check('W8 下部ナビは3項目（#775：ホーム・読む・書き出す）。上部バーに虫眼鏡が無い', nav.map((x) => x.l).join() === 'ホーム,読む,書き出す' && barSearch === 0, JSON.stringify({ nav: nav.map((x) => x.l), barSearch }));
     const seg = await page.$$eval('#cmp-pn .cmp-pn-b', (bs) => bs.map((b) => `${b.textContent}${b.getAttribute('aria-expanded') === 'true' ? '*' : ''}`).join());
-    check('W8 読むの中の切り替えは帯［比較｜関連｜辞書｜検索］で、開いたときはどれも閉じている（#775）', seg === '比較,関連,辞書,検索', seg);
+    check('W8 読むの中の切り替えは帯［比較｜関連｜辞書］で、開いたときはどれも閉じている（#775・#903）', seg === '比較,関連,辞書', seg);
     const navOver = await page.evaluate(() => [...document.querySelectorAll('#cmp-mnav .pnav-l')].some((e) => e.scrollWidth > e.clientWidth + 1) || document.documentElement.scrollWidth > document.documentElement.clientWidth);
     check('W8 3項目の文字が切れず、横にあふれない', !navOver);
     await shot(page, 'm-0-nav5');
@@ -160,9 +161,9 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await tapWord(page, LOGOS);
     await wcReady(page);
     const w1 = await wcState(page);
-    check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /λόγος\s*1:1/.test(w1.ref), JSON.stringify(w1));
+    check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /^1:1\s*λόγος$/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味が読める', w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作は「この条件で調べる」と「語ページへ」。記録は右上の1つ（#776）', w1.acts.join('|') === 'この条件で調べる|語ページへ' && w1.rec === '＋ 記録する', w1.acts.join('|') + ' / ' + w1.rec);
+    check('W1 操作は「用例を調べる」と「もう少し見る」。記録は右上の1つ（#776・#903・#922）', w1.acts.join('|') === '用例を調べる↗|もう少し見る↗' && w1.rec === '＋ 記録する', w1.acts.join('|') + ' / ' + w1.rec);
     const dictSense = await page.evaluate(async (v) => {
       const s = window.__compare.state; const t = s.byVid.get(v);
       const sm = await fetch('/assets/data/igsd/sense-map.json').then((r) => r.json());
@@ -266,11 +267,11 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     if (touch) { await wcReady(page); await closeTab(page); }
     const st = () => page.evaluate(() => {
       const s = window.__compare.state;
-      const body = [...document.querySelectorAll('#cmp-main > .cmp-pane .cmp-body')].find((b) => b.scrollHeight > b.clientHeight + 40) || document.querySelector('.cmp-pane .cmp-body');
-      const panel = document.getElementById('cmp-lookup'), pill = document.querySelector('#cmp-bar .cmp-place-b');
+      const body = document.querySelector('#cmp-main > .cmp-pane[data-idx="0"] .cmp-body');
+      const panel = document.querySelector('.cmp-cards'), pill = document.querySelector('#cmp-bar .cmp-place-b');
       const vis = (e) => !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;
       return { url: location.pathname, sel: s.selVid, verse: s.selVerse, mats: window.__compare.orderedMats().join(), units: window.__compare.visibleUnits().join(), top: body ? body.scrollTop : -1,
-        panel: vis(panel), text: vis(panel) ? panel.textContent : '', main: vis(document.getElementById('cmp-main')), pill: vis(pill),
+        panel: vis(panel), entry: [...document.querySelectorAll('[data-lk], [data-lk-find], .cmp-dt, [data-act="search"]')].filter(vis).map((e) => e.dataset.lk || e.className).join(), main: vis(document.getElementById('cmp-main')), pill: vis(pill),
         over: document.documentElement.scrollWidth - innerWidth };
     });
     await page.evaluate(() => { const b = [...document.querySelectorAll('.cmp-pane .cmp-body')].find((x) => x.scrollHeight > x.clientHeight + 40); if (b) b.scrollTop = 30; });
@@ -281,20 +282,21 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await page.waitForTimeout(150);
     const b = await st();
     await shot(page, `k-${w}-lookup`);
-    check(`K ${w}：「調べる」（スマホはパネルの「検索」。#775）で調べる面が出る（箇所と選択中の語を示し、検索への入口がある）。スマホは本文が見えたまま。横にあふれない`,
-      b.panel && b.main === touch && !b.pill && /ヨハネの福音書 1:1–5/.test(b.text) && /λόγος（1節）/.test(b.text) && /この語を Greekn で検索/.test(b.text) && b.over <= 0, JSON.stringify(b));
+    /* #918：調べる入口は、開いた語の「用例を調べる」1つだけ */
+    check(`K ${w}：辞書タブの調べる入口は、開いた語の1つだけ。本文が見えたまま。横にあふれない`,
+      b.panel && b.main && !b.pill && b.entry === 'run-token' && b.over <= 0, JSON.stringify(b));
     if (touch) {
       await openCollected(page); await page.waitForTimeout(300);
-      const c = await page.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden, units: window.__compare.visibleUnits().join() }));
+      const c = await page.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden || !!document.querySelector('.cmp-cards'), units: window.__compare.visibleUnits().join() }));
       check(`K ${w}：記録の面では帯も調べる面も出さない`, !c.row && !c.panel && c.units === 'collected', JSON.stringify(c));
       await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(500);
       const d = await st();
-      check(`K ${w}：読むへ戻ると「調べる」の状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
+      check(`K ${w}：読むへ戻ると辞書タブを開いた状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
     }
-    await closeLookup(page);
+    if (touch) await closeLookup(page);    /* #901：PC の辞書は開いたまま（本文はずっと見えている） */
     await page.waitForTimeout(200);
     const e = await st();
-    check(`K ${w}：「本文」へ戻ると、箇所・材料・面が同じ`, !e.panel && e.main && e.url === a.url && e.mats === a.mats && e.units === a.units, JSON.stringify({ a, e }));
+    check(`K ${w}：「本文」へ戻ると、箇所・材料・面が同じ`, e.panel === !touch && e.main && e.url === a.url && e.mats === a.mats && e.units === a.units, JSON.stringify({ a, e }));
     if (!touch) check(`K ${w}：選択中の節と語・スクロールの位置が同じ（PC）`, e.sel === a.sel && e.verse === a.verse && e.top === a.top, JSON.stringify({ a, e }));
     else {
       await openLookup(page); await closeLookup(page); await page.waitForTimeout(200);
@@ -308,7 +310,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await ctx.close();
   }
 
-  /* ───── スマホ：検索（調べる側・カード）と Greekn 側 ───── */
+  /* ───── スマホ：Greekn 側（ワークスペースの入口は #918 で外した。箇所つきの URL で開いて確かめる） ───── */
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true, noSw: true });
@@ -316,23 +318,11 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
 
-    /* W9：語を選んでいない。押した直後（同じクリックの処理の直後）の表示を sessionStorage に控えて、移った先で読む */
+    /* W9：語を選んでいない */
     await openLookup(page);
-    await page.evaluate(() => document.getElementById('cmp-lookup').addEventListener('click', () => {
-      const l = document.getElementById('pnav-busy');
-      sessionStorage.setItem('__busy', JSON.stringify({ line: l ? l.textContent : '', vis: !!l && !l.hidden, btn: (document.querySelector('#cmp-lookup [data-act="search"]') || {}).textContent }));
-    }));
-    const isSearch = (u) => /^\/(ja\/)?search(\/|$)/.test(new URL(u).pathname);
-    await page.route(isSearch, async (route) => { await new Promise((r) => setTimeout(r, 1200)); try { await route.continue(); } catch (_) { /* noop */ } });
-    const navP = page.waitForNavigation({ timeout: 120000 });
+    check('W9 辞書タブに Greekn の入口は無い（#918）', !(await page.$('[data-act="search"]')) && !/Greekn/.test(await page.evaluate(() => document.getElementById('cmp-pn').innerText)));
     await shot(page, 'm-4-lookup-noword');
-    await page.click('#cmp-lookup [data-act="search"]');
-    await navP;
-    const busy = JSON.parse(await page.evaluate(() => sessionStorage.getItem('__busy') || '{}'));
-    check('W9 「調べる」側の検索ボタンを押した直後に「Greeknを開いています…」（画面の1行＋ボタンの文字）', busy.vis && busy.line === 'Greeknを開いています…' && busy.btn === '開いています…', JSON.stringify(busy));
-    await page.unroute(isSearch);
-    const u9 = dec(page.url());
-    check('W9 語を選んでいないときは空の検索（/ja/search?fg=/prep/jhn/1-1）', /\/search\?fg=\/prep\/jhn\/1-1$/.test(u9) || /\/search\?fg=%2Fprep/.test(page.url()), u9);
+    await page.goto(`${base}/ja/search?fg=${encodeURIComponent('/prep/jhn/1-1')}`);
     await page.waitForSelector('#fg-return', { timeout: 60000 }).catch(() => {});
     const rb = await page.evaluate(() => { const n = document.querySelector('#fg-return .fg-return-n'); const a = document.querySelector('#fg-return .fg-return-a'); return { n: n ? n.textContent : '', cut: n ? n.scrollWidth > n.clientWidth + 1 : true, a: a ? a.textContent : '' }; });
     check('W9 戻る帯：戻るボタン（箇所名つき）と短い添え書き「FishGateから検索中」が切れない', /ヨハネの福音書 1:1へ戻る/.test(rb.a) && rb.n === 'FishGateから検索中' && !rb.cut, JSON.stringify(rb));
@@ -340,16 +330,12 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await wsReady(page);
     check('W9 元の箇所へ戻れる', /\/prep\/jhn\/1-1$/.test(new URL(page.url()).pathname), page.url());
 
-    /* W10：辞書の「この条件で調べる」から Greekn へ（#739） */
+    /* W10：開いた語（λόγος）から戻れる形の URL */
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await page.click('#cmp-pn .cmp-card.is-open [data-lk="run-token"]');
-    await page.waitForSelector('#cmp-lookup [data-lk="home"]');
-    await page.click('#cmp-lookup [data-lk="home"]');
-    await Promise.all([page.waitForNavigation({ timeout: 120000 }), page.click('#cmp-lookup [data-act="search"]')]);
-    const u10 = dec(page.url());
-    check('W10 「調べる」側の「この語を Greekn で検索」→ /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5', /\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(u10), u10);
+    check('W10 開いた語の中にも Greekn の入口は無い（#918）', !(await page.$('#cmp-pn [data-act="search"]')));
+    await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1')}&fgw=1.5`);
     await searchReady(page);
     const g = await page.evaluate(() => {
       const card = [...document.querySelectorAll('.hit-card')].find((c) => c.querySelector('.fg-open'));
@@ -411,7 +397,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await tapWord(page, LOGOS);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});
     const pc = await page.evaluate(() => ({ hidden: !document.getElementById('cmp-pn'), open: (document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open') || {}).dataset?.vid, search: document.querySelectorAll('#cmp-bar [data-act="search"]').length, seg: [...document.querySelectorAll('#cmp-bar .cmp-look-b')].map((b) => b.textContent).join(), nav: getComputedStyle(document.getElementById('cmp-mnav')).display }));
-    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーは検索ボタンでなく［本文｜調べる］（#738）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '本文,調べる' && pc.nav === 'none', JSON.stringify(pc));
+    check('W12 PC：語を押すと右の面の語義が開き、パネルは出ない。上部バーに検索ボタンも［本文｜調べる］も無い（#901：検索は右の面のタブ）', pc.open === LOGOS && pc.hidden && pc.search === 0 && pc.seg === '' && pc.nav === 'none', JSON.stringify(pc));
     await shot(page, 'pc-1-unchanged');
     /* スマホで開いていたパネルは PC 幅で閉じる */
     await page.setViewportSize(MOB);

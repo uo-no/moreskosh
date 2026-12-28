@@ -126,7 +126,7 @@ function audit() {
       await inspect(s.page, `調べる ${w}`, `lookup-${w}`);
       await closeLookup(s.page);
       await s.page.waitForTimeout(500);
-      if (sp) await openCollected(s.page); else await s.page.locator('[data-itab="collected"]:visible').first().click();
+      if (sp) await openCollected(s.page); else await s.page.click('.cmp-side [data-side-act="rec"]');
       await s.page.waitForTimeout(800);
       await inspect(s.page, `記録する ${w}`, `record-${w}`);
       await s.ctx.close();

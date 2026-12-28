@@ -6,13 +6,15 @@
  * words/{lang}/word/{Strong}/index.html ・ public/{lang}/book/{BOOK}/{chapter}/index.html に書き出す。
  * words/ は第2の Pages プロジェクト（moreskosh-words）の公開ルート。語ページの URL は本体のままで、
  * public/_worker.js が /{ja,en,es,sv}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
- * あわせて public/sitemap-pages.xml を生成する（sitemap.xml は index 形式。sitemap-core.xml は既存 URL 群）。
+ * public/sitemap-pastel.xml（PasteL の箇所別ページ。#913）も生成する。
+ * あわせて public/sitemap-pages-{ja,en,sv}.xml を生成する（sitemap.xml は index 形式で ja だけを載せる。#906。sitemap-core.xml は既存 URL 群）。
  *
  * 語ページの出どころは NGSD データ（assets/data/igsd/index.json・lemmas/*.json・sense-map-gi.json）。キュー #408。
  * 章ページの「頻出語」は #214 の 385 語のまま（CHAPTER_WORDS）。語ページの無い語はリンクにしない。
  *
  * 方針（L-0）:
  *  - 入力は既存データの読み取りのみ。訳文・定義文を創作しない。データに無い項目はブロックごと省略する。
+ *  - 日本語の語ページの冒頭の一文・title・description・「関連する語」は #905（回数の丸めと JSON-LD は #909）。数字と語義名はデータから組み立てる。
  *  - 決定的：同じ入力からは同じ出力（時刻・乱数を使わない）。再実行で差分が出ないこと。
  *  - 依存なし Node。実行: node scripts/build-static-pages.cjs [--check]（--check は書き込まず差分があれば exit 1）
  */
@@ -227,14 +229,13 @@ const T = {
   ja: {
     candNote: '候補として現れる箇所',
     siteName: 'BibleGreen', htmlLang: 'ja',
-    wordTitle: (lemma, g, tr) => `${lemma}（${g}）ギリシャ語新約の語｜BibleGreen`.replace('（）', ''),
+    wordTitle: (lemma, g) => `${lemma}（${g}）の意味・語義と用例｜BibleGreen`,
     freq: '新約での出現', freqUnit: '回', senses: '語義（NTSDB）',
     multiNote: (n) => `うち ${n} 回は語義を1つに決めず、複数の語義の候補として示しています（確定した語義ではありません）。語義ごとの回数は、その ${n} 回を候補の数で割って配った値を含みます。`, forms: '出現形', formsMore: (n) => `ほか ${n} 形`,
     readVerse: (bk, c, v) => `${bk} ${c}:${v} を本文で読む`, allUses: 'この語の用例をすべて見る',
     readChapter: '本文で読む', prev: '前の章', next: '次の章', chapterWords: 'この章の頻出語',
     chapterHead: (bk, c) => `${bk} ${c}章`, verseLabel: (v) => `${v}節`, greekLabel: 'ギリシャ語', tr: { JA1955: '口語訳' },
     credits: '出典', home: 'BibleGreen', transLabel: '口語訳（1955）', chapterTitle: (bk, c) => `${bk} ${c}章｜ギリシャ語本文と口語訳｜BibleGreen`,
-    wordDesc: (lemma, g, tr, n, senses) => `${lemma}（${tr}、${g}）。新約聖書に${n}回。語義：${senses}。語義・用例・出現形をギリシャ語から読む。`,
     chapterDesc: (bk, c, n) => `${bk} ${c}章（全${n}節）のギリシャ語本文と口語訳（1955）。頻出語の語ページへ進めます。`,
     ptype: '語', in: 'ギリシャ語新約聖書',
     dictLang: 'en',
@@ -345,6 +346,109 @@ function attestText(lang, layers) {
   return names.length === 1 ? prov(lang, 'attestedNtOnly') : prov(lang, 'attested').replace('{list}', names.join(SEP[lang]));
 }
 
+/* ───────── #905：冒頭の答えの一文・description（日本語の語ページ） ───────── */
+/* 語義の件数は SHARE_DEN の整数で比べる（index の小数は丸め値なので、同数が別の数に見える） */
+const senseUnits = (s) => Math.round(s.count * SHARE_DEN);
+const sensesByCount = (entry) => [...entry.senses].sort((x, y) => senseUnits(y) - senseUnits(x)); // 同数は語義の番号順（安定ソート）
+/* #909：冒頭の一文と description には小数を出さない（本文の語義ごとの回数は正確な値のまま）。
+   候補の配分で整数にならない回数は四捨五入して「約N回」。0.5回に満たないものは「約0回」にせず「1回未満」 */
+const jaTimes = (s) => {
+  const u = senseUnits(s), n = Math.round(u / SHARE_DEN).toLocaleString('en-US');
+  if (u % SHARE_DEN === 0) return `${n}回`;
+  return u * 2 < SHARE_DEN ? '1回未満' : `約${n}回`;
+};
+function answerJa(lemma, entry, a, labelOf) {
+  const head = `${lemma}は新約聖書に${a.count.toLocaleString('en-US')}回現れ`;
+  const n = entry.senses.length;
+  if (n === 1) return `${head}ます。語義は『${labelOf(entry.senses[0].id)}』の1つです。`;
+  const sorted = sensesByCount(entry);
+  const top = sorted.filter((s) => senseUnits(s) === senseUnits(sorted[0]));
+  const shared = top.some((s) => (a.senses.get(String(s.id)) || { candVerses: [] }).candVerses.length) ? '（候補の配分を含む）' : '';
+  const names = top.map((s) => `『${labelOf(s.id)}』`).join('と');
+  const tail = top.length === 1
+    ? `最も多いのは${names}で${jaTimes(top[0])}${shared}です。`
+    : `最も多いのは${names}で、それぞれ${jaTimes(top[0])}${shared}です。`;
+  return `${head}、語義は${n}つに分けられます。${tail}`;
+}
+function descJa(lemma, entry, a, labelOf) {
+  const head = `${lemma}は新約に${a.count.toLocaleString('en-US')}回。`;
+  const sorted = sensesByCount(entry);
+  if (sorted.length === 1) return `${head}語義は『${labelOf(sorted[0].id)}』の1つ。代表用例を日本語で示します。`;
+  const list = sorted.slice(0, 2).map((s) => `${labelOf(s.id)}${jaTimes(s)}`).join('、') + (sorted.length > 2 ? 'ほか' : '');
+  return `${head}語義${sorted.length}つ（${list}）の分布と代表用例を日本語で示します。`;
+}
+
+/* ───────── #905：語ページ同士の内部リンク（日本語） ─────────
+   出どころは2つだけ：Abbott-Smith の語源注記の「< …」（派生）と、本人が確定した語族表（word-families.json。#845）。
+   語形の一致だけで結び、同じ見出し形が2ページ以上ある語はどれとも決めずに結ばない。 */
+const MAX_RELATED = 8;
+const lemmaKey = (x) => String(x).normalize('NFD').replace(/\u0300/g, '\u0301').normalize('NFC'); // 重アクセント → 鋭アクセント
+const byLemma = new Map();
+for (const e of igsdIndex) { const k = lemmaKey(e.lemma); byLemma.set(k, byLemma.has(k) ? null : e.strong); }
+/* 語源注記の中の派生元の語と、その位置。「<」の後の、語1つだけの区切りを拾う。cf.・v.・q.v. などの参照より後は読まない */
+function etymParents(text) {
+  const out = [];
+  const seg = /<([^<;()]*)/g;
+  for (let m; (m = seg.exec(text));) {
+    const body = m[1].split(/\b(?:cf|v|q|i\.e|whence|for|used|in|and|also)\b/)[0];
+    let at = m.index + 1;
+    for (const part of body.split(/([,+])/)) {
+      const word = part.trim();
+      if (/^[\u0370-\u03ff\u1f00-\u1fff]+$/.test(word)) out.push({ word, at: at + part.indexOf(word) });
+      at += part.length;
+    }
+  }
+  return out;
+}
+const childrenOf = new Map(); // 派生元 Strong → 派生語 Strong
+const soleParent = new Map(); // 派生元が1語だけの派生語：Strong → 派生元の語形
+for (const rep of pageSet) {
+  const text = (etymology[rep] || {}).text;
+  if (!text) continue;
+  const found = etymParents(text);
+  for (const p of new Set(found.map((x) => byLemma.get(lemmaKey(x.word))))) {
+    if (!p || p === rep) continue;
+    if (!childrenOf.has(p)) childrenOf.set(p, []);
+    childrenOf.get(p).push(rep);
+  }
+  /* 合成語（派生元が2語以上、または ἀ- などの接頭や別の注記を伴う）は、兄弟語の根拠にしない */
+  if (found.length === 1 && !/[-,+;]/.test(text)) soleParent.set(rep, lemmaKey(found[0].word));
+}
+const siblingsOf = new Map(); // 派生元の語形 → Strong
+for (const [rep, p] of soleParent) { if (!siblingsOf.has(p)) siblingsOf.set(p, []); siblingsOf.get(p).push(rep); }
+const familyOf = new Map(); // Strong → 同じ語族の Strong
+for (const f of readJson('assets/data/word-families.json').families) {
+  const ms = f.lemmas.map((l) => byLemma.get(lemmaKey(l))).filter(Boolean);
+  for (const m of ms) familyOf.set(m, ms);
+}
+/* 語源の行：派生元が語ページを持てばリンクにする。linked に入れた語は「関連する語」に重ねて出さない */
+function etymHtml(rep, text, linked) {
+  let out = '', last = 0;
+  for (const p of etymParents(text)) {
+    const to = byLemma.get(lemmaKey(p.word));
+    if (!to || to === rep || linked.has(to)) continue;
+    linked.add(to);
+    out += `${esc(text.slice(last, p.at))}<a href="${wordUrl('ja', to)}" lang="grc">${esc(p.word)}</a>`;
+    last = p.at + p.word.length;
+  }
+  return out + esc(text.slice(last));
+}
+/* 並び：語族 → この語からの派生語 → 同じ1語から派生した語。それぞれ新約の出現が多い順 */
+function relatedOf(rep, linked) {
+  const byTotal = (xs) => [...(xs || [])].sort((a, b) => igsdByStrong.get(b).total - igsdByStrong.get(a).total || byStrong(a, b));
+  const all = [...byTotal(familyOf.get(rep)), ...byTotal(childrenOf.get(rep)), ...byTotal(siblingsOf.get(soleParent.get(rep)))];
+  return [...new Set(all)].filter((s) => s !== rep && !linked.has(s)).slice(0, MAX_RELATED);
+}
+function relatedSection(rep, linked) {
+  const items = relatedOf(rep, linked).map((s) => {
+    const e = igsdByStrong.get(s);
+    const top = sensesByCount(e)[0];
+    const label = (readLemma(s).senses.find((x) => String(x.id) === String(top.id)) || {}).label;
+    return `<li><a class="sp-greek" lang="grc" href="${wordUrl('ja', s)}">${esc(nfc(e.lemma))}</a>${label ? ` — ${esc(label)}` : ''}</li>`;
+  });
+  return items.length ? `<section><h2>関連する語</h2><ul class="sp-forms">${items.join('')}</ul></section>` : '';
+}
+
 /* ───────── 語データの組み立て ───────── */
 const omitted = { senseExamples: [], langFallback: [] };
 function lemmaOf(rep) {
@@ -446,10 +550,13 @@ function buildWord(lang, rep) {
     return s[field + lk] || s[field] || '';
   };
   const parts = [];
+  const jaLabel = (sid) => (data.senses.find((x) => String(x.id) === String(sid)) || {}).label || '';
+  const linked = new Set(); // #905：このページですでにリンクした語ページ
   parts.push(`<h1><span class="sp-greek" lang="grc">${esc(lemma)}</span> <span class="sp-tr">${esc(tr)}</span> <span class="sp-id">${esc(rep)}</span></h1>`);
   if (lang === 'en') parts.push(`<p class="sp-note sp-unverified">${esc(EN_UNVERIFIED)}</p>`); // #722：英語の未確認の明示（文面は凍結）。h1 の直後＝ページ冒頭
-  const ety = lang === 'ja' ? etymology[rep] : null; // 見出しの直後・語義の前。語源のない語・他言語には出さない
-  if (ety && ety.text) parts.push(`<p class="sp-note sp-etym">語源 ${esc(ety.text)}</p>`);
+  if (lang === 'ja') parts.push(`<p class="sp-answer">${esc(answerJa(lemma, entry, a, jaLabel))}</p>`); // #905：見出しの直後・語源の前
+  const ety = lang === 'ja' ? etymology[rep] : null; // 語義の前。語源のない語・他言語には出さない
+  if (ety && ety.text) parts.push(`<p class="sp-note sp-etym">語源 ${etymHtml(rep, ety.text, linked)}</p>`);
   const src = sourceText(lang, data);
   if (src) parts.push(`<p class="sp-note">${esc(src)}</p>`);
   // 主ボタン（全用例へ）は見出し語ブロックの直後に置く（#437：表示順と HTML の順番を一致させる）
@@ -501,15 +608,16 @@ function buildWord(lang, rep) {
   const shown = formRows.slice(0, 40);
   parts.push(`<section><h2>${t.forms}</h2><ul class="sp-forms">${shown.map((f) => `<li><span class="sp-greek" lang="grc">${esc(f.form)}</span>${f.lab ? ` — ${esc(f.lab)}` : ''} <span class="sp-cnt">${f.n.toLocaleString('en-US')}</span></li>`).join('')}</ul>${formRows.length > shown.length ? `<p class="sp-note">${esc(t.formsMore(formRows.length - shown.length))}</p>` : ''}</section>`);
 
+  if (lang === 'ja') { const rel = relatedSection(rep, linked); if (rel) parts.push(rel); } // #905：本文の末尾
+
   const canon = wordUrl(lang, rep);
   const title = t.wordTitle(lemma, rep, tr);
-  const senseList = labels.slice(0, 5).join(lang === 'ja' ? '、' : '; ');
-  const desc = t.wordDesc(lemma, rep, tr, count, senseList);
+  const desc = lang === 'ja' ? descJa(lemma, entry, a, jaLabel) : t.wordDesc(lemma, rep, tr, count, labels.slice(0, 5).join('; '));
   const jsonld = {
     '@context': 'https://schema.org', '@type': 'DefinedTerm', name: lemma, termCode: rep, alternateName: tr,
     inLanguage: 'grc', url: ORIGIN + canon,
     inDefinedTermSet: { '@type': 'DefinedTermSet', name: lang === 'ja' ? 'ギリシャ語新約聖書の語（BibleGreen）' : lang === 'sv' ? 'Ord i det grekiska Nya testamentet (BibleGreen)' : 'Greek New Testament words (BibleGreen)' },
-    description: labels.join(lang === 'ja' ? '、' : '; '),
+    description: lang === 'ja' ? desc : labels.join('; '), // #909：日本語は meta description と同じ文
   };
   return shell(lang, { title, desc, canon, alts: altLinks((l) => wordUrl(l, rep), lang === 'sv' ? WORD_LANGS : LANGS), jsonld, body: parts.join('\n') });
 }
@@ -555,32 +663,50 @@ for (const lang of WORD_LANGS) {
   });
 }
 
-/* sitemap-pages.xml（各 URL に hreflang の相互参照） */
-const sm = [];
-sm.push('<?xml version="1.0" encoding="UTF-8"?>');
-sm.push('<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->');
-sm.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">');
-const addUrl = (urlFn) => {
-  for (const l of LANGS) {
+/* sitemap-pages-{ja,en,sv}.xml（言語別。#906。各 URL に hreflang の相互参照）。
+   sitemap.xml（index）に載せるのは ja だけ。en・sv は作るが載せない（巡回の優先を日本語に寄せる。ページ・URL・hreflang は変えない） */
+const sitemapOf = (lang) => {
+  const sm = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ];
+  const addUrl = (urlFn, alts) => {
     sm.push('  <url>');
-    sm.push(`    <loc>${ORIGIN}${urlFn(l)}</loc>`);
-    for (const a of LANGS) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${urlFn(a)}"/>`);
+    sm.push(`    <loc>${ORIGIN}${urlFn(lang)}</loc>`);
+    for (const a of alts) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${urlFn(a)}"/>`);
     sm.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${urlFn('ja')}"/>`);
     sm.push('  </url>');
-  }
+  };
+  /* sv の語ページ（#441）：hreflang は sv 側のみ 3 言語で相互参照を持つ。章ページは無い */
+  for (const rep of pageSet) addUrl((l) => wordUrl(l, rep), LANGS.includes(lang) ? LANGS : WORD_LANGS);
+  if (LANGS.includes(lang)) for (const c of chapters) addUrl((l) => chapterUrl(l, c.book.key, c.ch), LANGS);
+  sm.push('</urlset>');
+  return sm.join('\n') + '\n';
 };
-for (const rep of pageSet) addUrl((l) => wordUrl(l, rep));
-for (const c of chapters) addUrl((l) => chapterUrl(l, c.book.key, c.ch));
-/* sv の語ページ（#441）：既存の URL エントリは変えず、末尾に追加する。hreflang は sv 側のみ 4 言語で相互参照を持つ */
-for (const rep of pageSet) {
-  sm.push('  <url>');
-  sm.push(`    <loc>${ORIGIN}${wordUrl('sv', rep)}</loc>`);
-  for (const a of WORD_LANGS) sm.push(`    <xhtml:link rel="alternate" hreflang="${a}" href="${ORIGIN}${wordUrl(a, rep)}"/>`);
-  sm.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${wordUrl('ja', rep)}"/>`);
-  sm.push('  </url>');
+for (const lang of WORD_LANGS) files.set(path.join(PUB, `sitemap-pages-${lang}.xml`), sitemapOf(lang));
+
+/* PasteL の箇所別ページ（#913。ページ自体は public/_worker.js が作る）のサイトマップ：抜粋が3件以上ある章だけを、旧約 → 新約の順に載せる。
+   それ未満の章は、ページの前後の章へのリンクから辿る。件数の数え方は Worker と同じ（1つの抜粋は章の中で1件） */
+const PASTEL_SITEMAP_MIN = 3;
+{
+  const ix = JSON.parse(fs.readFileSync(path.join(PUB, 'assets/data/pastel/index.json'), 'utf8'));
+  const all = JSON.parse(fs.readFileSync(path.join(PUB, 'books.json'), 'utf8'));
+  const sm = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+  for (const b of [...all.OT, ...all.NT]) {
+    for (let ch = 1; ch <= b.chapters; ch++) {
+      const verses = (ix.verses[b.key] || {})[ch];
+      if (!verses || new Set(Object.values(verses).flat().map((x) => x[0])).size < PASTEL_SITEMAP_MIN) continue;
+      sm.push('  <url>', `    <loc>${ORIGIN}/pastel/${b.key}/${ch}/</loc>`, '  </url>');
+    }
+  }
+  sm.push('</urlset>');
+  files.set(path.join(PUB, 'sitemap-pastel.xml'), sm.join('\n') + '\n');
 }
-sm.push('</urlset>');
-files.set(path.join(PUB, 'sitemap-pages.xml'), sm.join('\n') + '\n');
 
 /* 語ページ側のプロジェクト：本体の _headers の全パス共通ヘッダーを引き継ぐ（中継した応答には本体の _headers が掛からない）。
    404.html が無いと Pages は SPA 扱いになり、無い語でも 200 を返すので置く。 */
@@ -608,6 +734,8 @@ for (const lang of WORD_LANGS) {
   const old = path.join(PUB, lang, 'word'); // 方式A以前の出力
   if (fs.existsSync(old)) drop(old);
 }
+const oldSitemap = path.join(PUB, 'sitemap-pages.xml'); // #906 以前の1本にまとめた出力
+if (fs.existsSync(oldSitemap)) drop(oldSitemap);
 const ms = Date.now() - t0;
 const total = stats.wordFiles + stats.chapterFiles;
 console.log(JSON.stringify({

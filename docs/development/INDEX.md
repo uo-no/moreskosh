@@ -292,7 +292,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-place-sheet.md](fishgate-place-sheet.md)（FishGate スマホの箇所シートを書｜章｜節の3列スクロール＋節の範囲選択（2回押し）＋「○○を開く」に、#725。本文の文字の大きさを材料シートから「…」へ、材料の一覧から休眠の訳（Karl XII・RVR1909）を外す、シートの間は下部ナビを隠す。PC は不変）
 - [fishgate-place-grid.md](fishgate-place-grid.md)（FishGate 箇所選択シートを［書｜章｜節］の切り替え＋章と節の5列・正方形の数字格子に、#808。入口の確認と PC をそろえない理由を記載）
 - [fishgate-mat-zone.md](fishgate-mat-zone.md)（FishGate スマホの節の材料の置き場所、#726：並行箇所・相互参照を本文の面の下の別の領域へ（見出し＋横スクロールのカード、境目のドラッグで配分・押すと見出しだけ）。本文の違いは1節ずつの各節の頁へ、本文側は印だけ（押すと1節ずつのその節）。PC の材料の一覧からも休眠の訳を外す）
-- [fishgate-compare-panel-887.md](fishgate-compare-panel-887.md)（FishGate スマホ「読む」の比較のパネル、#887：節の表示は送りの行の1か所、下の余りに続きの節、「表示するもの」を「比較する翻訳」に改名、訳の名前を小さく）
+- [fishgate-compare-panel-887.md](fishgate-compare-panel-887.md)（FishGate スマホ「読む」の比較のパネル、#887：節の表示は送りの行の1か所、下の余りの続きの節は #915 で廃止、「表示するもの」を「比較する翻訳」に改名、訳の名前を小さく）
 - [fishgate-na28-excerpt.md](fishgate-na28-excerpt.md)（FishGate 本文の違い、#729：SBLGNT・NA28 とも違いの部分＋前後1語だけを出し、同じ部分の長い連続は「…」（LUK 22:19–20 は約30語→「… τὸ ἐκχυννόμενον」）。追加・欠落は語句だけで無い側は「（なし）」。データの語中空白3件（LUK 22:19-20・ROM 2:8・TIT 2:4）を修正。全件の語数の分布）
 - [fishgate-shelf.md](fishgate-shelf.md)（FishGate「本棚で開く」、#839：開いている箇所を Logos／Accordance の同じ箇所として開く。設定・リンクの形・番号のずれの前提・略称の表66書と未確認の点）
 - [fishgate-place-chips.md](fishgate-place-chips.md)（FishGate スマホの箇所チップ、#727：残した箇所を画面の上端に［箇所名 ×］のチップで並べる（横スクロール、今の箇所は濃く、右端にアバター）。残すのは「…」の「この箇所を残す」だけ（最初の1回だけ開いた箇所を1つ出す）、押すと移る、端末に保存。PC は不変）
@@ -314,9 +314,20 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-panel.md](fishgate-mobile-panel.md)（FishGate スマホ表示1、#775：下部ナビ3つ・切り替えの帯・下から出るパネル。消した重複の入口・テストの直し・未確認）
 - [fishgate-mobile-panel-2.md](fishgate-mobile-panel-2.md)（FishGate スマホ表示2、#776：本文の語→辞書・節→関連の受け渡し、閉じても続きから、右上の「＋ 記録する」。消した重複の入口・テストの直し・未確認）
 - [fishgate-mobile-panel-3.md](fishgate-mobile-panel-3.md)（FishGate スマホ表示3、#777：検索結果はパネル内でプレビュー→「この箇所を読む」、戻ると元の箇所とパネルの状態に復帰）
+- [fishgate-dict-search-903.md](fishgate-dict-search-903.md)（FishGate スマホ、#903：検索タブを辞書タブに統合してタブを3つに。入口の置き場所・戻り先・結果の並び・共通部品とスマホ専用部品の分かれ方・残る「検索」の文言）
+- [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)（FishGate、#918：検索の入口を開いた語の「この語の用例を調べる」1つに。保存・最近・組み立ては結果の画面の中、同じ語の押し直しは条件を保つ、旧約は入口なし、辞書タブの節の表示と出す語の切り替えを外した）
+- [fishgate-word-detail-922.md](fishgate-word-detail-922.md)（FishGate、#922：開いた語の「もう少し見る」の先に、構文の候補・著者ごと・一緒に出る語・役割ごと・意味の分類を置く。PC は4つ目の面、スマホは辞書と入れ替わり。辞書は語義と2つの入口だけ（#920 を含む）、検索は `/prep` の中で完結）
+- [fishgate-solo-page-927.md](fishgate-solo-page-927.md)（FishGate、#927：「用例を調べる」「もう少し見る」を新しいタブで開いた先は、箇所の帯・本文・パネルの無い、中身だけのページ）
+- [fishgate-solo-look-928.md](fishgate-solo-look-928.md)（FishGate、#928：新しいタブで開いた2ページは、語・語義・箇所を先頭に置き、説明・枠・ボタンを減らす）
+- [fishgate-solo-weight-929.md](fishgate-solo-weight-929.md)（FishGate、#929：新しいタブで開いた2ページは、最初の用例を先に見せ、一緒に出る語・0件の著者・意味の分類の強弱を整え、茶色と丸い枠を決めた所だけに残す）
+- [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md)（FishGate、#924：辞書タブの語の並びはギリシャ語と日本語訳の2段。語の情報は並びに重ねて出し、並びを動かさない）
+- [fishgate-dict-na28-923.md](fishgate-dict-na28-923.md)（FishGate、#923：辞書の語の並びの下に本文の違いと違いのある語。「用例を調べる」「もう少し見る」は新しいタブで開く）
+- [fishgate-dict-flow-907.md](fishgate-dict-flow-907.md)（FishGate スマホ、#907：辞書タブの語の塊の枠と影を外して文の流れに並べる。文字の大きさの関係・行の下に開く仕組み・押せる範囲）
 - [fishgate-word-tap-record.md](fishgate-word-tap-record.md)（FishGate「読む」、#876：口語訳・WEB の語のタップ、語とメモをまとめた「＋ 記録する」のポップアップ、言語を足す「＋」。SQL・直した検査・未確認）
 - [fishgate-record-popup-883.md](fishgate-record-popup-883.md)（FishGate、#883：「＋ 記録する」は必ずポップアップ経由、入口ごとのメモの入る所、パネルを閉じた後の白い帯。SQL は無し）
+- [fishgate-lookup-record-921.md](fishgate-lookup-record-921.md)（FishGate、#921：「用例を調べる」の結果の「＋ 記録する」に見出し語・語義の識別を残し、メモと用例を結び付ける。一覧・書き出し・コピーにも出る。SQL は無し）
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
+- [fishgate-pc-three.md](fishgate-pc-three.md)（FishGate PCワークスペースの3面、#901：左「この箇所の備え」・中央の本文・右［比較｜関連｜辞書（「調べる」を含む）］と固定の「＋記録する」。旧構成の読み替えと、無くした配置・入口の一覧）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

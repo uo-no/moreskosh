@@ -9,6 +9,7 @@
  *   1. 箇所に重なる抜粋を集める。1つの抜粋に当たりがいくつあっても1件。その範囲に直接引用（A）が1つでもあれば直接引用、無ければ言及（B）。
  *   2. 並べる強さ：直接引用 → 言及、同じ区分なら score の高い順、同点は ID 順。
  *   3. 重複を畳む：同じ文書が同じ節を引いている抜粋は、強い1件だけを残し、残りは folded に入れる。著者や文書が違えば別の証人なので畳まない。
+ *      続けて、同じ文書で本文の範囲（section）が重なる抜粋は、範囲の長い1件に畳む（キュー #872。同じ長さなら強い方）。範囲の無い抜粋はこの対象外。
  *   4. 上位5件：直接引用から選び、足りない分だけ言及で埋める。毎回、まだ少ない時代（層）→ まだ少ない著者 → 強い順、で1件ずつ取る。
  *   5. 出す順：直接引用の段、言及の段。段の中は時代順（層の順、同じ層は ID 順）。
  *   ヨセフスは教父の一覧に混ぜず、background に分けて返す（選び方は同じ）。
@@ -42,6 +43,43 @@
   }
   function stronger(a, b) { return (a.grade < b.grade ? -1 : a.grade > b.grade ? 1 : 0) || b.score - a.score || (a.id < b.id ? -1 : 1); }
 
+  /* 本文の範囲（"1.18"、"12.8"、"praef.1"…）を比べられる数の列にする。数でない部分（序）は先頭より前 */
+  const point = (s) => String(s).split('.').map((x) => (/^\d/.test(x) ? parseFloat(x) + (/\D/.test(x) ? 0.5 : 0) : -1));
+  /* 短い方の番号（"2"）は、始まりなら章の頭（fill＝-∞）、終わりなら章の末（fill＝∞）まで */
+  function compare(a, b, fillA, fillB) {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const x = i < a.length ? a[i] : fillA, y = i < b.length ? b[i] : fillB;
+      if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+  }
+  const range = (e) => (e.section_start ? [point(e.section_start), point(e.section_end || e.section_start)] : null);
+  function overlaps(a, b) {
+    const x = range(a), y = range(b);
+    return !!x && !!y && a.doc === b.doc && compare(x[0], y[1], -Infinity, Infinity) <= 0 && compare(y[0], x[1], -Infinity, Infinity) <= 0;
+  }
+  /* 範囲の長さ：[章の差, 節の差]。章をまたぐ方が長い */
+  function span(e) {
+    const [a, z] = range(e), major = z[0] - a[0];
+    return [major, (z.length > 1 ? z[z.length - 1] : Infinity) - (major ? 0 : a[a.length - 1])];
+  }
+  const longer = (a, b) => compare(span(a), span(b), 0, 0) > 0;
+
+  /* 強い順の一覧 → 範囲の重なる抜粋を長い方に畳んだ一覧（強い順のまま） */
+  function foldSections(list) {
+    let kept = [];
+    for (const e of list) {
+      const same = kept.filter((k) => overlaps(k, e));
+      const folded = e.folded || [];
+      if (!same.length) { kept.push({ ...e, folded }); continue; }
+      if (same.every((k) => longer(e, k))) {
+        kept = kept.filter((k) => !same.includes(k));
+        kept.push({ ...e, folded: folded.concat(...same.map((k) => [k.id].concat(k.folded))) });
+      } else same[0].folded.push(e.id, ...folded);
+    }
+    return kept.sort(stronger);
+  }
+
   /* 強い順の一覧 → 重複を畳んだ一覧。main＝その抜粋の区分の当たりがある節 */
   function fold(list) {
     const kept = [];
@@ -49,7 +87,7 @@
       const same = kept.find((k) => k.doc === e.doc && e.main.some((v) => k.verses.includes(v)));
       if (same) same.folded.push(e.id); else kept.push({ ...e, folded: [] });
     }
-    return kept;
+    return foldSections(kept);
   }
 
   function pick(list, limit) {
@@ -76,7 +114,7 @@
     return { fathers: f.items, fathersTotal: f.total, background: b.items, backgroundTotal: b.total };
   }
 
-  const api = { LIMIT, entry, find, fold, pick, select };
+  const api = { LIMIT, entry, find, fold, foldSections, pick, select };
   root.PastelIndex = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

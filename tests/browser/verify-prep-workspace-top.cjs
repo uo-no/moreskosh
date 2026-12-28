@@ -98,12 +98,13 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     });
     check('V1 左に「FishGate」とホーム（行き先は /prep/home）', L.brandText === 'FishGate ホーム' && L.brandHref === '/prep/home' && L.brand.l < L.place.l, JSON.stringify({ t: L.brandText, h: L.brandHref }));
     check('V1 箇所指定は中央（中心のずれが 40px 以内）', Math.abs(L.place.cx - (L.bar.l + L.bar.r) / 2) <= 40, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
-    check('V1 右は「本文／調べる」（#738）「書き出す」アカウントの順（#771：記録は右の欄のタブ）で、箇所指定より右', L.tools.join() === 'cmp-look-seg,export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
+    check('V1 右は「書き出す」アカウントの順（#901：検索は右の面のタブ・記録は左の面）で、箇所指定より右', L.tools.join() === 'export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
     /* V6：初回の案内 */
     const h = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, t: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent, x: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).textContent, rows: Math.round(document.getElementById('cmp-hint').getBoundingClientRect().height) }));
     check('V6 初回は本文の上に順路の案内（凍結文言どおり）と閉じる「×」', h.shown && h.t === FLOW && h.x === '×', JSON.stringify(h));
     check('V6 案内は1行（高さ 40px 以下）', h.rows <= 40, String(h.rows));
-    /* V7：見た目 */
+    /* V7：見た目（語義のカードは「辞書」のタブで） */
+    await page.click('.cmp-itab[data-itab="dict"]'); await page.waitForSelector('.cmp-pane[data-insp="1"] .cmp-card', { timeout: 15000 }); await page.waitForTimeout(300);
     const V = await page.evaluate(() => {
       const cs = (e) => getComputedStyle(e);
       const chroma = (c) => { const m = c.match(/[\d.]+/g); if (!m) return 0; const [r, g, b] = m.map(Number); if (['117,70,0', '134,97,15', '203,189,152', '60,48,20'].includes(`${r},${g},${b}`)) return 0; /* #744：黄色版の差し色 */ return Math.max(r, g, b) - Math.min(r, g, b); };
@@ -129,9 +130,9 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     check('V7 主操作「書き出す」だけ黄土色のピル＋白文字＋薄い影（#744）', V.ex.bg === 'rgb(134, 97, 15)' && V.ex.fg === 'rgb(255, 255, 255)' && V.ex.rad >= 100 && V.ex.shadow !== 'none', JSON.stringify(V.ex));
     check('V7 その他のボタン（アカウント）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
     check('V7 上部は白、語義のカードは角丸 4px・影なし', V.bar === 'rgb(253, 253, 252)' && V.cardRad === '4px' && V.cardShadow === 'none', JSON.stringify({ bar: V.bar, r: V.cardRad, s: V.cardShadow }));
-    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、項目名は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(81, 78, 72)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
+    check('V7 文字の3段：見出し語はセリフ体で大きく、語義はゴシックで中程度、項目名は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s > V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(77, 77, 77)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
     /* V8：行長。2面では上限なし、1面では上限 */
-    const padOf = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="text"] .cmp-body'); const c = getComputedStyle(b); const em = parseFloat(getComputedStyle(document.querySelector('.cmp-pane[data-unit="text"] .cmp-tr')).fontSize); return { w: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), pl: parseFloat(c.paddingLeft), em, panes: document.getElementById('cmp-main').dataset.panes }; });
+    const padOf = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="read"] .cmp-body'); const c = getComputedStyle(b); const em = parseFloat(getComputedStyle(document.querySelector('.cmp-pane[data-unit="read"] .cmp-verse')).fontSize); return { w: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), pl: parseFloat(c.paddingLeft), em, panes: document.getElementById('cmp-main').dataset.panes }; });
     const two = await padOf();
     await page.evaluate(() => window.__compare.setLayout('1'));
     await page.waitForFunction(() => document.querySelectorAll('.cmp-pane').length === 1 && !document.querySelector('.cmp-loading'));
@@ -167,7 +168,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     await page.click('#cmp-export [data-exp="coll"]');
     await page.waitForTimeout(500);
     const c = await page.evaluate(() => ({ hidden: document.getElementById('cmp-export').hidden, insp: window.__compare.inspector() }));
-    check('V3 「集めたものを開く」で右の面に集めたものが出て、パネルは閉じる', c.hidden && c.insp.tab === 'collected', JSON.stringify(c));
+    check('V3 「集めたものを開く」で右の面に集めたものが出て、パネルは閉じる', c.hidden && c.insp.unit === 'collected', JSON.stringify(c));
     await openExport(page);
     await page.keyboard.press('Escape');
     const esc = await page.evaluate(() => ({ hidden: document.getElementById('cmp-export').hidden, focus: document.activeElement && document.activeElement.dataset.act }));
