@@ -5940,22 +5940,33 @@
     const next = [...menu.querySelectorAll('.cmp-mat-row')].find((x) => x.dataset.k === k);
     if (next) $('.cmp-mat-h', next).focus();
   }
-  /* 指・マウスのドラッグ。つかんだ行は DOM から動かさず、まわりの行を入れ替える（指の捕捉が外れないように）。上下の端に寄せると一覧を送る */
+  /* 指・マウスのドラッグ。#937：ドラッグ中は DOM を組み替えない。つかんだ行だけが translateY で指に付き、間の行は1行分ずれて空きを作る
+     （なめらかさは CSS の .is-sorting）。行の組み替え・保存・比較の描き直しは、離したときに1回だけ。上下の端に寄せると一覧を送る */
   function matDrag(e, handle) {
     const row = handle.closest('.cmp-mat-row'), list = row.parentElement, menu = handle.closest('.cmp-tmenu');
-    const before = matRowKeys(menu).join('\n');
     const id = e.pointerId, y0 = e.clientY, grab = e.clientY - row.getBoundingClientRect().top;
     let y = y0, moved = false, raf = 0;
+    let rows = null, box = null, from = 0, to = 0;   /* box＝動かす前の各行の位置（一覧の上端から） */
     const EDGE = 64;
+    const start = () => {
+      const lt = list.getBoundingClientRect().top;
+      rows = [...list.children];
+      box = rows.map((el) => { const r = el.getBoundingClientRect(); return { top: r.top - lt, h: r.height }; });
+      from = to = rows.indexOf(row);
+      list.classList.add('is-sorting'); row.classList.add('is-drag');
+    };
     const place = () => {
-      const lr = list.getBoundingClientRect();
-      const top = Math.max(lr.top, Math.min(y - grab, lr.bottom - row.offsetHeight)), bottom = top + row.offsetHeight;
-      /* 上へはつかんだ行の上端、下へは下端が、隣の行の中ほどを越えたら入れ替える（高さが違っても、端の行の外まで運べて、行き来しない） */
-      const center = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
-      row.style.transform = '';
-      while (row.previousElementSibling && top < center(row.previousElementSibling)) row.after(row.previousElementSibling);
-      while (row.nextElementSibling && bottom > center(row.nextElementSibling)) row.before(row.nextElementSibling);
-      row.style.transform = `translateY(${top - row.getBoundingClientRect().top}px)`;
+      const lr = list.getBoundingClientRect(), me = box[from];
+      const top = Math.max(0, Math.min(y - grab - lr.top, lr.height - me.h)), bottom = top + me.h;
+      /* 上へはつかんだ行の上端、下へは下端が、ほかの行の（動かす前の）中ほどを越えたら、そこが行き先（高さが違っても端まで運べて、行き来しない） */
+      const center = (i) => box[i].top + box[i].h / 2;
+      to = from;
+      while (to > 0 && top < center(to - 1)) to--;
+      while (to < rows.length - 1 && bottom > center(to + 1)) to++;
+      rows.forEach((el, i) => {
+        const d = el === row ? top - me.top : i >= to && i < from ? me.h : i > from && i <= to ? -me.h : 0;
+        el.style.transform = d ? `translateY(${d}px)` : '';
+      });
     };
     const tick = () => {
       if (!row.isConnected) { end(true); return; }
@@ -5968,7 +5979,7 @@
       if (ev.pointerId !== id) return;
       y = ev.clientY;
       if (!moved && Math.abs(y - y0) < 4) return;
-      if (!moved) { moved = true; row.classList.add('is-drag'); }
+      if (!moved) { moved = true; start(); }
       ev.preventDefault();
       place();
     };
@@ -5979,17 +5990,17 @@
     function end(abort) {
       L.forEach(([t, f]) => window.removeEventListener(t, f, true));
       cancelAnimationFrame(raf);
-      row.classList.remove('is-drag');
-      row.style.transform = '';
-      if (moved) {
-        /* 離した先の click は、押したことにしない（一覧の外で離しても閉じない） */
-        const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-        window.addEventListener('click', eat, true);
-        setTimeout(() => window.removeEventListener('click', eat, true), 0);
-      }
-      if (!row.isConnected) return;
-      if (abort) { if (moved) refreshTextMenus(); return; }
-      if (matRowKeys(menu).join('\n') !== before) commitOrder(menu);
+      if (!moved) return;
+      /* 先に移り変わりを切ってから位置の指定を外す（戻る動きを見せない） */
+      list.classList.remove('is-sorting'); row.classList.remove('is-drag');
+      rows.forEach((el) => { el.style.transform = ''; });
+      /* 離した先の click は、押したことにしない（一覧の外で離しても閉じない） */
+      const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      window.addEventListener('click', eat, true);
+      setTimeout(() => window.removeEventListener('click', eat, true), 0);
+      if (abort || to === from || !row.isConnected) return;
+      if (to < from) rows[to].before(row); else rows[to].after(row);
+      commitOrder(menu);
     }
     L.forEach(([t, f]) => window.addEventListener(t, f, true));
     raf = requestAnimationFrame(tick);
