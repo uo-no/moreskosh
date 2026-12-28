@@ -233,7 +233,7 @@ async function flow(browser, base, w, h) {
     await openRow(4);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state; const t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('L6 その節の本文・当たった語の選択（PC は右に結果が残る。#901）', (mob ? !s.pn && !s.look : s.units.join() === 'read,lookup' && s.look) && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('L6 その節の本文・当たった語の選択（PC は4つ目の面に結果が残る。#930）', (mob ? !s.pn && !s.look : s.units.join() === 'read,dict' && s.look) && s.ref !== start.ref && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     const backs = await page.$$eval('[data-act="link-back"], [data-lk="back"]', (a) => a.filter((x) => x.offsetParent).length);
     ok('L6 戻る操作は1つ', backs === 1, String(backs));
     await sh('05-compare');
@@ -264,7 +264,8 @@ async function flow(browser, base, w, h) {
     else await openLookup(page);
     await page.waitForSelector('.cmp-lk-r'); await page.waitForTimeout(300);
     ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
-    ok('L8 結果の「← 戻る」は辞書へ', (await text(page, '#cmp-lookup [data-lk="home"]')).trim() === '← 戻る' && (await page.getAttribute('#cmp-lookup [data-lk="home"]', 'aria-label')) === '辞書へ戻る' && !(await page.$('[data-lk="back"]')));
+    if (!mob) ok('L8 PC：閉じるのは4つ目の面の「×」1つ（#930）', !(await page.$('#cmp-lookup [data-lk="home"]')) && (await page.getAttribute('.cmp-pane[data-unit="lookup"] [data-word="close"]', 'aria-label')) === '用例を閉じる' && !(await page.$('[data-lk="back"]')));
+    else ok('L8 結果の「← 戻る」は辞書へ', (await text(page, '#cmp-lookup [data-lk="home"]')).trim() === '← 戻る' && (await page.getAttribute('#cmp-lookup [data-lk="home"]', 'aria-label')) === '辞書へ戻る' && !(await page.$('[data-lk="back"]')));
     await openRow(2);
     await tap(page, '[data-act="link-back"]');   /* 元の箇所へ戻るのは、ナビ（PC は箇所バー）の「←」1つ */
     await page.waitForTimeout(300); await wsReady(page);
@@ -283,7 +284,7 @@ async function flow(browser, base, w, h) {
       await page.waitForTimeout(300);
       await openLookup(page);
       await page.waitForSelector(`${entry} [data-lk="run-token"]`);
-      ok('L1 別の語を選ぶと、その語の行に替わる', /εἰμί/.test((await text(page, entry)).normalize('NFC')) && !(await vis(page, '#cmp-lookup .cmp-lk-count')));
+      ok('L1 別の語を選ぶと辞書はその語の行。用例は開き直すまで残る（#930）', /εἰμί/.test((await text(page, entry)).normalize('NFC')) && !!(await vis(page, '#cmp-lookup .cmp-lk-count')));
     }
     await page.evaluate((v) => window.__compare.selectToken(v), start.sel); await page.waitForTimeout(400);
     await enterLookup(page, WORD);

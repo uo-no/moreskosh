@@ -13,7 +13,7 @@
  *   T9. 条件を組み立てる・保存した探し方・最近は、結果の画面の中だけ。組み立ての途中は、結果や辞書へ戻っても残る
  *   T10. 同じ語・同じ箇所でもう一度押すと、変えた条件と結果のまま。別の語は、その語の既定の条件（#918）
  *   T11. 旧約には辞書のタブも、調べる入口も無い（#918）
- *   T12. PC も同じ（#901・#918）：入口は1つ、結果・組み立ては辞書の中身と入れ替わり、「← 戻る」と本文の語で語の行へ
+ *   T12. PC（#901・#918・#930）：入口は1つ、結果・組み立ては4つ目の面。「×」で閉じ、同じ語なら続きから、別の語から開き直すと中身が替わる
  *
  * 実行：node tests/browser/verify-prep-dict-search.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -264,7 +264,7 @@ async function ot(browser, base) {
 
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
-  const P = '.cmp-pane[data-insp] ', D = P + '.cmp-dt ', idOf = (l) => page.evaluate((x) => window.__compare.state.range.find((t) => t.lemma === x).verseId, l);
+  const P = '.cmp-pane[data-insp] ', X4 = '.cmp-pane[data-four] ', D = X4 + '.cmp-dt ', idOf = (l) => page.evaluate((x) => window.__compare.state.range.find((t) => t.lemma === x).verseId, l);
   const tabs = () => page.$$eval(P + '.cmp-itab', (a) => a.map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'));
   const word = async (l) => { await page.evaluate((v) => window.__compare.selectToken(v, { reveal: true }), await idOf(l)); await page.waitForSelector(P + '.cmp-card.is-open [data-lk="run-token"]'); await page.waitForTimeout(900); };
   await page.click(P + '.cmp-itab[data-itab="dict"]'); await page.waitForSelector(P + '.cmp-card'); await page.waitForTimeout(600);
@@ -276,30 +276,29 @@ async function desktop(browser, base) {
   check('T12 PC：開いた語の中に「用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).replace(/\s*↗$/, '').trim() === '用例を調べる');
   await shot(page, 'pc-02-word');
   await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page);
-  check('T12 PC：結果は辞書のタブの中に、語の一覧と入れ替わって出る', await tabs() === '比較|関連|辞書*' && await vis(page, P + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card, ' + P + '.cmp-ichip') === 0 && await n(page, D + '[data-lk="build"]') === 1);
+  check('T12 PC：結果は4つ目の面に出て、辞書の語の一覧は残る（#930）', await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card') > 0 && await n(page, D + '[data-lk="build"]') === 1);
   await shot(page, 'pc-03-result');
   await page.click(P + '.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(400); await page.click(P + '.cmp-itab[data-itab="dict"]'); await rowsReady(page);
   check('T12 PC：ほかのタブを見て戻っても、結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
-  await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
-  const back = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp] .cmp-body').getBoundingClientRect(), c = document.querySelector('.cmp-pane[data-insp] .cmp-card.is-open').getBoundingClientRect(); return { on: document.activeElement.dataset.itab, see: c.top >= b.top - 1 && c.top < b.bottom - 40 }; });
-  check('T12 PC：「← 戻る」で開いていた語の行が見え、フォーカスは辞書のタブ', back.see && back.on === 'dict' && await vis(page, LK) === 0, JSON.stringify(back));
+  await page.click(X4 + '[data-word="close"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
+  const back = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp] .cmp-body').getBoundingClientRect(), c = document.querySelector('.cmp-pane[data-insp] .cmp-card.is-open').getBoundingClientRect(); return { on: document.activeElement.dataset.entry, see: c.top >= b.top - 1 && c.top < b.bottom - 40 }; });
+  check('T12 PC：「×」で閉じると開いていた語の行が見え、フォーカスは押した入口（#930）', back.see && back.on === 'use' && await vis(page, LK) === 0, JSON.stringify(back));
   const say = () => page.innerText(LK + '.cmp-lk-say').then((t) => t.normalize('NFC')), run = async () => { await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page); };
   await run(); await page.click(LK + '[data-lk="scope"][data-c="nt"]'); await page.waitForTimeout(500); await rowsReady(page);
   const s0 = await say();
-  await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
+  await page.click(X4 + '[data-word="close"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
   check('T12 PC：戻った後も、入口は1つのまま', (await entries(page)).join() === 'run-token', (await entries(page)).join());
   await run();
   check('T12 PC：同じ語でもう一度押すと、変えた条件（新約全体）と結果のまま', /^新約全体から/.test(s0) && await say() === s0, await say());
   await word('φῶς');
-  check('T12 PC：結果を出していても、本文の語を押すとその語の行', await vis(page, LK) === 0 && /φῶς/.test((await page.locator(P + '.cmp-card.is-open').innerText()).normalize('NFC')));
+  check('T12 PC：結果を出していても、本文の語を押すと辞書はその語の行。結果は残る（#930）', await vis(page, LK) > 0 && /φῶς/.test((await page.locator(P + '.cmp-card.is-open').innerText()).normalize('NFC')));
   await run();
   check('T12 PC：別の語は、その語の既定の条件', /「φῶς」/.test(await say()) && !/^新約全体から/.test(await say()), await say());
   await page.click(D + '[data-lk="build"]'); await page.waitForSelector(LK + '[data-lk="run-build"]');
-  check('T12 PC：組み立ても辞書のタブの中', await tabs() === '比較|関連|辞書*');
+  check('T12 PC：組み立ても4つ目の面の中（#930）', await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-build"]') > 0);
   await page.click(LK + '[data-lk="build-off"]'); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
-  await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(P + '.cmp-card.is-open');
   await page.click(P + '.cmp-card.is-open [data-word="open"]'); await page.waitForSelector('.cmp-pane[data-unit="word"] .cmp-use-s[data-use="cooc"]');
-  check('T12 PC：結果から戻った語から「もう少し見る」で語の詳細が隣に出る（#922）', await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
+  check('T12 PC：「もう少し見る」で、4つ目の面が語の詳細に替わる（#930）', await n(page, '.cmp-pane[data-four]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
   await page.goto(`${base}/prep/gen/1-1-5`); await settle(page);
   check('T12 PC：旧約は 比較・関連 の2つで、調べる入口は無い（#918）', await tabs() === '比較*|関連' && (await entries(page)).length === 0, `${await tabs()} ${(await entries(page)).join()}`);
   await shot(page, 'pc-04-ot');

@@ -6,6 +6,7 @@
  *   recent ：自分の訳文のある章と、その訳文を最後に直した時刻（最大5件）。訳文の本文は上げない（端末だけ）。
  *            記録（collected_items）のある箇所はアカウントの記録から分かるので、ここには持たない
  *   cleared：利用者が「消す」を押した時刻。これより前の続きから・最近の備えは出さない（記録と訳文は消さない）
+ * もう1つ、箇所ごとに1行の「開いた箇所の履歴とピン留め」（#930。Account.prepHistory → 表 prep_place_history。件数の上限なし）を下の history で扱う。
  * 表がまだ無い（SQL の実行前）・つながらないときは、端末内の保存だけで従来どおり動く（静寂）。
  */
 (function (root) {
@@ -99,15 +100,114 @@
     }).catch(() => false);
   }
 
+  /* ───────── 開いた箇所の履歴とピン留め（#930） ─────────
+     出すのは PC の左の面だけ。開いたことの保存は、どの幅でもする（別の端末でも同じ履歴になる）。端末には保存しない。
+     rows：アカウントから読んだ行（path → { path, opened, pinned }、時刻はミリ秒。pinned 0＝なし）。
+     ops ：まだアカウントに届いていない変更。画面には rows に ops を重ねたものを出す（読み直しと行き違っても、押した結果が消えない）。
+     state：''＝読んでいない｜'ready'｜'none'＝表が無い（以後この画面では何もしない）｜'error'＝読めなかった（次の機会に読み直す） */
+  const HOLD_MS = 4000;
+  const H = { uid: null, state: '', at: 0, rows: new Map(), ops: [], chain: Promise.resolve(), cb: null };
+  function hUser(A) {
+    const uid = A && A.prepHistory ? uidOf(A) : null;
+    if (uid !== H.uid) { H.ops.forEach((o) => clearTimeout(o.timer)); Object.assign(H, { uid, state: '', at: 0, rows: new Map(), ops: [] }); }
+    return uid;
+  }
+  const hEmit = () => { if (H.cb) H.cb(); };
+  function hMerge(map, o) {
+    const r = map.get(o.path) || { path: o.path, opened: 0, pinned: 0 };
+    map.set(o.path, { path: o.path, opened: Math.max(r.opened, o.opened || 0), pinned: o.pinned === undefined ? r.pinned : o.pinned });
+  }
+  /* アカウントへは1本ずつ順に。終わったら ops から外し、rows に移す（keep：失敗しても、この画面の間は残す） */
+  function hSend(A, o, row, keep) {
+    const uid = H.uid;
+    const p = H.chain.then(async () => {
+      if (uid !== H.uid || H.state === 'none' || !H.ops.includes(o)) return false;
+      let ok = false, err = null;
+      try { ok = await A.prepHistory.put([row]); } catch (e) { err = e; }
+      if (uid !== H.uid) return false;
+      H.ops = H.ops.filter((x) => x !== o);
+      if (ok || (err && keep)) hMerge(H.rows, o);
+      if (!ok && !err) H.state = 'none';
+      hEmit();
+      if (err && !keep) throw err;
+      return ok;
+    });
+    H.chain = p.catch(() => {});
+    return p;
+  }
+  const history = {
+    onChange(cb) { H.cb = cb; },
+    /* 出す行（新しい順）。null＝出せない（読んでいない・表が無い） */
+    view(A) {
+      if (!hUser(A) || H.state !== 'ready') return null;
+      const m = new Map(H.rows);
+      H.ops.forEach((o) => hMerge(m, o));
+      return [...m.values()].sort((a, b) => b.opened - a.opened || (a.path < b.path ? -1 : 1));
+    },
+    state(A) { return hUser(A) ? H.state : 'none'; },
+    /* maxAge：前に読んでからこのミリ秒を過ぎていれば読み直す（省くと、まだ読めていないときだけ） */
+    load(A, maxAge) {
+      const uid = hUser(A);
+      if (!uid || H.state === 'none' || H.loading || (H.state === 'ready' && !(maxAge != null && Date.now() - H.at > maxAge))) return Promise.resolve();
+      H.loading = true;
+      const p = H.chain.then(async () => {
+        let list = null, err = false;
+        try { list = await A.prepHistory.list(); } catch (_) { err = true; }
+        H.loading = false;
+        if (uid !== H.uid) return;
+        if (err) { if (H.state !== 'ready') H.state = 'error'; } else if (!list) H.state = 'none';
+        else {
+          H.rows = new Map(list.filter((r) => r && validPath(r.path)).map((r) => [r.path, { path: r.path, opened: ms(r.opened_at), pinned: ms(r.pinned_at) }]));
+          H.state = 'ready'; H.at = Date.now();
+        }
+        hEmit();
+      });
+      H.chain = p.catch(() => {});
+      return p;
+    },
+    /* 箇所を開いた。hold：書・章・節を1つずつ選んでいる途中かもしれないので、少し置いてから残す（置いている間に次の箇所を開いたら残さない） */
+    open(A, path, hold) {
+      if (!hUser(A) || H.state === 'none' || !validPath(path)) return;
+      const held = H.ops.find((x) => x.timer);
+      if (held) { clearTimeout(held.timer); H.ops = H.ops.filter((x) => x !== held); }
+      const o = { path, opened: Date.now() };
+      H.ops.push(o);
+      const send = () => { clearTimeout(o.timer); o.timer = 0; o.send = null; hSend(A, o, { path, opened_at: new Date(o.opened).toISOString() }, true); };
+      if (hold) { o.send = send; o.timer = setTimeout(send, HOLD_MS); } else send();
+      hEmit();
+    },
+    /* ピン留めする・外す。アカウントに残せなければ元に戻して例外 */
+    pin(A, path, on) {
+      const r = (history.view(A) || []).find((x) => x.path === path);
+      if (!r) return Promise.resolve(false);
+      const o = { path, opened: r.opened, pinned: on ? Date.now() : 0 };
+      H.ops.push(o);
+      const p = hSend(A, o, { path, pinned_at: on ? new Date(o.pinned).toISOString() : null }, false);
+      hEmit();
+      return p;
+    },
+  };
+
+  /* 置いている間に画面を離れるときは、すぐ残す */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') H.ops.forEach((o) => { if (o.send) o.send(); }); });
+
   /* 利用者の「消す」。アカウントの分を先に消し、消せなければ例外（端末の分もそのままにして、知らせる）。
+     #930：開いた箇所の履歴も消す（ピン留めした箇所は、利用者が選んで残したものなので消さない）。
      保存先がまだ無い環境では、端末の分だけを消す。戻り値は「元に戻す」（#768）のための、消す前の控え */
   function clear(A) {
     return queue(async () => {
       const uid = uidOf(A);
       const at = Date.now();
       const row = uid && A.prepPlaces ? await A.prepPlaces.get() : null;
-      const before = { uid, at, row, last: read(LAST_KEY), lastAt: read(LAST_AT_KEY), cleared: read(CLEARED_KEY) };
+      const hist = uid && A.prepHistory ? await A.prepHistory.list() : null;
+      const before = { uid, at, row, history: (hist || []).filter((r) => !r.pinned_at), last: read(LAST_KEY), lastAt: read(LAST_AT_KEY), cleared: read(CLEARED_KEY) };
       if (uid && A.prepPlaces) await A.prepPlaces.put({ last_path: null, last_at: null, recent: [], cleared_at: new Date(at).toISOString() });
+      if (before.history.length) {
+        try { await A.prepHistory.clearUnpinned(); } catch (e) {
+          if (row) await A.prepPlaces.put({ last_path: row.last_path || null, last_at: row.last_at || null, recent: cleanRecent(row.recent), cleared_at: row.cleared_at || null }).catch(() => {});
+          throw e;
+        }
+      }
       write(CLEARED_KEY, JSON.stringify({ uid, at }));
       write(LAST_KEY, null);
       write(LAST_AT_KEY, null);
@@ -118,6 +218,11 @@
   function restore(A, before) {
     return queue(async () => {
       if (!before || uidOf(A) !== before.uid) throw new Error('place-sync: 戻せる控えがありません');
+      if (before.history.length) {
+        /* 消した後に開き直した箇所は、新しい時刻のまま */
+        const now = new Set(((await A.prepHistory.list()) || []).map((r) => r.path));
+        await A.prepHistory.put(before.history.filter((r) => !now.has(r.path)).map((r) => ({ path: r.path, opened_at: r.opened_at })));
+      }
       if (before.row) {
         const cur = (await A.prepPlaces.get()) || {};
         const old = before.row;
@@ -139,5 +244,5 @@
     });
   }
 
-  root.PrepPlaces = { load, save, clear, restore, view, chapterKey, trTimes, markTranslation, RECENT_MAX };
+  root.PrepPlaces = { load, save, clear, restore, view, chapterKey, trTimes, markTranslation, history, RECENT_MAX };
 })(window);

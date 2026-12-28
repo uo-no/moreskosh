@@ -225,7 +225,7 @@ async function flow(browser, base, w, h) {
     await openRow(2);
     let s = await st(page);
     const hit = await page.evaluate(() => { const x = window.__compare.state, t = x.byVid.get(x.selVid); return t && t.lemma; });
-    ok('B4 1節ずつ比べる：その節・当たった語（#901：PC は右の結果を残したまま中央の本文が開く）', (mob ? !s.look : s.look && s.units.join() === 'read,lookup') && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
+    ok('B4 1節ずつ比べる：その節・当たった語（#930：PC は4つ目の面の結果を残したまま中央の本文が開く）', (mob ? !s.look : s.look && s.units.join() === 'read,dict') && /^ROM /.test(s.ref) && String(hit).normalize('NFC') === WORD, JSON.stringify(s));
     await tap(page, '[data-act="link-back"]'); await page.waitForTimeout(300); await wsReady(page);
     s = await st(page);
     ok('B4 戻ると元の箇所・語の選択', s.ref === s0.ref && s.sel === s0.sel && !s.back, JSON.stringify(s));

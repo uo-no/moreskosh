@@ -2,6 +2,8 @@
 
 > 種別：設計・実装の記録（UX）。スマホ・PC とも。前提：[fishgate-dict-na28-923.md](fishgate-dict-na28-923.md) §2、[fishgate-word-detail-922.md](fishgate-word-detail-922.md)。
 
+> **#930 で変えた（PC）**：2つの入口の本体は4つ目の面で開き、右端の `↗` だけが新しいタブ。用例も4つ目の面に出る。[fishgate-pc-side-930.md](fishgate-pc-side-930.md) が正。
+
 対象：`app/compare/compare-page.js`（`S.solo`・`renderSolo`・`soloUse`）・`compare-lookup.js`・`prep-workbench.html`・`prep/sw.js`（`SHELL_VERSION` 70）。検査：`tests/browser/verify-prep-solo.cjs`。
 
 ## 1. 形

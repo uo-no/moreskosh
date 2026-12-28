@@ -12,6 +12,8 @@
 - 「消す」（ホーム）は保存した箇所だけを消し、記録と訳文は残す。消した時刻より前に触れた箇所は、ホームの続きから・最近の備えに出さない（過去の記録を探すには出る）。
 - 表が無い（SQL の実行前）ときは、端末内の保存だけで従来どおり動く。このとき読み込みの 404 がブラウザのコンソールに出る。
 
+- PC の左の面の「最近開いた箇所」とピン留め（#930）は、別の表 `prep_place_history` に持つ。[fishgate-pc-side-930.md](fishgate-pc-side-930.md)
+
 ## 本人が実行する手順
 1. Supabase の SQL Editor で上のマイグレーションの全文を実行する（何度実行してもよい）。
 2. 確認：`select polname from pg_policy where polrelid = 'public.prep_places'::regclass;` が `prep_places_own` の1件。

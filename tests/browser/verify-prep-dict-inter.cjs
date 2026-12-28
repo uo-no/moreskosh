@@ -11,7 +11,7 @@
  *   M1. （#924）開く・閉じる・切り替えるのどれでも、節のどの語でも、並びは動かない（390×844 は 0px。狭い画面は1行分 48px まで）。選んだ語は見えていて、情報に隠れない
  *   R1. 開いた状態の「＋ 記録する」で語の記録のポップアップが開く
  *   N1. 320px 幅で横にはみ出さない
- *   P1. PC の右の欄は縦一列のカードのまま（タブ［比較｜関連｜辞書］）。語の情報はスマホと同じく重ねて出し、行は動かない（#924）
+ *   P1. PC の語の並びもスマホと同じ塊の流れ（#930。タブ［比較｜関連｜辞書］）。開き方は verify-prep-dict-row.cjs
  *
  * 実行：node tests/browser/verify-prep-dict-inter.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -240,12 +240,8 @@ async function still(page, at, max) {
     await pc.page.locator('[data-itab="dict"]').click();
     await settle(pc.page);
     await pc.page.waitForSelector('.cmp-pane[data-unit="dict"] .cmp-card');
-    const d = await pc.page.evaluate(() => ({ tabs: [...document.querySelectorAll('.cmp-itab')].map((x) => x.textContent.replace(/\d+$/, '')).join(), inter: !!document.querySelector('.cmp-inter, .cmp-card-ja, .cmp-use'), sum: !!document.querySelector('.cmp-card-sum') }));
-    check('P1 PC はタブ3つと縦一列のカード（#901）', d.tabs === '比較,関連,辞書' && !d.inter && d.sum, JSON.stringify(d));
-    const D = '.cmp-pane[data-unit="dict"]', rows = () => pc.page.evaluate((D) => [...document.querySelectorAll(`${D} .cmp-card-h`)].map((h) => Math.round(h.getBoundingClientRect().top)).join(), D);
-    const r0 = await rows(), step = [];
-    for (const i of [3, 10, 10]) { await pc.page.locator(`${D} .cmp-card-h`).nth(i).click(); await pc.page.waitForTimeout(300); step.push(await rows() === r0, await pc.page.locator(`${D} .cmp-card-b:visible`).count()); }
-    check('P1 PC も、開く・切り替える・閉じるで行が動かない（#924）', step.join() === 'true,1,true,1,true,0', step.join());
+    const d = await pc.page.evaluate(() => ({ tabs: [...document.querySelectorAll('.cmp-itab')].map((x) => x.textContent.replace(/\d+$/, '')).join(), inter: !!document.querySelector('.cmp-pane[data-unit="dict"] .cmp-inter .cmp-card-ja') }));
+    check('P1 PC はタブ3つ。語の並びはスマホと同じ塊の流れ（#930。開き方は verify-prep-dict-row.cjs）', d.tabs === '比較,関連,辞書' && d.inter, JSON.stringify(d));
     await pc.ctx.close();
   } finally {
     await browser.close();
