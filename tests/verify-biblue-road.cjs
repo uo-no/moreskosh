@@ -88,5 +88,13 @@ const files = fs.readdirSync(PUB).filter((f) => /\.(html|js|xml|webmanifest)$/.t
 const door = files.filter((f) => /["'`(=]\/biblue|biblue-page/.test(read(f).replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')) && f !== 'app/pastel/pastel-record.js');
 check('既存の画面から /biblue への導線が無い', files.length > 100 && !door.length, door.join(' '));
 
+/* ファビコン（#875）：/biblue だけがロバ顔。静的ファイルは donkeyFace() を tokens.css の色で書き出したもの */
+const F = mod('app/pastel/pastel-figure.js');
+const tone = (k) => read('css/tokens.css').match(new RegExp(`--pastel-fig-${k}:\\s*(#[0-9A-Fa-f]+)`))[1];
+const faceBody = (svg) => svg.trim().replace(/^<svg[^>]*>|<\/svg>$/g, '');
+check('ファビコンのファイルが今のロバの顔・色と一致する', faceBody(read('icons/biblue-icon.svg')) === faceBody(F.donkeyFace()).replace(/ data-part="[^"]*"/g, '').replace(/var\(--pastel-fig-([\w-]+)\)/g, (m, k) => tone(k)));
+const icons = fs.readdirSync(PUB).filter((f) => f.endsWith('.html') && read(f).includes('biblue-icon'));
+check('ロバのファビコンを指定するのは BiBlue のページだけ', same(icons, ['biblue-page.html']) && read('biblue-page.html').includes('<link rel="icon" type="image/svg+xml" href="/icons/biblue-icon.svg">'), icons.join(' '));
+
 console.log(ng ? `\n${ng} 件 FAIL` : '\nすべて PASS');
 process.exit(ng ? 1 : 0);
