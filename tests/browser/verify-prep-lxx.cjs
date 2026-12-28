@@ -3,8 +3,8 @@
  * verify-prep-lxx.cjs — 作業台の旧約の材料「七十人訳（LXX）」（キュー #757）のブラウザ検証
  *
  * 並べ方そのもの（39書・全章、対応なしの件数＝空欄の件数）は scripts/lxx-swete/verify-display.cjs が見る。ここでは画面を見る。
- *   A. 代表の章（番号のずれ・題字・並び替え・付加・対応なし・底本違い・補完）で、読む面と1節ずつの面の行が、対応表と本文データのとおり
- *   B. 案内・出典・伝道者の書の底本・補完の印・情報ページ
+ *   A. 代表の章（番号のずれ・題字・並び替え・付加・対応なし・印刷版の書き取り・補完）で、読む面と1節ずつの面の行が、対応表と本文データのとおり
+ *   B. 案内・出典・補完の印・情報ページ（伝道者の書とダニエル12章に底本の例外が出ない。#931）
  *   C. 遅延読み込み（開いた章だけ。外しているときと新約では取得しない）と、比べるものの出し入れ・保存
  *   D. 取得に失敗したとき（面の中に出て、ほかの行は使える。欠けを「対応なし」と見せない）
  *   E. ヘブライ語・口語訳・自分の訳文と同じ節のブロックに並ぶ（申命記12:32〜13章のずれ）
@@ -77,7 +77,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
 
   /* ── A. 代表の章：読む面と1節ずつの面 ── */
   const CH = [['GEN', 37], ['DEU', 6], ['DEU', 13], ['DEU', 14], ['DEU', 25], ['EXO', 20], ['EXO', 24], ['EXO', 36], ['NUM', 17], ['1KI', 7], ['1KI', 14], ['PSA', 3], ['PSA', 10], ['PSA', 23], ['PSA', 51], ['PSA', 116], ['PSA', 119], ['PSA', 150],
-    ['PRO', 31], ['ECC', 1], ['ECC', 5], ['ISA', 15], ['ISA', 52], ['JER', 10], ['JER', 25], ['JER', 31], ['JER', 33], ['EST', 1], ['EST', 3], ['EST', 4], ['EST', 10], ['DAN', 3], ['DAN', 12], ['MAL', 4], ['LAM', 1]];
+    ['PRO', 31], ['ECC', 1], ['ECC', 5], ['ECC', 6], ['ECC', 7], ['ECC', 8], ['ECC', 9], ['ISA', 15], ['ISA', 52], ['JER', 10], ['JER', 25], ['JER', 31], ['JER', 33], ['EST', 1], ['EST', 3], ['EST', 4], ['EST', 10], ['DAN', 3], ['DAN', 12], ['MAL', 4], ['LAM', 1]];
   const one = async ([b, c]) => {
     const { ctx, page } = await open(`/prep/${b.toLowerCase()}/${c}`, { store: READ });
     const read = await rows(page);
@@ -127,18 +127,28 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
       check('B 創世記：面の上に案内、下に出典の短い形とリンク。タブは「七十人訳（LXX）を読む」', see.g === t.guide && see.c.startsWith(t.credit) && see.href === '/about-lxx' && see.tab === '七十人訳（LXX）を読む' && !see.base && /Swete版/.test(see.g), JSON.stringify(see));
       await shot(page, 'pc-gen-1-read'); await ctx.close(); return t; })();
     const e = await open('/prep/ecc/1-1-5', { store: READ });
-    const ee = await e.page.evaluate(() => ({ b: document.querySelector('.cmp-lxx-base').textContent, g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent }));
-    check('B 伝道者の書：面の先頭に底本の違い。案内と出典も「本文はSwete版」と言わない', ee.b === T.eccBase && !/Swete/.test(ee.g) && !/Swete/.test(ee.c) && /CC BY-SA 3\.0/.test(ee.c));
+    const plain = (page) => page.evaluate(() => ({ g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent, extra: document.querySelectorAll('.cmp-lxx-base, .cmp-lxx-sup').length }));
+    const same = (x) => x.g === T.guide && x.c.startsWith(T.credit) && !x.c.includes(T.creditSupplied) && !x.extra;
+    const ee = await plain(e.page);
+    check('B 伝道者の書：案内と出典はほかの書と同じ。底本の例外も補完の印も出ない', same(ee), JSON.stringify(ee));
     await shot(e.page, 'pc-ecc-1-read');
     await toCmp(e.page);
-    check('B 伝道者の書：1節ずつの行の札は「七十人訳（GLAUx本文）」、面の先頭に底本の違い', (await e.page.$$eval('.cmp-lxx-row .cmp-tr-tag', (x) => x.every((y) => y.textContent === '七十人訳（GLAUx本文）'))) && !!(await e.page.$('.cmp-lxx-base')));
+    check('B 伝道者の書：1節ずつの行の札もほかの書と同じ「七十人訳（Swete版）」', (await e.page.$$eval('.cmp-lxx-row .cmp-tr-tag', (x) => x.length > 0 && x.every((y) => y.textContent === '七十人訳（Swete版）'))) && !(await e.page.$('.cmp-lxx-base')));
     await e.ctx.close();
     const d = await open('/prep/dan/12-4-6', { store: READ });
-    check('B ダニエル12:4–6：補った節だけに印。出典に補った本文の行が足される', (await d.page.$$eval('.cmp-lxx-v', (x) => x.map((y) => !!y.querySelector('.cmp-lxx-sup')).join())) === 'false,true,true' && (await d.page.$eval('.cmp-lxx-credit', (x) => x.textContent)).includes(T.creditSupplied));
+    const dd = await plain(d.page);
+    check('B ダニエル12:4–6：印刷版の本文になり、補完の印も補った本文の出典も出ない', same(dd) && (await d.page.$$eval('.cmp-lxx-v', (x) => x.length)) === 3, JSON.stringify(dd));
+    for (const [url, want, name] of [['exo/20-1-2', 'true,false', 'pc-exo-20-read'], ['num/17-1-2', 'true,false', ''], ['num/19-1-2', 'true,false', ''], ['psa/119-27-36', 'false,true,true,true,true,true,true,true,true,false', 'pc-psa-119-read']]) {
+      const s = await open('/prep/' + url, { store: READ });
+      const got = await s.page.$$eval('.cmp-lxx-v', (x) => x.map((y) => !!y.querySelector('.cmp-lxx-sup')).join());
+      check(`B ${url}：補った節だけに「GLAUxで補完」。出典に補った本文の行が足される`, got === want && (await s.page.$eval('.cmp-lxx-credit', (x) => x.textContent)).includes(T.creditSupplied), got);
+      if (name) await shot(s.page, name);
+      await s.ctx.close();
+    }
     await shot(d.page, 'pc-dan-12-read'); 
     await d.page.goto(base + '/about-lxx');
     const info = await d.page.evaluate(() => ({ t: document.body.innerText, links: [...document.querySelectorAll('a')].map((a) => a.href) }));
-    check('B 情報ページ：底本・電子化・注釈（自動解析）・変更・生成データのライセンスとリンク', ['Swete', 'First1KGreek', 'GLAUx', '自動解析', '加えた変更', '生成したデータのライセンス', '伝道者の書'].every((w) => info.t.includes(w)) && info.links.some((l) => /by-sa\/4\.0/.test(l)) && info.links.some((l) => /by-sa\/3\.0/.test(l)));
+    check('B 情報ページ：底本・電子化・注釈（自動解析）・変更・生成データのライセンスとリンク', ['Swete', 'First1KGreek', 'GLAUx', '自動解析', '加えた変更', '生成したデータのライセンス', '出エジプト記20:1、民数記17:1・19:1、詩篇118:28–35', '伝道者の書（全体）とダニエル書12:5–13は、この電子化に本文がないため、Swete版の印刷本から書き取りました'].every((w) => info.t.includes(w)) && !/底本が違います[\s\S]*(伝道者の書|ダニエル書)[\s\S]*本文の電子化/.test(info.t) && info.links.some((l) => /by-sa\/4\.0/.test(l)) && info.links.some((l) => /by-sa\/3\.0/.test(l)));
     await shot(d.page, 'pc-about-lxx');
     await d.ctx.close();
   }
