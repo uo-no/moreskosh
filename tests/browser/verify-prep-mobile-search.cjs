@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -204,7 +205,7 @@ async function desktop(browser, base) {
 (async () => {
   const srv = await serve();
   const base = srv.url || `http://127.0.0.1:${srv.address ? srv.address().port : srv.port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   try {
     await mobile(browser, base);
     await compare(browser, base);

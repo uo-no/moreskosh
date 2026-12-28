@@ -16,6 +16,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -29,7 +30,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = signInBrowser(await chromium.launch());
+  const browser = signInBrowser(sameTabEntries(await chromium.launch()));
 
   async function open(url, conf, viewport = PC) {
     const ctx = await browser.newContext({ viewport });

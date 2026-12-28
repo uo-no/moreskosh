@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -99,7 +100,7 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   try {
     const { ctx, page } = await open(browser, `${base}/prep/mat/25-1-13`);
     await openDict(page, 2);
@@ -144,7 +145,7 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     const sameRow = rows0.map((y, i) => (Math.abs(y - rows0[verb]) < 2 ? i : -1)).filter((i) => i >= 0);
     check('O1 同じ行の語は行に残り、後の行は中身の下', sameRow.every((i) => Math.abs(boxes[i].y - h.y) < 2) && boxes.every((x, i) => sameRow.includes(i) || i < verb || x.y >= b.y + b.height - 1) && (await order()) === o0);
     const det = await page.evaluate((P) => { const c = document.querySelector(`${P} .cmp-card.is-open`); return { sense: !!c.querySelector('.cmp-sense-d'), form: c.querySelector('.cmp-card-m').textContent, more: c.querySelectorAll('.cmp-use-s, .cmp-gc').length, acts: [...c.querySelectorAll('.cmp-card-a > *')].map((s) => s.textContent.trim()).join() }; }, P);
-    check('O1 語義と2つの入口だけ（用例の4面・構文の候補は「もう少し見る」の先。#922）', det.sense && !det.more && det.acts === '用例を調べる,もう少し見る', JSON.stringify(det));
+    check('O1 語義と2つの入口だけ（用例の4面・構文の候補は「もう少し見る」の先。#922）', det.sense && !det.more && det.acts === '用例を調べる↗,もう少し見る↗', JSON.stringify(det));
     check('O1 語形（法・態・数）は開いた中に出る', /直説法.*能動.*複数/.test(det.form), det.form);
     const mark = await page.evaluate((P) => {
       const open = document.querySelector(`${P} .cmp-card.is-open`), shut = document.querySelector(`${P} .cmp-card:not(.is-open)`);

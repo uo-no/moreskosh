@@ -89,4 +89,22 @@ async function openCollected(page) {
   await page.locator('#cmp-export [data-exp="coll"]').first().click();
   await page.waitForTimeout(300);
 }
-module.exports = { mob, pcTab, openTab, closeTab, openLookup, closeLookup, openCollected, openCond, enterLookup, openFold, lkClick, runSel, DT };
+/* #923：開いた語の「用例を調べる」「もう少し見る」は新しいタブで開く。結果・語の詳細の中身を確かめる検査は、
+   行き先（openEntry）を同じタブで呼んで読む。リンクそのもの（新しいタブ・行き先の URL）は verify-prep-dict-na28.cjs で確かめる */
+function sameTabEntries(browser) {
+  const orig = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const ctx = await orig(opts);
+    await ctx.addInitScript(() => {
+      window.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[target="_blank"][data-lk="run-token"], a[target="_blank"][data-word="open"]');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        window.__compare.openEntry(a.dataset.vid, a.dataset.word ? 'word' : 'use');
+      }, true);
+    });
+    return ctx;
+  };
+  return browser;
+}
+module.exports = { sameTabEntries, mob, pcTab, openTab, closeTab, openLookup, closeLookup, openCollected, openCond, enterLookup, openFold, lkClick, runSel, DT };

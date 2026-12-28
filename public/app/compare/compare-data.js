@@ -320,6 +320,27 @@
     return out.sort((a, b) => a.verseFrom - b.verseFrom);
   }
   /*
+   * 本文の違いのうち、この本文（SBLGNT）の側にあって NA28 の読みと違う語（辞書のタブで開ける語。#923）。
+   *   tokens は違いの節（verseFrom〜verseTo）の語を本文順に並べたもの。読みの語の並びが本文の中にちょうど1か所あるときだけ返す。
+   *   0か所・2か所以上は、どの語かを決められないので空（推測しない）。NA28 の側だけの語（追加）は本文に無いので含まれない。
+   */
+  const na28Bare = (w) => String(w || '').normalize('NFC').replace(/[^\p{L}\p{M}]/gu, '');
+  function na28TextWords(it, tokens) {
+    const a = na28Words(it && it.sbl).map(na28Bare).filter(Boolean), b = na28Words(it && it.na28).map(na28Bare).filter(Boolean);
+    const t = (tokens || []).map((x) => na28Bare(x.text));
+    if (!a.length || a.length > t.length) return [];
+    const at = [];
+    for (let i = 0; i + a.length <= t.length; i++) if (a.every((w, k) => t[i + k] === w)) at.push(i);
+    if (at.length !== 1) return [];
+    const out = [];
+    let i = 0;
+    for (const o of na28Ops(a, b)) {
+      if (o.t === 'del') out.push(tokens[at[0] + i]);
+      if (o.t !== 'ins') i++;
+    }
+    return out;
+  }
+  /*
    * 本文の違いの表示範囲（#729）：違う語の範囲＋前後最小限の文脈だけを出す。データ（sbl・na28 の読み）は変えず、表示の形だけを作る。
    *   方針は「SBLGNT 本文＋NA28 との違いの注記」で、NA28 の本文を連続して読める形にはしない（実例：LUK 22:19-20 は約30語が同じ）。
    *   両側の読みを空白で語に分け、語単位の最長共通部分列で「同じ語」と「違う語」に分ける。
@@ -1077,7 +1098,7 @@
     domainFor, domainIndex, sameDomainSenses, otherSensesOfWord, senseEntryOf,
     SYN_ROLE_JA, synArgLabelJa, synSigLabelJa, synPrepLabelJa, pct, synDist, synCandLabel, syntaxFor,
     MORPH_JA, POS_JA,
-    parseNa28Loc, na28ForRange, na28Excerpt,
+    parseNa28Loc, na28ForRange, na28Excerpt, na28TextWords,
     authorOfBook, senseByAuthor,
     indexByStrong, senseLabelsOf, coocFor,
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,

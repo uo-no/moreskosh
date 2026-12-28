@@ -1992,7 +1992,7 @@
   async function renderDict(body, gen) {
     const v = faceVerse();
     const toks = versesTokens(v);
-    const [senseMap, alias, proper] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.proper()]);
+    const [senseMap, alias, proper, diffs] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.proper(), diffVerses()]);
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     if (v !== faceVerse()) return renderDict(body, gen);   /* 読み込み中に節が替わった */
@@ -2000,10 +2000,23 @@
     const cards = dictCards(toks, senseMap, alias, proper);
     _dictCards.clear();
     for (const c of cards) _dictCards.set(c.vid, c);
-    body.innerHTML = cards.length ? `<ol class="cmp-cards${isMobile() ? ' cmp-inter' : ''}" aria-label="${v}節の語">${cards.map(cardHtml).join('')}</ol>` : NO_SENSE;
+    body.innerHTML = cards.length ? `<ol class="cmp-cards${isMobile() ? ' cmp-inter' : ''}" aria-label="${v}節の語">${cards.map(cardHtml).join('')}</ol>${dictDiffHtml(v, cards, (diffs && diffs.get(v)) || [])}` : NO_SENSE;
     LKUI.sync();   /* 保存した探し方を、アカウントと合わせる（30秒に1回まで） */
-    const list = $('.cmp-inter', body);
-    if (list && interRO) interRO.observe(list);
+    if (interRO) body.querySelectorAll('.cmp-inter').forEach((list) => interRO.observe(list));
+  }
+  /* #923：語の並びの下の「本文の違い」。読みは比較の面と同じもの（naBoxHtml＝na28-judgments.json）。
+     その下に、この節の本文の語のうち NA28 と違う語を、語の並びと同じ形で出す（開き方も同じ）。違いの無い節には何も出さない */
+  function dictDiffHtml(v, cards, list) {
+    if (!list.length) return '';
+    const vids = new Set();
+    for (const it of list) {
+      const toks = S.tokens.filter((t) => Number(t.verse) >= it.verseFrom && Number(t.verse) <= it.verseTo);
+      for (const t of CD.na28TextWords(it, toks)) vids.add(t.verseId);
+    }
+    const words = cards.filter((c) => vids.has(c.vid));
+    return `<section class="cmp-dna" aria-label="${v}節の本文の違い">${naBoxHtml(list)}`
+      + (words.length ? `<p class="cmp-dna-t">違いのある語</p><ol class="cmp-cards${isMobile() ? ' cmp-inter' : ''}" aria-label="${v}節の違いのある語">${words.map(cardHtml).join('')}</ol>` : '')
+      + '</section>';
   }
   /* #907：スマホ幅の語の流れで、開いた語の中身を「その語の行」の下に置く。同じ行の後ろの語は行に残し、
      次の行からの語だけを中身の下へ回す。行の切れ目は折り返しで決まるので、開くたび・幅が変わるたびに測り直す */
@@ -3831,7 +3844,7 @@
   }
   const searchCtx = readSearchCtx();
   /* 元の箇所へ戻ったとき（#t=節.語の位置）。起動の1回だけ読む（箇所URLへの書き換えで消える） */
-  const tokenHash = /^#t=(\d{1,3}\.\d{1,3})$/.exec(location.hash);
+  const tokenHash = /^#t=(\d{1,3}\.\d{1,3})(?:&open=(word|use))?$/.exec(location.hash);
   /* 並行箇所・相互参照の「＋ 記録する」（#883：ポップアップを経由する） */
   function openLinkRec(btn) {
     if (!recReady()) return;
@@ -3884,7 +3897,22 @@
          4つを並べられない幅（WORD_OVER_Q）では右の面の上に重ね、本文で別の語を選ぶと閉じて辞書へ戻る。
        ・スマホ幅：パネルの「辞書」の中身と入れ替わって出る。「← 戻る」で、開いていた語と位置のまま辞書へ戻る。
      どちらも箇所を移ると閉じる（調べた結果との行き来では、出したまま語だけ替わる）。 */
-  const wordEntryHtml = (vid) => `<button type="button" class="cmp-btn app-btn app-btn--sm" data-word="open" data-vid="${esc(vid)}">${ICO('sense', 16)}<span>もう少し見る</span></button>`;
+  /* #923：開いた語の2つの入口（用例を調べる・もう少し見る）は、新しいタブで開く。行き先は同じ画面の同じ箇所で、
+     #t=（節.語の位置）で語を選び、&open= で語の詳細（word）か用例の結果（use）を開く（openEntry） */
+  const entryLinkHtml = (vid, open, attr, icon, label) => {
+    const t = S.byVid.get(vid);
+    const href = `${CD.placePath(S.ref, wholeChapterNow())}#t=${tokenKeyOf(t)}&open=${open}`;
+    return `<a class="cmp-btn app-btn app-btn--sm" ${attr} data-vid="${esc(vid)}" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${label}（新しいタブで開く）">${ICO(icon, 16)}<span>${label}</span><span class="cmp-ext" aria-hidden="true">↗</span></a>`;
+  };
+  const wordEntryHtml = (vid) => entryLinkHtml(vid, 'word', 'data-word="open"', 'sense', 'もう少し見る');
+  /* 入口の行き先：その語を選び、辞書のタブ（スマホ幅はパネル）で、語の詳細か用例の結果を開く */
+  function openEntry(vid, open) {
+    if (gated || S.ot || !S.byVid.has(vid)) return;
+    if (S.selVid !== vid) selectToken(vid);
+    if (isMobile()) { if (S.panel !== 'dict') openDictPanel(vid); }
+    else if (inspIdx() < 0 || inspUnit() !== 'dict') openInspector({ tab: 'dict' });
+    if (open === 'word') openWord(vid); else LKUI.runToken(vid);
+  }
   const wordToken = () => (S.wd && !S.ot ? S.byVid.get(S.wd) || null : null);
   const wordShown = () => !!wordToken() && (isMobile() ? S.wd === S.selVid : cfg.layout !== '1');
   const wordPane = () => main.querySelector(':scope > .cmp-pane[data-unit="word"]');   /* PC の4つ目の面 */
@@ -4675,12 +4703,13 @@
   /* lane：この語を押した面の表示単位（枠2「見たもの」の「見たレーン」。キーボードの前後移動など面が決まらないときは渡さず、記録しない） */
   /* reveal（#616）：本文・構造・役割の面で語を押したとき。PC では右の面を「辞書」のタブにし（閉じていれば出し）、該当行まで送って展開し、
      一瞬の枠の点滅で開いた場所を示す */
-  function selectToken(vid, { fromDict = false, lane = null, reveal = false } = {}) {
+  function selectToken(vid, { fromDict = false, lane = null, reveal = false, inDiff = false } = {}) {
     const t = S.byVid.get(vid);
     if (!t) return;
     if (lane) recordViewed(t, lane);
     if (isMobile()) S.wd = null;   /* #922：スマホ幅は、語を押したら辞書の語の塊へ */
     S.selVid = vid;
+    S.selDiff = inDiff;   /* #923：同じ語が語の並びと「違いのある語」の両方にあるので、押した側を開く */
     S.selVerse = Number(t.verse);
     S.selMade = true;
     S.revealVid = reveal ? vid : null;
@@ -4708,7 +4737,8 @@
   /* #616：辞書の面で選んだ語の行を表示位置に送り、押した直後なら枠を一瞬点滅させる */
   function revealSelected(body) {
     if (!S.selVid) return;
-    const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(S.selVid)}"]`);
+    const sel = `.cmp-card[data-vid="${CSS.escape(S.selVid)}"]`;
+    const card = (S.selDiff && body.querySelector('.cmp-dna ' + sel)) || body.querySelector(sel);
     if (!card) return;
     const br = body.getBoundingClientRect(), cr = cardRect(card);
     body.scrollTop += (cr.top - br.top) - 8;
@@ -5293,14 +5323,15 @@
     if (tid) main.querySelectorAll(`[data-token-id="${tid}"], [data-seg~="${tid}"]`).forEach((el) => el.classList.add('cmp-sel'));
     /* #771：利用者が選んでいない節（箇所を開いた直後の先頭節）には、選択の見た目を付けない（メモの対象＝この箇所全体と一致させる） */
     if (S.selMade && S.selVerse != null) {
-      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
+      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]:not(.cmp-dna *)`).forEach((el) => el.classList.add('cmp-vsel'));
       if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane[data-idx="0"] .cmp-verse[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：中央の1節の行 */
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
       });
     }
+    const diffOpen = !!S.selVid && !!S.selDiff && !!main.querySelector(`.cmp-dna .cmp-card[data-vid="${CSS.escape(S.selVid)}"]`);
     main.querySelectorAll('.cmp-card').forEach((card) => {
-      const open = !!S.selVid && card.dataset.vid === S.selVid;
+      const open = !!S.selVid && card.dataset.vid === S.selVid && !!card.closest('.cmp-dna') === diffOpen;
       card.classList.toggle('is-open', open);
       card.classList.toggle('cmp-sel', open);
       const btn = card.querySelector('.cmp-card-h');
@@ -5329,7 +5360,8 @@
     const pane = e.target.closest('.cmp-pane');
     if (!pane || lookEl.contains(e.target)) return;   /* 調べた結果・組み立ての面の操作は compare-lookup.js が受ける */
     const wb = e.target.closest('[data-word]');   /* #922：「もう少し見る」と、語の詳細の「← 戻る」「×」 */
-    if (wb) { e.stopPropagation(); e.preventDefault(); if (wb.dataset.word === 'open') openWord(wb.dataset.vid); else closeWord(); return; }
+    if (wb && wb.tagName === 'A') { e.stopPropagation(); return; }   /* #923：新しいタブで開く（既定の動作のまま） */
+    if (wb) { e.stopPropagation(); e.preventDefault(); closeWord(); return; }
     if (e.target.closest('.cmp-wsel-x')) { e.stopPropagation(); e.preventDefault(); clearToken(); return; }
     if (e.target.closest('[data-rednote="close"]')) { e.stopPropagation(); e.preventDefault(); redNoteThisLoad = false; main.querySelectorAll('.red-note').forEach((x) => x.remove()); return; }   /* #719 */
     /* #693：ヘブライ語の語チップ・詳細を閉じる */
@@ -5407,8 +5439,8 @@
       if (e.target.closest('.cmp-card-h')) {
         const body = card.closest('.cmp-inter') && card.closest('.cmp-body');
         const before = body ? cardRect(card).top : 0;
-        if (S.selVid === card.dataset.vid) { S.selVid = null; applyHighlights(); }
-        else selectToken(card.dataset.vid, { fromDict: true, lane: pane.dataset.unit });
+        if (card.classList.contains('is-open')) { S.selVid = null; applyHighlights(); }
+        else selectToken(card.dataset.vid, { fromDict: true, lane: pane.dataset.unit, inDiff: !!card.closest('.cmp-dna') });
         if (body && card.isConnected) body.scrollTop += cardRect(card).top - before;
       }
       return;
@@ -5868,6 +5900,7 @@
     isMobile, flip: () => (isMobile() ? renderPanel() : flipInsp()),   /* #903：辞書タブ */
     dictOn: () => (isMobile() ? S.panel === 'dict' && panelAllowed() : !gated && !!S.ref && inspIdx() >= 0 && !S.recView && inspTab() === 'dict'),
     tokenOf: (vid) => S.byVid.get(vid) || null,
+    entryLink: entryLinkHtml,   /* #923：「用例を調べる」のリンク（新しいタブ） */
     isOn: () => S.look && !!S.ref && lookAllowed(),
     backKeys: () => lookBacks().map((b) => b.key).filter(Boolean),
     enter() { if (!S.look) setLook(true); },
@@ -6569,6 +6602,7 @@
       selectWordFromHash();
       if (sc && sc.w) selectTokenKey(sc.w);
       else if (tokenHash) selectTokenKey(tokenHash[1]);
+      if (tokenHash && tokenHash[2] && S.selVid) openEntry(S.selVid, tokenHash[2]);   /* #923：2つの入口から新しいタブで来たとき */
     }
     /* #738：ホームの「過去の記録を探す」から来たとき（#m=collected）は、PC 幅でもその箇所の記録の面を開く（スマホ幅は起動前に面を決めてある） */
     if (navHash && navHash[1] === 'collected' && !isMobile() && !gated && S.ref) openCollected();
@@ -6781,7 +6815,7 @@
 
   /* 検証用の窓口（画面からは使わない） */
   window.__compare = {
-    state: S, get config() { return cfg; }, setLayout, selectToken, selectVerse, visibleUnits, orderedMats, readNow,
+    state: S, get config() { return cfg; }, setLayout, openEntry, selectToken, selectVerse, visibleUnits, orderedMats, readNow,
     /* ジャンルごとの、今の箇所で選べる単位（#603） */
     genres: () => GENRES.map((g) => ({ id: g.id, label: g.label, units: g.units.filter(unitAvailable) })),
     /* 右の面の番号（閉じていれば -1）と、その中身 */
