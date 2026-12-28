@@ -47,6 +47,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { openTab, closeTab, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
@@ -65,7 +66,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
   /* /prep はログインが必要（#588）：この検証の context はすべてログイン中で開く（Supabase への通信は起きない） */
-  const browser = signInBrowser(await chromium.launch());
+  const browser = signInBrowser(sameTabEntries(await chromium.launch()));
 
   async function open(vp, url, { storage } = {}) {
     const ctx = await browser.newContext({ viewport: vp });
@@ -2066,7 +2067,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   {
     /* 役割図：狭い面でも最右端の語まで横スクロールで届き、スクロールバーが常時見える */
     /* 既定のヘッドレスはスクロールバーを隠す（--hide-scrollbars）ので、この検査だけ隠さない起動で、帯が実際に出ることを測る */
-    const sbBrowser = signInBrowser(await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }));
+    const sbBrowser = signInBrowser(sameTabEntries(await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })));
     const rctx = await sbBrowser.newContext({ viewport: PC });
     await rctx.addInitScript((v) => localStorage.setItem('compare_config_v1', v), cfgOf({ layout: '2h', panes: ['dict'], sizes: { '2h': { cols: [0.15, 0.85] } } }));
     const rpage = await rctx.newPage();

@@ -19,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { SHEET, saveSheet } = require('./lib/record-sheet.cjs');
@@ -143,7 +144,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   const errors = [];
   try {
     const jobs = [];   /* 場面。互いに独立（それぞれの context と模擬の DB）なので並べて流す */

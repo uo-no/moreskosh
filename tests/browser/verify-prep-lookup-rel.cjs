@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { pcTab, openLookup, openCond, enterLookup, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -145,7 +146,7 @@ async function flow(browser, base, w, h) {
     if (!mob) await pcTab(page, 'dict');
     await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
     await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
-    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).trim() === '用例を調べる');
+    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).replace(/\s*↗$/, '').trim() === '用例を調べる');
     await tap(page, `${entry} ${runBtn}`); await count(page);
     ok('最初の範囲は「この箇所」', /^この箇所/.test(await say(page)), await say(page));
     await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300); await count(page);
@@ -280,7 +281,7 @@ async function broken(browser, base) {
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   await Promise.all([flow(browser, base, 390, 844), flow(browser, base, 375, 667), flow(browser, base, 1280, 900), broken(browser, base)]);
   await browser.close();
   srv.close();

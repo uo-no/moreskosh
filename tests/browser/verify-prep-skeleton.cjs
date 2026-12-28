@@ -36,6 +36,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { openTab, closeTab, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -161,7 +162,7 @@ const bodyBox = (page) => page.evaluate(() => {
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   const allErrors = [];
 
   /* ───── #820・#890：箇所シートの「開く」と、本文の末尾の前／次の範囲は画面内（行き先を省略しない） ───── */

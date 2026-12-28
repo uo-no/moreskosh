@@ -17,6 +17,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -31,7 +32,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = signInBrowser(await chromium.launch());
+  const browser = signInBrowser(sameTabEntries(await chromium.launch()));
 
   const settle = async (page) => {
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading') && !/…/.test((document.querySelector('.cmp-side') || {}).innerText || ''), null, { timeout: 20000 });

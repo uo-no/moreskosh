@@ -24,6 +24,7 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');   /* /prep はログインが必要（#588） */
 const { WD, openWord } = require('./lib/prep-word-detail.cjs');   /* #922：構文の候補は、語の詳細（「もう少し見る」）の中 */
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
@@ -95,7 +96,7 @@ function expected(vid) {
 
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = signInBrowser(await chromium.launch());
+  const browser = signInBrowser(sameTabEntries(await chromium.launch()));
   async function open(vp, url) {
     const ctx = await browser.newContext({ viewport: vp });
     const page = await ctx.newPage();

@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openLookup, closeTab, pcTab, openCond, enterLookup, openFold, lkClick, runSel, DT } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -167,7 +168,7 @@ async function flow(browser, base, w, h) {
     await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });
     await page.waitForTimeout(400);
     const start = await st(page);
-    ok('L1 カードには条件のチップを並べず、調べるボタン1つ（#771・#903）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await text(page, `${entry} [data-lk="run-token"]`)).trim() === '用例を調べる');
+    ok('L1 カードには条件のチップを並べず、調べるボタン1つ（#771・#903）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await text(page, `${entry} [data-lk="run-token"]`)).replace(/\s*↗$/, '').trim() === '用例を調べる');
     await sh('01-entry');
 
     await tap(page, `${entry} [data-lk="run-token"]`);
@@ -357,7 +358,7 @@ async function broken(browser, base) {
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   await Promise.all([flow(browser, base, 390, 844), flow(browser, base, 375, 667), flow(browser, base, 1280, 900), broken(browser, base)]);
   await browser.close();
   srv.close();

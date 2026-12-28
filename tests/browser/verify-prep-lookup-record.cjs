@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { SHEET, saveSheet } = require('./lib/record-sheet.cjs');
@@ -77,7 +78,7 @@ const MEMO = '人が主語の譬えの語り出しとして近い';
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   try {
     for (const [tag, vp] of [['SP', SP], ['PC', PC]]) {
       const { ctx, page, db } = await open(browser, `${base}/prep/mat/25-14`, vp);

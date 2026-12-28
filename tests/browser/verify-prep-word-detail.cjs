@@ -10,6 +10,7 @@
  *   W5. 用例を調べる：条件の組み立て・保存した探し方・最近・結果・プレビュー・戻り先まで /prep の中。Greekn・語ページへの送りが無い
  *   W6. 箇所を移ると閉じ、「← 戻る」で開いていた語の詳細ごと戻る（PC）。語義の割り当てが無い語・旧約でも壊れない
  *   W7. 見出しの節は左に固定で、開いた語はその右。節の場所は語を開いても閉じても動かない
+ * 2つの入口は新しいタブのリンク（#923）。ここでは行き先を同じタブで読む（sameTabEntries）。リンクは verify-prep-dict-na28.cjs
  *
  * 実行：node tests/browser/verify-prep-word-detail.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -18,7 +19,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { openTab, openFold, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { sameTabEntries, openTab, openFold, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -30,7 +31,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = signInBrowser(await chromium.launch());
+  const browser = sameTabEntries(signInBrowser(await chromium.launch()));
   const settle = async (page) => {
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
     await page.waitForTimeout(350);
@@ -72,7 +73,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     const vid = await vidOf(page, 'ἄνθρωπος', 14);
     await press(page, vid);
     const c = await page.evaluate(() => { const k = document.querySelector('.cmp-card.is-open'); const bs = [...k.querySelectorAll('.cmp-card-a > *')]; return { acts: bs.map((b) => b.textContent.trim()), tag: bs.map((b) => b.tagName + '|' + b.className), ico: bs.map((b) => b.querySelectorAll('svg').length), h: bs.map((b) => Math.round(b.getBoundingClientRect().height)), links: k.querySelectorAll('a').length, sense: !!k.querySelector('.cmp-sense-d'), txt: k.textContent, six: k.querySelectorAll('.cmp-gc, .cmp-use, .cmp-acard').length, chips: document.querySelectorAll('.cmp-ichip').length }; });
-    check(`W1 ${at}：語義と2つの入口だけ。同じ形で、どちらもアイコンつき`, c.sense && c.acts.join('|') === '用例を調べる|もう少し見る' && c.tag[0] === c.tag[1] && c.ico.join() === '1,1' && c.h[0] === c.h[1] && !c.links, c);
+    check(`W1 ${at}：語義と2つの入口だけ。同じ形で、どちらもアイコンつき`, c.sense && c.acts.join('|') === '用例を調べる↗|もう少し見る↗' && c.tag[0] === c.tag[1] && c.ico.join() === '1,1' && c.h[0] === c.h[1] && c.links === 2, c);
     check(`W1 ${at}：6項目は辞書に出ない`, c.six === 0 && c.chips === 0 && SIX.every((x) => !c.txt.includes(x)), c);
     check(`W1 ${at}：語の詳細への入口は画面に1つ`, await page.locator('[data-word="open"]:visible').count() === 1);
     await shot(page, `w1-${w}`);

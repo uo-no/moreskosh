@@ -15,6 +15,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { WD, openWord } = require('./lib/prep-word-detail.cjs');   /* #922 */
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
@@ -29,7 +30,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = signInBrowser(await chromium.launch());
+  const browser = signInBrowser(sameTabEntries(await chromium.launch()));
 
   async function open(url, storage) {
     const ctx = await browser.newContext({ viewport: PC });

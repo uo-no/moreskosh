@@ -349,6 +349,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-card.is-open .cmp-card-sum { display: none; }
 .cmp-card-a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-sm); }
 .cmp-card-a .cmp-btn, .cmp-card-a .cmp-coll-add { margin: 0; }
+.cmp-ext { font-size: var(--text-caption); color: var(--text-sub); }   /* #923：新しいタブで開く印 */
+/* #923：語の並びの下の「本文の違い」と「違いのある語」。節の色は付けない（applyHighlights） */
+.cmp-dna { margin-top: var(--space-lg); padding-top: var(--space-sm); border-top: 1px solid var(--border); }
+.cmp-dna-t { margin: var(--space-md) 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-card-b { display: none; padding: 0 var(--space-sm) var(--space-sm); font-size: var(--text-body); }
 .cmp-card-b .cmp-card-m, .cmp-card-b .cmp-note { font-size: var(--text-caption); }
 .cmp-card.is-open .cmp-card-b { display: block; }

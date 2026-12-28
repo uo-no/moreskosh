@@ -395,7 +395,7 @@
     const sentence = (q, o) => LC.sentence(q, LABELS, q.scope === 'author' && q.author ? `${q.author.label}の書` : scopeName(q.scope, o, q));
     const sentenceHtml = (q, o) => `<p class="cmp-lk-say" data-lk-say>${esc(sentence(q, o) || 'まだ条件がありません。「何を」から1つ以上選んでください。')}</p>`;
     /* 語の詳細（語義のカード）の中の、ただ1つの入口（#771・#918）：条件のチップは並べず、「用例を調べる」1つ。条件は、押した先の結果の画面で見せる */
-    const entryHtml = (vid) => `<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="run-token" data-vid="${esc(vid)}">${ICO('search', 16)}<span>用例を調べる</span></button>`;
+    const entryHtml = (vid) => env.entryLink(vid, 'use', 'data-lk="run-token"', 'search', '用例を調べる');   /* #923：新しいタブで開く */
 
     /* 条件を変える欄 */
     async function fillEdit(q) {
@@ -875,7 +875,6 @@
     const pickCand = (q, c) => { if (!c) return q; const s = LC.slotOf(q, c.rel); return s && q.on[s] ? LC.toggle(q, s, false) : LC.addRel(q, c.rel); };
     async function act(b) {
       const a = b.dataset.lk, k = Number(b.dataset.k), it = list.find((x) => x.id === b.dataset.id);
-      if (a === 'run-token') return runToken(b.dataset.vid);   /* 開いた語の「用例を調べる」 */
       if (a === 'x-tree') { const q = current(); return apply(LC.withExpr(q, LC.toExpr(q), { keep: true })); }
       if (a === 'x-flat') { const q = current(); return apply(LC.withExpr(q, q.expr)); }
       if (a === 'x-sel') { LK.sel = LK.sel === b.dataset.p ? null : b.dataset.p; LK.add = null; return render(); }

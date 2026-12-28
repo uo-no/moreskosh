@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -119,7 +120,7 @@ async function mobile(browser, base, vp) {
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid); await settle(page);
   await page.waitForSelector('#cmp-pn .cmp-card.is-open .cmp-card-b');
-  ok('T3 開いた語の中に「用例を調べる」が1つ', await vis(page, '#cmp-pn [data-lk="run-token"]') === 1 && (await page.locator('#cmp-pn [data-lk="run-token"]:visible').innerText()).trim() === '用例を調べる');
+  ok('T3 開いた語の中に「用例を調べる」が1つ', await vis(page, '#cmp-pn [data-lk="run-token"]') === 1 && (await page.locator('#cmp-pn [data-lk="run-token"]:visible').innerText()).replace(/\s*↗$/, '').trim() === '用例を調べる');
   ok('T3 調べる入口は、それ1つだけ（#918）', (await entries(page)).join() === 'run-token', (await entries(page)).join());
   await page.waitForTimeout(600);
   await page.$eval('#cmp-pn .cmp-pane .cmp-body', (b) => { b.scrollTop += 30; });
@@ -272,7 +273,7 @@ async function desktop(browser, base) {
   check('T12 PC：節の全部の語が本文順に並び、上に空の枠が無い', w1.all && w1.n > 5 && w1.before === 0, JSON.stringify(w1));
   await shot(page, 'pc-01-dict');
   await word('ζωή');
-  check('T12 PC：開いた語の中に「用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).trim() === '用例を調べる');
+  check('T12 PC：開いた語の中に「用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).replace(/\s*↗$/, '').trim() === '用例を調べる');
   await shot(page, 'pc-02-word');
   await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page);
   check('T12 PC：結果は辞書のタブの中に、語の一覧と入れ替わって出る', await tabs() === '比較|関連|辞書*' && await vis(page, P + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card, ' + P + '.cmp-ichip') === 0 && await n(page, D + '[data-lk="build"]') === 1);
@@ -333,7 +334,7 @@ async function roundTrip(browser, base, vp) {
 (async () => {
   const srv = await serve();
   const base = srv.url || `http://127.0.0.1:${srv.address ? srv.address().port : srv.port}`;
-  const browser = await chromium.launch();
+  const browser = sameTabEntries(await chromium.launch());
   try {
     for (const w of [390, 320]) await mobile(browser, base, { width: w, height: w === 320 ? 568 : 844 });
     await chips(browser, base);
