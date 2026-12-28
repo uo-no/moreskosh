@@ -282,10 +282,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-itab { font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 2px var(--space-sm); min-height: 30px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-xs); }
 .cmp-itab:hover { color: var(--text-main); }
 .cmp-itab.on { color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: var(--weight-semibold); }
-.cmp-ichips { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: 2px 0; }
-.cmp-ichip { font: inherit; font-size: var(--text-caption); color: var(--text-main); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 1px var(--space-sm); min-height: 26px; cursor: pointer; white-space: nowrap; }
-.cmp-ichip:hover { border-color: var(--accent-mid); }
-.cmp-ichip.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); font-weight: var(--weight-semibold); }
 .cmp-x { margin-left: auto; }
 /* #664：インスペクタの閉じる操作は結果（本文だけにする）を文字で出す。語の帯の「× 語を閉じる」と同じ形の小さなボタン */
 .cmp-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-sm) var(--space-md) var(--space-xl); outline: none; }
@@ -378,13 +374,21 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-inter .cmp-card.cmp-flash > .cmp-card-h > .cmp-card-gk { animation: cmp-flash-line 0.9s ease-out; }
 @keyframes cmp-flash-line { 0%, 50% { text-decoration-thickness: 4px; } 25%, 100% { text-decoration-thickness: 2px; } }
 @media (prefers-reduced-motion: reduce) { .cmp-inter .cmp-card.cmp-flash > .cmp-card-h > .cmp-card-gk { animation: none; } }
-.cmp-use { margin-top: var(--space-sm); }
-.cmp-use-s { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--border); }
+/* #922：語の詳細（「もう少し見る」）。PC は4つ目の面、スマホ幅はパネルの中。項目を縦に並べ、区切りは線だけ */
+.cmp-word-h { min-height: 36px; padding: 2px var(--space-xs) 2px var(--space-md); gap: var(--space-sm); }
+.cmp-word-t { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-word-t [lang="grc"] { font-family: var(--font-greek); font-size: var(--text-title); }
+.cmp-word-p { margin-left: var(--space-xs); font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); }
+.cmp-main.is-word-over > .cmp-pane[data-insp] { visibility: hidden; }   /* 4つを並べられない幅では右の面の上に重ねる（下の面のスクロール位置は保つ） */
+.cmp-use > :not(:first-child) { margin-top: var(--space-md); }
+.cmp-use-s:not(:first-child) { padding-top: var(--space-sm); border-top: 1px solid var(--border); }
 .cmp-use-t { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
 .cmp-use-n { margin: 0 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-use .cmp-acard.app-card { border: 0; box-shadow: none; background: none; padding: 0; }
-.cmp-use div.cmp-acard-h { cursor: default; padding-left: 0; padding-right: 0; }
-.cmp-use .cmp-adist, .cmp-use .cmp-syn-sec, .cmp-use .cmp-syn-cand { padding-left: 0; padding-right: 0; }
+.cmp-use .cmp-acard-h, .cmp-use .cmp-cooc-none, .cmp-use :is(.cmp-syn-t, .cmp-syn-subj, .cmp-syn-ppnote) { padding-left: 0; padding-right: 0; }
+.cmp-use .cmp-syn-cand { margin-left: 0; margin-right: 0; }
+.cmp-use .cmp-adist, .cmp-use .cmp-syn-sec { padding-left: 0; padding-right: 0; }
+.cmp-use .cmp-syn-cand > * { padding-left: var(--space-sm); padding-right: var(--space-sm); }
 /* #616：語を押して開いた直後の一瞬の点滅（既存の緑枠の範囲内） */
 .cmp-card.cmp-flash { animation: cmp-flash 0.9s ease-out; }
 @keyframes cmp-flash { 0%, 50% { box-shadow: 0 0 0 3px var(--accent); } 25%, 100% { box-shadow: 0 0 0 1px var(--accent); } }
@@ -576,17 +580,13 @@ a.cmp-btn { text-decoration: none; }
 /* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
 .cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-acard { padding: 0 0 var(--space-xs); }
-.cmp-acard-h { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); cursor: pointer; color: inherit; }
+.cmp-acard-h { width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-sm); font: inherit; text-align: left; background: none; border: none; padding: var(--space-xs) var(--space-sm); color: inherit; }
 .cmp-acard-lem { font-family: var(--font-greek); font-size: var(--text-body-lg); color: var(--text-main); }
 .cmp-acard-h .cmp-sense-l { font-size: var(--text-caption); }
 .cmp-acard-all { margin-left: auto; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-adist { list-style: none; margin: 0; padding: 0 var(--space-sm); display: grid; grid-template-columns: auto 1fr auto; gap: 2px var(--space-sm); align-items: center; font-size: var(--text-caption); }
 .cmp-adist-r { display: contents; color: var(--text-sub); }
 .cmp-adist-r.is-cur { color: var(--text-main); font-weight: var(--weight-semibold); }
-/* #663：分布で選んだ語を先頭に固定し、節内のほかの語は折りたたみに回す */
-.cmp-pinned { margin-bottom: var(--space-sm); }
-.cmp-rest > summary { cursor: pointer; font-size: var(--text-caption); color: var(--text-sub); padding: var(--space-xs) 0; }
-.cmp-rest[open] > summary { margin-bottom: var(--space-sm); }
 .cmp-adist-bar { display: block; height: 8px; background: var(--bg-panel); border-radius: var(--radius-s); overflow: hidden; }
 .cmp-adist-bar > span { display: block; height: 100%; background: var(--text-hint); }
 .cmp-adist-r.is-cur .cmp-adist-bar > span { background: var(--accent); }
@@ -610,8 +610,8 @@ a.cmp-btn { text-decoration: none; }
 .cmp-syn-note { margin: 2px 0 var(--space-xs); padding: 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-sdist.is-cand .cmp-adist-bar { background: none; border: 1px solid var(--border-soft); box-sizing: border-box; }
 .cmp-sdist.is-cand .cmp-adist-bar > span { background: none; border: 1px dashed var(--text-hint); box-sizing: border-box; }
-/* 構文の候補（#574）：辞書のカード（語の詳細）の中。候補層と同じく点線の枠と「候補」の札で確定の情報と見分ける。確度の数字は出さない */
-.cmp-gc { margin: var(--space-sm) 0 0; padding: var(--space-xs) var(--space-sm); border: 1px dashed var(--border); border-radius: var(--radius-s); background: var(--bg-panel); }
+/* 構文の候補（#574）：語の詳細（#922）の先頭。候補層と同じく点線の枠と「候補」の札で確定の情報と見分ける。確度の数字は出さない */
+.cmp-gc { font-size: var(--text-body); margin: 0; padding: var(--space-xs) var(--space-sm); border: 1px dashed var(--border); border-radius: var(--radius-s); background: var(--bg-panel); }
 .cmp-gc-h { display: flex; align-items: baseline; gap: var(--space-xs); font-weight: var(--weight-semibold); color: var(--text-main); }
 .cmp-gc-note { margin: 2px 0 var(--space-xs); color: var(--text-sub); }
 .cmp-gc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }

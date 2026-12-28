@@ -193,7 +193,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const base615 = { uiv: 615, rv: 666, font: 2, mats: ['greek', 'tr:BUN'] };
     for (const [name, conf, layout, tab] of [
       ['1節ずつ比較を中央に出していた', Object.assign({}, base615, { layout: '2h', panes: ['text', 'insp'], insp: { tab: 'dict', dist: 'author' } }), '2h', 'cmp'],
-      ['読む＋用例', Object.assign({}, base615, { layout: '2h', panes: ['read', 'insp'], insp: { tab: 'dist', dist: 'cooc' } }), '2h', 'dist'],
+      ['読む＋用例', Object.assign({}, base615, { layout: '2h', panes: ['read', 'insp'], insp: { tab: 'dist', dist: 'cooc' } }), '2h', 'dict'],
       ['読む＋記録', Object.assign({}, base615, { layout: '2h', panes: ['read', 'insp'], insp: { tab: 'collected', dist: 'author' } }), '2h', 'cmp'],
       ['横3並び', Object.assign({}, base615, { layout: '3h', panes: ['read', 'text', 'insp'], insp: { tab: 'xref', dist: 'author' } }), '2h', 'xref'],
       ['右を閉じて1面', Object.assign({}, base615, { layout: '1', panes: ['read'], insp: { tab: 'xref', dist: 'author' } }), '1', 'xref'],

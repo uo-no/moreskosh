@@ -167,7 +167,7 @@ async function flow(browser, base, w, h) {
     await page.waitForSelector(`${entry} [data-lk="run-token"]`, { timeout: 20000 });
     await page.waitForTimeout(400);
     const start = await st(page);
-    ok('L1 カードには条件のチップを並べず、調べるボタン1つ（#771・#903）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await text(page, `${entry} [data-lk="run-token"]`)).trim() === 'この語の用例を調べる');
+    ok('L1 カードには条件のチップを並べず、調べるボタン1つ（#771・#903）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await text(page, `${entry} [data-lk="run-token"]`)).trim() === '用例を調べる');
     await sh('01-entry');
 
     await tap(page, `${entry} [data-lk="run-token"]`);

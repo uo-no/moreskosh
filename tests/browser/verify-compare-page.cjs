@@ -52,6 +52,7 @@ const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRI
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 const { placeUrl } = require('./lib/place-url.cjs');
 const { openMine, openRecord } = require('./lib/open-mine.cjs');
+const { openWord, readWords, wordReady } = require('./lib/prep-word-detail.cjs');
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -85,9 +86,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
   const openMenu = async (page) => { if (await page.$eval('#cmp-view', (e) => e.hidden)) await page.click('[data-act="view"]'); };
   const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
-  /* #901：PC は3面。中央（idx 0）はいつも本文（読むもの）、比較（text）・関連・辞書（用例はチップ）・検索は右の面のタブ、記録は左の面の「記録」から右に開く一覧。
+  /* #901：PC は3面。中央（idx 0）はいつも本文（読むもの）、比較（text）・関連・辞書は右の面のタブ、記録は左の面の「記録」から右に開く一覧。
+     #922：著者ごと・一緒に出る語・役割ごと・意味の分類は、語の詳細（開いた語の「もう少し見る」）の中の区画。旧い単位名のまま setUnit に渡すと、語の詳細を開く。
      モバイルの辞書は語の塊で、タブは持たない（#899） */
-  const INSP_TAB = { text: 'cmp', dict: 'dict', author: 'dist', cooc: 'dist', syntax: 'dist', domains: 'dist', collected: 'collected', xref: 'xref' };
+  const INSP_TAB = { text: 'cmp', dict: 'dict', word: 'dist', author: 'dist', cooc: 'dist', syntax: 'dist', domains: 'dist', collected: 'collected', xref: 'xref' };
   /* スマホで辞書を開く（選んでいる語、無ければ本文の最初の語を押す → カードの「語義を見る」。#775：パネルの「辞書」） */
   async function openWordDetailM(page) {
     if (await page.$('#cmp-pn [data-pn="dict"].on')) return;
@@ -115,11 +117,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         if (!(await page.$('#cmp-mnav [data-pnav="text"].on'))) { await page.click('#cmp-mnav [data-pnav="text"]'); await settle(page); }
         if (unit === 'xref') { await openTab(page, 'xref'); await settle(page); return; }
         await openWordDetailM(page);
-        /* #899：スマホの辞書にタブは無い。用例は、語義のある語を開くとその下に出る */
-        if (INSP_TAB[unit] === 'dist') {
-          if (!(await page.$('#cmp-pn .cmp-card.is-open.is-sense'))) await page.click('#cmp-pn .cmp-card.is-sense > .cmp-card-h');
-          await page.waitForSelector('#cmp-pn .cmp-card.is-open .cmp-use[data-state="shown"]', { timeout: 30000 });
-          await settle(page);
+        if (INSP_TAB[unit] === 'dist') {   /* #922。4つの区画は語義のある語にだけ出る */
+          if (!(await page.$('#cmp-pn .cmp-card.is-open.is-sense'))) { await page.click('#cmp-pn .cmp-card.is-sense > .cmp-card-h'); await settle(page); }
+          await openWord(page);
         }
         return;
       }
@@ -127,7 +127,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       if (unit === 'collected') { await openRecord(page); await settle(page); return; }
       const T = INSP_TAB[unit] === 'dist' ? 'dict' : INSP_TAB[unit];
       if (!(await page.$(`${Q} .cmp-itab.on[data-itab="${T}"]`))) { await page.click(`${Q} .cmp-itab[data-itab="${T}"]`); await settle(page); }
-      if (T === 'dict' && (await page.$eval(Q, (x) => x.dataset.unit)) !== unit) { await page.click(unit === 'dict' ? `${Q} .cmp-ichip[data-itab="dict"]` : `${Q} .cmp-ichip[data-idist="${unit}"]`); await settle(page); }
+      if (INSP_TAB[unit] === 'dist') await openWord(page);   /* #922 */
       return;
     }
     if (await page.$('#cmp-pn')) await closeTab(page);
@@ -192,7 +192,6 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   }
   /* 今の箇所で選べる全単位（ジャンルの順に平らに） */
   const allUnits = (page) => page.evaluate(() => window.__compare.genres().flatMap((g) => g.units));
-  const genreUnits = (page, gid) => page.evaluate((g) => (window.__compare.genres().find((x) => x.id === g) || { units: [] }).units, gid);
   /* 取り込んだ訳の管理（#708：入力のポップアップで開く）。#771：入口は記録タブの「手元の訳を持ち込む」 */
   const POP = '#cmp-mpop';
   async function openMgr(page) {
@@ -464,10 +463,11 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const lanes = {};
     const laneState = () => ({ u: window.__compare.visibleUnits().join(), pn: (document.querySelector('#cmp-pn .cmp-pane') || { dataset: {} }).dataset.unit || '', panes: document.querySelectorAll('#cmp-main > .cmp-pane').length, on: (document.querySelector('#cmp-mnav .pnav-i.on .pnav-l') || {}).textContent, tabs: [...document.querySelectorAll('.cmp-pane .cmp-itab')].map((o) => o.dataset.itab).join(), sel: window.__compare.state.selVid, open: !!document.querySelector('.cmp-card.is-open[data-vid="n45001001005"]'), hl: document.querySelectorAll('#cmp-main > .cmp-pane .cmp-sel[data-token-id="83102"]').length });
     lanes['語'] = await page.evaluate(laneState);
-    /* #899：用例は、開いた語の下に語義と一緒に出る（タブは無い） */
-    await page.waitForSelector('#cmp-pn .cmp-card.is-open .cmp-use[data-state="shown"]', { timeout: 20000 }); await settle(page);
-    const di = await page.evaluate(() => ({ use: [...document.querySelectorAll('#cmp-pn .cmp-card.is-open .cmp-use-s')].map((x) => x.dataset.use).join(), tabs: document.querySelectorAll('#cmp-pn .cmp-itab, #cmp-pn .cmp-ichip').length, wd: !!document.querySelector('#cmp-pn [data-pn="dict"].on') }));
-    check('5 （#899）用例の4面は「辞書」の開いた語の下に順に出る（タブ・チップは無い）', di.use === 'author,cooc,syntax,domains' && !di.tabs && di.wd, JSON.stringify(di));
+    /* #922：用例の4つは、開いた語の「もう少し見る」の先（語の詳細）。辞書には出ない */
+    const inDict = await page.locator('#cmp-pn .cmp-use-s').count();
+    await openWord(page);
+    const di = await page.evaluate(() => ({ use: [...document.querySelectorAll('#cmp-pn .cmp-pane[data-unit="word"] .cmp-use-s')].map((x) => x.dataset.use).join(), tabs: document.querySelectorAll('#cmp-pn .cmp-itab, #cmp-pn .cmp-ichip').length, wd: !!document.querySelector('#cmp-pn [data-pn="dict"].on') }));
+    check('5 （#899→#922）用例の4つは「もう少し見る」の先に順に出る（辞書には出ない。タブ・チップは無い）', !inDict && di.use === 'author,cooc,syntax,domains' && !di.tabs && di.wd, JSON.stringify(di));
     await closeTab(page);
     await openCollected(page); await settle(page);
     lanes['記録'] = await page.evaluate(laneState);
@@ -586,23 +586,22 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     let total = 0, lemmas = 0;
     for (const L of Object.values(A.lemmas)) { let n = 0; for (const r of Object.values(L.senses)) n += r[paul.id] || 0; total += n; if (n) lemmas++; }
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7');
-    const opts = await genreUnits(page, 'dist');
-    check('#548 （#603）「著者別の語義分布」はジャンル「分布」の先頭', opts[0] === 'author', opts.join(','));
     check('#548 既定の構成では著者データを取得しない', !page.reqs.some((u) => u.includes('sense-by-author')), '');
     const title = await page.title();
     const head = await page.evaluate(() => ({ icon: document.querySelector('link[rel="icon"]').getAttribute('href'), app: document.querySelector('meta[name="apple-mobile-web-app-title"]').content, touch: document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') }));
     check('#548 タイトル「FishGate：ローマ人への手紙 1:1–7」、ホーム画面名「FishGate」', title === 'FishGate：ローマ人への手紙 1:1–7' && head.app === 'FishGate', `${title} / ${head.app}`);
     check('#548 ファビコンは build-icon.svg（apple-touch-icon は #546 のまま）', head.icon === '/icons/build-icon.svg' && head.touch === '/icons/build-apple-touch-icon.png' && fs.existsSync(path.join(PUB, 'icons/build-icon.svg')), JSON.stringify(head));
     await setUnit(page, 1, 'author');
-    check('#548 用例の中の名前「著者ごと」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="author"]', (o) => o.textContent)) === '著者ごと', '');
-    check('#548 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('sense-by-author')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'author', '');
-    const hd = await page.$eval('.cmp-pane[data-unit="author"] .cmp-author-h', (el) => el.textContent);
+    const ord = await page.$$eval('.cmp-pane[data-unit="word"] .cmp-use-s', (xs) => xs.map((x) => x.dataset.use + ':' + x.querySelector('.cmp-use-t').textContent));
+    check('#548 （#922）語の詳細の中の区画「著者ごと」（#771 の名前・並び）', ord.join() === 'author:著者ごと,cooc:一緒に出る語,syntax:役割ごと,domains:意味の分類', ord.join());
+    check('#548 開くと取得して表示する。保存構成には入らない（#922）', page.reqs.some((u) => u.includes('sense-by-author')) && (await page.evaluate(() => window.__compare.config.insp.tab)) === 'dict', '');
+    const hd = await page.$eval('.cmp-use-s[data-use="author"] .cmp-use-n', (el) => el.textContent);
     const disp = (x) => (x > 0 && x < 1 ? '1未満' : Math.round(x).toLocaleString('ja-JP'));
     const v1 = toks.filter((t) => Number(t.verse) === 1);
     const v1Assigned = v1.filter((t) => senseMap[t.verseId]).length;
     check('#548 （#771）見出しは凡例（太字＝この書の著者）の1行だけ。語数・総用例・節（#918）は並べない', hd === '太字＝この書の著者（パウロ）' && total > 0 && lemmas > 0, hd);
     /* δοῦλος（ROM 1:1）ほか、節1の全カードの分布を JSON と照合 */
-    const cards = await page.$$eval('.cmp-pane[data-unit="author"] .cmp-acard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, rows: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.author, r.querySelector('.cmp-adist-n').textContent, r.classList.contains('is-cur')]) })));
+    const cards = await readWords(page, 1, '.cmp-use-s[data-use="author"] .cmp-acard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, rows: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.author, r.querySelector('.cmp-adist-n').textContent, r.classList.contains('is-cur')]) })));
     const bad = [];
     for (const c of cards) {
       const [st, sid] = senseMap[c.vid].split(':');
@@ -614,15 +613,15 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#548 ROM 1:1 の語義の著者別件数が sense-by-author.json と一致（δοῦλος を含む、9著者、パウロを強調）', cards.length === v1Assigned && !bad.length && doulos && doulos.rows.length === 9, `カード=${cards.length} 不一致=${bad.join(',') || 'なし'} δοῦλος=${doulos ? JSON.stringify(doulos.rows.filter((r) => r[1] !== '0')) : 'なし'}`);
     /* 選択連動：別の節の語を押すと著者の面がその節に差し替わり、該当カードが選択状態に */
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
-    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
-    const s5 = await page.evaluate(() => ({ ref: [...new Set([...document.querySelectorAll('.cmp-acard')].map((c) => Number(c.dataset.vid.slice(6, 9))))].join(), sel: [...document.querySelectorAll('.cmp-acard.cmp-sel')].map((c) => c.dataset.vid) }));
-    check('#548 本文の語の選択に連動（節の差し替え・該当カードの選択）', s5.ref === '5' && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    /* #922：語の詳細は、選んだ語を追いかける */
+    await openWord(page, t5.verseId); await settle(page);
+    const s5 = await page.evaluate(() => ({ vids: [...new Set([...document.querySelectorAll('.cmp-acard')].map((c) => c.dataset.vid))].join() }));
+    check('#548 本文の語の選択に連動（その語の詳細に替わる）', s5.vids === t5.verseId, JSON.stringify(s5));
     check('#548 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
     /* 保存構成の復元 */
     const r2 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'author'] }) } });
-    check('#548 保存構成（author 入り）を復元', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["read","author"]' && (await r2.page.$$('.cmp-acard')).length > 0, '');
+    check('#548 旧い保存構成（author の面）は辞書で開く（#922）', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["read","dict"]' && (await r2.page.$$('.cmp-acard')).length === 0 && (await r2.page.$$('.cmp-card')).length > 0, '');
     await r2.ctx.close();
     /* リーダーのタイトル・ファビコンは不変 */
     const rd = await browser.newContext({ viewport: PC });
@@ -668,17 +667,16 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#549 相手は件数順・最大30件・3件以上で、機能語（冠詞 G3588・接続詞 G2532）を含まない', Object.values(C).every((e) => e.pairs.length <= 30 && e.pairs.every((p, i) => p[1] >= 3 && (i === 0 || e.pairs[i - 1][1] >= p[1]))) && !C.G3588 && !Object.values(C).some((e) => e.pairs.some((p) => p[0] === 'G3588' || p[0] === 'G2532')), `収録 ${Object.keys(C).length}`);
 
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7');
-    const opts = await genreUnits(page, 'dist');
-    check('#549 （#603）ジャンル「分布」で「語別の共起分布」が「著者別の語義分布」の直後', opts.indexOf('cooc') === opts.indexOf('author') + 1, opts.join(','));
     check('#549 既定の構成では共起データ・index.json を取得しない', !page.reqs.some((u) => u.includes('cooccurrence') || u.includes('igsd/index.json')), '');
     await setUnit(page, 1, 'cooc');
-    check('#549 用例の中の名前「一緒に出る語」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="cooc"]', (o) => o.textContent)) === '一緒に出る語', '');
-    check('#549 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('cooccurrence')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'cooc', '');
-    const hd = await page.$eval('.cmp-pane[data-unit="cooc"] .cmp-cooc-h', (el) => el.textContent);
+    const ord = await page.$$eval('.cmp-pane[data-unit="word"] .cmp-use-s', (xs) => xs.map((x) => x.dataset.use + ':' + x.querySelector('.cmp-use-t').textContent));
+    check('#549 （#922）語の詳細の中の区画「一緒に出る語」（#771 の名前・並び）', ord.join() === 'author:著者ごと,cooc:一緒に出る語,syntax:役割ごと,domains:意味の分類', ord.join());
+    check('#549 開くと取得して表示する。保存構成には入らない（#922）', page.reqs.some((u) => u.includes('cooccurrence')) && (await page.evaluate(() => window.__compare.config.insp.tab)) === 'dict', '');
+    const hd = await page.$eval('.cmp-use-s[data-use="cooc"] .cmp-use-n', (el) => el.textContent);
     const v1 = toks.filter((t) => Number(t.verse) === 1);
     const v1Assigned = v1.filter((t) => senseMap[t.verseId]);
     check('#549 （#771）見出し：並べ方だけ（基準の違う語数・節（#918）は出さない）', hd === '同じ文に出る語・多い順に8語まで', hd);
-    const rows = await page.$$eval('.cmp-pane[data-unit="cooc"] .cmp-ccard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, total: (c.querySelector('.cmp-acard-all') || {}).textContent || '', none: !!c.querySelector('.cmp-cooc-none'), pairs: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.strong, Number(r.querySelector('.cmp-adist-n').textContent.replace(/,/g, '')), r.querySelector('.cmp-gk-l').textContent, (r.querySelector('.cmp-cdist-s') || {}).textContent || '']) })));
+    const rows = await readWords(page, 1, '.cmp-use-s[data-use="cooc"] .cmp-ccard', (cs) => cs.map((c) => ({ vid: c.dataset.vid, total: (c.querySelector('.cmp-acard-all') || {}).textContent || '', none: !!c.querySelector('.cmp-cooc-none'), pairs: [...c.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.strong, Number(r.querySelector('.cmp-adist-n').textContent.replace(/,/g, '')), r.querySelector('.cmp-gk-l').textContent, (r.querySelector('.cmp-cdist-s') || {}).textContent || '']) })));
     const idxBy = new Map();
     for (const e of index) for (const st of (e.strongs && e.strongs.length ? e.strongs : [e.strong])) if (!idxBy.has(st)) idxBy.set(st, e);
     const bad = [];
@@ -693,23 +691,23 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const doulos = rows.find((r) => r.vid === v1.find((t) => t.lemma === 'δοῦλος').verseId);
     check('#549 ROM 1:1 の割り当て済みの語ごとに1行、上位8件の相手・件数・見出し語・語義ラベルが cooccurrence.json／index.json と一致（δοῦλος を含む）', rows.length === v1Assigned.length && !bad.length && doulos && doulos.pairs.length === 8, `行=${rows.length} 不一致=${bad.join(',') || 'なし'} δοῦλος=${doulos ? doulos.pairs.map((p) => p[2] + ' ' + p[1]).join('・') : 'なし'}`);
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
-    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
-    const s5 = await page.evaluate(() => ({ ref: [...new Set([...document.querySelectorAll('.cmp-ccard')].map((c) => Number(c.dataset.vid.slice(6, 9))))].join(), sel: [...document.querySelectorAll('.cmp-ccard.cmp-sel')].map((c) => c.dataset.vid) }));
-    check('#549 本文の語の選択に連動（節の差し替え・該当行の選択）', s5.ref === '5' && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    /* #922：語の詳細は、選んだ語を追いかける */
+    await openWord(page, t5.verseId); await settle(page);
+    const s5 = await page.evaluate(() => ({ vids: [...new Set([...document.querySelectorAll('.cmp-ccard')].map((c) => c.dataset.vid))].join() }));
+    check('#549 本文の語の選択に連動（その語の詳細に替わる）', s5.vids === t5.verseId, JSON.stringify(s5));
     check('#549 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
     const r2 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'cooc'] }) } });
-    check('#549 保存構成（cooc 入り）を復元', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["read","cooc"]' && (await r2.page.$$('.cmp-ccard')).length > 0 && !r2.page.errors.length, r2.page.errors.join(' | '));
+    check('#549 旧い保存構成（cooc の面）は辞書で開く（#922）', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["read","dict"]' && (await r2.page.$$('.cmp-ccard')).length === 0 && (await r2.page.$$('.cmp-card')).length > 0 && !r2.page.errors.length, r2.page.errors.join(' | '));
     await r2.ctx.close();
     /* モバイル：下部ナビには足さない（分割の下段では選べる） */
     const m = await open(SP, '/prep/rom/1-1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'cooc', split: true, lower: 'dict', tr: 'JA1955' } }) } });
     await settle(m.page);
-    /* #719：語を選んでいないので、保存構成の面が分布でも本文で開く（語の詳細は語を選んでから「語義を見る」で開く）。分布は語の詳細のタブ→チップ */
+    /* #719：語を選んでいないので、保存構成の面が分布でも本文で開く。用例の4つは、辞書で開いた語の「もう少し見る」の先（#922） */
     const m0 = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav }));
     await setUnit(m.page, 0, 'cooc');
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), wd: !!document.querySelector('#cmp-pn [data-pn="dict"].on'), panes: document.querySelectorAll('#cmp-pn .cmp-pane').length, rows: document.querySelectorAll('#cmp-pn .cmp-use-s[data-use="cooc"] .cmp-ccard').length }));
-    check('#549 モバイル（#646→#719）：下部ナビは3項目、語を選ばずに開くと本文。パネルの「辞書」の用例で表示できる（#775。保存構成の分割は使わず、本文が土台）', JSON.stringify(m0.u) === '["read"]' && JSON.stringify(m0.nav) === '["ホーム","読む","書き出す"]' && m0.on === 'text' && JSON.stringify(mu.u) === '["read"]' && mu.wd && mu.panes === 1 && mu.rows > 0 && !m.page.errors.length, JSON.stringify({ m0, mu }) + m.page.errors.join('|'));
+    check('#549 モバイル（#646→#719）：下部ナビは3項目、語を選ばずに開くと本文。パネルの「辞書」で開いた語の「もう少し見る」で表示できる（#775。保存構成の分割は使わず、本文が土台）', JSON.stringify(m0.u) === '["read"]' && JSON.stringify(m0.nav) === '["ホーム","読む","書き出す"]' && m0.on === 'text' && JSON.stringify(mu.u) === '["read"]' && mu.wd && mu.panes === 1 && mu.rows > 0 && !m.page.errors.length, JSON.stringify({ m0, mu }) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 
@@ -1057,16 +1055,15 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       check('#551 追記 動詞の項目にだけ持ち、上位8件・3件以上', Object.values(W).every((e) => !e.ppSent || (e.ppSent.length <= 8 && e.ppSent.every((x) => x[2] >= 3))) && !W.G2316.ppSent && !!W.G1401 && !W.G1401.ppSent, '');
     }
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7');
-    const opts = await genreUnits(page, 'dist');
-    check('#551 （#603）ジャンル「分布」で「構文パターンの分布」が「語別の共起分布」の直後', opts.indexOf('syntax') === opts.indexOf('cooc') + 1, opts.join(','));
     check('#551 既定の構成では構文データを取得しない', !page.reqs.some((u) => u.includes('syntax-patterns')), '');
     await setUnit(page, 1, 'syntax');
-    check('#551 用例の中の名前「役割ごと」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="syntax"]', (o) => o.textContent)) === '役割ごと', '');
-    check('#551 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('syntax-patterns')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'syntax', '');
+    const ord = await page.$$eval('.cmp-pane[data-unit="word"] .cmp-use-s', (xs) => xs.map((x) => x.dataset.use + ':' + x.querySelector('.cmp-use-t').textContent));
+    check('#551 （#922）語の詳細の中の区画「役割ごと」（#771 の名前・並び）', ord.join() === 'author:著者ごと,cooc:一緒に出る語,syntax:役割ごと,domains:意味の分類', ord.join());
+    check('#551 開くと取得して表示する。保存構成には入らない（#922）', page.reqs.some((u) => u.includes('syntax-patterns')) && (await page.evaluate(() => window.__compare.config.insp.tab)) === 'dict', '');
     const v1 = toks.filter((t) => Number(t.verse) === 1);
     const v1Assigned = v1.filter((t) => senseMap[t.verseId]);
-    check('#551 （#771・#918）節の見出しも、基準の違う語数も出さない', !(await page.$('.cmp-pane[data-unit="syntax"] .cmp-dict-h')));
-    const cards = await page.$$eval('.cmp-pane[data-unit="syntax"] .cmp-scard', (cs) => cs.map((c) => {
+    check('#551 （#771・#918）節の見出しも、基準の違う語数も出さない', !(await page.$('.cmp-use-s[data-use="syntax"] .cmp-dict-h, .cmp-use-s[data-use="syntax"] .cmp-use-n')));
+    const cards = await readWords(page, 1, '.cmp-use-s[data-use="syntax"] .cmp-scard', (cs) => cs.map((c) => {
       const rowsOf = (el) => (el ? [...el.querySelectorAll('.cmp-adist-r')].map((r) => [r.dataset.key || r.querySelector('.cmp-adist-l').textContent, Number(r.querySelector('.cmp-adist-n').firstChild.textContent.replace(/,/g, ''))]) : null);
       const fixed = c.querySelector('.cmp-syn-fixed');
       const cand = c.querySelector('.cmp-syn-cand');
@@ -1119,22 +1116,22 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         `不備=${ppBadUi.join(',') || 'なし'}／ἀφορίζω：${af && af.pp ? af.pp.map((r) => r.join(' ')).join('・') : 'なし'}（${af ? af.ppHead : ''}）`);
     }
     const t5 = toks.find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
-    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
-    const s5 = await page.evaluate(() => ({ ref: [...new Set([...document.querySelectorAll('.cmp-scard')].map((c) => Number(c.dataset.vid.slice(6, 9))))].join(), sel: [...document.querySelectorAll('.cmp-scard.cmp-sel')].map((c) => c.dataset.vid) }));
-    check('#551 本文の語の選択に連動（節の差し替え・該当カードの選択）', s5.ref === '5' && s5.sel.join() === t5.verseId, JSON.stringify(s5));
+    /* #922：語の詳細は、選んだ語を追いかける */
+    await openWord(page, t5.verseId); await settle(page);
+    const s5 = await page.evaluate(() => ({ vids: [...new Set([...document.querySelectorAll('.cmp-scard')].map((c) => c.dataset.vid))].join() }));
+    check('#551 本文の語の選択に連動（その語の詳細に替わる）', s5.vids === t5.verseId, JSON.stringify(s5));
     check('#551 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
     const r2 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'syntax'] }) } });
-    check('#551 保存構成（syntax 入り）を復元', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["read","syntax"]' && (await r2.page.$$('.cmp-scard')).length > 0 && !r2.page.errors.length, r2.page.errors.join(' | '));
+    check('#551 旧い保存構成（syntax の面）は辞書で開く（#922）', JSON.stringify(await r2.page.evaluate(() => window.__compare.visibleUnits())) === '["read","dict"]' && (await r2.page.$$('.cmp-scard')).length === 0 && (await r2.page.$$('.cmp-card')).length > 0 && !r2.page.errors.length, r2.page.errors.join(' | '));
     await r2.ctx.close();
     const m = await open(SP, '/prep/rom/1-1-7', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'syntax', split: true, lower: 'dict', tr: 'JA1955' } }) } });
     await settle(m.page);
-    /* #719：語を選んでいないので、保存構成の面が分布でも本文で開く（語の詳細は語を選んでから「語義を見る」で開く）。分布は語の詳細のタブ→チップ */
+    /* #719：語を選んでいないので、保存構成の面が分布でも本文で開く。用例の4つは、辞書で開いた語の「もう少し見る」の先（#922） */
     const m0 = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav }));
     await setUnit(m.page, 0, 'syntax');
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), wd: !!document.querySelector('#cmp-pn [data-pn="dict"].on'), panes: document.querySelectorAll('#cmp-pn .cmp-pane').length, rows: document.querySelectorAll('#cmp-pn .cmp-use-s[data-use="syntax"] .cmp-scard').length }));
-    check('#551 モバイル（#646→#719）：下部ナビは3項目、語を選ばずに開くと本文。パネルの「辞書」の用例で表示できる（#775。保存構成の分割は使わず、本文が土台）', JSON.stringify(m0.u) === '["read"]' && JSON.stringify(m0.nav) === '["ホーム","読む","書き出す"]' && m0.on === 'text' && JSON.stringify(mu.u) === '["read"]' && mu.wd && mu.panes === 1 && mu.rows > 0 && !m.page.errors.length, JSON.stringify({ m0, mu }) + m.page.errors.join('|'));
+    check('#551 モバイル（#646→#719）：下部ナビは3項目、語を選ばずに開くと本文。パネルの「辞書」で開いた語の「もう少し見る」で表示できる（#775。保存構成の分割は使わず、本文が土台）', JSON.stringify(m0.u) === '["read"]' && JSON.stringify(m0.nav) === '["ホーム","読む","書き出す"]' && m0.on === 'text' && JSON.stringify(mu.u) === '["read"]' && mu.wd && mu.panes === 1 && mu.rows > 0 && !m.page.errors.length, JSON.stringify({ m0, mu }) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 
@@ -1188,17 +1185,16 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
 
     /* 画面：選択肢の位置・遅延取得・保存構成 */
     const { ctx, page } = await open(PC, '/prep/2co/8-20');
-    const opts = await genreUnits(page, 'dist');
-    check('#557 （#603）ジャンル「分布」で「意味領域の分布」が「構文パターンの分布」の直後', opts.indexOf('domains') === opts.indexOf('syntax') + 1, opts.join(','));
     check('#557 既定の構成では意味領域データを取得しない', !page.reqs.some((u) => u.includes('sense-domains')), '');
     await setUnit(page, 1, 'domains');
-    check('#557 用例の中の名前「意味の分類」（#771）', (await page.$eval('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="domains"]', (o) => o.textContent)) === '意味の分類', '');
-    check('#557 選ぶと取得して表示し、保存構成に入る', page.reqs.some((u) => u.includes('sense-domains')) && (await page.evaluate(() => window.__compare.config.insp.dist)) === 'domains', '');
+    const ord = await page.$$eval('.cmp-pane[data-unit="word"] .cmp-use-s', (xs) => xs.map((x) => x.dataset.use + ':' + x.querySelector('.cmp-use-t').textContent));
+    check('#557 （#922）語の詳細の中の区画「意味の分類」（#771 の名前・並び）', ord.join() === 'author:著者ごと,cooc:一緒に出る語,syntax:役割ごと,domains:意味の分類', ord.join());
+    check('#557 開くと取得して表示する。保存構成には入らない（#922）', page.reqs.some((u) => u.includes('sense-domains')) && (await page.evaluate(() => window.__compare.config.insp.tab)) === 'dict', '');
     const imap = new Map();
     for (const e of index) for (const s of (e.strongs && e.strongs.length ? e.strongs : [e.strong])) if (!imap.has(s)) imap.set(s, e);
     const entry = (id) => { const i = id.lastIndexOf(':'); const e = imap.get(id.slice(0, i)); const s = e && e.senses.find((x) => String(x.id) === id.slice(i + 1)); return { lemma: e ? e.lemma : '', num: id.slice(i + 1), label: s ? s.label : '' }; };
     /* 画面のカードを、データから独立に組み立てた期待値と照合する */
-    const readCards = () => page.$$eval('.cmp-pane[data-unit="domains"] .cmp-dcard', (cs) => cs.map((c) => ({
+    const readCards = () => readWords(page, 0, '.cmp-use-s[data-use="domains"] .cmp-dcard', (cs) => cs.map((c) => ({
       vid: c.dataset.vid, sid: c.dataset.sid,
       top: (c.querySelector('.cmp-dom-top') || {}).textContent || null,
       sub: (c.querySelector('.cmp-dom-sub') || {}).textContent || null,
@@ -1242,14 +1238,15 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#557 2CO 8:20：割り当て済みの語ごとに1枚（複数割り振りは候補ごとに1枚）、各カードの分類のパス・同じ分類の語義（総件数・上位30件・Strong／語義番号順・NTSJA ラベル）・同じ語の他の語義がデータと一致',
       c1.length === nCards1 && c1.length > 0 && !bad1.length, `枚数=${c1.length}/${nCards1} 不一致=${bad1.map((x) => x.join(':')).join(',') || 'なし'}`);
     check('#557 照合（画面）：G100:1 ἁδρότης の領域パスが「量 › 豊かさ・過剰・節約」。番号は出さない（#771）', g100 && g100.top === '量' && g100.sub === '豊かさ・過剰・節約' && g100.ln === null && g100.vid === 'n47008020009', g100 ? `${g100.top} › ${g100.sub} ${g100.ln}` : 'カードなし');
-    const credit = await page.$$eval('.cmp-pane[data-unit="domains"] .cmp-body > .cmp-dom-credit', (els) => els.map((e) => ({ t: e.textContent, last: e === e.parentElement.lastElementChild })));
-    check('#557 レーンの末尾に出典・ライセンスの表示（UBS・© United Bible Societies・CC BY-SA 4.0・対応付けは本サイト）', credit.length === 1 && credit[0].last && credit[0].t.startsWith(CREDIT), credit.map((c) => c.t).join(' | '));
+    await openWord(page, g100 && g100.vid);
+    const credit = await page.$$eval('.cmp-use-s[data-use="domains"] > .cmp-dom-credit', (els) => els.map((e) => ({ t: e.textContent, last: e === e.parentElement.lastElementChild })));
+    check('#557 区画「意味の分類」の末尾に出典・ライセンスの表示（UBS・© United Bible Societies・CC BY-SA 4.0・対応付けは本サイト）', credit.length === 1 && credit[0].last && credit[0].t.startsWith(CREDIT), credit.map((c) => c.t).join(' | '));
     check('#557 読書面向けの生の値（領域コード・conf・cover）を文字として出さない', c1.every((c) => !/\b0\d{2}(\d{3})?\b|clean|likely|adjudicated/.test(c.text)), '');
 
     /* 裁定分（G1325:2）：MAT 9:8 の ἔδωκεν。同じ領域の語義が30件を超える */
     const t98 = readJson('bible_data/nt/MAT/9.json').find((t) => t.verseId === 'n40009008011');
     /* 遷移直後は面がまだ無く .cmp-loading も無いので、settle だけでは描画前に読むことがある。カードが出るまで待つ（#603 追加修正で顕在化したタイミング依存） */
-    await page.goto(base + '/prep/mat/9-8'); await settle(page); await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length, null, { timeout: 20000 }).catch(() => {});
+    await page.goto(base + '/prep/mat/9-8'); await settle(page); await page.waitForSelector('.cmp-card', { timeout: 20000 });
     const c2 = await readCards();
     const g1325 = c2.find((c) => c.vid === 'n40009008011');
     check('#557 照合（画面）：G1325:2（裁定分）MAT 9:8 ' + (t98 ? t98.text : '') + ' → 「ある・なる・存在する・起こる › 起こる」、同じ分類の語義は上位30件＋総件数',
@@ -1258,7 +1255,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     check('#557 MAT 9:8 の全カードがデータと一致', c2.length === nCardsOf(assignedOf(['MAT', 9, 8])) && c2.every((c) => !cardBad(c)), c2.map((c) => [c.sid, cardBad(c)]).filter((x) => x[1]).map((x) => x.join(':')).join(',') || 'なし');
 
     /* 割り当てなし（G1184:1）：LUK 4:19 の δεκτόν。κυρίου（G2962:1、LN が「12.9{N:001}」）は節番号だけを出す */
-    await page.goto(base + '/prep/luk/4-19'); await settle(page); await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length, null, { timeout: 20000 }).catch(() => {});
+    await page.goto(base + '/prep/luk/4-19'); await settle(page); await page.waitForSelector('.cmp-card', { timeout: 20000 });
     const c3 = await readCards();
     const g1184 = c3.find((c) => c.sid === 'G1184:1');
     check('#557 照合（画面）：G1184:1 δεκτός は「この語義の分類はありません。」の1行だけ', g1184 && g1184.none === 'この語義の分類はありません。' && !g1184.top && !g1184.same.length && g1184.dtotal === null && !cardBad(g1184), g1184 ? g1184.text.replace(/\n/g, ' ') : 'カードなし');
@@ -1276,7 +1273,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       `089020=${in089020.join(' ')}／LN=${ASSOC.map((x) => SD.senses[x] && SD.senses[x][1]).join(' ')}／小領域を落とした ${SD.build.subDropped.length}`);
     const assocSeen = [];
     for (const [ref, vid] of [['MAT.1.23-23', 'n40001023019'], ['ROM.6.5-5', 'n45006005003']]) {
-      await page.goto(base + placeUrl(ref)); await settle(page); await page.waitForFunction(() => document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard').length, null, { timeout: 20000 }).catch(() => {});
+      await page.goto(base + placeUrl(ref)); await settle(page); await page.waitForSelector('.cmp-card', { timeout: 20000 });
       const cs = await readCards();
       const c = cs.find((x) => x.vid === vid);
       if (c) assocSeen.push(c.sid);
@@ -1290,18 +1287,18 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     /* 選択連動：範囲 ROM.1.1-7 で 5節の語を押すと、その節に差し替わり該当カードが選択される */
     await page.goto(base + '/prep/rom/1-1-7'); await settle(page);
     const t5 = readJson('bible_data/nt/ROM/1.json').find((t) => Number(t.verse) === 5 && senseMap[t.verseId]);
-    /* #616：本文の語を押すとインスペクタは語タブに移るので、分布の選択連動は選択そのもの（分布のカードの見出し・節番号と同じ経路）で確かめる */
-    await page.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await settle(page);
-    const s5 = await page.evaluate(() => ({ ref: [...new Set([...document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard')].map((c) => Number(c.dataset.vid.slice(6, 9))))].join(), sel: [...document.querySelectorAll('.cmp-pane[data-unit="domains"] .cmp-dcard.cmp-sel')].map((c) => c.dataset.vid), credit: !!document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dom-credit') }));
-    check('#557 本文の語の選択に連動（節の差し替え・該当カードの選択）、差し替え後も出典表示あり', s5.ref === '5' && s5.sel.join() === t5.verseId && s5.credit, JSON.stringify(s5));
+    /* #922：語の詳細は、選んだ語を追いかける */
+    await openWord(page, t5.verseId); await settle(page);
+    const s5 = await page.evaluate(() => ({ vids: [...new Set([...document.querySelectorAll('.cmp-use-s[data-use="domains"] .cmp-dcard')].map((c) => c.dataset.vid))].join(), credit: !!document.querySelector('.cmp-use-s[data-use="domains"] .cmp-dom-credit') }));
+    check('#557 本文の語の選択に連動（その語の詳細に替わる）、差し替え後も出典表示あり', s5.vids === t5.verseId && s5.credit, JSON.stringify(s5));
     check('#557 エラーなし', !page.errors.length, page.errors.join(' | '));
     await ctx.close();
 
     /* 読み込みの途中で節を替えても、古い節で上書きしない。lemma の応答を止め、後から頼んだもの（新しい節）を先に返して順序を逆にする。
        SW 越しの取得は route で止められないので、この context では SW を使わない */
-    for (const [unit, back] of [['dict', false], ['author', false], ['cooc', false], ['syntax', false], ['domains', false], ['dict', true], ['domains', true]]) {
+    for (const [unit, back] of [['dict', false], ['dict', true]]) {
       const rc = await browser.newContext({ viewport: PC, serviceWorkers: 'block' });
-      const insp = unit === 'dict' ? { tab: 'dict', dist: 'author' } : { tab: 'dist', dist: unit, distPicked: true };
+      const insp = { tab: 'dict', dist: 'author' };
       await rc.addInitScript((c) => localStorage.setItem('compare_config_v1', c), cfgOf({ layout: '2h', panes: ['text', 'insp'], insp, uiv: 615, rv: 666 }));
       const p = await rc.newPage();
       const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -1325,8 +1322,33 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       await rc.close();
     }
 
+    /* #922：語の詳細も同じ。4つの集計データの応答を止めたまま語を替え（1節の語→5節の語、さらに1節へ戻す）、放しても今の語の中身になる */
+    for (const back of [false, true]) {
+      const rc = await browser.newContext({ viewport: PC, serviceWorkers: 'block' });
+      const p = await rc.newPage();
+      const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+      const held = []; let holding = true;
+      await p.route(/\/assets\/data\/igsd\/(sense-by-author|cooccurrence|syntax-patterns|sense-domains)\.json/, (route) => { if (holding) held.push(route); else route.continue(); });
+      await p.goto(base + '/prep/rom/1-1-7'); await p.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body')); await settle(p);
+      const t1 = readJson('bible_data/nt/ROM/1.json').find((t) => Number(t.verse) === 1 && senseMap[t.verseId]);
+      await p.evaluate((v) => window.__compare.selectToken(v), t1.verseId);
+      await p.click('.cmp-itab[data-itab="dict"]');
+      await p.click('.cmp-card.is-open [data-word="open"]');
+      for (let i = 0; i < 100 && held.length < 4; i++) await p.waitForTimeout(50);
+      const nHeld = held.length;
+      await p.evaluate((v) => window.__compare.selectToken(v), t5.verseId); await p.waitForTimeout(300);
+      if (back) { await p.evaluate((v) => window.__compare.selectToken(v), t1.verseId); await p.waitForTimeout(300); }
+      holding = false;
+      while (held.length) { await held.pop().continue(); await p.waitForTimeout(50); }
+      const want = back ? t1 : t5;
+      await wordReady(p, want.verseId); await p.waitForTimeout(500);
+      const got = await p.evaluate(() => { const q = '.cmp-pane[data-unit="word"] '; return { v: document.querySelector(q + '.cmp-body').dataset.v, vids: [...new Set([...document.querySelectorAll(q + '.cmp-use-s li[data-vid]')].map((x) => x.dataset.vid))].join(), n: document.querySelectorAll(q + '.cmp-use-s').length }; });
+      check(`読み込み中に語を替えても古い語で上書きしない（語の詳細：1節→5節${back ? '→1節' : ''}）`, nHeld === 4 && got.v === want.verseId && got.vids === want.verseId && got.n === 4 && !errs.length, JSON.stringify({ nHeld, got }) + errs.join('|'));
+      await rc.close();
+    }
+
     const r0 = await open(PC, '/prep/2co/8-20', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'domains'] }) } });
-    check('#557 保存構成（domains 入り）を復元（#615：分布はインスペクタに1つずつ）', JSON.stringify(await r0.page.evaluate(() => window.__compare.visibleUnits())) === '["read","domains"]' && (await r0.page.$$('.cmp-dcard')).length > 0 && !r0.page.errors.length, r0.page.errors.join(' | '));
+    check('#557 旧い保存構成（domains の面）は辞書で開く（#922）', JSON.stringify(await r0.page.evaluate(() => window.__compare.visibleUnits())) === '["read","dict"]' && (await r0.page.$$('.cmp-dcard')).length === 0 && (await r0.page.$$('.cmp-card')).length > 0 && !r0.page.errors.length, r0.page.errors.join(' | '));
     await r0.ctx.close();
     const emptyV = (() => {
       /* 割り当て済みの語が無い節（実データで NT に14節。LUK 3 の系図など）を実データから探す */
@@ -1339,19 +1361,20 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       return null;
     })();
     if (emptyV) {
-      const r1 = await open(PC, placeUrl(emptyV), { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'domains'] }) } });
-      const em = await r1.page.evaluate(() => ({ empty: (document.querySelector('.cmp-pane[data-unit="domains"] .cmp-empty') || {}).textContent, credit: (document.querySelector('.cmp-pane[data-unit="domains"] .cmp-dom-credit') || {}).textContent || '' }));
-      check(`#557 割り当て済みの語が無い節（${emptyV}）でも出典表示を出す`, /語義のある語はありません/.test(em.empty || '') && em.credit.startsWith(CREDIT), JSON.stringify(em));
+      const r1 = await open(PC, placeUrl(emptyV));
+      await openWord(r1.page, await r1.page.evaluate(() => window.__compare.state.range[0].verseId));
+      const em = await r1.page.evaluate(() => ({ use: document.querySelectorAll('.cmp-pane[data-unit="word"] .cmp-use-s').length, text: document.querySelector('.cmp-pane[data-unit="word"] .cmp-body').textContent.trim() }));
+      check(`#557 （#922）語義の割り当てが無い語（${emptyV}）では、用例の4つの区画を出さず、詳細が空白にもならない`, em.use === 0 && em.text.length > 0 && !r1.page.errors.length, JSON.stringify(em));
       await r1.ctx.close();
-    } else check('#557 割り当て済みの語が無い節でも出典表示を出す', false, '前提ずれ：LUK 3 に割り当て済みの語が無い節が見つからない');
+    } else check('#557 語義の割り当てが無い語の詳細', false, '前提ずれ：LUK 3 に割り当て済みの語が無い節が見つからない');
 
     const m = await open(SP, '/prep/2co/8-20', { storage: { compare_config_v1: JSON.stringify({ m: { lane: 'domains', split: true, lower: 'dict', tr: 'JA1955' } }) } });
     await settle(m.page);
-    /* #719：語を選んでいないので、保存構成の面が分布でも本文で開く（語の詳細は語を選んでから「語義を見る」で開く）。分布は語の詳細のタブ→チップ */
+    /* #719：語を選んでいないので、保存構成の面が分布でも本文で開く。用例の4つは、辞書で開いた語の「もう少し見る」の先（#922） */
     const m0 = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), nav: [...document.querySelectorAll('#cmp-mnav .pnav-l')].map((b) => b.textContent.trim()), on: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav }));
     await setUnit(m.page, 0, 'domains');
     const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), wd: !!document.querySelector('#cmp-pn [data-pn="dict"].on'), panes: document.querySelectorAll('#cmp-pn .cmp-pane').length, rows: document.querySelectorAll('#cmp-pn .cmp-use-s[data-use="domains"] .cmp-dcard').length }));
-    check('#557 モバイル（#646→#719）：下部ナビは3項目、語を選ばずに開くと本文。パネルの「辞書」の用例で表示できる（#775。保存構成の分割は使わず、本文が土台）', JSON.stringify(m0.u) === '["read"]' && JSON.stringify(m0.nav) === '["ホーム","読む","書き出す"]' && m0.on === 'text' && JSON.stringify(mu.u) === '["read"]' && mu.wd && mu.panes === 1 && mu.rows > 0 && !m.page.errors.length, JSON.stringify({ m0, mu }) + m.page.errors.join('|'));
+    check('#557 モバイル（#646→#719）：下部ナビは3項目、語を選ばずに開くと本文。パネルの「辞書」で開いた語の「もう少し見る」で表示できる（#775。保存構成の分割は使わず、本文が土台）', JSON.stringify(m0.u) === '["read"]' && JSON.stringify(m0.nav) === '["ホーム","読む","書き出す"]' && m0.on === 'text' && JSON.stringify(mu.u) === '["read"]' && mu.wd && mu.panes === 1 && mu.rows > 0 && !m.page.errors.length, JSON.stringify({ m0, mu }) + m.page.errors.join('|'));
     await m.ctx.close();
   }
 
@@ -1446,11 +1469,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await page.waitForFunction(() => /オフライン/.test(document.querySelector('#cmp-main').innerText), null, { timeout: 15000 }).catch(() => {});
     const miss = await page.evaluate(() => document.querySelector('#cmp-main').innerText.trim());
     check('#552 オフラインで開いていない箇所は「接続が必要」の短い表示（白画面・無言にしない）', /オフライン/.test(miss) && /接続してから開いてください/.test(miss), miss);
-    /* 開いた章の中で、まだ開いていない面（語別の共起分布）も同じ表示 */
+    /* 開いた章の中で、まだ開いていない面（語の詳細）も同じ表示 */
     await page.goto(base + '/prep/mat/6-25-27');
-    await page.locator('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]').click().catch(() => {});   /* 辞書のタブ → 「一緒に出る語」のチップ */
+    await page.locator('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]').click().catch(() => {});   /* 辞書のタブ → 開いた語の「もう少し見る」（#922） */
     await page.waitForTimeout(300);
-    await page.locator('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="cooc"]').click().catch(() => {});
+    await page.locator('.cmp-card.is-sense > .cmp-card-h').first().click().catch(() => {});
+    await page.locator('.cmp-card.is-open [data-word="open"]').first().click().catch(() => {});
     await page.waitForFunction(() => [...document.querySelectorAll('.cmp-empty')].some((e) => /オフライン/.test(e.textContent)), null, { timeout: 15000 }).catch(() => {});
     const paneMiss = await page.evaluate(() => [...document.querySelectorAll('.cmp-empty')].map((e) => e.textContent).filter((t) => /オフライン/.test(t)).length);
     check('#552 開いていない面（データ未保存）もオフラインなら「接続が必要」の表示', paneMiss >= 1, String(paneMiss));
@@ -1675,7 +1699,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* ───── #603：ジャンル2段の面の見出し・本文の統合（材料）・旧設定の移行 ───── */
   {
     /* 1. PC・モバイルとも、ジャンル → 単位の2段で全単位に辿り着ける（本文の統合で消えた単位は無い） */
-    const WANT = { text: ['read', 'text'], dict: ['dict'], dist: ['author', 'cooc', 'syntax', 'domains'], collected: ['collected'], xref: ['xref'] };
+    const WANT = { text: ['read', 'text'], dict: ['dict', 'word'], collected: ['collected'], xref: ['xref'] };
     for (const [vp, name, roleOk] of [[PC, 'PC', true], [SP, 'モバイル', false]]) {
       const { ctx, page } = await open(vp, '/prep/rom/1-1-7');
       const gs = await page.evaluate(() => window.__compare.genres());
@@ -1684,35 +1708,33 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         await setUnit(page, 0, u);
         /* #615：本文ジャンルは左の面の読み方（segmented）、辞書・分布・集めたものはインスペクタ（モバイルはその面）のタブ＋分布のチップ。ジャンルのセレクトは無い */
         const h = await page.evaluate((uu) => {
-          /* #899：スマホの用例は面ではなく、辞書で開いた語の下の区画 */
-          const use = document.querySelector(`#cmp-pn .cmp-card.is-open .cmp-use-s[data-use="${uu}"]`);
-          const p = use ? use.closest('.cmp-pane') : [...document.querySelectorAll('.cmp-pane')].find((x) => x.dataset.unit === uu);
+          const p = [...document.querySelectorAll('.cmp-pane')].find((x) => x.dataset.unit === uu);
           if (!p) return { u: null };
-          return { u: use ? uu : p.dataset.unit, genre: document.querySelectorAll('.cmp-genre').length, back: !!p.querySelector('[data-act="rec-back"]'), tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab || null, chip: (p.querySelector('.cmp-ichip.on') || {}).dataset?.idist || null, nav: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav || null, pn: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn || '' };
+          return { u: p.dataset.unit, genre: document.querySelectorAll('.cmp-genre').length, back: !!p.querySelector('[data-act="rec-back"]'), tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab || null, chip: document.querySelectorAll('.cmp-ichip').length, nav: (document.querySelector('#cmp-mnav .pnav-i.on') || {}).dataset?.pnav || null, pn: (document.querySelector('#cmp-pn .cmp-pn-b.on') || { dataset: {} }).dataset.pn || '' };
         }, u);
         /* #646：モバイルの集めたものの面はタブを持たず、下部ナビの［集めたもの］が現在地 */
         /* #775：モバイルは、本文＝土台（パネルは閉じている）、1節ずつ＝「比較」、辞書・用例＝「辞書」、関連箇所＝「関連」、記録＝「書き出す」から */
         const PN = { read: '', text: 'cmp', xref: 'xref', collected: '' };
-        const ok = h.u === u && h.genre === 0 && (name !== 'モバイル' || h.pn === (u in PN ? PN[u] : 'dict')) && (name === 'モバイル' && (g.id === 'text' || g.id === 'xref' || g.id === 'dict' || g.id === 'dist') ? !h.tab && !h.chip : u === 'read' ? !h.tab : u === 'text' ? h.tab === 'cmp' : g.id === 'dist' ? h.tab === 'dict' && h.chip === u : g.id === 'collected' ? !h.tab && (name === 'モバイル' ? h.nav === 'export' : h.back) : h.tab === g.id && !h.chip);   /* #661（PC）：集めたものも右の面のタブで開く */
+        const ok = h.u === u && h.genre === 0 && (name !== 'モバイル' || h.pn === (u in PN ? PN[u] : 'dict')) && (name === 'モバイル' && (g.id === 'text' || g.id === 'xref' || g.id === 'dict') ? !h.tab && !h.chip : u === 'read' || u === 'word' ? !h.tab && !h.chip : u === 'text' ? h.tab === 'cmp' : g.id === 'collected' ? !h.tab && (name === 'モバイル' ? h.nav === 'export' : h.back) : h.tab === g.id && !h.chip);   /* #661（PC）：集めたものも右の面のタブで開く */
         if (ok) reached.push(u);
       }
       const want = Object.values(WANT).flat().filter((u) => roleOk || u !== 'role');
       const gl = gs.map((g) => `${g.id}:${g.label}`).join(',');
-      check(`#603 ${name}：中央の本文・右のタブ［比較｜関連｜辞書（用例はチップ）］・記録の一覧（#901。スマホの辞書は語を開くと語義と用例。#899）で全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,dist:用例,collected:記録,xref:関連箇所' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
+      check(`#603 ${name}：中央の本文・右のタブ［比較｜関連｜辞書］・辞書の「もう少し見る」の先の語の詳細（#922）・記録の一覧（#901）で全単位に辿り着ける（#615・#661）`, gl === 'text:本文,dict:辞書,collected:記録,xref:関連箇所' && JSON.stringify(reached) === JSON.stringify(want) && gs.every((g) => JSON.stringify(g.units) === JSON.stringify(WANT[g.id].filter((u) => roleOk || u !== 'role'))), `${gl} 到達=${reached.join(',')}`);
       const gone = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane-h select:not(.cmp-read-sel) option')].map((o) => o.value).filter((v) => v === 'greek' || v === 'mine' || v === 'wo' || v.startsWith('tr:')));
       check(`#603 ${name}：面の選択肢に旧単位（ギリシャ語のみ・訳のみ・自分の訳文・語順で読む）が無い（#666：「○○を読む」のプルダウンの選択肢は除く）`, !gone.length && !page.errors.length, gone.join(',') + page.errors.join('|'));
       await ctx.close();
     }
-    /* #615：インスペクタのタブを替えても左の面は変わらず、分布タブに戻ると最後に選んだチップのまま */
+    /* #615：右のタブを替えても中央の面は変わらない。語の詳細（#922）はタブを替えても隣に残る */
     {
       const { ctx, page } = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ panes: ['da'], mats: ['greek'] }) } });
       await setUnit(page, 0, 'cooc');
-      const a = await page.evaluate(() => window.__compare.visibleUnits());
+      const a = await page.evaluate(() => window.__compare.visibleUnits().concat([...document.querySelectorAll('.cmp-pane[data-unit="word"]')].map((x) => x.dataset.unit)));
       await toCmp(page);
-      const m = await page.evaluate(() => window.__compare.visibleUnits());
+      const m = await page.evaluate(() => window.__compare.visibleUnits().concat([...document.querySelectorAll('.cmp-pane[data-unit="word"]')].map((x) => x.dataset.unit)));
       await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-      const u = await page.evaluate(() => window.__compare.visibleUnits());
-      check('#615→#901 タブを替えても中央は変わらず、辞書のタブは最後に見ていたチップ（共起）で開く', JSON.stringify([a, m, u]) === '[["read","cooc"],["read","text"],["read","cooc"]]', JSON.stringify([a, m, u]));
+      const u = await page.evaluate(() => window.__compare.visibleUnits().concat([...document.querySelectorAll('.cmp-pane[data-unit="word"]')].map((x) => x.dataset.unit)));
+      check('#615→#922 タブを替えても中央は変わらず、語の詳細は隣に残る', JSON.stringify([a, m, u]) === '[["read","dict","word"],["read","text","word"],["read","dict","word"]]', JSON.stringify([a, m, u]));
       await ctx.close();
     }
     /* #614→#666：本文の面はタブ［○○を読む｜1節ずつ比較して読む］（現在値が選択中）。比較のタブは「比べるもの」のメニュー、読むタブはプルダウン。
@@ -2077,49 +2099,31 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await bd.ctx.close();
   }
 
-  /* ───── #663：分布で選んだ語を先頭に固定し、初期チップ・数値表示・凡例を整える ───── */
+  /* ───── #663→#922：語の詳細は選んだ語だけを出し、数値表示・凡例を整える。旧い保存値（用例の面・チップ）は辞書で開く ───── */
   {
     const T = readJson('bible_data/nt/ROM/1.json').filter((t) => Number(t.verse) === 1);
     const senseMap = readJson('assets/data/igsd/sense-map.json');
     const asg = T.filter((t) => senseMap[t.verseId]);
     const a = asg[0], b = asg[asg.length - 1];
-    const distTop = (page) => page.evaluate(() => {
-      const body = document.querySelector('.cmp-pane[data-insp="1"] .cmp-body');
-      const card = body && body.querySelector('.cmp-acard');
-      const br = body ? body.getBoundingClientRect() : null, cr = card ? card.getBoundingClientRect() : null;
-      const det = body ? body.querySelector('details.cmp-rest') : null;
-      return {
-        first: card ? card.dataset.vid : null,
-        inView: !!(card && cr.top >= br.top - 1 && cr.bottom <= br.bottom + 1),
-        chip: (document.querySelector('.cmp-pane[data-insp="1"] .cmp-ichip.on') || {}).dataset?.idist || null,
-        rest: det ? { open: det.open, n: det.querySelectorAll('.cmp-acard').length, label: det.querySelector('summary').textContent } : null,
-        total: body ? body.querySelectorAll('.cmp-acard').length : 0,
-        text: body ? body.textContent : '',
-        legend: body ? body.querySelectorAll('.cmp-legend').length : 0,
-      };
+    const wordTop = (page) => page.evaluate(() => {
+      const body = document.querySelector('.cmp-pane[data-unit="word"] .cmp-body');
+      return { vids: [...new Set([...body.querySelectorAll('.cmp-use-s li[data-vid]')].map((x) => x.dataset.vid))].join(), top: body.scrollTop, text: [...body.querySelectorAll('.cmp-use-s[data-use="author"], .cmp-use-s[data-use="cooc"]')].map((x) => x.textContent).join(' '), legend: (body.textContent.match(/太字＝この書の著者/g) || []).length };
     });
-    const r1 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'cooc'] }).replace('"distPicked":true', '"distPicked":false') } });
-    await r1.page.evaluate((v) => window.__compare.selectToken(v), b.verseId); await settle(r1.page);
-    let d = await distTop(r1.page);
-    check('#663-1 語を選んで分布を開くと、選んだ語のグラフが先頭でスクロールなしに見え、ほかの語は閉じた折りたたみに回る', d.first === b.verseId && d.inView && d.rest && !d.rest.open && d.rest.n === d.total - 1 && /この節のほかの語/.test(d.rest.label), JSON.stringify({ first: d.first, want: b.verseId, inView: d.inView, rest: d.rest }));
-    check('#663-2 初期タブはチップの左端（著者）。チップを選んでいない保存値（共起）は持ち越さない', d.chip === 'author', d.chip);
-    await r1.page.screenshot({ path: (process.env.CMP_SHOT || '/tmp/cmp-663.png').replace('.png', '-663-dist.png') });
-    check('#663-3 利用者向けの数に小数表示（23,502.997 など）が無く、凡例「太字＝この書の著者」は分布全体で1回だけ', !/\d\.\d/.test(d.text) && d.legend === 1 && /太字＝この書の著者（パウロ）/.test(d.text), d.text.slice(0, 120));
-    await r1.page.evaluate((v) => window.__compare.selectToken(v), a.verseId); await settle(r1.page);
-    d = await distTop(r1.page);
-    check('#663-4 別の語を選ぶと、先頭の分布もその語に変わる（開き直しで探し直さない）', d.first === a.verseId && d.inView, JSON.stringify({ first: d.first, want: a.verseId }));
-    await r1.page.click('.cmp-pane[data-insp="1"] .cmp-ichip[data-idist="cooc"]'); await settle(r1.page);
-    await toCmp(r1.page);
-    await r1.page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(r1.page);
-    d = await distTop(r1.page);
-    check('#663-5 チップを切り替えたあと、タブを往復してもその選択（共起）を初期化しない。共起でも選んだ語が先頭', d.chip === 'cooc' && d.first === a.verseId, JSON.stringify({ chip: d.chip, first: d.first }));
-    const re = await r1.page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).insp);
-    check('#663-6 チップを選んだ印が保存され、エラーなし', re.dist === 'cooc' && re.distPicked === true && !r1.page.errors.length, JSON.stringify(re) + r1.page.errors.join('|'));
-    await r1.ctx.close();
-    const r2 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'cooc'] }) } });
-    d = await distTop(r2.page);
-    check('#663-7 チップを自分で選んだ保存値（共起）は復元される', d.chip === 'cooc', d.chip);
-    await r2.ctx.close();
+    for (const picked of [false, true]) {
+      const r1 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'cooc'] }).replace('"distPicked":true', `"distPicked":${picked}`) } });
+      const st = await r1.page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), tab: (document.querySelector('.cmp-itab.on') || { dataset: {} }).dataset.itab }));
+      check(`#663→#922 旧い保存値（用例の面・共起。チップを${picked ? '自分で選んだ' : '選んでいない'}）は辞書で開く`, st.u === 'read,dict' && st.tab === 'dict' && !r1.page.errors.length, JSON.stringify(st) + r1.page.errors.join('|'));
+      if (!picked) {
+        await openWord(r1.page, b.verseId);
+        let d = await wordTop(r1.page);
+        check('#663-1 語の詳細は選んだ語だけで、先頭から見える（同じ節のほかの語は出さない）', d.vids === b.verseId && d.top === 0, JSON.stringify({ vids: d.vids, want: b.verseId, top: d.top }));
+        check('#663-3 利用者向けの数に小数表示（23,502.997 など）が無く、凡例「太字＝この書の著者」は1回だけ', !/\d\.\d/.test(d.text) && d.legend === 1 && /太字＝この書の著者（パウロ）/.test(d.text), d.text.slice(0, 120));
+        await openWord(r1.page, a.verseId);
+        d = await wordTop(r1.page);
+        check('#663-4 別の語を選ぶと、語の詳細もその語に変わり、先頭から見える（開き直しで探し直さない）', d.vids === a.verseId && d.top === 0, JSON.stringify({ vids: d.vids, want: a.verseId, top: d.top }));
+      }
+      await r1.ctx.close();
+    }
   }
 
   /* ───── #621：ウィンドウリサイズで app-shell.js がエラーにならない ───── */

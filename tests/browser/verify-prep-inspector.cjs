@@ -16,6 +16,7 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser } = require('./lib/account-session.cjs');
+const { WD, openWord } = require('./lib/prep-word-detail.cjs');   /* #922 */
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -83,7 +84,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     await ctx.close();
   }
 
-  /* ───── AC2・AC4：4分布にタブ→チップの2クリック以内／ROM 1:1–7 の情報 ───── */
+  /* ───── AC2・AC4：用例の4つに「もう少し見る」1回で届く（#922）／ROM 1:1–7 の情報 ───── */
   {
     const { ctx, page } = await open('/prep/rom/1-1-7');
     const P = '.cmp-pane[data-insp="1"]';
@@ -94,30 +95,22 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     const n1 = await page.$$eval(`${P} .cmp-card`, (cs) => cs.filter((c) => { const t = c.querySelector('.cmp-card-h'); return t; }).length);
     const v1 = await page.evaluate(() => window.__compare.state.range.filter((t) => Number(t.verse) === 1).length);
     check('AC4 語タブ：ROM 1:1 の辞書カードが10語（範囲の1節の語数と一致）', n1 === 10 && v1 === 10, `cards=${n1} tokens=${v1}`);
+    /* #922：開いた語の「もう少し見る」1回で、4つとも隣の面に順に出る */
+    await page.click(`${P} .cmp-card.is-sense > .cmp-card-h`); await settle(page);
+    await openWord(page);
     for (const [id, label] of Object.entries(DISTS)) {
-      /* 毎回、語タブから始めて数える */
-      await page.evaluate(() => { window.__compare.state.useOn = false; });
-      await page.click(`${P} .cmp-itab[data-itab="cmp"]`); await settle(page);
-      let clicks = 0;
-      await page.click(`${P} .cmp-itab[data-itab="dict"]`); clicks++; await settle(page);
-      if ((await layoutOf(page)).insp.unit !== id) { await page.click(`${P} .cmp-ichip[data-idist="${id}"]`); clicks++; await settle(page); }
-      const r = await page.evaluate((sel) => {
-        const p = document.querySelector(sel);
-        return { unit: p.dataset.unit, on: [...p.querySelectorAll('.cmp-ichip.on')].map((b) => b.textContent).join(), txt: p.querySelector('.cmp-body').textContent.trim().length, fail: !!p.querySelector('.cmp-fail') };
-      }, P);
-      check(`AC2 分布「${label}」：タブ→チップの${clicks}クリックで到達し、チップの現在値が見える`, clicks <= 2 && r.unit === id && r.on === label, JSON.stringify(r));
-      check(`AC4 分布「${label}」：内容が出る（読み込み失敗なし）`, r.txt > 20 && !r.fail, JSON.stringify(r));
-      if (id === 'syntax') await shot(page, 'ac2-dist-syntax');
+      const r = await page.evaluate(([w, u]) => { const s = document.querySelector(`${w} .cmp-use-s[data-use="${u}"]`); return s ? { t: s.querySelector('.cmp-use-t').textContent, txt: s.textContent.trim().length, fail: !!s.querySelector('.cmp-fail, :scope > .cmp-empty') } : null; }, [WD, id]);
+      check(`AC4 用例「${label}」：「もう少し見る」1回で内容が出る（読み込み失敗なし）`, !!r && r.t === label && r.txt > 20 && !r.fail, JSON.stringify(r));
     }
-    check('AC2 分布タブ・チップの切り替えで左の本文面は置き換わらない', await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1));
+    await shot(page, 'ac2-word-detail');
+    check('AC2 語の詳細を開いても中央の本文面は置き換わらない', await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1));
     /* 本文の読み方（中央のプルダウンで文の構造・語の役割）も到達可能。本文の違いは該当節の印（#901） */
     const ropts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-read-sel option', (os) => os.map((o) => o.value));
     check('AC4 本文の読み方（プルダウンに文の構造・語の役割）が中央の面から選べ、比較は右のタブにある', ropts.includes('da') && ropts.includes('role') && !!(await page.$(`${P} .cmp-itab[data-itab="cmp"]`)), JSON.stringify({ ropts }));
-    /* 語を押すと語タブ以外のときも選択が分布に連動する（従来どおり） */
-    await page.click(`${P} .cmp-ichip[data-idist="author"]`).catch(() => {}); await settle(page);
+    /* 語の詳細を出したまま別の語を選ぶと、辞書も詳細もその語に替わる */
     const vid = await page.evaluate(() => window.__compare.state.range.find((t) => Number(t.verse) === 2).verseId);
-    await page.evaluate((v) => window.__compare.selectToken(v), vid); await settle(page);
-    check('AC4 分布タブを出したまま語を選ぶと、分布がその節に替わる', await page.$eval(`${P} .cmp-body`, (b) => b.dataset.v === '2'));
+    await openWord(page, vid); await settle(page);
+    check('AC4 語の詳細を出したまま語を選ぶと、辞書はその節に、詳細はその語に替わる', await page.$$eval(`${P} .cmp-card`, (cs, v) => cs.length > 0 && cs.every((c) => c.dataset.vid.slice(6, 9) === '002') && cs.some((c) => c.dataset.vid === v && c.classList.contains('is-open')), vid) && await page.$eval(`${WD} .cmp-body`, (b) => b.dataset.v) === vid);
     void textPane;
     check('AC2/AC4 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();

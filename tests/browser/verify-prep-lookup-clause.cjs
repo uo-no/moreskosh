@@ -143,7 +143,7 @@ async function flow(browser, base, w, h) {
     if (!mob) await pcTab(page, 'dict');
     await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
     await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
-    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).trim() === 'この語の用例を調べる');
+    ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).trim() === '用例を調べる');
     await tap(page, `${entry} ${runBtn}`); await count(page);
     ok('最初の範囲は「この箇所」', /^この箇所/.test(await say(page)), await say(page));
     await click('[data-lk="scope"][data-c="book"]'); await page.waitForTimeout(300); await count(page);

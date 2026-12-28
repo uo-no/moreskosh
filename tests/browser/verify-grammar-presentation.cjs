@@ -24,12 +24,14 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
+const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');   /* /prep はログインが必要（#588） */
+const { WD, openWord } = require('./lib/prep-word-detail.cjs');   /* #922：構文の候補は、語の詳細（「もう少し見る」）の中 */
 const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
-const ALLOWED = [/^\/prep\/compare(\?|$)/, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
+const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
 
 /* ───── 期待値（画面の実装を使わずに独立に組み立てる） ───── */
 const rc = (f) => { const mod = { exports: {} }; vm.runInThisContext(`(function(module,exports,require){\n${fs.readFileSync(f, 'utf8')}\n})`, { filename: f })(mod, mod.exports, require); return mod.exports; };
@@ -93,7 +95,7 @@ function expected(vid) {
 
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const browser = await chromium.launch();
+  const browser = signInBrowser(await chromium.launch());
   async function open(vp, url) {
     const ctx = await browser.newContext({ viewport: vp });
     const page = await ctx.newPage();
@@ -107,32 +109,25 @@ function expected(vid) {
     return { ctx, page };
   }
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(150));
-  /* 語を押して、開いたカードの「構文の候補」の状態を読む */
-  async function tapAndRead(page, vid, { scope = '.cmp-pane[data-unit="dict"]' } = {}) {
-    const t = expected(vid).t;
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t.tokenId)}"]`);
-    await settle(page);
-    return readCard(page, vid, scope);
-  }
-  async function readCard(page, vid, scope) {
-    await page.waitForFunction(([s, v]) => { const g = document.querySelector(`${s} .cmp-card[data-vid="${v}"] .cmp-gc`); return g && (g.dataset.state === 'shown' || g.dataset.state === 'none'); }, [scope, vid], { timeout: 20000 });
-    return page.evaluate(([s, v]) => {
-      const card = document.querySelector(`${s} .cmp-card[data-vid="${v}"]`);
-      const g = card.querySelector('.cmp-gc');
-      const vis = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
+  /* 語を選び、「もう少し見る」の先（語の詳細）の「構文の候補」の状態を読む */
+  async function tapAndRead(page, vid) {
+    await openWord(page, vid);
+    return page.evaluate(([w, v]) => {
+      const card = document.querySelector(`.cmp-card.is-open[data-vid="${v}"]`), pane = document.querySelector(w);
+      const g = pane.querySelector('.cmp-gc');
+      const all = (sel) => (g ? [...g.querySelectorAll(sel)] : []);
       return {
-        open: card.classList.contains('is-open'),
-        state: g.dataset.state, visible: vis(g), hidden: g.hidden, html: g.innerHTML,
-        head: (g.querySelector('.cmp-gc-h') || {}).textContent || '',
-        note: (g.querySelector('.cmp-gc-note') || {}).textContent || '',
-        ids: [...g.querySelectorAll('.cmp-gc-c')].map((li) => li.dataset.id),
-        labels: [...g.querySelectorAll('.cmp-gc-l')].map((x) => x.textContent),
-        refs: [...g.querySelectorAll('.cmp-gc-c')].map((li) => (li.querySelector('.cmp-gc-ref') || {}).textContent || ''),
-        axes: [...g.querySelectorAll('.cmp-gc-axis')].map((a) => ({ key: a.dataset.axis, title: (a.querySelector('.cmp-gc-at') || {}).textContent, ps: [...a.querySelectorAll('.cmp-gc-ap')].map((p) => p.textContent), pre: getComputedStyle(a.querySelector('.cmp-gc-ap')).whiteSpace })),
-        text: g.textContent,
-        cardText: card.textContent,
+        shown: pane.querySelector('.cmp-body').dataset.v === v, inCard: !!card && !!card.querySelector('.cmp-gc'),
+        visible: !!g && g.getClientRects().length > 0,
+        head: g ? g.querySelector('.cmp-gc-h').textContent : '',
+        note: g ? g.querySelector('.cmp-gc-note').textContent : '',
+        ids: all('.cmp-gc-c').map((li) => li.dataset.id),
+        labels: all('.cmp-gc-l').map((x) => x.textContent),
+        refs: all('.cmp-gc-c').map((li) => (li.querySelector('.cmp-gc-ref') || {}).textContent || ''),
+        axes: all('.cmp-gc-axis').map((a) => ({ key: a.dataset.axis, title: (a.querySelector('.cmp-gc-at') || {}).textContent, ps: [...a.querySelectorAll('.cmp-gc-ap')].map((p) => p.textContent), pre: getComputedStyle(a.querySelector('.cmp-gc-ap')).whiteSpace })),
+        text: g ? g.textContent : '', paneText: pane.textContent,
       };
-    }, [scope, vid]);
+    }, [WD, vid]);
   }
   const axisOk = (r, keys) => JSON.stringify(r.axes.map((a) => a.key)) === JSON.stringify(keys);
   const listOk = (r, e) => JSON.stringify(r.ids) === JSON.stringify(e.ids)
@@ -156,9 +151,9 @@ function expected(vid) {
     for (const [key, vid, label] of SIX) {
       const e = expected(vid);
       const r = await tapAndRead(page, vid);
-      if (first) { check('I カードを開いたときにレジストリと軸データを取得する', page.reqs.some((u) => /syntax-registry\.json/.test(u)) && page.reqs.some((u) => /grammar-axes\.json/.test(u)), ''); first = false; }
+      if (first) { check('I 語の詳細を開いたときにレジストリと軸データを取得する', page.reqs.some((u) => /syntax-registry\.json/.test(u)) && page.reqs.some((u) => /grammar-axes\.json/.test(u)), ''); first = false; }
       const pt = AXES.points.find((p) => p.key === key);
-      check(`B ${label} → 軸は「${pt.title}」だけ`, r.open && r.visible && axisOk(r, [key]) && JSON.stringify(e.axes) === JSON.stringify([key]), `軸=${r.axes.map((a) => a.key).join(',')} 期待=${e.axes.join(',')} 候補=${r.ids.join(',')}`);
+      check(`B ${label} → 軸は「${pt.title}」だけ`, r.shown && !r.inCard && r.visible && axisOk(r, [key]) && JSON.stringify(e.axes) === JSON.stringify([key]), `軸=${r.axes.map((a) => a.key).join(',')} 期待=${e.axes.join(',')} 候補=${r.ids.join(',')}`);
       check(`F ${label} の候補の一覧・並び・名前・Wallace 参照`, listOk(r, e) && JSON.stringify([...r.ids].sort()) === JSON.stringify([...e.lane].sort()), `画面=${r.ids.join(',')} 期待=${e.ids.join(',')} 構文レーン=${e.lane.join(',')}`);
       const a = r.axes[0];
       check(`H ${label} の軸テキストがデータ（正本）と一字一句一致（段落内の改行を保つ）`, a && a.title === '判断軸：' + pt.title && JSON.stringify(a.ps) === JSON.stringify(pt.paragraphs) && a.pre === 'pre-line', a ? `段落 ${a.ps.length}/${pt.paragraphs.length}` : '軸なし');
@@ -166,7 +161,6 @@ function expected(vid) {
     }
     /* C：対応のない型だけ */
     for (const [vid, label] of [['n45001001003', 'ROM 1:1 Χριστοῦ（所有属格だけ）']]) {
-      await page.click('.cmp-pane[data-unit="text"] .cmp-vh[data-v="1"]'); await settle(page);
       const e = expected(vid); const r = await tapAndRead(page, vid);
       check(`C ${label} → 一覧と Wallace 参照だけで軸は出ない`, r.visible && r.ids.length > 0 && !r.axes.length && !e.axes.length && listOk(r, e), `候補=${r.ids.join(',')} 軸=${r.axes.length}`);
     }
@@ -180,18 +174,16 @@ function expected(vid) {
     {
       const vid = 'n45001001005';
       const e = expected(vid); const r = await tapAndRead(page, vid);
-      check('D ROM 1:1 κλητὸς（候補ゼロ）→ 節そのものが出ない（語の詳細は従来どおり）', r.open && e.ids.length === 0 && r.state === 'none' && r.hidden && !r.visible && r.html === '' && /見出し語/.test(r.cardText) && !/構文の候補/.test(r.cardText), `状態=${r.state} hidden=${r.hidden}`);
+      check('D ROM 1:1 κλητὸς（候補ゼロ）→ 節そのものが出ない（ほかの区画は出る）', r.shown && e.ids.length === 0 && !r.visible && /著者ごと/.test(r.paneText) && !/構文の候補/.test(r.paneText), r.paneText.slice(0, 60));
     }
     /* G：ROM 1:1-7 の全トークン */
     {
       const toks = chapter('ROM', '1').filter((t) => Number(t.verse) <= 7);
       const bad = []; let shown = 0, withAxis = 0;
       for (const t of toks) {
-        await page.click(`.cmp-pane[data-unit="text"] .cmp-vh[data-v="${t.verse}"]`); await settle(page);
-        await page.click(`.cmp-pane[data-unit="dict"] .cmp-card[data-vid="${t.verseId}"] .cmp-card-h`);
-        const r = await readCard(page, t.verseId, '.cmp-pane[data-unit="dict"]');
+        const r = await tapAndRead(page, t.verseId);
         const e = expected(t.verseId);
-        const ok = e.ids.length ? (r.visible && listOk(r, e) && axisOk(r, e.axes) && !NUM_RE.test(r.text)) : (r.state === 'none' && !r.visible);
+        const ok = e.ids.length ? (r.visible && listOk(r, e) && axisOk(r, e.axes) && !NUM_RE.test(r.text)) : (r.shown && !r.visible);
         if (!ok) bad.push(`${t.verseId}(${t.text})`);
         if (e.ids.length) shown++; if (e.axes.length) withAxis++;
       }
@@ -220,11 +212,8 @@ function expected(vid) {
   /* ───── J：モバイル ───── */
   {
     const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/rom/1-1-7');
-    const t = expected('n45001001010').t;
-    await page.click(`.cmp-pane[data-unit="text"] [data-token-id="${Number(t.tokenId)}"]`); await settle(page);
-    await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });   /* #776：本文の語を押すと、パネルの「辞書」がその語で開く */
-    const r = await readCard(page, 'n45001001010', '.cmp-pane[data-unit="dict"]');
-    check('J モバイル幅：本文で語を押すと（#776：パネルの「辞書」が開き）、開いたカードに「構文の候補」と判断軸が出る', r.open && r.visible && axisOk(r, ['genitive']) && !page.errors.length, `軸=${r.axes.map((a) => a.key).join(',')} エラー=${page.errors.join(' | ')}`);
+    const r = await tapAndRead(page, 'n45001001010');
+    check('J モバイル幅：辞書で開いた語の「もう少し見る」の先に「構文の候補」と判断軸が出る', r.shown && r.visible && axisOk(r, ['genitive']) && !page.errors.length, `軸=${r.axes.map((a) => a.key).join(',')} エラー=${page.errors.join(' | ')}`);
     await ctx.close();
   }
 

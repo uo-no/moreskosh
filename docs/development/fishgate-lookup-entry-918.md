@@ -2,6 +2,8 @@
 
 > 種別：設計・実装の記録（UX）。スマホ・PC とも。前提：[fishgate-dict-search-903.md](fishgate-dict-search-903.md)、[fishgate-pc-three.md](fishgate-pc-three.md)、[fishgate-lookup.md](fishgate-lookup.md)。
 
+> **#922 で変更**：ボタンの名前は「用例を調べる」になった（入口の数と動きは同じ）。[fishgate-word-detail-922.md](fishgate-word-detail-922.md)。
+
 ## 1. 形
 
 | 場所 | 出るもの |
@@ -30,7 +32,7 @@
 - 再読み込みをすると、画面の中の条件と結果は消える（変更前と同じ）。条件は「最近」から当て直せる。
 - 構成の `dictFilter`（出す語の切り替え）は読み込み時に捨てる。
 - `LookupCore.fromWord` は画面からは呼ばないが、照合の単体検査が使うので残した。
-- 結果の「Greekn で検索できます」という案内文（組み立てで語が見つからないとき）は、別の画面の案内なので残した。ボタンではない。
+- 結果の「Greekn で検索できます」という案内文（組み立てで語が見つからないとき）は、このときは残した（#922 で外した）。
 
 ## 4. 検証
 

@@ -229,7 +229,7 @@ async function mobile(browser, base) {
   const say = () => page.locator('#cmp-lookup [data-lk-say]').innerText().then((t) => t.normalize('NFC'));
   const nfc = (t) => String(t).normalize('NFC');
   const isResult = () => page.locator('#cmp-lookup .cmp-lk-count').isVisible();
-  check('H7 語の塊を開くと、その語の「この語の用例を調べる」が1つ', !!i.vid && i.card === i.vid && await page.locator('#cmp-pn [data-lk="run-token"]:visible').count() === 1, i.lemma);
+  check('H7 語の塊を開くと、その語の「用例を調べる」が1つ', !!i.vid && i.card === i.vid && await page.locator('#cmp-pn [data-lk="run-token"]:visible').count() === 1, i.lemma);
   await tapWord(page, vid);
   await runSel(page); await page.waitForSelector('#cmp-lookup .cmp-lk-count b');
   const L = nfc((await info(page)).lemma);
