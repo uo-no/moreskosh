@@ -30,6 +30,11 @@
   .cmp-memo-in { flex: 0 1 auto; min-height: 3.6em; }
   .cmp-memo-save, .cmp-memo-msg, .cmp-memo-note { flex: none; }
 }
+/* #933：スマホ縦で盤が出ている間（.is-kb）は、中央ではなく見えている範囲の上に寄せる。iOS Safari は盤のすぐ上に
+   アドレス表示を重ねて出し、その分は visualViewport の高さから引かれないので、下端の --memo-bar を空けて「保存」が重ならないようにする */
+@media (max-width: 760px) and (orientation: portrait) {
+  .cmp-memo.is-kb .cmp-memo-p { --memo-gap: max(var(--space-sm), env(safe-area-inset-top, 0px)); --memo-bar: 4.5rem; top: calc(var(--memo-top, 0px) + var(--memo-gap)); transform: translateX(-50%); max-height: calc(var(--memo-vh) - var(--memo-gap) - var(--memo-bar)); }
+}
 /* 低い画面（横向き）は上下の余白を詰める */
 @media (max-height: 500px) and (pointer: coarse) {
   .cmp-memo-p { --memo-gap: max(var(--space-xs), env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)); }
