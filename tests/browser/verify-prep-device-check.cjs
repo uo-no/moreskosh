@@ -259,7 +259,7 @@ const memo = (page) => page.evaluate(() => {
       const s2 = await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); return { g: [...m.querySelectorAll('.cmp-mat-g')].map((x) => x.textContent).filter((x) => x === '手元の訳').length, b: [...m.querySelectorAll('[data-act="mats-import"]')].map((x) => x.textContent) }; });
       const cm = await page.evaluate(() => { const m = document.querySelector('#cmp-pn .cmp-tmenu'); return { greek: m.querySelector('input[value="greek"]').parentElement.textContent.trim(), has: m.textContent.includes('ギリシャ語') }; });
       check('#897 「比較する翻訳」の一覧の呼び名は「SBLGNT」', cm.greek === 'SBLGNT' && !cm.has, JSON.stringify(cm));
-      check('A2 「比較する翻訳」：見出し「手元の訳」1つ・「手元の訳を持ち込む」1つ', s2.g === 1 && s2.b.join() === '手元の訳を持ち込む', JSON.stringify(s2));
+      check('A2 「比較する翻訳」：#936 組の見出しは無い（1つの一覧）・「手元の訳を持ち込む」1つ', s2.g === 0 && s2.b.join() === '手元の訳を持ち込む', JSON.stringify(s2));
       /* 持ち込むとタブで読める */
       await page.click('#cmp-pn [data-act="mats-import"]');
       await page.waitForSelector('#cmp-mpop:not([hidden]) .cmp-mine-in');

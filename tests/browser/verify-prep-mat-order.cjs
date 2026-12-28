@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * verify-prep-mat-order.cjs — FishGate「比較する翻訳」の並べる順と、内蔵の訳の印（キュー #925）
+ * verify-prep-mat-order.cjs — FishGate「比較する翻訳」の1つの一覧の並び替えと、内蔵の訳の印（キュー #925・#936）
  *
- *   A. 新約（PC）：↑↓で比較の行の順が替わり、開き直しても残る。内蔵の訳の行にだけ印（手元の訳には付かない）。列並びの見出しも同じ
- *   B. 新約（スマホ幅）：シートの中で順を替えると頁の行の順が替わり、開き直しても残る
+ *   A. 新約（PC）：一覧の三本線のドラッグ（と上下キー）で比較の行の順が替わり、開き直しても残る。内蔵の訳の行にだけ印（手元の訳には付かない）。列並びの見出しも同じ
+ *   B. 新約（スマホ幅）：シートの中で指（タッチ）のドラッグで順を替えると頁の行の順が替わり、開き直しても残る
  *   C. 旧約（PC・スマホ幅）：同じ（口語訳・文語訳に印、手元の訳には無い。外して入れ直しても順は残る）
  * 実行：node tests/browser/verify-prep-mat-order.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -48,8 +48,34 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     await page.waitForTimeout(200);
   };
   const menuSel = '.cmp-tmenu:not([hidden])';
-  const move = async (page, k, d) => { await page.click(`${menuSel} .cmp-ord button[data-k="${k}"][data-d="${d}"]`); await settle(page); };
-  const listed = (page) => page.$$eval(`${menuSel} .cmp-ord li`, (x) => x.map((li) => li.dataset.k));
+  /* 三本線をつかみ、相手の行の上半分（上へ）／下半分（下へ）まで動かして離す。touch＝指（CDP のタッチ） */
+  const handle = (k) => `${menuSel} .cmp-mat-row[data-k="${k}"] .cmp-mat-h`;
+  const move = async (page, k, to, touch) => {
+    const h = page.locator(handle(k));
+    await h.scrollIntoViewIfNeeded();
+    const a = await h.boundingBox(), r = await page.locator(`${menuSel} .cmp-mat-row[data-k="${to}"]`).boundingBox();
+    const x = a.x + a.width / 2, y0 = a.y + a.height / 2;
+    const y1 = r.y + r.height / 2 < y0 ? r.y + 3 : r.y + r.height - 3;
+    if (touch) {
+      const cdp = await page.context().newCDPSession(page);
+      const t = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+      await t('touchStart', y0);
+      for (let i = 1; i <= 8; i++) await t('touchMove', y0 + (y1 - y0) * i / 8);
+      await t('touchEnd');
+    } else {
+      await page.mouse.move(x, y0); await page.mouse.down();
+      await page.mouse.move(x, y1, { steps: 8 }); await page.mouse.up();
+    }
+    await settle(page);
+  };
+  const listed = (page) => page.$$eval(`${menuSel} .cmp-mat-row`, (x) => x.map((e) => e.dataset.k));
+  const shownListed = (page) => page.$$eval(`${menuSel} .cmp-mat-row`, (x) => x.filter((e) => e.querySelector('input').checked).map((e) => e.dataset.k));
+  /* 一覧の中の名前に重なりが無い・「並べる順」と↑↓が無い */
+  const oneList = (page) => page.evaluate((q) => {
+    const m = document.querySelector(q), n = [...m.querySelectorAll('.cmp-mat-row .cmp-mat-l')].map((e) => e.textContent.trim());
+    return n.length === new Set(n).size && m.querySelectorAll('.cmp-mat-row').length === m.querySelectorAll('input[type="checkbox"]:not([name="cmp-tl"])').length
+      && !m.querySelector('.cmp-ord, [data-act="mats-move"]') && !m.textContent.includes('並べる順');
+  }, menuSel);
   const closeMenu = async (page) => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); };
   /* 比較の面の1節目の行の順（data-code。ギリシャ語は GK、手元の訳は訳名） */
   const rows = (page, unit) => page.evaluate((u) => {
@@ -74,15 +100,22 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     check('A 名前の列に名前と印が収まる', await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr-tag[data-builtin]', (x) => x.every((e) => e.scrollWidth <= e.clientWidth)));
     await openMenu(page);
     check('A 一覧：内蔵の訳にだけ印', markOk(await marked(page, `${menuSel} .cmp-mats .cmp-mat-l`), '試し訳'));
-    check('A 「並べる順」は比較の順と同じ', (await listed(page)).join() === 'greek,tr:JA1955,tr:BUN,mine:試し訳');
-    await move(page, 'mine:試し訳', -1); await move(page, 'mine:試し訳', -1); await move(page, 'mine:試し訳', -1);
-    check('A ↑で手元の訳を先頭へ：比較の行が替わる', (await rows(page, 'text')).join() === '試し訳,GK,JA1955,BUN', (await rows(page, 'text')).join());
-    check('A 先頭の↑・末尾の↓は押せない', await page.$$eval(`${menuSel} .cmp-ord li`, (x) => x[0].querySelector('[data-d="-1"]').disabled && x[x.length - 1].querySelector('[data-d="1"]').disabled));
-    check('A メニューは開いたまま、フォーカスは動かした項目', await page.evaluate(() => !!document.activeElement.closest('.cmp-ord') && document.activeElement.dataset.k === 'mine:試し訳'));
-    await move(page, 'greek', 1);
+    check('A 一覧は1つ：名前は1回ずつ・「並べる順」と↑↓が無い', await oneList(page));
+    check('A 一覧のチェックの並びは比較の順と同じ', (await shownListed(page)).join() === 'greek,tr:JA1955,tr:BUN,mine:試し訳', (await listed(page)).join());
+    await move(page, 'mine:試し訳', 'greek');
+    check('A ドラッグで手元の訳を先頭へ：比較の行が替わる', (await rows(page, 'text')).join() === '試し訳,GK,JA1955,BUN', (await rows(page, 'text')).join());
+    check('A ドラッグの後もメニューは開いたまま', !!(await page.$(`${menuSel} .cmp-mats`)));
+    await page.focus(handle('greek'));
+    /* 一覧には外れた項目（語順・文の構造）も並ぶので、口語訳の下までは3つ */
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowDown'); await settle(page); }
+    check('A 上下キーでも動き、フォーカスは動かした行の三本線に残る', await page.evaluate(() => !!document.activeElement.closest('.cmp-mat-row[data-k="greek"]')));
     check('A ↓も効く', (await rows(page, 'text')).join() === '試し訳,JA1955,GK,BUN');
     await shot(page, 'pc-nt-menu');
+    const keep = (await listed(page)).join();
+    await page.click(handle('tr:BUN')); await page.waitForTimeout(300);
+    check('A 三本線を押すだけでは、チェックも順も変わらない', (await listed(page)).join() === keep && (await shownListed(page)).length === 4 && !!(await page.$(`${menuSel} .cmp-mats`)));
     await page.click(`${menuSel} input[value="tr:BUN"]`); await settle(page); await openMenu(page);
+    check('A 外しても一覧の位置は変わらない', (await listed(page)).join() === keep, (await listed(page)).join());
     await page.click(`${menuSel} input[value="tr:BUN"]`); await settle(page);
     check('A 外して入れ直しても順は残る', (await rows(page, 'text')).join() === '試し訳,JA1955,GK,BUN', (await rows(page, 'text')).join());
     await page.reload(); await settle(page); await toCmp(page);
@@ -106,8 +139,10 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     await toCmp(page);
     await openMenu(page);
     await shot(page, 'phone-nt-sheet');
-    await move(page, 'mine:試し訳', -1);
-    check('B ↑↓は指で押せる大きさ（44px）', await page.$$eval(`${menuSel} .cmp-ord button`, (x) => x.every((b) => b.offsetHeight >= 44 && b.offsetWidth >= 44)));
+    check('B 一覧は1つ：名前は1回ずつ・「並べる順」と↑↓が無い', await oneList(page));
+    check('B 三本線は指で押せる大きさ（44px）', await page.$$eval(`${menuSel} .cmp-mat-h`, (x) => x.every((b) => b.offsetHeight >= 44 && b.offsetWidth >= 44)));
+    await move(page, 'mine:試し訳', 'tr:JA1955', true);
+    check('B 指のドラッグの後もシートは開いたまま', !!(await page.$(`${menuSel} .cmp-mats`)));
     await closeMenu(page);
     check('B 頁の行の順が替わる', (await rows(page, 'text')).join() === 'GK,試し訳,JA1955', (await rows(page, 'text')).join());
     await page.reload(); await settle(page); await toCmp(page);
@@ -127,7 +162,8 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     check(`${n}：はじめの順は従来どおり`, before.join() === 'JA1955,BUN,LXX,試し訳', before.join());
     await openMenu(page);
     check(`${n}：一覧は内蔵の訳にだけ印`, markOk(await marked(page, `${menuSel} .cmp-mats .cmp-mat-l`), '試し訳'));
-    await move(page, 'mine:試し訳', -1); await move(page, 'mine:試し訳', -1); await move(page, 'tr:BUN', -1); await move(page, 'tr:BUN', -1);
+    check(`${n}：一覧は1つ`, await oneList(page));
+    await move(page, 'mine:試し訳', 'lxx:swete', phone); await move(page, 'tr:BUN', 'tr:JA1955', phone);
     await shot(page, (phone ? 'phone' : 'pc') + '-ot-menu');
     const want = 'BUN,JA1955,試し訳,LXX';
     check(`${n}：順が替わる`, (await rows(page, 'otcmp')).join() === want, (await rows(page, 'otcmp')).join());
@@ -139,6 +175,18 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     check(`${n}：行の名前は内蔵の訳にだけ印`, markOk(await marked(page, `${phone ? '#cmp-pn .cmp-page:first-child' : '.cmp-pane[data-unit="otcmp"] .cmp-verse[data-v="1"]'} .cmp-tr-tag`), '試し訳'));
     await shot(page, (phone ? 'phone' : 'pc') + '-ot-compare');
     check(`${n}：エラーなし`, !page.errors.length, page.errors.join('|'));
+    await ctx.close();
+  }
+
+  /* ── D. #936 より前の保存（比較に出ていた項目だけの順）がそのまま一覧に出る ── */
+  {
+    const { ctx, page } = await open('/prep/mat/5-1-4', false, {
+      compare_texts_v2: mine('MAT.5'),
+      compare_config_v1: { layout: '2h', panes: ['read', 'insp'], uiv: 901, rv: 666, mats: ['greek', 'tr:JA1955', 'mine:試し訳'], order: ['mine:試し訳', 'tr:JA1955', 'greek'], read: 'greek', insp: { tab: 'cmp', dist: 'author' } },
+    });
+    await toCmp(page); await openMenu(page);
+    check('D 保存済みの順：一覧と比較の行に反映', (await shownListed(page)).join() === 'mine:試し訳,tr:JA1955,greek' && (await rows(page, 'text')).join() === '試し訳,JA1955,GK', (await listed(page)).join());
+    check('D 開いただけでは保存の中身を変えない', await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).order.join() === 'mine:試し訳,tr:JA1955,greek'));
     await ctx.close();
   }
 
