@@ -230,13 +230,13 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(900);
       i = await info(page);
       check('P7 「読む」で本文に戻る', i.base === 'read' && !!i.pn && i.cur === 'text', JSON.stringify([i.base, i.cur]));
-      /* P10：幅の行き来（組み立ての画面を開いたまま PC 幅へ） */
+      /* P10：幅の行き来（組み立ての画面を開いたまま PC 幅へ。#930：PC では4つ目の面に出る） */
       await tab(page, 'dict'); await lkClick(page, '[data-lk="build"]'); await page.waitForTimeout(400);
       await page.setViewportSize(PC); await page.waitForTimeout(1200);
-      const w = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, root: document.querySelector('#cmp-lookup').parentElement.id }));
+      const w = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, four: !!document.querySelector('.cmp-pane[data-four] #cmp-lookup') }));
       await page.setViewportSize(SP); await page.waitForTimeout(1200);
       i = await info(page);
-      check('P10 幅を行き来しても帯と調べるの面が保たれる', w.pn === 0 && w.root === 'cmp-root' && i.tabs.length === 3 && i.base === 'read', JSON.stringify([w, i.tabs, i.on]));
+      check('P10 幅を行き来しても帯と調べるの面が保たれる', w.pn === 0 && w.four && i.tabs.length === 3 && i.base === 'read', JSON.stringify([w, i.tabs, i.on]));
       errors.push(...page.errors);
       await ctx.close();
     }

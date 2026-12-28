@@ -243,7 +243,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         const body = document.querySelector('.cmp-pane[data-unit="dict"] .cmp-body');
         const card = body.querySelector(`.cmp-card[data-vid="${vid}"]`);
         if (!card) return null;
-        const br = body.getBoundingClientRect(), cr = card.getBoundingClientRect();
+        const br = body.getBoundingClientRect(), cr = card.querySelector('.cmp-card-h').getBoundingClientRect();   /* 開いた語の li は display:contents（#930） */
         return {
           open: card.classList.contains('is-open'),
           others: body.querySelectorAll('.cmp-card.is-open').length,

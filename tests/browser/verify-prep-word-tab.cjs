@@ -52,7 +52,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const body = p.querySelector('.cmp-body');
     const card = body.querySelector(`.cmp-card[data-vid="${CSS.escape(v)}"]`);
     const br = body.getBoundingClientRect();
-    const cr = card ? card.getBoundingClientRect() : null;
+    const cr = card ? card.querySelector('.cmp-card-h').getBoundingClientRect() : null;   /* 開いた語の li は display:contents（#930） */
     return {
       insp: true, unit: p.dataset.unit, tab: (p.querySelector('.cmp-itab.on') || {}).dataset?.itab,
       open: !!card && card.classList.contains('is-open'),
@@ -102,6 +102,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     /* 該当行まで送られる：語タブを一番下までスクロールしておき、節の先頭の語（Παῦλος）を押し直すと上へ戻って見える。
        続けて節の最後の語（θεοῦ）を押すと、その行まで送られる。#922 で辞書が短くなり 900px では全部見えるので、低い画面で開いて確かめる */
     const theou = await page.evaluate(() => { const r = window.__compare.state.range.filter((x) => Number(x.verse) === 1); const t = r[r.length - 1]; return { vid: t.verseId, tid: String(Number(t.tokenId)) }; });
+    await page.setViewportSize({ width: PC.width, height: 340 }); await page.waitForTimeout(300);   /* #930 で並びがさらに短くなった */
     await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${theou.tid}"]`); await settle(page);
     const b = await cardState(page, theou.vid);
     const ov = await page.$eval(`${INSP} .cmp-body`, (x) => ({ over: x.scrollHeight > x.clientHeight + 50, top: x.scrollTop }));
