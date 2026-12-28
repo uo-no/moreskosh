@@ -16,7 +16,7 @@
 | `scripts/build-lookup-relations.cjs` | 上の関係の索引を `assets/data/sr` と `bible_data` から生成と節の否定の索引（`--check`・`--stats`・`--neg-list`）。構造の読み方は `scripts/lib/sr-relations.cjs` で #748 の実測と共有 |
 | `scripts/build-lookup-index.cjs` | `nt.json` と `text/` を `bible_data` から生成（`--check` で一致を検査） |
 
-> **入口（#918）**：ワークスペースで検索を始められるのは、開いた語の「この語の用例を調べる」だけ。保存した探し方・最近・組み立ては結果の画面の中にある。「一覧」「自由検索」「Greekn の入口」の以下の記述は、各番号の時点の記録。いまの形は [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)。
+> **入口（#918）**：ワークスペースで検索を始められるのは、開いた語の「用例を調べる」だけ。保存した探し方・最近・組み立ては結果の画面の中にある。「一覧」「自由検索」「Greekn の入口」の以下の記述は、各番号の時点の記録。いまの形は [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)。
 
 語のカード・語の詳細・保存した探し方・自由検索は、どれも同じ形の探し方（`q`）を同じ `run()` に渡す。
 

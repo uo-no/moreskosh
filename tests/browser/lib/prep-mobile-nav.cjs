@@ -28,7 +28,7 @@ async function pcTab(page, id) {
 async function openLookup(page) { if (await mob(page)) await openTab(page, 'dict'); else { await pcTab(page, 'dict'); await page.waitForTimeout(300); } }
 async function closeLookup(page) { if (await mob(page)) await closeTab(page); else await pcTab(page, 'cmp'); }
 
-/* ── #903・#918：「調べる」の操作。入口は、開いた語の「この語の用例を調べる」だけ。
+/* ── #903・#918：「調べる」の操作。入口は、開いた語の「用例を調べる」だけ。
    条件の組み立て・保存した探し方・最近は、結果の画面の中（スマホ幅は「条件」を開いた中）。利用者と同じように、開いてから押す ── */
 const LK = '#cmp-lookup ', DT = '#cmp-lookup .cmp-dt ', CARD = '.cmp-card.is-open ';
 /* 結果の画面の条件（1行の要約）を開く */
@@ -76,7 +76,7 @@ async function lkClick(page, sel) {
   if (await page.locator(LK + '.cmp-lk-cond ' + sel).count()) await openCond(page);
   return page.click(LK + sel);
 }
-/* 選んでいる語の既定の条件で調べる（開いた語の「この語の用例を調べる」） */
+/* 選んでいる語の既定の条件で調べる（開いた語の「用例を調べる」） */
 async function runSel(page) {
   const b = CARD + '[data-lk="run-token"]';
   await page.waitForSelector(b + ':not([disabled])', { timeout: 40000 });

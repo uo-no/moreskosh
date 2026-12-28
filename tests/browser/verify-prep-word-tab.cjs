@@ -31,8 +31,8 @@ const INSP = '.cmp-pane[data-insp="1"]';
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = signInBrowser(await chromium.launch());
 
-  async function open(url, conf) {
-    const ctx = await browser.newContext({ viewport: PC });
+  async function open(url, conf, viewport = PC) {
+    const ctx = await browser.newContext({ viewport });
     if (conf) await ctx.addInitScript((c) => { if (!sessionStorage.getItem('__seeded')) { localStorage.setItem('compare_config_v1', c); sessionStorage.setItem('__seeded', '1'); } }, JSON.stringify(Object.assign({ uiv: 615 }, conf)));
     const page = await ctx.newPage();
     page.errors = [];
@@ -81,17 +81,6 @@ const INSP = '.cmp-pane[data-insp="1"]';
     await page.waitForTimeout(1100);
     check('AC1 点滅は残らない', !(await cardState(page, paul.vid)).flash);
     await shot(page, 'ac1-paulos');
-    /* 該当行まで送られる：語タブを一番下までスクロールしておき、節の先頭の語（Παῦλος）を押し直すと上へ戻って見える。
-       続けて節の最後の語（θεοῦ）を押すと、その行まで送られる。（画面の大きさは変えない：リーダー部品の resize 処理を起こさないため） */
-    const theou = await page.evaluate(() => { const r = window.__compare.state.range.filter((x) => Number(x.verse) === 1); const t = r[r.length - 1]; return { vid: t.verseId, tid: String(Number(t.tokenId)) }; });
-    await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${theou.tid}"]`); await settle(page);
-    const b = await cardState(page, theou.vid);
-    const ov = await page.$eval(`${INSP} .cmp-body`, (x) => ({ over: x.scrollHeight > x.clientHeight + 50, top: x.scrollTop }));
-    check('AC1 節の最後の語（θεοῦ）：該当行まで送られて展開している', b.open && b.inView && ov.over, JSON.stringify(b) + ' ' + JSON.stringify(ov));
-    await page.$eval(`${INSP} .cmp-body`, (x) => { x.scrollTop = x.scrollHeight; });
-    await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${paul.tid}"]`); await settle(page);
-    const b2 = await cardState(page, paul.vid);
-    check('AC1 語タブを下までスクロールした後でも、押した語（Παῦλος）の行まで戻って展開している', b2.open && b2.inView, JSON.stringify(b2));
     /* 集めたものタブからも */
     await openRecord(page); await settle(page);   /* #647：「集めたもの」の入口は箇所バー */
     const v3 = await tokOf(page, 3);
@@ -104,6 +93,22 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const d = await cardState(page, paul.vid);
     check('AC1 インスペクタを閉じていても、語を押すと右に語タブが出て該当行が展開する', d.insp && d.tab === 'dict' && d.open && d.inView, JSON.stringify(d));
     check('AC1 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/prep/rom/1-1-7', null, { width: 1400, height: 480 });
+    const paul = await tokOf(page, 1, 'Παῦλος');
+    /* 該当行まで送られる：語タブを一番下までスクロールしておき、節の先頭の語（Παῦλος）を押し直すと上へ戻って見える。
+       続けて節の最後の語（θεοῦ）を押すと、その行まで送られる。#922 で辞書が短くなり 900px では全部見えるので、低い画面で開いて確かめる */
+    const theou = await page.evaluate(() => { const r = window.__compare.state.range.filter((x) => Number(x.verse) === 1); const t = r[r.length - 1]; return { vid: t.verseId, tid: String(Number(t.tokenId)) }; });
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${theou.tid}"]`); await settle(page);
+    const b = await cardState(page, theou.vid);
+    const ov = await page.$eval(`${INSP} .cmp-body`, (x) => ({ over: x.scrollHeight > x.clientHeight + 50, top: x.scrollTop }));
+    check('AC1 節の最後の語（θεοῦ）：該当行まで送られて展開している', b.open && b.inView && ov.over, JSON.stringify(b) + ' ' + JSON.stringify(ov));
+    await page.$eval(`${INSP} .cmp-body`, (x) => { x.scrollTop = x.scrollHeight; });
+    await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${paul.tid}"]`); await settle(page);
+    const b2 = await cardState(page, paul.vid);
+    check('AC1 語タブを下までスクロールした後でも、押した語（Παῦλος）の行まで戻って展開している', b2.open && b2.inView, JSON.stringify(b2));
     await ctx.close();
   }
 

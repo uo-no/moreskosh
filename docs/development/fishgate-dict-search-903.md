@@ -3,6 +3,8 @@
 > 種別：設計・実装の記録（UX）。対象はスマホ幅（760px 以下）のワークスペース。PC 幅の画面は変えていない。
 > 前提：[fishgate-mobile-panel.md](fishgate-mobile-panel.md)（#775〜）、[fishgate-lookup.md](fishgate-lookup.md)（#739〜）、辞書タブの語の塊（#899）。
 > **#918 で変更**：検索の入口は、開いた語の「この語の用例を調べる」1つだけになった。辞書タブの上部の欄・「条件を組み立てる」・保存・最近・「さきほどの結果を開く」と、旧約の「辞書」タブは無い（保存・最近・組み立ては結果の画面の中）。いまの形は [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)。 以下は #903 の時点の記録で、結果の並び・チップの形・プレビューはいまも同じ。
+>
+> **#922 で変更**：ボタンの名前は「用例を調べる」になった（入口の数と動きは同じ）。[fishgate-word-detail-922.md](fishgate-word-detail-922.md)。
 
 ## 1. 形
 
