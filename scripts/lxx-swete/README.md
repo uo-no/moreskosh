@@ -40,6 +40,7 @@ npm run test:lxx-swete
 | `fixes/` | 人手で決めた修正（#862 で書ごとに分けた）。`common.json`＝説明と、同じ誤読の一括置換（`semi`）。`GEN.json` など＝底本の書ごとの `edits`（箇所別の置換）・`moves`・`relabel`・`fills`（電子化で抜けた節の補完）・`annotations`（GLAUx の見出し語・形態の誤りの直し）。**直すときはここに足す**（生成物は直接直さない）。抜けた語・字を補うとき（`supply`）は、Swete の印刷版で確かめる。書き方は下の「直しの書き方」 |
 | `collated.tsv`・`collated.cjs` | 印刷版と節の全文を照合し終えた節の一覧と、その読み書き。`verify.cjs` が一覧のハッシュと生成物を比べる。`node scripts/lxx-swete/collated.cjs` で書ごとの進みが出る |
 | `ecc-print.tsv` | 伝道者の書の印刷版（第2巻480〜505頁）を書き取ったもの。底本が別（GLAUx）で照合の一覧に入らないため、差し替えるときの材料として置く。生成には使わない |
+| `dan12-print.tsv` | ダニエル書12:5〜13の印刷版（第3巻575頁）を書き取ったもの。今のデータは GLAUx の本文で補った節なので、差し替えるときの材料として置く。生成には使わない |
 | `collate.cjs`・`collate-crop.py` | 印刷版のスキャンと照合するときの道具（下の「印刷版との照合」） |
 | `swete.cjs` | 1書ぶんの読み込み・修正・整列。整列をまとめる章の表（`UNITS`） |
 | `verse-hand.json` | 節対応の人手の上書き（理由つき） |
