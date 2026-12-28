@@ -2131,10 +2131,10 @@
       const max = Math.max(1, ...c.dist.map((d) => d.count));
       const all = c.dist.reduce((x, d) => x + d.count, 0);
       if (!c.sense.candidate) whole = { label: 'この語義の用例', n: n(all) };
-      /* #928：用例のある著者を先に棒で出し、無い著者は名前だけを1行に */
+      /* #928：用例のある著者を先に棒で出し、無い著者は名前だけを末尾の1行に（#929：棒の無い「0」を件数の列にそろえて置く） */
       const rows = solo ? c.dist.filter((d) => d.count) : c.dist, zero = solo ? c.dist.filter((d) => !d.count) : [];
       items.push(`<li class="cmp-acard app-card app-card--sm app-card--mark" data-vid="${esc(c.vid)}">${useHeadHtml(c, { sense: true, all: `この語義の用例 ${n(all)}` })}`
-        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${rows.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}"${solo && d.id === author.id ? ' aria-current="true"' : ''} data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol>${zero.length ? `<p class="cmp-adist-zero">0件：${esc(zero.map((d) => d.label).join('・'))}</p>` : ''}</li>`);
+        + `<ol class="cmp-adist" aria-label="この語義の著者別の用例数">${rows.map((d) => `<li class="cmp-adist-r${d.id === author.id ? ' is-cur' : ''}"${solo && d.id === author.id ? ' aria-current="true"' : ''} data-author="${esc(d.id)}"><span class="cmp-adist-l">${esc(d.label)}</span><span class="cmp-adist-bar"><span style="width:${(d.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(d.count)}</span></li>`).join('')}</ol>${zero.length ? `<p class="cmp-adist-zero"><span>${esc(zero.map((d) => d.label).join('・'))}</span><span class="cmp-adist-n">0</span></p>` : ''}</li>`);
     }
     return { items, note, all: whole };
   }
@@ -2172,6 +2172,8 @@
         const max = Math.max(1, ...c.cooc.pairs.map((p) => p.count));
         b = `<ol class="cmp-adist cmp-cdist" aria-label="同じ文に一緒に出る語と文の数">${c.cooc.pairs.map((p) => {
           const lab = p.labels.join('／');
+          /* #929（中身だけのページ）：語・意味・件数を1行に並べ、意味は折り返して全部出す。棒はその下に細く */
+          if (S.solo) return `<li class="cmp-adist-r" data-strong="${esc(p.strong)}"><span class="cmp-gk-l" lang="grc">${esc(p.lemma)}</span><span class="cmp-cdist-s">${esc(lab)}</span><span class="cmp-adist-n">${n(p.count)}</span><span class="cmp-adist-bar"><span style="width:${(p.count / max * 100).toFixed(1)}%"></span></span></li>`;
           return `<li class="cmp-adist-r" data-strong="${esc(p.strong)}"><span class="cmp-adist-l cmp-cdist-l"${lab ? ` title="${esc(lab)}"` : ''}><span class="cmp-gk-l">${esc(p.lemma)}</span>${lab ? `<span class="cmp-cdist-s">${esc(lab)}</span>` : ''}</span><span class="cmp-adist-bar"><span style="width:${(p.count / max * 100).toFixed(1)}%"></span></span><span class="cmp-adist-n">${n(p.count)}</span></li>`;
         }).join('')}</ol>`;
       }
@@ -2286,6 +2288,7 @@
       if (!c.dom) b = S.solo ? '' : '<p class="cmp-dom-none">この語義の分類はありません。</p>';
       else {
         const d = c.dom;
+        /* .cmp-dom-path の中は 上位の分類 › 今の語義が属する分類。#929：中身だけのページでは後ろだけを大きくする（CSS の .is-solo） */
         b = `<div class="cmp-dom-path" data-code="${esc(d.code)}"><span class="cmp-dom-top">${esc(d.top.ja)}</span>${d.sub ? `<span class="cmp-dom-sep" aria-hidden="true">›</span><span class="cmp-dom-sub">${esc(d.sub.ja)}</span>` : ''}</div>`;
         const same = CD.sameDomainSenses(data, c.sid, DOM_SAME_MAX);
         const shown = same.ids.length < same.total ? `・上位${same.ids.length}件` : '';
