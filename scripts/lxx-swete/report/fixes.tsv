@@ -19243,6 +19243,33 @@ ISA	ISA 59:17	merge	人手	ἐκδι. κήσεως,	ἐκδικήσεως,	3.210
 ISA	ISA 60:5	glyph	人手	σέ	σὲ	3.210
 ISA	ISA 60:5	glyph	人手	καρδία,	καρδίᾳ,	3.210
 ISA	ISA 43:11	glyph	人手	παρέξ	παρὲξ	3.180-181
+ISA	ISA 60:13	glyph	人手	ἄμα,	ἅμα,	3.211
+ISA	ISA 60:13	glyph	人手	σέ	σὲ	3.211
+ISA	ISA 60:14	glyph	人手	σέ	σὲ	3.211
+ISA	ISA 60:19	glyph	人手	σου	σου.	3.212
+ISA	ISA 61:2	glyph	人手	ἀνταποδόσεαως,	ἀνταποδόσεως,	3.212
+ISA	ISA 61:4	glyph	人手	ἐξηρημαομένας πρύτερον	ἐξηρημωμένας πρότερον	3.212-213
+ISA	ISA 61:8	glyph	人手	ἀδικίας	ἀδικίας·	3.213
+ISA	ISA 61:9	glyph	人手	λαῶν	λαῶν·	3.213
+ISA	ISA 61:9	glyph	人手	ἕκγονα	ἔκγονα	3.213
+ISA	ISA 62:11	glyph	人手	γῆς	γῆς·	3.214
+ISA	ISA 63:1	glyph	人手	Βοσὸρ	Βόσορ;	3.215
+ISA	ISA 63:5	glyph	人手	ἀντελαμβάνετο	ἀντελαμβάνετο·	3.215
+ISA	ISA 63:5	glyph	人手	βοηθός	βοηθός·	3.215
+ISA	ISA 63:6	glyph	人手	αἶμα	αἷμα	3.215
+ISA	ISA 63:6	glyph	人手	ἀργῇ	ὀργῇ	3.215
+ISA	ISA 63:8	glyph	人手	ἀθετήσωσιν	ἀθετήσωσιν·	3.215
+ISA	ISA 63:8	glyph	人手	μου	μου;	3.215
+ISA	ISA 63:10	glyph	人手	αὐτοῦ	αὐτοῦ·	3.215
+ISA	ISA 63:11	glyph	人手	προβάτων	προβάτων;	3.215-216
+ISA	ISA 63:11	glyph	人手	αἰωνίων	αἰωνίων·	3.215-216
+ISA	ISA 63:14	glyph	人手	αὐτοὺς	αὐτούς·	3.216
+ISA	ISA 63:15	supply	人手	Ἐπίστρεψον ἐκ	Ἐπίστρεψον ἐκ τοῦ	3.216
+ISA	ISA 64:5	merge	人手	δί καιον,	δίκαιον,	3.216-217
+ISA	ISA 65:20	glyph	人手	φᾶγονται	φάγονται	3.219
+ISA	ISA 66:3	glyph	人手	αἶμα	αἷμα	3.220
+ISA	ISA 66:19	glyph	人手	Ἐλλάδα	Ἑλλάδα	3.222
+ISA	ISA 66:23	glyph	人手	ἤξει	ἥξει	3.222
 ISA	ISA 9:10	split	機械	9 10	9／10	
 ISA	ISA 13:20	split	機械	19 20	19／20	
 ISA	ISA 22:24	split	機械	23 24	23／24	
@@ -19372,8 +19399,149 @@ JER	JER 42:12	glyph	人手	πρὸς μέ	πρὸς μὲ	Swete 印刷版で確�
 JER	JER 7:6	glyph	人手	αἶμα	αἷμα	3.238
 JER	JER 42:14	glyph	人手	ὁ	ὃ	3.325
 JER	JER 45:10	glyph	人手	ἴνα	ἵνα	3.332
+JER	JER 1:2	glyph	人手	ούδα,	Ἰούδα,	3.223
+JER	JER 1:6	glyph	人手	ἐγὼ	ἐγώ	3.223
+JER	JER 1:6	glyph	人手	ὣν	ὢν	3.223
+JER	JER 1:7	glyph	人手	ἐγὼ	ἐγώ	3.223
+JER	JER 1:9	glyph	人手	πρὸς μέ καὶ	πρὸς μὲ καὶ	3.223
+JER	JER 1:11	glyph	人手	μέ	μὲ	3.223-224
+JER	JER 1:12	glyph	人手	αὐτοὺς.	αὐτούς.	3.224
+JER	JER 1:13	glyph	人手	μέ	μὲ	3.224
+JER	JER 1:17	glyph	人手	μηδέ	μηδὲ	3.224
+JER	JER 2:3	glyph	人手	αὐτούς.	αὐτούς,	3.225
+JER	JER 2:4	glyph	人手	Ἰαωὼβ	Ἰακὼβ	3.225
+JER	JER 2:5	glyph	人手	ἐρήμφῳ	ἐρήμῳ	3.225
+JER	JER 2:5	glyph	人手	ῤμοῦ,	ἐμοῦ,	3.225
+JER	JER 2:7	glyph	人手	ὑμῆς	ὑμᾶς	3.225
+JER	JER 2:9	glyph	人手	δὰ	διὰ	3.225
+JER	JER 2:10	glyph	人手	Κηδιὶρ	Κηδὰρ	3.225
+JER	JER 2:10	glyph	人手	ἴδιτε,	ἴδετε,	3.225
+JER	JER 2:11	glyph	人手	θεοί	θεοί·	3.225
+JER	JER 2:12	glyph	人手	κρῖ	καὶ	3.225
+JER	JER 2:13	glyph	人手	οἱ	οἳ	3.225
+JER	JER 2:13	glyph	人手	ὥρυξαν	ὤρυξαν	3.225
+JER	JER 2:13	glyph	人手	ἐνατέλιπον,	ἐνκατέλιπον,	3.225
+JER	JER 2:15	glyph	人手	κατοικεῖσθαι	κατοικεῖσθαι.	3.225-226
+JER	JER 2:16	glyph	人手	Ταφωὰς	Ταφνὰς	3.226
+JER	JER 2:18	glyph	人手	Γηὼν;	Γηών;	3.226
+JER	JER 2:18	glyph	人手	νῖν	νῦν	3.226
+JER	JER 2:20	glyph	人手	δεσμοὺς	δεσμούς	3.226
+JER	JER 2:22	glyph	人手	Κύρος.	Κύριος.	3.226
+JER	JER 2:22	glyph	人手	ἐμοῖ,	ἐμοῦ,	3.226
+JER	JER 2:22	glyph	人手	πληθύνῆς	πληθύνῃς	3.226
+JER	JER 2:23	glyph	人手	ὁδοὺς	ὁδούς	3.226
+JER	JER 2:24	glyph	人手	αὐτήν,	αὐτήν.	3.226
+JER	JER 2:24	glyph	人手	αὐτἢς	αὐτῆς	3.226
+JER	JER 2:27	glyph	人手	ἐμέ	ἐμὲ	3.226-227
+JER	JER 2:27	glyph	人手	ὕτι	ὅτι	3.226-227
+JER	JER 2:28	glyph	人手	κακώσεως	κακώσεώς	3.227
+JER	JER 2:29	glyph	人手	Ἰούδα,	Ἵνα	3.227
+JER	JER 2:31	glyph	人手	ἡ	ἢ	3.227
+JER	JER 2:33	glyph	人手	ἀγάπησιν	ἀγάπησιν;	3.227
+JER	JER 2:34	glyph	人手	δρυί	δρυί.	3.227
+JER	JER 2:34	glyph	人手	ἀθᾠων·	ἀθῴων·	3.227
+JER	JER 2:36	glyph	人手	καταισχυνθης	καταισχύνθης	3.227
+JER	JER 2:36	glyph	人手	ὁδοὺς	ὁδούς	3.227
+JER	JER 3:6	glyph	人手	πρὸς μέ	πρὸς μὲ	3.228
+JER	JER 3:7	glyph	人手	μέ	μὲ	3.228
+JER	JER 3:10	glyph	人手	Ἰουδά	Ἰουδὰ	3.228
+JER	JER 3:10	glyph	人手	μέ	μὲ	3.228
+JER	JER 3:12	glyph	人手	ἐγὼ	ἐγώ	3.228-229
+JER	JER 3:13	glyph	人手	ὁδοὺς	ὁδούς	3.229
+JER	JER 3:16	glyph	人手	ποιηθήσεται ἔτι	ποιηθήσεται ἔτι.	3.229
+JER	JER 3:16	glyph	人手	Ἀγίου	Ἁγίου	3.229
+JER	JER 3:20	glyph	人手	ἐμέ	ἐμὲ	3.229
+JER	JER 3:20	merge	人手	ἡθέ. τησεν	ἠθέτησεν	3.229
+JER	JER 3:21	glyph	人手	Ἁγἰου	Ἁγίου	3.229
+JER	JER 3:22	glyph	人手	εἶ	εἶ.	3.229-230
+JER	JER 3:22	glyph	人手	ἐπίστρέφοντες,	ἐπιστρέφοντες,	3.229-230
+JER	JER 4:5	glyph	人手	Ἰούδα,	Ἰούδᾳ,	3.230-231
+JER	JER 4:6	glyph	人手	Σειὼν·	Σειών·	3.231
+JER	JER 4:9	glyph	人手	ἡμέρα,	ἡμέρᾳ,	3.231
+JER	JER 4:10	glyph	人手	ἀρά	ἆρά	3.231
+JER	JER 4:12	glyph	人手	ἤξει μοι	ἥξει μοι·	3.231
+JER	JER 4:13	glyph	人手	ἄρματα	ἅρματα	3.231
+JER	JER 4:14	glyph	人手	ἴνα	ἵνα	3.231
+JER	JER 4:16	glyph	人手	φῶνῆν	φωνὴν	3.231
+JER	JER 4:17	glyph	人手	Κύριος	Κύριος.	3.231
+JER	JER 4:18	glyph	人手	αἵ ὀδοί	αἱ ὁδοί	3.231-232
+JER	JER 4:19	glyph	人手	ἤκουσεν ἡ ψυχὴ μου,	ἤκουσεν ἡ ψυχή μου,	3.232
+JER	JER 4:19	glyph	人手	ψυχὴ	ψυχή	3.232
+JER	JER 4:19	latin	人手	Tῆν	Τὴν	3.232
+JER	JER 4:20	glyph	人手	τεταλαιπάρηκεν	τεταλαιπώρηκεν	3.232
+JER	JER 4:22	glyph	人手	δῷ	δὲ	3.232
+JER	JER 4:22	glyph	人手	ἐἄφρονές	ἄφρονές	3.232
+JER	JER 4:22	glyph	人手	ἦδεισαν·	ᾔδεισαν·	3.232
+JER	JER 4:23	glyph	人手	ἣν	ἦν	3.232
+JER	JER 4:24	glyph	人手	τἶδον	εἶδον	3.232
+JER	JER 4:25	glyph	人手	ἣν	ἦν	3.232
+JER	JER 4:26	glyph	人手	χἶδον,	εἶδον,	3.232
+JER	JER 4:27	glyph	人手	ποιήσαων.	ποιήσω.	3.232
+JER	JER 4:27	glyph	人手	συντέλεαν	συντέλειαν	3.232
+JER	JER 4:27	glyph	人手	εάδε	τάδε	3.232
+JER	JER 4:28	glyph	人手	ῶρμησα	ὥρμησα	3.232
+JER	JER 4:28	glyph	人手	συνσκοτασάτκῳ	συνσκοτασάτω	3.232
+JER	JER 4:29	glyph	人手	χάρα·	χώρα·	3.232
+JER	JER 4:29	glyph	人手	ἱππέωως	ἱππέως	3.232
+JER	JER 4:30	glyph	人手	ψυχὴν	ψυχήν	3.232-233
+JER	JER 4:30	glyph	人手	τοῖς ὀφθαλμοὺς	τοὺς ὀφθαλμούς	3.232-233
+JER	JER 4:30	glyph	人手	κόσμψ	κόσμῳ	3.232-233
+JER	JER 4:30	glyph	人手	περιβαίη	περιβάλῃ	3.232-233
+JER	JER 4:31	glyph	人手	ψυχὴ	ψυχή	3.233
+JER	JER 4:31	glyph	人手	Οἵμοι	Οἴμοι	3.233
+JER	JER 5:3	glyph	人手	ὑπέρ	ὑπὲρ	3.233
+JER	JER 5:6	glyph	人手	οὐτῶν,	αὐτῶν,	3.233
+JER	JER 5:7	glyph	人手	κάτελυον.	κατέλυον.	3.233
+JER	JER 5:7	glyph	人手	ἐνκατέλιπὸν	ἐνκατέλιπόν	3.233
+JER	JER 5:7	glyph	人手	γέναομαί	γένωμαί	3.233
+JER	JER 5:9	glyph	人手	ψυχὴ μου	ψυχή μου;	3.233
+JER	JER 5:9	glyph	人手	Κύριος· ἡ	Κύριος· ἢ	3.233
+JER	JER 5:9	glyph	人手	ἐπισκέψομαι	ἐπισκέψομαι;	3.233
+JER	JER 5:11	glyph	人手	ἐθέτησεν	ἠθέτησεν	3.234
+JER	JER 5:12	glyph	人手	ἤξει	ἥξει	3.234
+JER	JER 5:15	glyph	人手	ἐὼ	ἐγὼ	3.234
+JER	JER 5:19	glyph	人手	γῆ	γῇ	3.234
+JER	JER 5:19	glyph	人手	Λνθ’ ὦν	Ἀνθ’ ὧν	3.234
+JER	JER 5:19	glyph	人手	Τἴνος	Τίνος	3.234
+JER	JER 5:20	glyph	人手	Ἰούδα.	Ἰούδᾳ.	3.234
+JER	JER 5:22	glyph	人手	εύλαβηθῄσεσθε;	εὐλαβηθήσεσθε;	3.234-235
+JER	JER 5:22	glyph	人手	ἡ	ἢ	3.234-235
+JER	JER 5:22	glyph	人手	ἐμέ	ἐμὲ	3.234-235
+JER	JER 5:24	glyph	人手	ἡμῶν.	ἡμῶν,	3.235
+JER	JER 5:26	glyph	人手	εὑρεθησαν	εὑρέθησαν	3.235
+JER	JER 5:29	glyph	人手	ψυχὴ μου	ψυχή μου;	3.235
+JER	JER 5:29	glyph	人手	Κύριος, ἡ	Κύριος, ἢ	3.235
+JER	JER 5:30	glyph	人手	Ἔκαστασις	Ἔκστασις	3.235
+JER	JER 6:1	glyph	人手	ὑπέρ	ὑπὲρ	3.235
+JER	JER 6:4	glyph	人手	μεσημβρἰας·	μεσημβρίας·	3.235-236
+JER	JER 6:4	glyph	人手	ανάστητε	ἀνάστητε	3.235-236
+JER	JER 6:6	glyph	人手	ὥ	ὦ	3.236
+JER	JER 6:6	glyph	人手	ἕκχεον	ἔκχεον	3.236
+JER	JER 6:8	glyph	人手	ψυχὴ	ψυχή	3.236
+JER	JER 6:9	glyph	人手	Καλαμάσθε	Καλαμᾶσθε	3.236
+JER	JER 6:11	glyph	人手	ἄμα,	ἅμα,	3.236
+JER	JER 6:11	glyph	人手	αὐτοὺς·	αὐτούς·	3.236
+JER	JER 6:14	glyph	人手	μου.	μου,	3.236
+JER	JER 6:15	glyph	人手	ὡς	ὣς	3.236-237
+JER	JER 6:20	glyph	人手	ἴνα	ἵνα	3.237
+JER	JER 6:21	glyph	人手	ἄμα,	ἅμα,	3.237
+JER	JER 6:24	glyph	人手	ὠδῖωες	ὠδῖνες	3.237
+JER	JER 6:26	glyph	人手	ἐξέφωης ἤξει	ἐξέφνης ἥξει	3.237-238
+JER	JER 6:30	glyph	人手	αὐτοὺς,	αὐτούς,	3.238
+JER	JER 7:3	glyph	人手	Ἰσραὴλ	Ἰσραήλ	3.238
+JER	JER 7:12	glyph	人手	Ἰσραὴλ.	Ἰσραήλ.	3.239
+JER	JER 7:17	glyph	人手	ἡ	ἢ	3.239
+JER	JER 7:18	glyph	人手	στρατίῳ	στρατιᾷ	3.239
+JER	JER 7:18	glyph	人手	αἰ	αἱ	3.239
+JER	JER 7:19	glyph	人手	παροργίζουσιν	παροργίζουσιν;	3.239
+JER	JER 7:19	glyph	人手	ἐμέ	ἐμὲ	3.239
+JER	JER 7:21	glyph	人手	πῶν	τῶν	3.239
+JER	JER 7:22	glyph	人手	ἴτι	ὅτι	3.239-240
+JER	JER 7:26	glyph	人手	ὑπέρ	ὑπὲρ	3.240
+JER	JER 7:26	glyph	人手	οὗς	οὖς	3.240
+JER	JER 7:31	glyph	人手	Ἐννόμ,	Ἑννόμ,	3.240
+JER	JER 1:1	glyph	人手	Χελκίουυ	Χελκίου	3.223
 JER	JER 52:9	split	機械	8 ⁹	8／9	
-JER	JER 4:19	homo	半機械	Tῆν	Τῆν	
 JER	JER 4:31	innerPunct	半機械	Σειών·ἐκλυθήσεται,	Σειών· ἐκλυθήσεται,	
 JER	JER 8:4	punct	機械	ἀναστρέφει ;	ἀναστρέφει;	
 JER	JER 8:8	punct	機械	ἡμῶν ;	ἡμῶν;	
