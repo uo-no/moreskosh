@@ -282,8 +282,8 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     const ro = await rvRows(); const go = await rvGuide();
     check('#595 旧約の共有（創世記 1:1-3・新共同訳）：口語訳の旧約の物差しで3節に割った下書きが確認画面に出る',
       JSON.stringify(ro) === JSON.stringify([['1節', gT[0]], ['2節', gT[1]], ['3節', gT[2]]]) && go.includes('口語訳（1955年版）の節の長さの割合') && go.includes('創世記 1章 1–3節'), `${JSON.stringify(ro)} ${go}`);
-    check('#595 物差しは compare-ruler の書のファイルだけを取得（JA1955/GEN.json）。旧約の本文・原語データは取得しない',
-      fetched.some((u) => u.endsWith('/assets/data/compare-ruler/JA1955/GEN.json')) && !fetched.some((u) => /\/translations\/|\/bible_data\//.test(u)), fetched.filter((u) => !u.includes('/assets/js/')).join(' '));
+    check('#595 物差しは compare-ruler の書のファイルだけを取得（JA1955/GEN.json）。旧約の本文は参考表示（#926）の口語訳のその章だけで、原語データは取得しない',
+      fetched.some((u) => u.endsWith('/assets/data/compare-ruler/JA1955/GEN.json')) && !fetched.some((u) => /\/bible_data\//.test(u) || (/\/translations\//.test(u) && !u.endsWith('/translations/JA1955/GEN/1.json'))), fetched.filter((u) => !u.includes('/assets/js/')).join(' '));
     await page.click(`${MINE} [data-mine="rv-save"]`); await page.waitForTimeout(200);
     const stO = await store();
     check('#595 旧約の章（GEN.1）に端末内で保存', stO['GEN.1'] && JSON.stringify(stO['GEN.1'].entries[0].verses) === JSON.stringify({ 1: gT[0], 2: gT[1], 3: gT[2] }), JSON.stringify(stO['GEN.1']));
@@ -311,7 +311,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await importRv();
     const rp = await rvRows(); const gp = await rvGuide();
     check('#595 英語の旧約の共有（詩篇 23:1-3・NIV）：WEB の旧約の物差しで3節に割る', JSON.stringify(rp) === JSON.stringify([['1節', pT[0]], ['2節', pT[1]], ['3節', pT[2]]]) && gp.includes('WEB（World English Bible）の節の長さの割合') && gp.includes('詩篇 23章 1–3節'), `${JSON.stringify(rp)} ${gp}`);
-    check('#595 WEB の旧約は節の文字数のデータだけを取得（WEB/PSA.json）', fetched.some((u) => u.endsWith('/assets/data/compare-ruler/WEB/PSA.json')) && !fetched.some((u) => /\/translations\//.test(u)), fetched.join(' '));
+    check('#595 WEB の旧約は節の文字数のデータだけを取得（WEB/PSA.json）。本文は参考表示（#926）の口語訳のその章だけ', fetched.some((u) => u.endsWith('/assets/data/compare-ruler/WEB/PSA.json')) && !fetched.some((u) => /\/translations\//.test(u) && !u.endsWith('/translations/JA1955/PSA/23.json')), fetched.join(' '));
     await page.click(`${MINE} [data-mine="rv-back"]`); await page.waitForTimeout(100);
     /* 物差しに節が欠けている箇所（口語訳1955 のデータに詩篇132:3-4 が無い）は割らない */
     await page.fill(`${MINE} textarea.cmp-mine-in`, '「一の試し文。二の試し文。三の試し文。四の試し文。」\nhttps://bible.com/bible/1819/psa.132.2-4.新共同訳');

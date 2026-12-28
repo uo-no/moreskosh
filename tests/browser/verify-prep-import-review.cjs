@@ -47,6 +47,24 @@ for (let v = 1; v <= 25; v++) {
   if (v === 20) BROKEN.push('余分な行の試し文');
 }
 const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書 新改訳2017©2017新日本聖書刊行会';
+/* #926：参考に出る口語訳（アプリ収録の 1955年版） */
+const KG = JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/translations/JA1955/DEU/6.json'), 'utf8')).verses;
+/* かたまりの下の参考の中身（節番号と本文）と、手元の訳との見た目の違い */
+const refOf = (pg, sel) => pg.evaluate((s) => {
+  const box = document.querySelector(s);
+  const el = box && box.querySelector('.cmp-mine-ref');
+  if (!el) return null;
+  const mine = box.querySelector('.cmp-mine-rv-x, .cmp-mine-rv-t');
+  const a = getComputedStyle(el);
+  const b = getComputedStyle(mine);
+  return {
+    t: (el.querySelector('.cmp-mine-ref-t') || {}).textContent || '',
+    v: [...el.querySelectorAll('.cmp-mine-ref-v')].map((p) => [p.querySelector('.cmp-mine-ref-n').textContent, p.textContent.slice(p.querySelector('.cmp-mine-ref-n').textContent.length)]),
+    seen: el.getClientRects().length > 0,
+    apart: a.backgroundColor !== b.backgroundColor && a.color !== b.color,
+  };
+}, sel);
+const isRef = (r, ...vs) => !!r && r.seen && r.apart && r.t === '参考：口語訳' && JSON.stringify(r.v) === JSON.stringify(vs.map((v) => [String(v), KG[String(v)]]));
 
 (async () => {
   const srv = await serve();
@@ -70,7 +88,8 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   async function openPaste(pg, ref) {
     await pg.goto(`${base}${placeUrl(ref)}`);
     await settle(pg);
-    await pg.click(`${LANE} [data-mine="pop"]`);
+    /* 入口は本文の節の後（PC）か、翻訳を選ぶシートの中（スマホ）の「手元の訳を持ち込む」（#919・#901） */
+    await pg.evaluate(() => (document.querySelector('[data-mine="pop"]') || document.querySelector('[data-act="mats-import"]')).click());
     await pg.waitForSelector(`${MINE} textarea.cmp-mine-in`, { timeout: 10000 });
   }
   const store = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
@@ -127,8 +146,8 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   const st = await store(page);
   const e = st['DEU.6'] && st['DEU.6'].entries.find((x) => x.label === '新改訳2017');
   check('A 保存：申命記6章に「新改訳2017」として25節（権利の一文は保存しない）', e && Object.keys(e.verses).length === 25 && e.verses['1'] === vt(1) && e.verses['25'] === vt(25) && !JSON.stringify(st).includes('刊行会'), e ? Object.keys(e.verses).length : 'none');
-  const lane = await page.$$eval(`${LANE} .cmp-mine-t`, (xs) => xs.map((x) => [x.dataset.v, x.textContent]));
-  check('A 保存後：25節がその訳として並ぶ', lane.length === 25 && lane[5][0] === '6' && lane[5][1] === vt(6), JSON.stringify(lane.slice(0, 2)));
+  const lane = await page.$$eval(`.cmp-mine-t[data-v]`, (xs) => xs.map((x) => [x.dataset.v, x.textContent]));
+  check('A 保存後：25節がその訳として並ぶ', lane.length === 25 && lane[5][0] === '6' && lane[5][1].endsWith(vt(6)), JSON.stringify(lane.slice(0, 2)));
 
   /* B：ESV アプリ型の旧約 */
   /* 保存の後もポップアップは開いたまま、続けて別の訳を貼れる（貼り付け欄は空） */
@@ -157,6 +176,9 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   }), MINE);
   check('F PC：合わないときは一覧で始まり「範囲は25節、かたまりは24個です」', f0.mode === 'list' && f0.fit.startsWith('範囲は25節、かたまりは24個です。') && f0.rows === 24, JSON.stringify(f0));
   check('F PC：行ごとに「直す」だけ（5つの操作・書き換え欄は閉じている）', f0.fixes === 24 && f0.ops === 0 && f0.tas === 0, JSON.stringify(f0));
+  const r0 = await refOf(page, `${MINE} .cmp-mine-rows li[data-i="0"]`);
+  const nref = await page.$$eval(`${MINE} .cmp-mine-rows .cmp-mine-ref`, (xs) => xs.length);
+  check('G PC 一覧：行ごとに同じ節の口語訳が参考として並び、手元の訳と見分けられる', isRef(r0, 1) && nref === 24, JSON.stringify([nref, r0]).slice(0, 200));
   await page.click(`${MINE} .cmp-mine-rows li[data-i="2"] [data-mine="rv-fix"]`);
   await page.waitForTimeout(100);
   const f1 = await fixBtns(page);
@@ -206,6 +228,9 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   const ov = await mp.evaluate(() => document.documentElement.scrollWidth);
   check('E スマホ：横にはみ出さない', ov <= 391, String(ov));
   await shot(mp, '3-step-mobile.png');
+  await mp.waitForSelector(`${MINE} .cmp-mine-step .cmp-mine-ref-v`);
+  const m1 = await refOf(mp, `${MINE} .cmp-mine-step`);
+  check('G スマホ 1節ずつ：同じ節の口語訳が参考として見え、手元の訳と見分けられる', isRef(m1, 1), JSON.stringify(m1).slice(0, 200));
   const next = async () => { await mp.click(`${MINE} [data-mine="rv-next"]`); await mp.waitForTimeout(60); };
   const fix = async () => { await mp.click(`${MINE} .cmp-mine-step [data-mine="rv-fix"]`); await mp.waitForTimeout(80); };
   const op = async (act) => { const s = await step(); await mp.click(`${MINE} .cmp-mine-step [data-mine="${act}"][data-i="${s.i}"]`); await mp.waitForTimeout(80); };
@@ -220,8 +245,10 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   const s2f = await step();
   check('E 「直す」で本文が書き換えられる欄になり、5つの操作が出る', s2f.ta && s2f.ops === 5 && JSON.stringify(await fixBtns(mp)) === JSON.stringify(['前に1節空ける', '次の節も含める', '次とつなぐ', 'ここで分ける', '除く']), JSON.stringify(s2f));
   await shot(mp, '4-fix-open-mobile.png');
+  check('G 「直す」を開いても参考は残る（書き換え欄には入らない）', isRef(await refOf(mp, `${MINE} .cmp-mine-step`), 3) && s2f.text === vt(4), s2f.text);
   await op('rv-gap+');
   const s2g = await step();
+  check('G 割り振りを直すと参考の節も追随する（3節→4節）', isRef(await refOf(mp, `${MINE} .cmp-mine-step`), 4));
   check('E 1. 節の欠け：「前に1節空ける」で 4節（前の1節は空ける）。同じかたまりに留まる', s2.v === '3節' && s2g.i === 2 && s2g.p === '3/24' && s2g.v === '4節（前の1節は空ける）' && s2g.text === vt(4), JSON.stringify(s2g));
   const s2c = await step();
   check('E 「直す」を開いたままなら条件つきの「空きを詰める」も出る', (await fixBtns(mp)).includes('空きを詰める') && s2c.ops === 6, JSON.stringify(await fixBtns(mp)));
@@ -231,6 +258,7 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   await op('rv-n+');
   const s5g = await step();
   check('E 2. 合節：「次の節も含める」で 7–8節。続く節番号も送られる', s5.v === '7節' && s5g.v === '7–8節' && s5g.text === vt(7) + vt(8) && (await fixBtns(mp)).includes('含めるのを1節減らす'), JSON.stringify(s5g));
+  check('G 合節は2節分の参考が並ぶ（7・8節）', isRef(await refOf(mp, `${MINE} .cmp-mine-step`), 7, 8));
   await next();
   const s6 = await step();
   check('E 合節の後の節番号が追随する（9節）', s6.v === '9節' && s6.text === vt(9), JSON.stringify(s6));
@@ -290,6 +318,7 @@ const DEU_BROKEN = '"' + BROKEN.join('\n') + '"\n申命記 6章1～25節\n聖書
   const want = {};
   for (let v = 1; v <= 25; v++) if (v !== 3 && v !== 8) want[v] = v === 7 ? vt(7) + vt(8) : v === 10 ? '試し文の10節の前半、\n試し文の10節の後半。' : vt(v);
   check('E 保存：欠けた3節は無し・7–8節は合節（spans）・10節は1つ・14節と15節は別・余分な行は無い', me && JSON.stringify(me.verses) === JSON.stringify(want) && JSON.stringify(me.spans) === '{"7":8}', me ? JSON.stringify(me.spans) : 'none');
+  check('G 保存されるのは手元の訳だけ（参考の口語訳は端末のどこにも入らない）', await mp.evaluate((ks) => Object.keys(localStorage).every((k) => ks.every((t) => !String(localStorage.getItem(k)).includes(t))), [KG['1'], KG['4'], KG['25']]) && me.label === '新改訳2017' && ms2['DEU.6'].entries.length === 1);
   await mc.close();
 
   check('貼った本文を運ぶ取得が無い', carried.length === 0, carried.join(' '));

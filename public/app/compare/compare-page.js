@@ -2780,6 +2780,26 @@
     mineReview.checked = false;
     mineGoto = null;
     rerenderMine('');
+    mineRefLoad(mineReview);
+  }
+  /* #926：確認画面の参考表示。かたまりが割り当たる節の口語訳（アプリ収録の 1955年版）を、かたまりの下に並べる。
+     表示だけで、下書き（segs）にも保存にも入れない。読めなかったときは何も出さない。
+     読み込みは後から終わるので、描き直さずに置き場だけを埋める（本文欄のカーソルと入力を保つ） */
+  async function mineRefLoad(R) {
+    const d = await getJson(trUrl('JA1955', R.book, R.ch));
+    if (mineReview !== R || !d || !isObj(d.verses)) return;
+    R.ref = d.verses;
+    if (!MP.body) return;
+    for (const el of MP.body.querySelectorAll('.cmp-mine-ref[data-from]')) el.innerHTML = mineRefInner(R, Number(el.dataset.from), Number(el.dataset.to));
+  }
+  function mineRefInner(R, from, to) {
+    if (!R.ref) return '';
+    let h = '<span class="cmp-mine-ref-t">参考：口語訳</span>';
+    for (let v = from; v <= to; v++) {
+      const t = R.ref[String(v)];
+      h += `<p class="cmp-mine-ref-v"><span class="cmp-mine-ref-n">${v}</span>${t ? esc(String(t)) : '<span class="cmp-missing">（この訳にこの節はありません）</span>'}</p>`;
+    }
+    return h;
   }
   /* #697：節数が読み取った範囲とぴったり合っているか。合っていれば要約からそのまま保存できる。
      ぴったり＝箇所が貼った文から読めた（A・B・C）・開始節が範囲の始め・最後のかたまりが範囲の終わりで終わる（範囲外のかたまりが無い）・
@@ -2827,8 +2847,10 @@
       const sg = R.segs[i];
       const out = R.limit != null && v.from > R.limit;
       const over = !out && R.limit != null && v.to > R.limit;
-      return { out, text: out ? '範囲外（保存しない）' : mineRangeText(v.from, over ? R.limit : v.to) + (sg.gap ? `（前の${sg.gap}節は空ける）` : '') };
+      return { out, from: v.from, to: over ? R.limit : v.to, text: out ? '範囲外（保存しない）' : mineRangeText(v.from, over ? R.limit : v.to) + (sg.gap ? `（前の${sg.gap}節は空ける）` : '') };
     };
+    /* #926：範囲外のかたまりには参考を出さない */
+    const refHtml = (vt) => (vt.out ? '' : `<div class="cmp-mine-ref" data-from="${vt.from}" data-to="${vt.to}">${mineRefInner(R, vt.from, vt.to)}</div>`);
     const rows = (t) => Math.min(8, Math.max(2, Math.ceil(t.length / 32)));
     /* 「直す」を開いたかたまりの本文（書き換えと「ここで分ける」のカーソルに使う）と5つの操作 */
     const fixHtml = (i, vt) => {
@@ -2874,6 +2896,7 @@
       h += `<div class="cmp-mine-step${vt.out ? ' is-out' : ''}" data-i="${i}">`
         + `<div class="cmp-mine-step-h"><span class="cmp-mine-step-p">${i + 1}/${R.segs.length}</span><span class="cmp-mine-rv-v">${esc(vt.text)}</span></div>`
         + (open ? fixHtml(i, vt.text) : textHtml(i))
+        + refHtml(vt)
         + '<div class="cmp-mine-act cmp-mine-step-nav">'
         + `<button type="button" class="app-btn app-btn--sm" data-mine="rv-prev"${i ? '' : ' disabled'}>← 前へ</button>`
         + btn('rv-fix', i, open ? '直すを閉じる' : '直す')
@@ -2887,7 +2910,7 @@
         const open = R.fix === i;
         h += `<li data-i="${i}" class="${vt.out ? 'is-out' : ''}${open ? ' is-fix' : ''}"><div class="cmp-mine-rv-h"><span class="cmp-mine-rv-v">${esc(vt.text)}</span>`
           + `<span class="cmp-mine-act">${btn('rv-fix', i, open ? '閉じる' : '直す')}</span></div>`
-          + (open ? fixHtml(i, vt.text) : textHtml(i)) + '</li>';
+          + (open ? fixHtml(i, vt.text) : textHtml(i)) + refHtml(vt) + '</li>';
       });
       h += `</ol><div class="cmp-mine-act">${back}</div>`
         /* 保存ボタンは画面下に固定（スクロール位置によらず見える） */
