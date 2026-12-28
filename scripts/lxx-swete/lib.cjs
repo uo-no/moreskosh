@@ -10,7 +10,7 @@ const path = require('path');
 
 /* 書コード → TEI の作品番号 と GLAUx のファイル番号。
    士師記は Swete の印刷本文（B）に対応する GLAUx 009、ダニエル書はテオドティオン（057）。
-   ECC は Swete 電子化に本文が無いので tei を持たない（GLAUx 030 をそのまま使う）。 */
+   ECC は Swete 電子化に本文が無いので tei を持たない（本文は印刷版の書き取り ecc-print.tsv。swete.cjs の PRINTS）。 */
 const BOOKS = [
   ['GEN', 1, 1], ['EXO', 2, 2], ['LEV', 3, 3], ['NUM', 4, 4], ['DEU', 5, 5], ['JOS', 6, 6],
   ['JDG', 8, 9], ['RUT', 10, 10], ['1SA', 11, 11], ['2SA', 12, 12], ['1KI', 13, 13], ['2KI', 14, 14],

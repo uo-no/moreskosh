@@ -65,7 +65,7 @@ if (require.main === module) {
     let n = 0, all = 0; const done = new Set(rows.map((r) => r.at));
     console.log('書\t照合した節\t全部の節\t割合%');
     for (const b of BOOKS) {
-      if (!b.tei) continue; let d = 0, t = 0;
+      let d = 0, t = 0;
       for (const f of fs.readdirSync(path.join(DATA, b.code))) { const c = JSON.parse(fs.readFileSync(path.join(DATA, b.code, f), 'utf8')); for (const v of c.verses) if (!v.base) { t++; if (done.has(`${b.code} ${c.chapter}:${v.v}`)) d++; } }
       n += d; all += t; if (d) console.log([b.code, d, t, (100 * d / t).toFixed(1)].join('\t'));
     }

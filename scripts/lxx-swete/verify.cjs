@@ -6,6 +6,7 @@ const path = require('path');
 const { BOOKS } = require('./lib.cjs');
 const { ranges } = require('./verses.cjs');
 const COL = require('./collated.cjs');
+const { readPrint, PRINTS } = require('./swete.cjs');
 const D = path.join(__dirname, '../../public/assets/data/lxx-swete');
 const J = (f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8'));
 const errs = []; const ok = (c, m) => { if (!c && errs.length < 50) errs.push(m); };
@@ -13,22 +14,22 @@ const errs = []; const ok = (c, m) => { if (!c && errs.length < 50) errs.push(m)
 const meta = J('meta.json'); const has = new Set(); let words = 0, nfiles = 0, nsup = 0; const supplied = new Set(meta.supplied);
 ok(meta.books.length === 39 && meta.books.every((b, i) => b.code === BOOKS[i].code), '39書がそろっていない');
 for (const b of meta.books) {
-  ok(b.base === (b.code === 'ECC' ? 'glaux' : 'swete'), '底本の別 ' + b.code);
+  ok(b.base === 'swete', '底本の別 ' + b.code);
   const fsList = fs.readdirSync(path.join(D, b.code)).map((f) => f.replace(/\.json$/, '')).sort();
   ok(JSON.stringify(fsList) === JSON.stringify([...b.chapters].sort()), '章の一覧と実ファイルが違う ' + b.code);
   for (const ch of b.chapters) {
     const c = J(`${b.code}/${ch}.json`); const at = `${b.code} ${ch}`; nfiles++;
     ok(c.book === b.code && c.chapter === ch && c.base === b.base, '見出し ' + at);
-    ok(c.license === 'CC BY-SA 4.0' && c.credit.length === (c.verses.some((v) => v.base) ? 4 : 3) && c.credit.slice(3).every((x) => x.includes('GLAUx') && x.includes('CC BY-SA 3.0')) && c.credit[1].includes('GLAUx') && c.credit[2].startsWith('Changed by'), 'ライセンス表示 ' + at);
-    ok(b.code === 'ECC' ? c.credit[0].includes('CC BY-SA 3.0') : c.credit[0].includes('Swete') && c.credit[0].includes('CC BY-SA 4.0'), '本文のライセンス ' + at);
+    ok(c.license === 'CC BY-SA 4.0' && c.credit.length === (c.verses.some((v) => v.base) || at === 'DAN 12' ? 4 : 3) && c.credit.slice(3).every((x) => (at === 'DAN 12' ? /^Verses 5-13, .*printed edition \(vol\. 3, p\. 575\)/.test(x) && !x.includes('GLAUx') : x.includes('GLAUx') && x.includes('CC BY-SA 3.0'))) && c.credit[1].includes('GLAUx') && c.credit[2].startsWith('Changed by'), 'ライセンス表示 ' + at);
+    ok(b.code === 'ECC' ? /Swete.*vol\. 2, pp\. 480-505\. Transcribed from the printed edition/.test(c.credit[0]) && !/GLAUx|First1KGreek|3\.0/.test(c.credit[0]) : c.credit[0].includes('Swete') && c.credit[0].includes('CC BY-SA 4.0'), '本文のライセンス ' + at);
     ok(c.verses.length, '節が無い ' + at);
     for (const v of c.verses) {
       const k = `${b.code} ${ch}:${v.v}`; ok(!has.has(k), '節の重複 ' + k); has.add(k); ok(/^\d+[a-z]?$/.test(v.v) && v.w.length, '節の形 ' + k);
-      const G = b.code === 'ECC' || v.base === 'glaux';
-      ok(b.code === 'ECC' ? !v.base : 'base' in v === supplied.has(k), '補完の印 ' + k); if (v.base) { nsup++; ok(/^0527-\d{3} \d+:\d+$/.test(v.glaux), '補完の出所 ' + k); }
+      const G = v.base === 'glaux';
+      ok('base' in v === supplied.has(k), '補完の印 ' + k); if (v.base) { nsup++; ok(/^0527-\d{3} \d+:\d+$/.test(v.glaux), '補完の出所 ' + k); }
       for (const w of v.w) {
         words++; const [form, after, st, lemma, tag] = w;
-        ok(b.code === 'ECC' || /^[\p{Script=Greek}\p{M}’΄]+$/u.test(form), `語形 ${k} ${form}`);
+        ok(/^[\p{Script=Greek}\p{M}’΄]+$/u.test(form), `語形 ${k} ${form}`);
         /* 数字の印は ΄（U+0384）だけで、数字の終わりに1つ付く。印刷版の ιδʹ も ιδ΄ として持つ（#862） */
         if (form.includes('΄')) ok(/^͵?[α-ωϛϝϙϟϡ]+΄$/.test(form), `数字の印 ${k} ${form}`);
         ok(form === form.normalize('NFC') && /^[.,·;:!)-]*$/.test(after), `句読点 ${k} ${form}${after}`);
@@ -40,7 +41,13 @@ for (const b of meta.books) {
     }
   }
 }
-ok(supplied.size === 20 && nsup === 20, '補完した節の数 ' + nsup);
+ok(supplied.size === 11 && nsup === 11 && [...supplied].join() === ['EXO 20:1', 'NUM 17:1', 'NUM 19:1', ...[28, 29, 30, 31, 32, 33, 34, 35].map((n) => 'PSA 118:' + n)].join(), '補完した節 ' + [...supplied]);
+/* 印刷版から書き取った所（#931）。生成物の本文が書き取り（正本）と1字も違わず、余りの節も無い */
+{
+  const get = COL.loader(); const n = {};
+  for (const code of Object.keys(PRINTS)) for (const p of readPrint(code)) { const k = `${code} ${p.ch}:${p.v}`; const v = get(k); n[code] = (n[code] || 0) + 1; ok(v && !v.base && COL.verseText(v) === p.text, `印刷版の書き取りと違う ${k}`); }
+  ok(n.ECC === 222 && n.DAN === 9 && [...has].filter((k) => k.startsWith('ECC ')).length === 222, '書き取った節の数 ' + JSON.stringify(n));
+}
 const vm = J('versemap.json');
 for (const side of ['lxx', 'hebrew']) for (const { code } of BOOKS) {
   ok(vm[side][code] && vm[side][code].length, `節対応が無い ${side} ${code}`);
@@ -74,6 +81,11 @@ for (const k of supplied) { const [b, v] = k.split(' '); const ja = b === 'PSA' 
 ok(/^και ακουσαντες /i.test(text('JOS 9:17')), 'ヨシュア9:17の重複');
 /* 民数17:1 は GLAUx の17:16。16:36（GLAUx の17:1）の重複ではない */
 ok(/^και ελαλησε /i.test(text('NUM 17:1')) && /^και ειπεν /i.test(text('NUM 16:36')), '民数17:1の本文');
+/* 伝道者の書は印刷版の番号（#931）。6:12に当たる文が7:1で、7章は1つずつ大きい。節の切れ目が違う所は両方を指す */
+for (const [v, want, at, re] of [['1:16', '1:16,1:17', '1:17', /^και καρδια μου ειδεν πολλα/], ['5:1', '4:17', '4:17', /ποδα σου/], ['6:11', '6:11,7:1', '7:1', /^τι περισσον τω ανθρωπω/], ['6:12', '7:1', '7:1', /τις οιδεν αγαθον/], ['7:1', '7:2', '7:2', /^αγαθον ονομα υπερ ελαιον/i],
+  ['7:20', '7:21', '7:21', /ουκ εστιν δικαιος εν τη γη/], ['7:29', '7:30', '7:30', /εποιησεν ο θεος συν τον ανθρωπον ευθη/], ['8:1', '7:30,8:1', '7:30', /Τις οιδεν σοφους και τις οιδεν λυσιν ρηματος$/], ['9:1', '8:17,9:1', '8:17', /συμπαν τουτο εδωκα εις καρδιαν μου/], ['12:13', '12:13', '12:13', /Τον θεον φοβου/]]) {
+  const t = to('ECC', v).map((x) => x.split(' ')[1]).join(); ok(t === want, `伝道者の書の対応 ${v} → ${t}（期待 ${want}）`); ok(re.test(text('ECC ' + at)), `伝道者の書の本文 ${at}：${text('ECC ' + at).slice(0, 80)}`);
+}
 ok(to('2CH', '27:8').length === 0, '歴代誌下27:8は対応なし');
 /* 節の切れ目が違う所と、読んで見つけた誤り（#812）。1節が複数の節に当たるときは、口語訳の文の順に並べる */
 for (const [b, v, want] of [['1KI', '11:3', '11:1,11:4'], ['1SA', '17:40', '17:40,17:41'], ['1SA', '17:41', ''], ['1SA', '17:5', '17:5,17:6'], ['1SA', '18:29', '18:28'],

@@ -11,7 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 const L = require('./lib.cjs');
 const { KIND } = require('./clean.cjs');
-const { loadSwete, readLexicon } = require('./swete.cjs');
+const { loadSwete, readLexicon, readPrint, PRINTS } = require('./swete.cjs');
 const { outBook, ranges } = require('./verses.cjs');
 const RULES = require('./verse-rules.json');
 const LEMMA_MAP = require('./lemma-map.json');
@@ -28,7 +28,10 @@ const REP = path.join(__dirname, 'report');
 const files = new Map(); // 絶対パス → 中身
 
 const TEXT_SWETE = 'Greek text: H. B. Swete, The Old Testament in Greek (Open Greek and Latin Project, First1KGreek), CC BY-SA 4.0';
-const TEXT_GLAUX = 'Greek text: GLAUx 0527-030 (from Greek Wikisource), CC BY-SA 3.0. Not from Swete';
+/* 印刷版から書き取った所（swete.cjs の PRINTS、#931）。電子化（First1KGreek）によらない */
+const PRINTED = { ECC: { vol: 2, pages: '480-505', verses: 'ECC 1:1-12:14' }, DAN: { vol: 3, pages: '575', verses: 'DAN 12:5-13' } };
+const TEXT_PRINT = 'Greek text: H. B. Swete, The Old Testament in Greek, vol. 2, pp. 480-505. Transcribed from the printed edition by moreskosh';
+const TEXT_PRINT_PART = (p, vs) => `Verses ${vs}, missing from the electronic Swete, are transcribed from the printed edition (vol. ${p.vol}, p. ${p.pages}) by moreskosh`;
 const TEXT_FILL = (n, vs) => `${/-/.test(vs) ? 'Verses ' + vs + ', missing from the electronic Swete, are' : 'Verse ' + vs + ', missing from the electronic Swete, is'} supplied from GLAUx 0527-${n} (from Greek Wikisource), CC BY-SA 3.0. Not from Swete`;
 const ANNOT = 'Lemma and morphology: GLAUx (A. Keersmaekers et al.), CC BY-SA 4.0';
 const CHANGED = 'Changed by moreskosh: converted, transcription noise fixed, aligned and merged';
@@ -45,18 +48,6 @@ function lookup(form) {
   }
   return [];
 }
-/* GLAUx が2語に分けて持つ複合語（伝道の書 7:16 の「μη」「-δὲ」）を1語に結ぶ（#816）。形態は後ろの語（接続詞）のもの。表に無い組は止める */
-const JOINED = { 'μή δέ': 'μηδέ' };
-function joinEnclitic(words) {
-  const out = [];
-  for (const w of words) {
-    if (!w.form.startsWith('-')) { out.push(w); continue; }
-    const p = out.pop(); const lemma = p && JOINED[p.lemma + ' ' + w.lemma];
-    if (!lemma || p.after || p.ch !== w.ch || p.v !== w.v) throw new Error(`結び方の決まっていない語 ${w.ch}:${w.v} 「${w.form}」`);
-    out.push({ ...w, form: p.form + w.form.slice(1), lemma });
-  }
-  return out;
-}
 const isName = (form) => { const c = [...form.normalize('NFD')].find((x) => /\p{L}/u.test(x)); return c !== c.toLowerCase(); };
 
 const fixes = []; const fills = []; const gaps = []; const stat = {}; const chapters = new Map(); const lemmas = new Map();
@@ -66,20 +57,12 @@ const st = (code) => (stat[code] = stat[code] || { words: 0, l0: 0, l1: 0, l2: 0
 
 const loaded = new Map(); const small = new Set(); // small：Swete で小文字始まりで出る語形
 for (const b of L.BOOKS) {
-  if (b.code === 'NEH' || !b.tei) continue;
+  if (b.code === 'NEH') continue;
   const logs = []; const d = loadSwete(b, dirs, lexicon, (...x) => logs.push(x)); loaded.set(b.code, [d, logs]);
   for (const e of d.verses) if (!e.fill) for (const w of e.words) if (!isName(w.form)) small.add(L.key0(w.form));
 }
 for (const b of L.BOOKS) {
   if (b.code === 'NEH') continue; // 第2エスドラス書は EZR でまとめて読む
-  if (!b.tei) {
-    const { words } = L.readGlaux(L.glauxPath(dirs.glaux, b.glaux)); let cur = null; const s = st(b.code);
-    for (const w of joinEnclitic(words)) {
-      if (!cur || cur.ch !== w.ch || cur.v !== w.v) { cur = { ch: w.ch, v: w.v, w: [] }; put(b.code, w.ch, { v: w.v, w: cur.w }, { base: 'glaux', glaux: '0527-030' }); }
-      cur.w.push([w.form, w.after, 'G', w.lemma, w.postag]); s.words++; s.G++; useLemma(w.lemma);
-    }
-    continue;
-  }
   const [d, logs] = loaded.get(b.code);
   for (const [kind, at, before, after, why] of logs) {
     const [, c] = at.split(' '); const [code] = outBook(b.code, c.split(':')[0]);
@@ -89,7 +72,7 @@ for (const b of L.BOOKS) {
   for (const w of d.glaux) st(outBook(b.code, w.ch)[0]).glaux++;
   for (const e of d.verses) {
     const [code, ch] = outBook(b.code, e.ch); const s = st(code);
-    const meta = { base: 'swete', swete: { tlg: 'tlg0527.tlg' + String(b.tei).padStart(3, '0'), chapter: e.ch } };
+    const meta = { base: 'swete', swete: b.tei ? { tlg: 'tlg0527.tlg' + String(b.tei).padStart(3, '0'), chapter: e.ch } : { print: `vol. ${PRINTED[b.code].vol}, pp. ${PRINTED[b.code].pages}`, chapter: e.ch } };
     if (e.fill) {
       const n = String(b.glaux).padStart(3, '0');
       put(code, ch, { v: e.v, base: 'glaux', glaux: `0527-${n} ${e.fill}`, w: e.words.map((x) => { s.words++; s.G++; useLemma(x.g.lemma); return [x.form, x.after, 'G', x.g.lemma, x.g.postag]; }) }, meta);
@@ -115,10 +98,11 @@ for (const b of L.BOOKS) {
 const books = [];
 for (const b of L.BOOKS) {
   const cs = [...chapters.values()].filter((c) => c.code === b.code);
-  books.push({ code: b.code, base: b.tei ? 'swete' : 'glaux', annotation: b.glaux === 1 ? 'manual (Pedalion)' : 'automatic', chapters: cs.map((c) => c.ch) });
+  books.push({ code: b.code, base: 'swete', annotation: b.glaux === 1 ? 'manual (Pedalion)' : 'automatic', chapters: cs.map((c) => c.ch) });
   for (const c of cs) {
-    const head = { book: c.code, chapter: c.ch, ...c.meta, license: LICENSE, credit: [b.tei ? TEXT_SWETE : TEXT_GLAUX, ANNOT + (b.glaux === 1 ? ' (manual, Pedalion)' : ' (automatic analysis)'), CHANGED] };
+    const head = { book: c.code, chapter: c.ch, ...c.meta, license: LICENSE, credit: [b.tei ? TEXT_SWETE : TEXT_PRINT, ANNOT + (b.glaux === 1 ? ' (manual, Pedalion)' : ' (automatic analysis)'), CHANGED] };
     const fv = c.verses.filter((v) => v.base).map((v) => v.v); if (fv.length) head.credit.push(TEXT_FILL(String(b.glaux).padStart(3, '0'), fv.length > 1 ? fv[0] + '-' + fv[fv.length - 1] : fv[0]));
+    const pv = b.tei ? readPrint(b.code).filter((p) => p.ch === c.ch).map((p) => p.v) : []; if (pv.length) head.credit.push(TEXT_PRINT_PART(PRINTED[b.code], pv[0] + '-' + pv[pv.length - 1]));
     const h = JSON.stringify(head);
     files.set(path.join(OUT, c.code, c.ch + '.json'), h.slice(0, -1) + ',"verses":[\n' + c.verses.map((v) => JSON.stringify(v)).join(',\n') + '\n]}\n');
   }
@@ -149,10 +133,11 @@ const clash = [...byKey].filter(([, v]) => v.length > 1).map(([k, v]) => [k, v.s
 
 files.set(path.join(OUT, 'meta.json'), rows({
   license: LICENSE,
-  credit: { swete: TEXT_SWETE, ecclesiastes: TEXT_GLAUX, supplied: 'Greek text of the verses listed in "supplied": GLAUx (from Greek Wikisource), CC BY-SA 3.0. Not from Swete', annotation: ANNOT, changes: CHANGED },
+  credit: { swete: TEXT_SWETE, printed: 'Greek text of the passages listed in "printed": Swete, transcribed from the printed edition by moreskosh', supplied: 'Greek text of the verses listed in "supplied": GLAUx (from Greek Wikisource), CC BY-SA 3.0. Not from Swete', annotation: ANNOT, changes: CHANGED },
   sources: { tei: { url: SRC.tei.url, commit: SRC.tei.commit }, glaux: { url: SRC.glaux.url, commit: SRC.glaux.commit }, tvtms: { url: SRC.tvtms.url, commit: SRC.tvtms.commit } },
-  word: '[form, following punctuation, status, lemma, morphology tag, preceding bracket]. status A: lemma and tag carried over by alignment with GLAUx; B: lemma candidates looked up by form only (array, most frequent first, no morphology); P: no analysis, capitalised (probably a name); N: no analysis; G: text and analysis both GLAUx (Ecclesiastes and the supplied verses).',
+  word: '[form, following punctuation, status, lemma, morphology tag, preceding bracket]. status A: lemma and tag carried over by alignment with GLAUx; B: lemma candidates looked up by form only (array, most frequent first, no morphology); P: no analysis, capitalised (probably a name); N: no analysis; G: text and analysis both GLAUx (the supplied verses).',
   verse0: 'v "0" is unnumbered text at the head of a chapter (psalm titles etc.). psalmTitles in versemap.json: how many numbered verses the title takes.',
+  printed: Object.keys(PRINTS).map((c) => ({ verses: PRINTED[c].verses, pages: `${PRINTED[c].vol}.${PRINTED[c].pages}` })),
   supplied: fills.map(([c, v]) => c + ' ' + v),
   suppliedNote: 'Verses missing from the electronic Swete, supplied from GLAUx. In the chapter files these verse objects have base "glaux" and the GLAUx file and verse number.',
   books,

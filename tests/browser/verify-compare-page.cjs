@@ -1414,10 +1414,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await ctx.addInitScript(() => { if (!localStorage.getItem('compare_config_v1')) localStorage.setItem('compare_config_v1', JSON.stringify({ uiv: 615, layout: '3h', panes: ['text', 'na28', 'insp'] })); });
     const pre = await ctx.newPage();
     await pre.goto(base + '/about-ntsdb');
-    await pre.evaluate(async (m) => {
+    await pre.evaluate(async ([m, dataKey]) => {
       localStorage.setItem('compare_mytext_v1', m);
-      for (const k of ['prep-shell-v0', 'prep-data-v0', 'prep-data-v1', 'other-cache']) await (await caches.open(k)).put('/__marker__', new Response(k));
-    }, mine);
+      for (const k of ['prep-shell-v0', 'prep-data-v0', dataKey, 'other-cache']) await (await caches.open(k)).put('/__marker__', new Response(k));
+    }, [mine, wantKeys[1]]);
     await pre.close();
     const page = await ctx.newPage();
     page.errors = [];
@@ -1428,21 +1428,21 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const cardsNow = async () => { await setUnit(page, 0, 'dict'); await page.waitForSelector('.cmp-card', { timeout: 20000 }).catch(() => {}); const n = await page.locator('.cmp-card').count(); await toCmp(page); return n; };   /* #901：辞書は比較と同じ右の面のタブ */
     const cards = await cardsNow();
     await page.waitForTimeout(1500);   /* 初回分の引き渡し（prep-cache-urls）を待つ */
-    const st = await page.evaluate(async (shellKey) => {
+    const st = await page.evaluate(async ([shellKey, dataKey]) => {
       const reg = await navigator.serviceWorker.getRegistration(location.href);  /* 作業台は <base href="/">（#643）。引数なしは base URL＝/ で解決され scope 外になる */
       const keys = (await caches.keys()).sort();
       const has = async (k, u) => !!(await (await caches.open(k)).match(u));
       return {
         scope: new URL(reg.scope).pathname, script: new URL(reg.active.scriptURL).pathname, keys,
-        marker: await has('prep-data-v1', '/__marker__'), other: await has('other-cache', '/__marker__'),
+        marker: await has(dataKey, '/__marker__'), other: await has('other-cache', '/__marker__'),
         shellEntry: await has(shellKey, '/prep/rom/1'),  /* 入口のキー（#643 で箇所URLの代表 /prep/rom/1）。版は sw.js の定数から取る */
-        chapter: await has('prep-data-v1', '/bible_data/nt/MAT/6.json'), tr: await has('prep-data-v1', '/translations/JA1955/MAT/6.json'),
-        sense: await has('prep-data-v1', '/assets/data/igsd/sense-map.json'),
+        chapter: await has(dataKey, '/bible_data/nt/MAT/6.json'), tr: await has(dataKey, '/translations/JA1955/MAT/6.json'),
+        sense: await has(dataKey, '/assets/data/igsd/sense-map.json'),
         verses: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length, na28: document.querySelectorAll('.cmp-na28 li').length,
       };
-    }, wantKeys[0]);
+    }, wantKeys);
     check('#552 SW の登録：/prep/sw.js、scope は /prep/、画面を制御', st.scope === '/prep/' && st.script === '/prep/sw.js', `${st.scope} ${st.script}`);
-    check(`#552 キャッシュは ${wantKeys.join('・')}（＋他の面のもの）。activate で旧い prep-shell-v0・prep-data-v0 だけを消し、prep-data-v1 の中身と他のキャッシュは残す`,
+    check(`#552 キャッシュは ${wantKeys.join('・')}（＋他の面のもの）。activate で旧い prep-shell-v0・prep-data-v0 だけを消し、${wantKeys[1]} の中身と他のキャッシュは残す`,
       JSON.stringify(st.keys) === JSON.stringify(['other-cache', ...wantKeys].sort()) && st.marker && st.other, `${st.keys.join(',')} 残す=${st.marker}/${st.other}`);
     check('#552 シェルが先読みされ、開いた章の本文・訳・辞書データがデータ層に入る（初回の表示分も）', st.shellEntry && st.chapter && st.tr && st.sense, JSON.stringify({ shell: st.shellEntry, chapter: st.chapter, tr: st.tr, sense: st.sense }));
 
