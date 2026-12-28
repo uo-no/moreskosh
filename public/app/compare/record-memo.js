@@ -21,7 +21,7 @@
   const trim = (s) => String(s == null ? '' : s).replace(/^\s+|\s+$/g, '');
 
   /* ───────── メモの結び付け ───────── */
-  const tagOf = (row) => row.citation || `${row.book} ${Number(row.chapter)}:${Number(row.verse)}`;
+  const tagOf = (row) => CD().memoTag(row);
   /* 記録 row に付けたメモの行（語カードは記録の行そのものが持つので null） */
   function memoOf(items, row) {
     if (isWord(row)) return null;
@@ -62,10 +62,10 @@
       return { rec: was, changed: true, split: false };
     }
     const rec = was || await add(collected.add(row));
-    const memo = memoOf(items, row);
+    const memo = memoOf(items, rec);   /* 既にある記録のメモは、その記録の結び付けで探す（語を持たない以前の「調べる」の行。#921） */
     if (memo && text) { if (text !== memo.body) Object.assign(memo, await collected.update(memo.id, { body: text })); }
     else if (memo) { await collected.remove(memo.id); drop(memo.id); }
-    else if (text) await add(note({ citation: tagOf(row) }));
+    else if (text) await add(note({ citation: tagOf(rec) }));
     return { rec, changed: true, split: false };
   }
 

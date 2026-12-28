@@ -116,7 +116,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
   const memo = () => (isWord ? rows()[0].body : (rows().find((x) => x.kind === 'memo') || {}).body);
   await go(); await saveSheet(page, 'あとからのメモ'); await page.waitForTimeout(500);
   const m = rows().find((x) => x.kind === 'memo');
-  check(`P4 ${name}：メモを足せる（対象は増えない）`, memo() === 'あとからのメモ' && rows().length === (isWord ? 1 : 2) && (isWord || (Number(m.verse) === verse && m.citation === tag)), JSON.stringify(rows()));
+  check(`P4 ${name}：メモを足せる（対象は増えない）`, memo() === 'あとからのメモ' && rows().length === (isWord ? 1 : 2) && (isWord || (Number(m.verse) === verse && m.citation === (rows()[0].strong ? `${tag} ${rows()[0].strong}` : tag))), JSON.stringify(rows()));   /* 「調べる」の用例のメモは「箇所＋Strong」（#921） */
   if (reopen) await reopen();
   check(`P4 ${name}：「記録済み・メモを直す」`, (await label()).trim() === '記録済み・メモを直す', await label());
   await go(); await page.waitForSelector(SHEET);

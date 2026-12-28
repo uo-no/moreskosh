@@ -537,7 +537,19 @@
 
     /* ───────── 結果 ───────── */
     const rowRef = (r) => ({ book: r.book, ch: r.ch, from: r.v, to: r.v });
-    const recordRow = (r) => CD.searchRow({ book: LK.origin.ref.book, ch: LK.origin.ch, verse: LK.origin.verse }, `${r.book} ${r.ch}:${r.v}`, '調べる「' + LC.summary(LK.q, LABELS) + '」');
+    /* #921：記録に残す語。ふつうは開いた語と、この箇所でのその語の語義（語義の条件を替えていれば、調べた語義）。
+       探し方の中心の語が開いた語と違うときは、その中心の語（語義は条件にあるときだけ。決めつけない） */
+    function recordWord() {
+      const q = LK.q, w = LK.word, c = LC.centerOf(q);
+      const asked = !q.expr && q.on.sense ? q.sense : null;
+      if (c && c !== w.lemma.normalize('NFC')) {
+        const a = q.expr ? LC.atomsOf(q.expr).find((x) => x.f === 'lemma' && x.v === c) : q;
+        return { lemma: c, strong: (asked && asked.strong) || (a && a.strong) || '', ids: asked ? asked.ids : [] };
+      }
+      const d = drafts.get(w.verseId), sense = asked || (d && d.sense);
+      return { lemma: w.lemma, strong: (sense && sense.strong) || w.strong || '', ids: sense ? sense.ids : [] };
+    }
+    const recordRow = (r) => CD.lookupRow({ book: LK.origin.ref.book, ch: LK.origin.ch, verse: LK.origin.verse }, `${r.book} ${r.ch}:${r.v}`, LC.summary(LK.q, LABELS), recordWord());
     function recBtn(r, k) {
       const row = recordRow(r), st = env.recordState(LK.origin, row);   /* 'done'｜'ready'｜'wait'｜'error' */
       const label = { done: env.recordLabel(LK.origin, row), ready: '＋ 記録する', wait: '記録を確認中…', error: '記録を読み込めません' }[st];

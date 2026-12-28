@@ -111,12 +111,17 @@
       };
     };
 
+    /* #921：「調べる」の用例の記録には条件と語を添え、それに付けたメモには、どの用例のメモかを添える */
+    const AE = root.AccountExport;
+    const linkNote = (x) => (AE ? AE.lookupNote(x) : '');
+    const noteHead = (x) => { const u = AE && AE.lookupOfMemo(items, x); return `${verseText(x)}${u ? `（用例 ${linkLabel(u.citation)}）` : ''}`; };
+
     /* ── HTML（見出し・段落・箇条書き・リンク・強調だけ） ── */
     const H = [];
     H.push(`<h2>${place.url ? `<a href="${htmlEsc(place.url)}">${htmlEsc(place.label)}</a>` : htmlEsc(place.label)}</h2>`);
     for (const g of notes) {
       H.push(`<h3>${htmlEsc(g.title)}</h3>`);
-      for (const x of g.rows) H.push(`<p><strong>${htmlEsc(verseText(x))}</strong></p>`, `<p>${bodyLines(x.body).map(htmlEsc).join('<br>')}</p>`);
+      for (const x of g.rows) H.push(`<p><strong>${htmlEsc(noteHead(x))}</strong></p>`, `<p>${bodyLines(x.body).map(htmlEsc).join('<br>')}</p>`);
     }
     if (cards.length) {
       H.push('<h3>語カード</h3>', '<ul>');
@@ -134,7 +139,7 @@
     }
     for (const sec of links) {
       H.push(`<h3>${htmlEsc(sec.title)}</h3>`, ...sec.notice.map((n) => `<p>${htmlEsc(n)}</p>`), '<ul>');
-      for (const x of sec.rows) H.push(`<li>${htmlEsc(verseText(x))} → ${htmlEsc(linkLabel(x.citation))}</li>`);
+      for (const x of sec.rows) H.push(`<li>${htmlEsc(verseText(x))} → ${htmlEsc(linkLabel(x.citation) + linkNote(x))}</li>`);
       H.push('</ul>');
     }
     if (quotes.length) {
@@ -147,7 +152,7 @@
     if (place.url) T.push(place.url);
     for (const g of notes) {
       T.push('', `【${g.title}】`);
-      for (const x of g.rows) T.push(`${verseText(x)}：`, ...bodyLines(x.body));
+      for (const x of g.rows) T.push(`${noteHead(x)}：`, ...bodyLines(x.body));
     }
     if (cards.length) {
       T.push('', '【語カード】');
@@ -162,7 +167,7 @@
     }
     for (const sec of links) {
       T.push('', `【${sec.title}】`, ...sec.notice);
-      for (const x of sec.rows) T.push(`・${verseText(x)} → ${linkLabel(x.citation)}`);
+      for (const x of sec.rows) T.push(`・${verseText(x)} → ${linkLabel(x.citation)}${linkNote(x)}`);
     }
     if (quotes.length) {
       T.push('', '【PasteL の引用】', quoteNotice);
@@ -173,7 +178,7 @@
     const M = [place.url ? `## [${mdLinkText(place.label)}](${place.url})` : `## ${place.label}`];
     for (const g of notes) {
       M.push('', `### ${g.title}`);
-      for (const x of g.rows) M.push('', `**${verseText(x)}**`, '', ...bodyLines(x.body));
+      for (const x of g.rows) M.push('', `**${noteHead(x)}**`, '', ...bodyLines(x.body));
     }
     if (cards.length) {
       M.push('', '### 語カード', '');
@@ -190,7 +195,7 @@
     for (const sec of links) {
       M.push('', `### ${sec.title}`, '');
       for (const n of sec.notice) M.push(n, '');
-      for (const x of sec.rows) M.push(`- ${verseText(x)} → ${linkLabel(x.citation)}`);
+      for (const x of sec.rows) M.push(`- ${verseText(x)} → ${linkLabel(x.citation)}${linkNote(x)}`);
     }
     if (quotes.length) {
       M.push('', '### PasteL の引用', '', quoteNotice);

@@ -1000,10 +1000,34 @@
     && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
   /* #741：「調べる」で記録した行か。kind は Greekn の検索と同じ search なので、要約の書き出し（compare-lookup.js の「調べる「…」」）で見分ける */
   const isLookupRow = (x) => !!x && x.kind === 'search' && String(x.body || '').startsWith('調べる「');
-  /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない） */
+  /* #921：「調べる」の結果の用例から記録する行。形は search の行のまま（列も SQL も足さない）。
+     word＝{ lemma, strong, ids }：調べた語の見出し語・Strong・語義番号（複数は候補の集合。無ければ付けない）。
+     Strong・語義番号は既存の列（strong・sense_no）に持ち、見出し語を含む人が読める形は要約の後ろに添える。辞書の文はコピーしない。
+     要約が長いときは、後ろに添える語が切れないように要約の側を詰める */
+  function lookupRow(anchor, citation, summary, word) {
+    const w = word || {};
+    if (!w.lemma) return null;
+    const ids = (w.ids || []).map(String).sort((a, b) => Number(a) - Number(b));
+    const tail = ` ${w.lemma}${w.strong ? `（${w.strong}）` : ''}${ids.length ? ` 語義 ${ids.join('・')}${ids.length > 1 ? '（候補）' : ''}` : ''}`;
+    const sum = String(summary == null ? '' : summary).replace(/\s+/g, ' ').trim();
+    const room = SEARCH_SUMMARY_MAX - tail.length - '調べる「」'.length;
+    if (!sum || room < 1) return null;
+    const row = searchRow(anchor, citation, `調べる「${sum.length > room ? sum.slice(0, room - 1) + '…' : sum}」${tail}`);
+    return row && Object.assign(row, { strong: w.strong || null, sense_no: ids.length ? ids.join('|') : null });
+  }
+  /* 同じ記録（種類・起点の箇所・行き先が同じ）か。search は要約を問わない（同じ起点から同じヒットを2つ作らない）。
+     #921：b が「調べる」の行のときは、a も「調べる」の行で、語（Strong・語義番号）も同じもの。語を持たない以前の行は同じとみなす */
   function sameLink(a, b) {
-    return !!a && !!b && LINK_KINDS.includes(a.kind) && a.kind === b.kind && a.book === b.book
-      && Number(a.chapter) === Number(b.chapter) && Number(a.verse) === Number(b.verse) && a.citation === b.citation;
+    if (!a || !b || !LINK_KINDS.includes(a.kind) || a.kind !== b.kind || a.book !== b.book
+      || Number(a.chapter) !== Number(b.chapter) || Number(a.verse) !== Number(b.verse) || a.citation !== b.citation) return false;
+    if (!isLookupRow(b)) return true;
+    const differ = (k) => !!a[k] && !!b[k] && String(a[k]) !== String(b[k]);
+    return isLookupRow(a) && !differ('strong') && !differ('sense_no');
+  }
+  /* 記録に付けたメモ（memo の行）の citation。同じ箇所の用例でも調べた語が違えば、メモを分ける（#921） */
+  function memoTag(row) {
+    if (!row.citation) return `${row.book} ${Number(row.chapter)}:${Number(row.verse)}`;
+    return isLookupRow(row) && row.strong ? `${row.citation} ${row.strong}` : row.citation;
   }
   /* #692：ハイライトの昇格で作る記録。1語のハイライト（token が1つ）は語カード（その語の見出し語・Strong。語義番号は持たない＝
      語義を1つに決めない）、節単位・複数語の範囲は「記録した節」（passage）。tok＝1語のときのその語のトークン（bible_data の1件） */
@@ -1062,7 +1086,7 @@
     morphLabelJa, morphShortJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
-    LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, SEARCH_SUMMARY_MAX,
+    LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, lookupRow, memoTag, SEARCH_SUMMARY_MAX,
     highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
