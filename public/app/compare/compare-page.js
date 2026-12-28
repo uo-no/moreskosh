@@ -5075,13 +5075,14 @@
     else if (box.bottom > bottom) body.scrollTop += Math.min(box.bottom - bottom, box.top - top);
   }
 
-  /* 「＋ 記録する」の対象：選んでいる語（語カード）。無ければ見ている節（箇所だけの記録 passage）。旧約は節だけ */
+  /* 見出しの表示（label）は節が先で、語はその右（節の場所が、語を開いても閉じても動かないように）。
+     「＋ 記録する」の対象：選んでいる語（語カード）。無ければ見ている節（箇所だけの記録 passage）。旧約は節だけ */
   function panelRecTarget() {
     if (!S.ref) return null;
     const t = selectedToken(), book = S.ref.book, ch = Number(S.ref.ch);
     if (t && t.lemma) {
       const c = recCard(t.verseId);
-      return { key: `${book}.${ch}:${t.verseId}`, verse: Number(t.verse), short: `<span lang="grc">${esc(t.lemma)}</span>`, vid: t.verseId, label: `<span lang="grc">${esc(t.lemma)}</span> ${ch}:${Number(t.verse)}`, name: `${t.lemma}（${ch}:${Number(t.verse)}）`, row: c ? CD.wordCardPointer(c, S.ref) : null };
+      return { key: `${book}.${ch}:${t.verseId}`, verse: Number(t.verse), short: `<span lang="grc">${esc(t.lemma)}</span>`, vid: t.verseId, label: `${ch}:${Number(t.verse)} <span lang="grc">${esc(t.lemma)}</span>`, name: `${t.lemma}（${ch}:${Number(t.verse)}）`, row: c ? CD.wordCardPointer(c, S.ref) : null };
     }
     const v = Number(faceVerse());
     if (!Number.isInteger(v) || v < 1) return null;

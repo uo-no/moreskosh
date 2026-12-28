@@ -160,7 +160,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await tapWord(page, LOGOS);
     await wcReady(page);
     const w1 = await wcState(page);
-    check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /λόγος\s*1:1/.test(w1.ref), JSON.stringify(w1));
+    check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /^1:1\s*λόγος$/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味が読める', w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
     check('W1 操作は「用例を調べる」と「もう少し見る」。記録は右上の1つ（#776・#903・#922）', w1.acts.join('|') === '用例を調べる|もう少し見る' && w1.rec === '＋ 記録する', w1.acts.join('|') + ' / ' + w1.rec);
     const dictSense = await page.evaluate(async (v) => {

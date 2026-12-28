@@ -9,6 +9,7 @@
  *   W4. スマホ：辞書と入れ替わる。「← 戻る」で、開いていた語・位置のまま辞書へ。タブの往復でも残る。本文で語を押すと辞書へ
  *   W5. 用例を調べる：条件の組み立て・保存した探し方・最近・結果・プレビュー・戻り先まで /prep の中。Greekn・語ページへの送りが無い
  *   W6. 箇所を移ると閉じ、「← 戻る」で開いていた語の詳細ごと戻る（PC）。語義の割り当てが無い語・旧約でも壊れない
+ *   W7. 見出しの節は左に固定で、開いた語はその右。節の場所は語を開いても閉じても動かない
  *
  * 実行：node tests/browser/verify-prep-word-detail.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -192,6 +193,35 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     const o = await open(1440, 900, '/prep/deu/1-1-3');
     check('W6 旧約：入口も面も無い', await o.page.locator('[data-word], ' + WD).count() === 0 && !o.page.errors.length, o.page.errors);
     await o.ctx.close();
+  }
+
+  /* ───── W7：見出しの節は左に固定、開いた語はその右 ───── */
+  for (const [w, h] of [[390, 844], [320, 640], [1440, 900], [1024, 768]]) {
+    const { ctx, page } = await open(w, h, '/prep/mat/25-14');
+    if (w <= 760) await openTab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]');
+    await settle(page);
+    /* 節の文字の場所（面の中での左・上）と、語の左端。PC で語の詳細を開くと右の面ごと幅が変わるので、面の左端から測る */
+    const at = () => page.evaluate(() => {
+      const el = document.querySelector('.cmp-pn-tgt'), r = document.createRange(), n = el.firstChild;
+      r.setStart(n, 0); r.setEnd(n, n.data.trimEnd().length);
+      const b = r.getBoundingClientRect(), g = el.querySelector('[lang="grc"]');
+      return { t: el.textContent.trim(), x: b.left - el.closest('.cmp-pane, .cmp-pn').getBoundingClientRect().left, y: b.top, r: b.right, g: g ? g.getBoundingClientRect().left : null };
+    });
+    const same = (a, b) => Math.abs(a.x - b.x) < 0.6 && Math.abs(a.y - b.y) < 0.6;
+    const none = await at();
+    await page.click('.cmp-card.is-sense > .cmp-card-h'); await settle(page);
+    const a = await at();
+    await page.locator('.cmp-card.is-sense:not(.is-open) > .cmp-card-h').last().click(); await settle(page);
+    const b = await at();
+    await page.click(OPEN); await page.waitForSelector(WD + ' .cmp-use'); await settle(page);
+    const c = await at();
+    await page.click(WD + ' [data-word="close"]'); await settle(page);
+    await page.click('.cmp-card.is-open > .cmp-card-h'); await settle(page);
+    const z = await at();
+    check(`W7 ${w}px：開いた語は節の右に出る`, none.t === '25:14' && none.g === null && [a, b, c].every((s) => /^25:14 \S+$/.test(s.t) && s.g >= s.r) && a.t !== b.t, { none, a, b, c });
+    check(`W7 ${w}px：節の場所は、語を開く・替える・詳細を見る・閉じるのどれでも動かない`, z.t === '25:14' && [a, b, c, z].every((s) => same(s, none)), { none, a, b, c, z });
+    await shot(page, `w7-${w}-closed`); await page.click('.cmp-card.is-sense > .cmp-card-h'); await settle(page); await shot(page, `w7-${w}-open`);
+    await ctx.close();
   }
 
   await browser.close(); srv.close();
