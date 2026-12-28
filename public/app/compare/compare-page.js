@@ -359,6 +359,7 @@
     otColl: false,        /* #720：旧約の箇所で「記録」の面に切り替えているか（スマホ幅だけ。保存しない） */
     recView: false,       /* #901：右の面に記録の一覧を出しているか（PC だけ。保存しない） */
     wd: null,             /* #922：語の詳細に出している語（verseId）。null＝閉じている。保存しない */
+    solo: null,           /* #927：新しいタブで開いた「中身だけのページ」。{ kind: 'word'（語の詳細）| 'use'（用例の結果）, key: '節.語の位置' }。null＝ふつうの画面 */
     side: null,           /* #901：左の面を、幅などで決まる状態と違うほうへ一時的に開いた・閉じた（null＝決まりどおり） */
     look: false,          /* #738：調べた結果・組み立ての画面を、辞書タブの中に出しているか */
     otRead: null,         /* #705：「○○を読む」で選んでいるもの（'heb'｜'mine'＝自分の訳文｜'mine:訳名'）。null＝端末内の保存（compare_ot_read_v1）か既定のヘブライ語 */
@@ -502,6 +503,7 @@
     return nt.concat(ot);
   }
   function renderBar() {
+    if (S.solo) return;   /* #927 */
     const books = bookList();
     const r = S.ref;
     const b = books.find((x) => x.key === r.book);
@@ -1097,6 +1099,8 @@
   /* ───────── 面の組み立て ───────── */
   function renderLayout() {
     const gen = ++S.gen;
+    root.classList.toggle('is-solo', !!S.solo);
+    if (S.solo) { renderSolo(gen); return; }
     const lrow = main.querySelector(':scope > .cmp-pane .cmp-ltabs');
     if (lrow) langLeft = lrow.scrollLeft;
     if (!isMobile()) panelOff();
@@ -3806,6 +3810,13 @@
     const wd = !isMobile() && wordShown();
     S.linkBack = null;
     S.searchBack = null; S.searchHit = '';
+    if (b.solo) {   /* #927：中身だけのページから本文を開いていた。そのページに戻る */
+      S.solo = b.solo;
+      if (S.placeOpen) setPlaceSheet(false);
+      S.panel = null; S.look = false;
+      await navigate(b.ref, {});
+      return soloUse({ snap: lkSnaps.get(b), lkq: b.view && b.view.lkq });
+    }
     /* #739：前の戻り先（prev）があれば、戻った先でまた使えるように渡す。面（unit）は、開く前に出していた本文のタブに戻す */
     if (b.unit) { textUnitTo(); if (isMobile()) setPanel(null); }
     if (b.span) { S.span = b.span; S.linkBack = b.prev || null; loadSpanCollected(); await navigate(b.ref, { keepSpan: true }); }
@@ -3931,14 +3942,52 @@
        ・スマホ幅：パネルの「辞書」の中身と入れ替わって出る。「← 戻る」で、開いていた語と位置のまま辞書へ戻る。
      どちらも箇所を移ると閉じる（調べた結果との行き来では、出したまま語だけ替わる）。 */
   /* #923：開いた語の2つの入口（用例を調べる・もう少し見る）は、新しいタブで開く。行き先は同じ画面の同じ箇所で、
-     #t=（節.語の位置）で語を選び、&open= で語の詳細（word）か用例の結果（use）を開く（openEntry） */
+     #t=（節.語の位置）で語を選び、&open= で語の詳細（word）か用例の結果（use）だけのページになる（#927、renderSolo） */
   const entryLinkHtml = (vid, open, attr, icon, label) => {
     const t = S.byVid.get(vid);
     const href = `${CD.placePath(S.ref, wholeChapterNow())}#t=${tokenKeyOf(t)}&open=${open}`;
     return `<a class="cmp-btn app-btn app-btn--sm app-btn--ghost" ${attr} data-vid="${esc(vid)}" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${label}（新しいタブで開く）">${ICO(icon, 16)}<span>${label}</span><span class="cmp-ext" aria-hidden="true">↗</span></a>`;
   };
   const wordEntryHtml = (vid) => entryLinkHtml(vid, 'word', 'data-word="open"', 'sense', 'もう少し見る');
-  /* 入口の行き先：その語を選び、辞書のタブ（スマホ幅はパネル）で、語の詳細か用例の結果を開く */
+  /* ───────── 中身だけのページ（#927）─────────
+     2つの入口から新しいタブで開いた先。箇所の帯・本文・左右の面・スマホのパネルと下部ナビは作らず、語の詳細か用例の結果だけを1枚で出す。
+     中身は元の画面と同じ部品（renderWord／compare-lookup.js の #cmp-lookup）。閉じる先・戻る先の辞書が無いので「×」「← 戻る」は置かない。
+     構成（cfg）は読むだけで変えない。再読み込みしても同じページになるよう、URL の #t=…&open=… は残す（soloHash）。
+     用例の節を本文で開いたとき（env.open）だけ、ふつうの画面に替わる。その「← 戻る」でこのページに戻る（linkBackGo） */
+  const soloHash = () => (S.solo ? `#t=${S.solo.key}&open=${S.solo.kind}` : '');
+  /* 開いた範囲にその語があるか確かめて選ぶ。無ければ、ふつうの画面で開く */
+  function soloPick() {
+    if (!S.solo) return;
+    const t = tokenByKey(S.solo.key);
+    if (!t || !S.verses.includes(Number(t.verse))) { S.solo = null; return; }
+    S.selVid = t.verseId; S.selVerse = Number(t.verse); S.selMade = true;
+    S.wd = S.solo.kind === 'word' ? t.verseId : null;
+  }
+  function renderSolo(gen) {
+    const use = S.solo.kind === 'use';
+    panelOff();
+    main.innerHTML = '';
+    main.className = 'cmp-main';
+    main.style.cssText = '';
+    root.classList.toggle('cmp-fs-0', cfg.font === 0);
+    root.classList.toggle('cmp-fs-2', cfg.font === 2);
+    $('#cmp-mnav').innerHTML = '';
+    const t = selectedToken();
+    document.title = `${t.lemma || t.text}：${use ? '用例' : '語の詳細'}（${placeText({ book: S.ref.book, ch: S.ref.ch, from: Number(t.verse), to: Number(t.verse) })}）｜FishGate`;
+    if (use) main.innerHTML = '<p class="cmp-loading" role="status">調べています…</p>';   /* 結果が出るまで（出たら CSS で隠れる） */
+    else main.appendChild(buildWordPane(gen));
+    syncLook();
+  }
+  /* 用例の結果を出す。戻ってきたときは、離れる前の条件と結果のまま（snap・lkq）。何も残っていなければ、その語の既定の条件 */
+  async function soloUse({ snap = null, lkq = null } = {}) {
+    if (!S.solo || S.solo.kind !== 'use' || !S.selVid || gated) return;
+    if (snap) LKUI.restore(snap);
+    if (LKUI.isOpen()) { S.look = true; syncLook(); return; }
+    if (lkq) await LKUI.rerun(lkq); else await LKUI.runToken(S.selVid);
+    if (S.solo && !S.look) main.innerHTML = failHtml('用例を表示できませんでした。ページを再読み込みしてください。');
+  }
+  /* 入口の行き先を同じ画面の中で開く：その語を選び、辞書のタブ（スマホ幅はパネル）で、語の詳細か用例の結果を開く。
+     #927 から、入口（新しいタブ）は上の「中身だけのページ」で開く。これは検証用の窓口（window.__compare）だけが呼ぶ */
   function openEntry(vid, open) {
     if (gated || S.ot || !S.byVid.has(vid)) return;
     if (S.selVid !== vid) selectToken(vid);
@@ -3952,17 +4001,18 @@
   function wordHeadHtml() {
     const t = wordToken();
     const name = `<h2 class="cmp-word-t"><span lang="grc">${esc(t.lemma || t.text)}</span> <span class="cmp-word-p">${Number(S.ref.ch)}:${Number(t.verse)}</span></h2>`;
+    if (S.solo) return `<header class="cmp-pane-h cmp-word-h">${name}</header>`;   /* #927 */
     return `<header class="cmp-pane-h cmp-word-h">${isMobile()
       ? `<button type="button" class="app-btn app-btn--sm" data-word="close" title="辞書に戻る">← 戻る</button>${name}`
       : `${name}<button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon cmp-x" data-word="close" aria-label="語の詳細を閉じる" title="語の詳細を閉じる">${ICO('close', 18)}</button>`}</header>`;
   }
-  function buildWordPane() {
+  function buildWordPane(gen = S.gen) {
     const pane = document.createElement('section');
     pane.className = 'cmp-pane';
     pane.dataset.unit = 'word';
     pane.setAttribute('aria-label', '語の詳細');
     pane.innerHTML = `${wordHeadHtml()}<div class="cmp-body" tabindex="-1"></div>`;
-    renderUnit('word', $('.cmp-body', pane), S.gen);
+    renderUnit('word', $('.cmp-body', pane), gen);
     return pane;
   }
   function openWord(vid, { focus = true } = {}) {
@@ -5013,7 +5063,7 @@
   const PN_FLICK = 0.4;   /* 払ったとみなす速さ（px/ms） */
   const PN = { el: null, moved: false, last: null, reveal: false, pos: new Map(), recGen: 0, card: null, cardFor: '', rec: null, recBusy: false };
   const lookEl = $('#cmp-lookup');
-  const panelAllowed = () => isMobile() && !gated && !!S.ref && (S.ot ? !S.otColl : visibleUnits()[0] === 'read');
+  const panelAllowed = () => isMobile() && !S.solo && !gated && !!S.ref && (S.ot ? !S.otColl : visibleUnits()[0] === 'read');
   const panelUnit = () => (S.panel === 'cmp' ? (S.ot ? 'otcmp' : 'text') : S.panel === 'dict' ? (wordShown() ? 'word' : 'dict') : 'xref');
   /* #901：調べた結果・組み立ての面は1つだけの要素。右の面・パネルを作り直す前に、元の場所へ戻しておく（結果の位置は控えてから） */
   function lookHome() {
@@ -5860,7 +5910,7 @@
   /* ───────── モバイルの下部ナビ（#775：ホーム／読む／書き出す） ───────── */
   function renderMobileNav() {
     const nav = $('#cmp-mnav');
-    if (!window.PrepNav) { nav.innerHTML = ''; return; }
+    if (!window.PrepNav || S.solo) { nav.innerHTML = ''; return; }
     nav.hidden = false;
     nav.innerHTML = window.PrepNav.html({
       current: mobileNavOf(visibleUnits()[0]),
@@ -5872,7 +5922,7 @@
 
   /* ───────── 調べる（#738・#901・#903）─────────
      辞書タブの中（PC は右の面、スマホ幅はパネル）。結果・組み立ての画面は、辞書の中身と入れ替わって出る。中身は compare-lookup.js（1つだけの要素 #cmp-lookup） */
-  const lookAllowed = () => !gated && !!S.ref && (!isMobile() || panelAllowed());
+  const lookAllowed = () => !gated && !!S.ref && (S.solo ? S.solo.kind === 'use' : !isMobile() || panelAllowed());
   function syncLook() {
     const on = lookAllowed() && S.look;
     if (!on) LKUI.hide();   /* 結果の位置を控えてから隠す */
@@ -5882,6 +5932,7 @@
   }
   /* PC で結果から離れるのは、利用者がほかのタブ・語を開いたときだけ（結果の節を開いても、結果は右に残る） */
   function setLook(on) {
+    if (S.solo) { S.look = !!on; syncLook(); return; }   /* #927 */
     if (!isMobile()) { if (on) openInspector({ tab: 'dict' }); return; }
     if (S.look === !!on) return;
     if (!on) setPanel(null); else if (S.panel === 'dict') renderPanel(); else setPanel('dict');
@@ -5908,8 +5959,8 @@
     account: acct, copy: (text) => collCopyWrite('md', { markdown: text }),   /* #752：保存した探し方のアカウント保存、検索式のコピー */
     panel: $('#cmp-lookup'), esc, ICO, getJson, dict: dictData, offline: isOffline,
     toast: (t, o) => showToast(t, o), bookName: (k) => { const b = bookList().find((x) => x.key === k); return b ? b.name : k; }, domCredit: domCreditHtml, placeName: placeNameOf, place: lookPlace,
-    isMobile, flip: () => (isMobile() ? renderPanel() : flipInsp()),   /* #903：辞書タブ */
-    dictOn: () => (isMobile() ? S.panel === 'dict' && panelAllowed() : !gated && !!S.ref && inspIdx() >= 0 && !S.recView && inspTab() === 'dict'),
+    isMobile, solo: () => !!S.solo, flip: () => (S.solo ? null : isMobile() ? renderPanel() : flipInsp()),   /* #903：辞書タブ */
+    dictOn: () => (S.solo ? S.solo.kind === 'use' && !gated : isMobile() ? S.panel === 'dict' && panelAllowed() : !gated && !!S.ref && inspIdx() >= 0 && !S.recView && inspTab() === 'dict'),
     tokenOf: (vid) => S.byVid.get(vid) || null,
     entryLink: entryLinkHtml,   /* #923：「用例を調べる」のリンク（新しいタブ） */
     isOn: () => S.look && !!S.ref && lookAllowed(),
@@ -5928,6 +5979,7 @@
         lkSnaps.set(back, snap);
       }
       const wd = !isMobile() && wordShown();
+      if (S.solo) { back.solo = S.solo; S.solo = null; S.wd = null; S.look = false; LKUI.hide(); }   /* #927：ここからは、ふつうの画面 */
       S.roleLayer = false;
       setLook(false);
       textUnitTo();
@@ -6012,6 +6064,7 @@
 
   /* ───────── キーボード：左右で前後の語へ（努力目標） ───────── */
   document.addEventListener('keydown', (e) => {
+    if (S.solo) return;   /* #927：閉じる面・移る語が無い */
     if (e.key === 'Escape') {   /* 本文の面のメニュー・「表示」パネル・「書き出す」を閉じ、開いたボタンへ戻す */
       if (S.lxxSel && e.target.closest && e.target.closest('.cmp-lxx-d, [data-lxx-w]')) { selectLxxWord(null, { focus: true }); return; }   /* #758 */
       if (S.placeOpen) { setPlaceSheet(false); return; }   /* #719：箇所シート */
@@ -6532,7 +6585,8 @@
     /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
     /* #739：調べた結果から開いている間は、元の箇所を履歴の項目に持たせる（再読み込みしても戻れる。URL には出さない） */
     pruneBacks(prune);   /* #880 */
-    history.replaceState(Object.assign({ ws: 1 }, lookBacks().some((b) => b.lk || b.jump) ? { lkBack: S.linkBack } : null), '', path + searchCtxQuery());
+    soloPick();   /* #927 */
+    history.replaceState(Object.assign({ ws: 1 }, lookBacks().some((b) => b.lk || b.jump) ? { lkBack: S.linkBack } : null), '', path + searchCtxQuery() + soloHash());
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
     try { localStorage.setItem(LAST_PLACE_KEY, path); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
     closeMemo({ focus: false });   /* #740：箇所を移ったらシートは閉じる（書きかけは節ごとに残る） */
@@ -6609,11 +6663,12 @@
       /* #695：Greekn の検索結果から開いたとき（?s=…）は、元の箇所（箇所バーの「← 戻る」）と検索結果へ戻る先を持ち、ヒットの語を選ぶ */
       const sc = searchCtx;
       const kept = !sc && history.state && history.state.lkBack;   /* #739：調べた結果の節を再読み込みしたとき */
+      if (tokenHash && tokenHash[2]) S.solo = { kind: tokenHash[2], key: tokenHash[1] };   /* #923・#927：2つの入口から新しいタブで来たとき */
       await navigate(place, kept && kept.ref ? { strict: true, linkBack: kept } : sc ? { strict: true, linkBack: sc.back, searchBack: sc.s, searchHit: sc.w } : { strict: true });
+      if (S.solo) { await soloUse(); return; }
       selectWordFromHash();
       if (sc && sc.w) selectTokenKey(sc.w);
       else if (tokenHash) selectTokenKey(tokenHash[1]);
-      if (tokenHash && tokenHash[2] && S.selVid) openEntry(S.selVid, tokenHash[2]);   /* #923：2つの入口から新しいタブで来たとき */
     }
     /* #738：ホームの「過去の記録を探す」から来たとき（#m=collected）は、PC 幅でもその箇所の記録の面を開く（スマホ幅は起動前に面を決めてある） */
     if (navHash && navHash[1] === 'collected' && !isMobile() && !gated && S.ref) openCollected();
@@ -6703,7 +6758,8 @@
   function hideChrome() {
     panelOff();
     $('#cmp-h1').hidden = true;   /* 案内の画面は自分の大見出しを持つ */
-    S.look = false;
+    S.look = false; S.solo = null;
+    root.classList.remove('is-solo');
     closeMemo({ focus: false });
     main.querySelectorAll('.cmp-memofab').forEach((b) => b.remove());
     for (const id of ['#cmp-bar', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
