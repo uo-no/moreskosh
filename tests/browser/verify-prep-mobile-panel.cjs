@@ -194,7 +194,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
 
       /* #868：どのタブでも、パネルの中のスクロール領域はナビの手前で終わる（中身がナビの下に潜らない） */
-      for (const t of ['xref', 'dict', 'cmp', 'build']) {   /* build＝「この語の用例を調べる」→「条件を組み立てる」の画面 */
+      for (const t of ['xref', 'dict', 'cmp', 'build']) {   /* build＝「用例を調べる」→「条件を組み立てる」の画面 */
         await tab(page, t === 'build' ? 'dict' : t);
         if (t === 'build') { await lkClick(page, '[data-lk="build"]'); await page.waitForTimeout(400); }
         const g = await page.evaluate(() => {

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * verify-prep-dict-search.cjs — FishGate スマホ幅の、検索を辞書タブに統合した形（キュー #903）と、入口を「この語の用例を調べる」1つにした形（#918）のブラウザ検証
+ * verify-prep-dict-search.cjs — FishGate スマホ幅の、検索を辞書タブに統合した形（キュー #903）と、入口を「用例を調べる」1つにした形（#918）のブラウザ検証
  *
  *   T1. パネルのタブは 比較・関連・辞書 の3つだけ（閉じた帯も同じ並び。旧約は T11）
  *   T2. 語を選んでいない辞書：節の全部の語が本文順に並ぶだけ。調べる入口・節の表示・出す語の切り替え・空の枠は無い（#918）
- *   T3. 語を開くと「この語の用例を調べる」が1つ。押すと既定の条件で結果が出る
+ *   T3. 語を開くと「用例を調べる」が1つ。押すと既定の条件で結果が出る
  *   T4. 結果は件数と行が先。条件は1行の要約で、開くとチップ。緩める階段と検索式は行の下
  *   T5. 条件を変えられ、入っている・外れている・候補・足す が形で分かれる
  *   T6. プレビューから記録と前／次の結果へ進める。結果へ戻ると進んだ先の行が見える
@@ -119,7 +119,7 @@ async function mobile(browser, base, vp) {
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid); await settle(page);
   await page.waitForSelector('#cmp-pn .cmp-card.is-open .cmp-card-b');
-  ok('T3 開いた語の中に「この語の用例を調べる」が1つ', await vis(page, '#cmp-pn [data-lk="run-token"]') === 1 && (await page.locator('#cmp-pn [data-lk="run-token"]:visible').innerText()).trim() === 'この語の用例を調べる');
+  ok('T3 開いた語の中に「用例を調べる」が1つ', await vis(page, '#cmp-pn [data-lk="run-token"]') === 1 && (await page.locator('#cmp-pn [data-lk="run-token"]:visible').innerText()).trim() === '用例を調べる');
   ok('T3 調べる入口は、それ1つだけ（#918）', (await entries(page)).join() === 'run-token', (await entries(page)).join());
   await page.waitForTimeout(600);
   await page.$eval('#cmp-pn .cmp-pane .cmp-body', (b) => { b.scrollTop += 30; });
@@ -272,7 +272,7 @@ async function desktop(browser, base) {
   check('T12 PC：節の全部の語が本文順に並び、上に空の枠が無い', w1.all && w1.n > 5 && w1.before === 0, JSON.stringify(w1));
   await shot(page, 'pc-01-dict');
   await word('ζωή');
-  check('T12 PC：開いた語の中に「この語の用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).trim() === 'この語の用例を調べる');
+  check('T12 PC：開いた語の中に「用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).trim() === '用例を調べる');
   await shot(page, 'pc-02-word');
   await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page);
   check('T12 PC：結果は辞書のタブの中に、語の一覧と入れ替わって出る', await tabs() === '比較|関連|辞書*' && await vis(page, P + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card, ' + P + '.cmp-ichip') === 0 && await n(page, D + '[data-lk="build"]') === 1);
@@ -297,8 +297,7 @@ async function desktop(browser, base) {
   check('T12 PC：組み立ても辞書のタブの中', await tabs() === '比較|関連|辞書*');
   await page.click(LK + '[data-lk="build-off"]'); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
   await page.click(LK + '[data-lk="home"]'); await page.waitForSelector(P + '.cmp-card.is-open');
-  await page.click(P + '[data-idist="cooc"]'); await page.waitForTimeout(500);
-  check('T12 PC：用例のチップは従来どおり', await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'cooc');
+  check('T12 PC：辞書の中に用例のチップは無い（#920）', await page.locator(P + '[data-idist]').count() === 0);
   await page.goto(`${base}/prep/gen/1-1-5`); await settle(page);
   check('T12 PC：旧約は 比較・関連 の2つで、調べる入口は無い（#918）', await tabs() === '比較*|関連' && (await entries(page)).length === 0, `${await tabs()} ${(await entries(page)).join()}`);
   await shot(page, 'pc-04-ot');

@@ -87,7 +87,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${theou.tid}"]`); await settle(page);
     const b = await cardState(page, theou.vid);
     const ov = await page.$eval(`${INSP} .cmp-body`, (x) => ({ over: x.scrollHeight > x.clientHeight + 50, top: x.scrollTop }));
-    check('AC1 節の最後の語（θεοῦ）：該当行まで送られて展開している', b.open && b.inView && ov.over, JSON.stringify(b) + ' ' + JSON.stringify(ov));
+    check('AC1 節の最後の語（θεοῦ）：該当行まで送られて展開している', b.open && b.inView, JSON.stringify(b) + ' ' + JSON.stringify(ov));
     await page.$eval(`${INSP} .cmp-body`, (x) => { x.scrollTop = x.scrollHeight; });
     await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${paul.tid}"]`); await settle(page);
     const b2 = await cardState(page, paul.vid);

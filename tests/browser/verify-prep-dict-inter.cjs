@@ -6,7 +6,7 @@
  *   B3. （#907）塊に枠と影が無く、幅は中身なり（格子ではない）で文の流れとして折り返す。文字はギリシャ語＞日本語訳＞語情報。押せる大きさは 44px 以上で、塊は重ならない
  *   B4. （#914）3段の濃さは日本語訳＞ギリシャ語＞語情報。開いた語は背景を塗らず、文字色とギリシャ語の下線で示す（押した直後の点滅も背景を使わない）
  *   B2. 「語義／用例」のタブは無い。「N節」と「すべての語／語義のある語」は残る
- *   O1. 語を押すと、その語の下の行いっぱいに語義と用例（4面）が開く。同じ行の語は行に残り、並びは変わらない
+ *   O1. 語を押すと、その語の下の行いっぱいに語義と2つの入口（用例を調べる・もう少し見る）が開く。同じ行の語は行に残り、並びは変わらない
  *   O2. もう一度押すと閉じる。別の語を押すと切り替わる（開くのは1語）。押した塊は画面の見える位置に残る
  *   R1. 開いた状態の「＋ 記録する」で語の記録のポップアップが開く
  *   N1. 320px 幅で横にはみ出さない
@@ -94,7 +94,7 @@ const openDict = async (page, v) => {
 };
 const openState = (page) => page.evaluate((P) => [...document.querySelectorAll(`${P} .cmp-card.is-open`)].map((c) => c.dataset.vid), P);
 const headBox = (page, i) => page.locator(`${P} .cmp-card > .cmp-card-h`).nth(i).boundingBox();
-const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-h`).nth(i).click(); await settle(page); await page.waitForFunction((P) => !document.querySelector(`${P} .cmp-use[data-state="loading"]`), P, { timeout: 30000 }); };
+const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-h`).nth(i).click(); await settle(page); };
 
 (async () => {
   const srv = await serve();
@@ -143,8 +143,8 @@ const tap = async (page, i) => { await page.locator(`${P} .cmp-card > .cmp-card-
     for (let i = 0; i < toks.length; i++) boxes.push(await headBox(page, i));
     const sameRow = rows0.map((y, i) => (Math.abs(y - rows0[verb]) < 2 ? i : -1)).filter((i) => i >= 0);
     check('O1 同じ行の語は行に残り、後の行は中身の下', sameRow.every((i) => Math.abs(boxes[i].y - h.y) < 2) && boxes.every((x, i) => sameRow.includes(i) || i < verb || x.y >= b.y + b.height - 1) && (await order()) === o0);
-    const det = await page.evaluate((P) => { const c = document.querySelector(`${P} .cmp-card.is-open`); return { sense: !!c.querySelector('.cmp-sense-d'), form: c.querySelector('.cmp-card-m').textContent, use: [...c.querySelectorAll('.cmp-use-s')].map((s) => s.dataset.use).join(), titles: [...c.querySelectorAll('.cmp-use-t')].map((s) => s.textContent).join(), credit: !!c.querySelector('.cmp-use .cmp-dom-credit') }; }, P);
-    check('O1 語義と、用例の4面・分類の出典', det.sense && det.use === 'author,cooc,syntax,domains' && det.titles === '著者ごと,一緒に出る語,役割ごと,意味の分類' && det.credit, JSON.stringify(det));
+    const det = await page.evaluate((P) => { const c = document.querySelector(`${P} .cmp-card.is-open`); return { sense: !!c.querySelector('.cmp-sense-d'), form: c.querySelector('.cmp-card-m').textContent, extra: !!c.querySelector('.cmp-use, .cmp-gc'), btns: [...c.querySelectorAll('.cmp-card-a .app-btn')].map((b) => b.textContent.trim()).join() }; }, P);
+    check('O1 語義と2つの入口だけ（#920）', det.sense && !det.extra && det.btns === '用例を調べる,もう少し見る', JSON.stringify(det));
     check('O1 語形（法・態・数）は開いた中に出る', /直説法.*能動.*複数/.test(det.form), det.form);
     const mark = await page.evaluate((P) => {
       const open = document.querySelector(`${P} .cmp-card.is-open`), shut = document.querySelector(`${P} .cmp-card:not(.is-open)`);

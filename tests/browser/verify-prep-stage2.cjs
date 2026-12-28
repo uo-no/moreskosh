@@ -379,8 +379,8 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       page.on('pageerror', (e) => errors.push(e.message));
       await openWs(page, base + '/prep/jhn/1');
       await page.waitForTimeout(1500);
-      const r = await page.evaluate(() => { const i = window.__compare.inspector(); const b = document.querySelector('.cmp-body[data-v]'); return { tab: i.tab, dist: i.dist, v: b ? b.dataset.v : null, sel: window.__compare.state.selVid, cards: document.querySelectorAll('.cmp-acard').length }; });
-      check('C7 PC：右の面は分布（著者別）で開き、語を選ぶ前は最初の節の語', r.tab === 'dist' && r.dist === 'author' && r.v === '1' && !r.sel && r.cards > 0, JSON.stringify(r));
+      const r = await page.evaluate(() => { const i = window.__compare.inspector(); return { tab: i.tab, sel: window.__compare.state.selVid, cards: document.querySelectorAll('.cmp-pane[data-insp] .cmp-card').length }; });
+      check('C7 PC：以前の「分布」の構成は辞書のタブで開く（#920）。語は選ばれていない', r.tab === 'dict' && !r.sel && r.cards > 0, JSON.stringify(r));
       await shot(page, 'pc-preset-tool');
       await ctx.close();
     }

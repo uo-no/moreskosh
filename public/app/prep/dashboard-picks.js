@@ -18,9 +18,9 @@
       { kind: 'シリーズ', name: '山上の説教', place: { book: 'MAT', ch: 5, from: 3, to: 12 }, line: '「幸いである」の句を、1節ずつ比べて読む' },
     ],
     words: [
-      { ja: '信仰', grc: 'πίστις', strong: 'G4102', place: { book: 'HEB', ch: 11, from: 1, to: 1 }, from_only: true, line: '語義と分布が見える状態で開く' },
-      { ja: '愛', grc: 'ἀγάπη', strong: 'G26', place: { book: '1JN', ch: 4, from: 7, to: 12 }, from_only: true, line: '語義と分布が見える状態で開く' },
-      { ja: '恵み', grc: 'χάρις', strong: 'G5485', place: { book: 'EPH', ch: 1, from: 3, to: 14 }, from_only: true, line: '語義と分布が見える状態で開く' },
+      { ja: '信仰', grc: 'πίστις', strong: 'G4102', place: { book: 'HEB', ch: 11, from: 1, to: 1 }, from_only: true, line: '語義が見える状態で開く' },
+      { ja: '愛', grc: 'ἀγάπη', strong: 'G26', place: { book: '1JN', ch: 4, from: 7, to: 12 }, from_only: true, line: '語義が見える状態で開く' },
+      { ja: '恵み', grc: 'χάρις', strong: 'G5485', place: { book: 'EPH', ch: 1, from: 3, to: 14 }, from_only: true, line: '語義が見える状態で開く' },
     ],
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = picks;

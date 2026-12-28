@@ -276,6 +276,8 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 
 ## 構文の候補（判断軸つき提示）（#574、2026-12-08）
 
+> **#920 で変更**：「構文の候補」と用例の4面は、FishGate の辞書タブから外した（[fishgate-dict-tab-920.md](fishgate-dict-tab-920.md)）。以下は当時の記録。
+
 仕様：[grammar-presentation/spec.md](grammar-presentation/spec.md)（2026-12-07 確定）。判断軸テキストの正本：[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（2026-12-07 本人確定）。いずれもキュー #574 に埋め込まれた全文と同じ内容（ブランチ `work/grammar-presentation-spec` から写した）。
 
 - **入口と置き場所**：本文の語を押すと開く辞書の面のカード（この画面の「語の詳細」。モバイルでは下段／辞書のレーン）に、節「構文の候補」を足した。新しい画面・面は作っていない。この画面はリーダーのピーク／ドロワーを読み込まないため、仕様の「語の詳細（ピーク／ドロワー）」はこのカードに当たる。

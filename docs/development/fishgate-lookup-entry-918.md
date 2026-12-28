@@ -1,5 +1,7 @@
 # FishGate：検索の入口を「この語の用例を調べる」1つに（キュー #918）
 
+> **#920 で変更**：ボタンの文言は「用例を調べる」になった（[fishgate-dict-tab-920.md](fishgate-dict-tab-920.md)）。
+
 > 種別：設計・実装の記録（UX）。スマホ・PC とも。前提：[fishgate-dict-search-903.md](fishgate-dict-search-903.md)、[fishgate-pc-three.md](fishgate-pc-three.md)、[fishgate-lookup.md](fishgate-lookup.md)。
 
 ## 1. 形

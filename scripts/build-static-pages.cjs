@@ -35,6 +35,8 @@ const CHECK = process.argv.includes('--check');
 require(path.join(PUB, 'assets/js/translit.js'));
 require(path.join(PUB, 'app/state/nt-corrections.js'));   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const translit = globalThis.Translit.of;
+require(path.join(PUB, 'app/compare/compare-data.js'));   /* #920：用例の分布の引き当て・表示名（FishGate と同じ規則） */
+const CD = globalThis.CompareData;
 
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(PUB, p), 'utf8'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -105,7 +107,7 @@ for (const b of books) {
       if (!byVerse.has(v)) byVerse.set(v, []);
       byVerse.get(v).push(t);
       tokenByGi.set(String(t.globalIdx), {
-        book: b.key, ch: c, v,
+        book: b.key, ch: c, v, strong: t.strong, cls: t.class || '',
         form: nfc(t.text) + '|' + ['person', 'number', 'gender', 'case', 'tense', 'voice', 'mood', 'degree', 'class'].map((k) => t[k] || '').join(','),
       });
       const rep = strongToRep.get(t.strong);
@@ -136,9 +138,12 @@ for (const gi of Object.keys(senseMap).sort((a, b) => Number(a) - Number(b))) {
   const sids = String(sidStr).split('|');
   const tk = tokenByGi.get(gi);
   if (!tk || !pageHas.has(strong)) { console.error(`STOP: sense-map-gi ${gi} → ${senseMap[gi]} が本文か index に無い`); process.exit(2); }
-  if (!assigned.has(strong)) assigned.set(strong, { count: 0, multi: 0, forms: new Map(), senses: new Map() });
+  if (!assigned.has(strong)) assigned.set(strong, { count: 0, multi: 0, forms: new Map(), senses: new Map(), tokenStrongs: new Map() });
   const a = assigned.get(strong);
   a.count++;
+  /* #920：分布の集計は bible_data の Strong ごと。この見出し語の用例が持つ Strong と、その品詞の数 */
+  if (!a.tokenStrongs.has(tk.strong)) a.tokenStrongs.set(tk.strong, new Map());
+  a.tokenStrongs.get(tk.strong).set(tk.cls, (a.tokenStrongs.get(tk.strong).get(tk.cls) || 0) + 1);
   if (sids.length > 1) a.multi++;
   a.forms.set(tk.form, (a.forms.get(tk.form) || 0) + 1);
   for (const sid of sids) {
@@ -449,6 +454,119 @@ function relatedSection(rep, linked) {
   return items.length ? `<section><h2>関連する語</h2><ul class="sp-forms">${items.join('')}</ul></section>` : '';
 }
 
+/* ───────── #920：用例の分布（日本語の語ページのみ） ─────────
+   FishGate の辞書タブにあった「著者ごと・一緒に出る語・役割ごと（構文候補を含む）・意味の分類」を、同じデータ・同じ引き当てで
+   語ページに静的に出す。数と分布だけで、解釈・評価の文は足さない。折りたたんで置く（本文の流れを増やさない）。
+   語の位置ごとの「構文の候補」と判断軸は、節の中の1語に対するものなので語ページには出せない（分布の「構文候補」だけ）。 */
+const byAuthorData = readJson('assets/data/igsd/sense-by-author.json');
+const coocData = readJson('assets/data/igsd/cooccurrence.json');
+const synData = readJson('assets/data/igsd/syntax-patterns.json');
+const domData = readJson('assets/data/igsd/sense-domains.json');
+const aliasData = readJson('assets/data/igsd/strong-alias.json');
+const indexMap = CD.indexByStrong(igsdIndex);
+/* #663：利用者向けの数は小数を出さない（0 より大きく 1 未満は「1未満」） */
+const numJa = (x) => { const v = Number(x); if (v > 0 && v < 1) return '1未満'; return Math.round(v).toLocaleString('ja-JP'); };
+const COOC_TOP = 8;
+const COOC_CLASSES = new Set(['noun', 'verb', 'adj']);
+const SYN_NOMINAL = new Set(['noun', 'adj']);
+const DOM_SAME_MAX = 30;
+const DOM_CREDIT = '意味の分類は UBS Dictionary of the Greek New Testament（© United Bible Societies）に基づきます。この分類データは CC BY-SA 4.0 で提供します。NTSDB の語義への対応付けは本サイトによるものです。';
+
+const row = (label, value, { gk = false } = {}) => `<li><span${gk ? ' class="sp-greek" lang="grc"' : ''}>${esc(label)}</span> <span class="sp-cnt">${esc(value)}</span></li>`;
+const list = (rows) => (rows.length ? `<ul class="sp-forms">${rows.join('')}</ul>` : '');
+const note = (text) => `<p class="sp-note">${esc(text)}</p>`;
+const sub = (title, meta, inner) => (inner ? `<h3>${esc(title)}${meta ? ` <span class="sp-cnt">${esc(meta)}</span>` : ''}</h3>${inner}` : '');
+const fold = (key, title, inner) => (inner ? `<section class="sp-dist" data-dist="${key}"><details><summary>${esc(title)}</summary>${inner}</details></section>` : '');
+
+/* この見出し語の分布を引く Strong（用例の多い順）。データの見出し語が違う Strong（対応表だけで結ばれたもの）は混ぜない */
+function distStrongs(rep, lemma, data) {
+  const a = assigned.get(rep);
+  if (!a) return [];
+  return [...a.tokenStrongs.entries()]
+    .filter(([s]) => data[s] && (s === rep || nfc(data[s].lemma || '') === lemma))
+    .map(([s, cls]) => ({ strong: s, n: [...cls.values()].reduce((x, y) => x + y, 0), cls: [...cls.entries()].sort((x, y) => y[1] - x[1])[0][0] }))
+    .sort((x, y) => y.n - x.n || byStrong(x.strong, y.strong));
+}
+/* 同じ語で Strong が分かれるもの（形ごとの番号）は、番号ごとに分けて出す（数を足し合わせない） */
+const perStrong = (items, render) => items.map((x) => {
+  const h = render(x);
+  return h ? (items.length > 1 ? `<h3>${esc(x.strong)} の形</h3>${h}` : h) : '';
+}).join('');
+
+function authorHtml(rep, data, labelOf) {
+  return data.senses.map((s) => {
+    const dist = CD.senseByAuthor(byAuthorData, rep, s.id);
+    if (!dist) return '';
+    const total = dist.reduce((x, d) => x + d.count, 0);
+    return sub(labelOf(s.id), `この語義の用例 ${numJa(total)}`, list(dist.filter((d) => d.count).map((d) => row(d.label, numJa(d.count)))));
+  }).join('');
+}
+function coocHtml(rep, lemma) {
+  return perStrong(distStrongs(rep, lemma, coocData), (x) => {
+    if (!COOC_CLASSES.has(x.cls)) return '';
+    const c = CD.coocFor(coocData, x.strong, { limit: COOC_TOP, indexMap, alias: aliasData, lang: 'ja' });
+    if (!c.pairs.length) return note('同じ文に3回以上一緒に出る語はありません。');
+    return note(`同じ文に出る語・多い順に${COOC_TOP}語まで`)
+      + list(c.pairs.map((p) => `<li><span class="sp-greek" lang="grc">${esc(p.lemma)}</span>${p.labels.length ? ` ${esc(p.labels.join('／'))}` : ''} <span class="sp-cnt">${numJa(p.count)}</span></li>`));
+  });
+}
+function syntaxHtml(rep, lemma) {
+  return perStrong(distStrongs(rep, lemma, synData.words), (x) => {
+    const syn = CD.syntaxFor(synData, x.strong);
+    const sumOf = (o) => Object.values(o || {}).reduce((a, v) => a + Number(v), 0);
+    const dist = (rows, d, opt) => list(rows.map((r) => row(r.label, numJa(r.count) + (d ? `（${CD.pct(r.count, d)}）` : ''), opt)));
+    const prepRows = (rows) => rows.map(([key, k]) => ({ label: CD.synPrepLabelJa(key), count: Number(k) }));
+    let h = '';
+    if (x.cls === 'verb') {
+      if (syn.comp) {
+        const rows = syn.comp.top.map(([sig, k]) => ({ label: CD.synSigLabelJa(sig), count: Number(k) }));
+        h += sub('補語パターン', `主語を除く項の形・項の順（上位${rows.length}）／数えた用例 ${numJa(syn.comp.n)}`,
+          dist(rows, syn.comp.n) + note(`主語が明示された用例 ${numJa(syn.comp.subj)}／${numJa(syn.comp.n)}（${CD.pct(syn.comp.subj, syn.comp.n)}）`));
+      }
+      if (syn.ppSentN) {
+        const rows = prepRows((syn.ppSent || []).map(([p, cs, k]) => [`${p}|${cs}`, k]));
+        h += sub('文に出る前置詞句', `この動詞を含む文 ${numJa(syn.ppSentN)}・上位${rows.length}（3件以上）`,
+          note('同じ文に出る前置詞句です。その語の補語とは限りません。') + (rows.length ? dist(rows, 0) : note('3件以上出る前置詞句はありません。')));
+      }
+      for (const [k, title] of [['tense', '時制'], ['voice', '態'], ['mood', '法']]) if (syn[k]) h += sub(title, '', dist(CD.synDist(syn[k], CD.MORPH_JA[k]), sumOf(syn[k])));
+    } else if (SYN_NOMINAL.has(x.cls)) {
+      if (syn.case) h += sub('格', '', dist(CD.synDist(syn.case, CD.MORPH_JA.case), sumOf(syn.case)));
+      if (syn.prep) {
+        const rows = prepRows(syn.prep.top);
+        h += sub('前置詞支配', `前置詞＋格（上位${rows.length}）／名詞・形容詞の用例 ${numJa(syn.prep.n)}`,
+          rows.length ? dist(rows, syn.prep.n) : note('前置詞に支配される用例はありません。'));
+      }
+    } else h += note('補語・形態・格の集計は動詞・名詞・形容詞だけを数えています。');
+    if (syn.role) h += sub('役割', `役割の分かる用例 ${numJa(syn.role.n)}／${numJa(syn.total)}（${CD.pct(syn.role.n, syn.total)}）`, dist(CD.synDist(syn.role.d, CD.SYN_ROLE_JA), syn.role.n));
+    const cand = syn.cand ? syn.cand.top.map(([id, k]) => ({ label: CD.synCandLabel(synData, id, 'ja'), count: Number(k) })) : [];
+    h += sub('構文候補', `判定した用例 ${numJa(syn.total)}`,
+      note('ルール判定による候補の数です。確定した用法ではありません。') + (cand.length ? dist(cand, 0) : note('2件以上の候補はありません。')));
+    return h;
+  });
+}
+function domainHtml(rep, data, labelOf) {
+  let found = false;
+  const h = data.senses.map((s) => {
+    const id = `${rep}:${s.id}`;
+    const d = CD.domainFor(domData, id);
+    if (!d) return '';
+    found = true;
+    const same = CD.sameDomainSenses(domData, id, DOM_SAME_MAX);
+    const meta = `同じ分類の語義 全${numJa(same.total)}件${same.ids.length < same.total ? `・上位${same.ids.length}件` : ''}`;
+    const items = same.ids.map((sid) => { const e = CD.senseEntryOf(indexMap, sid); return `<li><span class="sp-greek" lang="grc">${esc(e.lemma)}</span> <span class="sp-note">語義 ${esc(e.num)}</span> ${esc(e.label)}</li>`; });
+    return `<h3>${esc(labelOf(s.id))}</h3><p>${esc(d.top.ja)}${d.sub ? ` › <strong>${esc(d.sub.ja)}</strong>` : ''}</p>${note(meta)}${list(items)}`;
+  }).join('');
+  return found ? h + `<p class="sp-note">${esc(DOM_CREDIT)} <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" rel="license">CC BY-SA 4.0</a></p>` : '';
+}
+function distSections(rep, lemma, data, labelOf) {
+  return [
+    fold('author', '著者ごと', authorHtml(rep, data, labelOf)),
+    fold('cooc', '一緒に出る語', coocHtml(rep, lemma)),
+    fold('syntax', '役割ごと', syntaxHtml(rep, lemma)),
+    fold('domains', '意味の分類', domainHtml(rep, data, labelOf)),
+  ].join('');
+}
+
 /* ───────── 語データの組み立て ───────── */
 const omitted = { senseExamples: [], langFallback: [] };
 function lemmaOf(rep) {
@@ -608,6 +726,7 @@ function buildWord(lang, rep) {
   const shown = formRows.slice(0, 40);
   parts.push(`<section><h2>${t.forms}</h2><ul class="sp-forms">${shown.map((f) => `<li><span class="sp-greek" lang="grc">${esc(f.form)}</span>${f.lab ? ` — ${esc(f.lab)}` : ''} <span class="sp-cnt">${f.n.toLocaleString('en-US')}</span></li>`).join('')}</ul>${formRows.length > shown.length ? `<p class="sp-note">${esc(t.formsMore(formRows.length - shown.length))}</p>` : ''}</section>`);
 
+  if (lang === 'ja') { const dist = distSections(rep, lemma, data, jaLabel); if (dist) parts.push(dist); } // #920
   if (lang === 'ja') { const rel = relatedSection(rep, linked); if (rel) parts.push(rel); } // #905：本文の末尾
 
   const canon = wordUrl(lang, rep);

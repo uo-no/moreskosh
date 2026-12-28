@@ -8,7 +8,7 @@
  *   S3. 登録前に通信を送らない：回答の最中・完成まで、Supabase への要求がなく、POST/PUT 等の書き込みもない
  *   S4. 回答 → 構成：日本語＋ギリシャ語 → mats＝greek・tr:JA1955、read＝greek、完成画面の要約＝ギリシャ語／口語訳／語義。
  *       #723：列はプリセットの並び（see＋あとで＝口語訳→原語）。チップは置いたものだけ（開く面・列・右の面のタブ）。主ボタンは「登録して開く」
- *       Q3 の2択で insp.tab が dict／dist（dist のとき insp.dist＝author）。並び順（ギリシャ語→日本語→英語→その他）。ギリシャ語なしの read
+ *       Q3 の2択で insp.tab が dict／cmp。並び順（ギリシャ語→日本語→英語→その他）。ギリシャ語なしの read
  *   S5. 既に構成がある端末：上書き確認が出る。「変えない」で今の並びのまま。「変える」で材料・初期タブだけが替わり、ほかの設定は残る
  *   S6. 再開：完成画面から開き直しても同じ画面（回答キーが残る）。登録せずに離れても構成は残る
  *   S7. 登録後：トライアル未開始なら「2週間無料ではじめる」。押すと start_trial が1回呼ばれ、回答キーが消えて dashboard。構成は残る
@@ -161,8 +161,8 @@ async function stuck(page, n) {
 
     /* ── S4 Q3 分布・並び順 ── */
     for (const [name, spec, exp] of [
-      /* #723：列はプリセットの並び（最大3）。内蔵の訳は日本語なら口語訳、日本語と英語の両方なら口語訳と WEB（#869。3つを超えてよい）。右の面の分布は著者別が最初（paper）。分布のチップは tool だけ */
-      ['紙の横（#723：口語訳→原語→自分の訳文。語義・分布は著者別）', { langs: ['ja', 'grc'], imp: 'later', look: 'paper' }, { mats: ['tr:JA1955', 'greek', 'slot:own'], read: 'greek', tab: 'dict', dist: 'author', chip: '手元の訳', left: 'read' }],
+      /* #723：列はプリセットの並び（最大3）。内蔵の訳は日本語なら口語訳、日本語と英語の両方なら口語訳と WEB（#869。3つを超えてよい）。右の面は paper が辞書・tool が比較（#920：分布の面は無い） */
+      ['紙の横（#723：口語訳→原語→自分の訳文。語義は辞書）', { langs: ['ja', 'grc'], imp: 'later', look: 'paper' }, { mats: ['tr:JA1955', 'greek', 'slot:own'], read: 'greek', tab: 'dict', chip: '手元の訳', left: 'read' }],
       ['並び（see＋あとで＝内蔵の訳→原語。日本語と英語なら口語訳→WEB。#869）', { langs: ['en', 'grc', 'ja'], imp: 'later', look: 'see' }, { mats: ['tr:JA1955', 'tr:WEB', 'greek'], read: 'greek', tab: 'dict' }],
       ['3言語・ソフトの横（#869：4つ並ぶ）', { langs: ['ja', 'en', 'grc'], imp: 'later', look: 'tool' }, { mats: ['greek', 'slot:imp', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'cmp', chip: 'WEB', left: 'text' }],
       ['3言語・取り込む（#869：手元の訳→原語の後に口語訳→WEB）', { langs: ['ja', 'en', 'grc'], imp: 'yes', look: 'see' }, { mats: ['slot:imp', 'greek', 'tr:JA1955', 'tr:WEB'], read: 'greek', tab: 'cmp', chip: 'WEB', left: 'text' }],
@@ -174,7 +174,7 @@ async function stuck(page, n) {
       await answer(p, spec);
       await p.waitForSelector('#st-done:not([hidden])');
       const cfg = await cfgOf(p);
-      check(`S4 ${name}`, cfg && JSON.stringify(cfg.mats) === JSON.stringify(exp.mats) && cfg.read === exp.read && cfg.insp.tab === exp.tab && (!exp.dist || cfg.insp.dist === exp.dist), JSON.stringify(cfg));
+      check(`S4 ${name}`, cfg && JSON.stringify(cfg.mats) === JSON.stringify(exp.mats) && cfg.read === exp.read && cfg.insp.tab === exp.tab && cfg.insp.dist === undefined, JSON.stringify(cfg));
       if (exp.chip) check('S4 置いた列のチップ（#723）', (await chipsOf(p)).includes(exp.chip), JSON.stringify(await chipsOf(p)));
       await c.close();
     }
@@ -235,7 +235,7 @@ async function stuck(page, n) {
       await p.waitForFunction(() => window.__compare && window.__compare.state.ref && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
-      check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文、#869 日本語＋英語：口語訳→WEB／#901：左は読む・右は「比較」で開く／分布は著者別）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own', 'tr:JA1955', 'tr:WEB']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'read' && ws.insp.tab === 'cmp' && ws.insp.dist === 'author', JSON.stringify([ws.cfg.mats, ws.insp]));
+      check('S9 ワークスペースの材料・左面・右の面が回答どおり（#723 paper＋取り込む：持ち込んだ訳→原語→自分の訳文、#869 日本語＋英語：口語訳→WEB／#901：左は読む・右は「比較」で開く）', JSON.stringify(ws.cfg.mats) === JSON.stringify(['slot:imp', 'greek', 'slot:own', 'tr:JA1955', 'tr:WEB']) && ws.cfg.read === 'greek' && ws.cfg.panes[0] === 'read' && ws.insp.tab === 'cmp' && ws.insp.dist === undefined, JSON.stringify([ws.cfg.mats, ws.insp]));
       check('S9 Q2「取り込む」：取り込みの案内の帯は出さず、置き場所の行に持ち込みの入口の案内が読める（#867）', !/取り込/.test(ws.hint) && /「比較する翻訳」の「手元の訳を持ち込む」/.test(await p.textContent('.cmp-slot[data-slot="imp"]')), ws.hint);
       await shot(p, 'pc-workspace-after-start');
       await p.reload({ waitUntil: 'networkidle' });
@@ -332,8 +332,8 @@ async function stuck(page, n) {
       /* 完成画面：バーなし・Q3 ごとの最初に開く面とチップ */
       for (const [side, exp] of [
         /* #723：Q3 は開く面と列の並び（プリセット）を決める。tool の右の面は分布（著者別） */
-        ['tool', { panes0: 'read', lane: 'text', tab: 'cmp', dist: 'author', mats: ['greek', 'slot:imp', 'tr:JA1955'], chips: ['1節ずつの比較', '原語', '手元の訳', '口語訳'] }],
-        ['paper', { panes0: 'read', lane: 'read', tab: 'dict', dist: 'author', mats: ['tr:JA1955', 'greek', 'slot:own'], chips: ['読む', '口語訳', '原語', '手元の訳', '語義'] }],
+        ['tool', { panes0: 'read', lane: 'text', tab: 'cmp', mats: ['greek', 'slot:imp', 'tr:JA1955'], chips: ['1節ずつの比較', '原語', '手元の訳', '口語訳'] }],
+        ['paper', { panes0: 'read', lane: 'read', tab: 'dict', mats: ['tr:JA1955', 'greek', 'slot:own'], chips: ['読む', '口語訳', '原語', '手元の訳', '語義'] }],
         ['see', { panes0: 'read', lane: 'read', tab: 'dict', mats: ['tr:JA1955', 'greek'], chips: ['読む', '口語訳', '原語', '語義'] }],
       ]) {
         const c2 = await browser.newContext({ viewport: PC });
@@ -342,7 +342,7 @@ async function stuck(page, n) {
         await answer(q, { langs: ['ja', 'grc'], imp: 'later', look: side });
         await q.waitForSelector('#st-done:not([hidden])');
         const cfg = await cfgOf(q);
-        check(`S11 Q3＝${side}：左面 ${exp.panes0}・スマホ ${exp.lane}・右面 ${exp.tab}。列はプリセットの並び（#723）`, cfg.panes[0] === exp.panes0 && cfg.panes[1] === 'insp' && cfg.m.lane === exp.lane && cfg.insp.tab === exp.tab && (!exp.dist || (cfg.insp.dist === exp.dist && cfg.insp.distPicked === true)) && JSON.stringify(cfg.mats) === JSON.stringify(exp.mats) && cfg.read === 'greek', JSON.stringify(cfg));
+        check(`S11 Q3＝${side}：左面 ${exp.panes0}・スマホ ${exp.lane}・右面 ${exp.tab}。列はプリセットの並び（#723）`, cfg.panes[0] === exp.panes0 && cfg.panes[1] === 'insp' && cfg.m.lane === exp.lane && cfg.insp.tab === exp.tab && JSON.stringify(cfg.mats) === JSON.stringify(exp.mats) && cfg.read === 'greek', JSON.stringify(cfg));
         check(`S11 Q3＝${side}：完成画面のチップ ${exp.chips.join('／')}。バーは出ない`, JSON.stringify(await chipsOf(q)) === JSON.stringify(exp.chips) && !(await q.isVisible('#st-bar')), JSON.stringify(await chipsOf(q)));
         if (side === 'tool') await shot(q, 'pc-done-tool');
         await c2.close();

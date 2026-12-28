@@ -127,3 +127,11 @@ h2{margin:0 0 var(--space-3);font-size:var(--text-caption);font-weight:var(--wei
   .sp-top{position:static}
   .sp-bridge a{background:none;color:var(--accent);box-shadow:none;padding:0}
 }
+
+/* ── #920：用例の分布（日本語の語ページ）。折りたたみ。見出しは h2 と同じ小さな見出し ── */
+.sp-dist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-caption);font-weight:var(--weight-semibold);letter-spacing:var(--tracking-label);color:var(--text-sub);border-top:1px solid var(--border)}
+.sp-dist summary::before{content:"▸";color:var(--text-hint)}
+.sp-dist details[open]>summary::before{content:"▾"}
+.sp-dist summary::-webkit-details-marker{display:none}
+.sp-dist h3{margin:var(--space-md) 0 var(--space-xs);font-size:var(--text-body);font-weight:var(--weight-semibold);color:var(--text)}
+.sp-main>section.sp-dist+section.sp-dist{margin-top:0}

@@ -1,5 +1,7 @@
 # 提示の形 — 仕様（2026-12-07 確定）
 
+> **#920 で変更**：/prep の語の詳細の「構文の候補」は画面から外した（[../fishgate-dict-tab-920.md](../fishgate-dict-tab-920.md)）。以下は当時の仕様。
+
 状態：確定版。決定事項の出所は grammar-presentation-form-concept.md と grammar-presentation-axis-drafts.md（確定文の正本）。残る未決は実装の段取り（キュー登録の単位とモデルの推奨）のみで、末尾に置く。
 
 ## 1. 目的と位置づけ

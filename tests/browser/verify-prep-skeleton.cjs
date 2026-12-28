@@ -447,9 +447,8 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K6 語を押すとパネルの「辞書」が開く（#775：全画面の詳細はやめた。本文と下部ナビは見えたまま）', wd.base === 'read' && wd.unit === 'dict' && wd.on === 'dict' && wd.nav, JSON.stringify(wd));
     check('K6 選んだ語（4節の最初の語）の語義が開いている。タブは無い（#899）', wd.open === pre.sel && wd.tabs === '', JSON.stringify(wd));
     await shot(page, 'm-6-word-detail');
-    await page.waitForFunction(() => !document.querySelector('#cmp-pn .cmp-use[data-state="loading"]'), null, { timeout: 20000 });
-    const dist = await page.evaluate(() => ({ unit: document.querySelector('#cmp-pn .cmp-pane').dataset.unit, on: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn, use: !!document.querySelector('#cmp-pn .cmp-card.is-open .cmp-use:not([hidden])'), sense: !!document.querySelector('#cmp-pn .cmp-card.is-open.is-sense') }));
-    check('K6 語義のある語は、用例も同じ「辞書」の中に出る（#899）', dist.on === 'dict' && dist.unit === 'dict' && dist.use === dist.sense, JSON.stringify(dist));
+    const extra = await page.evaluate(() => ({ use: !!document.querySelector('#cmp-pn .cmp-use, #cmp-pn .cmp-gc'), link: (document.querySelector('#cmp-pn .cmp-card.is-open .cmp-wordlink') || {}).textContent || '' }));
+    check('K6 開いた語に分布・構文の候補は無く、「もう少し見る」がある（#920）', !extra.use && extra.link.trim() === 'もう少し見る', JSON.stringify(extra));
     await closeTab(page);
     await wsReady(page);
     await page.waitForTimeout(400);

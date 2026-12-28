@@ -5,7 +5,7 @@
  * （この画面から箇所の状態を直接は変えない）。
  *
  * PC（右の面の「辞書」タブ、#901）もスマホ幅のパネルの「辞書」も同じ作り（違いは結果の並べ方と、結果の行を押したときの動き）。
- * 入口は、開いた語の中の「この語の用例を調べる」（entryHtml）1つだけ（#918）。押すと結果の画面（LK.view＝'result'）が辞書タブの中身と入れ替わって出る。
+ * 入口は、開いた語の中の「用例を調べる」（entryHtml）1つだけ（#918）。押すと結果の画面（LK.view＝'result'）が辞書タブの中身と入れ替わって出る。
  * 同じ箇所の同じ語でもう一度押したときは、既定の条件に戻さず、直前の条件と結果を開く（reopen）。
  * ほかの探し方は、すべて結果の画面の中から始める：
  *   ・チップを外す・変える、範囲を替える、緩め方の階段
@@ -394,8 +394,8 @@
     /* 探し方の日本語の文（#742）。チップより先に見せる */
     const sentence = (q, o) => LC.sentence(q, LABELS, q.scope === 'author' && q.author ? `${q.author.label}の書` : scopeName(q.scope, o, q));
     const sentenceHtml = (q, o) => `<p class="cmp-lk-say" data-lk-say>${esc(sentence(q, o) || 'まだ条件がありません。「何を」から1つ以上選んでください。')}</p>`;
-    /* 語の詳細（語義のカード）の中の、ただ1つの入口（#771・#918）：条件のチップは並べず、「この語の用例を調べる」1つ。条件は、押した先の結果の画面で見せる */
-    const entryHtml = (vid) => `<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="run-token" data-vid="${esc(vid)}">${ICO('search', 16)}<span>この語の用例を調べる</span></button>`;
+    /* 語の詳細（語義のカード）の中の、ただ1つの入口（#771・#918）：条件のチップは並べず、「用例を調べる」1つ。条件は、押した先の結果の画面で見せる */
+    const entryHtml = (vid) => `<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="run-token" data-vid="${esc(vid)}">${ICO('search', 16)}<span>用例を調べる</span></button>`;
 
     /* 条件を変える欄 */
     async function fillEdit(q) {
@@ -479,7 +479,7 @@
     }
 
     /* ───────── 実行 ───────── */
-    /* word＝開いた語（この語の用例を調べる）から始めるときだけ渡す。結果の画面の中から始めるときは、開いた語も元の箇所も変えない。
+    /* word＝開いた語（用例を調べる）から始めるときだけ渡す。結果の画面の中から始めるときは、開いた語も元の箇所も変えない。
        cands＝その語の関係の候補も出すか（中心の語が開いた語のとき） */
     async function start(q, { word = null, cands = false, dom = false, fromBuild = false, from = null } = {}) {
       if (word) { LK.word = word; LK.origin = env.place(); }
@@ -781,7 +781,7 @@
     }
     /* 辞書タブに結果・組み立ての画面を出すか（compare-page.js の renderPanel・inspUnit） */
     function isOpen() { if (LK.view === 'home') return false; syncOrigin(); return LK.view !== 'home'; }
-    /* 本文で語を押したとき：辞書の語の塊へ戻す（結果は、同じ語の「この語の用例を調べる」から続きを開ける） */
+    /* 本文で語を押したとき：辞書の語の塊へ戻す（結果は、同じ語の「用例を調べる」から続きを開ける） */
     function toHome() {
       if (env.panel.dataset.view === 'result') LK.scroll = env.panel.scrollTop;
       LK.view = 'home'; LK.peek = null; LK.fold = ''; LK.more = ''; clearEdit();
@@ -863,7 +863,7 @@
     const pickCand = (q, c) => { if (!c) return q; const s = LC.slotOf(q, c.rel); return s && q.on[s] ? LC.toggle(q, s, false) : LC.addRel(q, c.rel); };
     async function act(b) {
       const a = b.dataset.lk, k = Number(b.dataset.k), it = list.find((x) => x.id === b.dataset.id);
-      if (a === 'run-token') return runToken(b.dataset.vid);   /* 開いた語の「この語の用例を調べる」 */
+      if (a === 'run-token') return runToken(b.dataset.vid);   /* 開いた語の「用例を調べる」 */
       if (a === 'x-tree') { const q = current(); return apply(LC.withExpr(q, LC.toExpr(q), { keep: true })); }
       if (a === 'x-flat') { const q = current(); return apply(LC.withExpr(q, q.expr)); }
       if (a === 'x-sel') { LK.sel = LK.sel === b.dataset.p ? null : b.dataset.p; LK.add = null; return render(); }

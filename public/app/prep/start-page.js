@@ -83,7 +83,7 @@
       if (G) mats.push(G);
       if (has('ja')) mats.push(TR_OF.ja);
       if (has('en')) mats.push(TR_OF.en);
-      const insp = a.look === 'dist' ? { tab: 'dist', dist: 'author', distPicked: true } : { tab: 'dict' };
+      const insp = { tab: 'dict' };   /* #920：以前の「分布」の回答も「辞書」で開く */
       return { mats, read: G || mats[0] || null, insp, left: 'read', keep: false };
     }
     let mats = order.filter((x, i, l) => x && l.indexOf(x) === i);
@@ -94,8 +94,7 @@
       if (i >= 0) mats.splice(i + 1, 0, TR_OF.en); else mats.push(TR_OF.ja, TR_OF.en);
     }
     const real = mats.filter((x) => !x.startsWith('slot:'));
-    const insp = a.side === 'tool' ? { tab: 'dist', dist: 'author', distPicked: true }
-      : a.side === 'paper' ? { tab: 'dict', dist: 'author', distPicked: true } : { tab: 'dict' };
+    const insp = { tab: 'dict' };
     return { mats: real.length ? mats : [], read: G || real[0] || null, insp, left: start, keep: true };
   }
   function readConfig() {
@@ -270,7 +269,7 @@
     const isLane = (x) => x === 'text' || x === 'read';
     /* #901 より前の構成で中央に「1節ずつ比較」を出していた人は、作業台が右の「比較」に読み替える（compare-page.js の migrateThree と同じ） */
     const oldCmp = !!cfg && cfg.uiv !== 901 && !(cfg.uiv === 615 && Array.isArray(cfg.panes) && cfg.panes.find(isLane) === 'read');
-    const tab = oldCmp ? 'cmp' : cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : p.insp.tab;
+    const tab = oldCmp ? 'cmp' : cfg && cfg.insp && cfg.insp.tab ? cfg.insp.tab : p.insp.tab;   /* 以前の 'dist' は「語義」の扱い（下の chipsOf） */
     const start = cfg && cfg.m && isLane(cfg.m.lane) ? cfg.m.lane : tab === 'cmp' ? 'text' : p.left;
     return { mats, read, start, tab, grc: mats.includes('greek') || read === 'greek' };
   }
@@ -278,7 +277,7 @@
     const out = [v.start === 'text' ? '1節ずつの比較' : '読む'];
     out.push(...oneSlot(v.mats).map(matLabel));
     /* 右の面（PC）の最初のタブ。語を起点にする面なので、原語を置いた人にだけ出す */
-    if (v.grc) out.push({ cmp: '1節ずつの比較', dist: '用例', xref: '関連' }[v.tab] || '語義');
+    if (v.grc) out.push({ cmp: '1節ずつの比較', xref: '関連' }[v.tab] || '語義');
     return out.filter((x, i, l) => x && l.indexOf(x) === i);
   }
   function waysOf(v) {
