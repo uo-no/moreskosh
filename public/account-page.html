@@ -182,7 +182,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             <div class="acct-confirm app-card app-card--danger" id="acct-rec-confirm" hidden>
                 <p id="acct-rec-count">記録を確かめています…</p>
                 <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節・PasteL の引用）。<br>
-                消えないもの：手元の訳、ハイライト（色の線）、保存した探し方、PasteL で貼った文、アカウント、契約。<br>
+                消えないもの：手元の訳、ハイライト（色の線）、見たもの、保存した探し方、PasteL で貼った文、アカウント、契約。<br>
                 記録だけで残っていた箇所は、ホームの「履歴」に出なくなります。</p>
                 <p>消すと元に戻せません。先に「全部の控え」で書き出すと、消える記録がすべて残ります。</p>
                 <div class="acct-row" id="acct-rec-export">
@@ -192,6 +192,20 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
                 <div class="acct-row">
                     <button class="acct-btn danger go app-btn app-btn--danger-fill" id="acct-rec-go" type="button" disabled>記録を削除する</button>
                     <button class="acct-btn sub app-btn" id="acct-rec-cancel" type="button">やめる</button>
+                </div>
+            </div>
+            <!-- #934：閲覧履歴（見たもの）だけを消す -->
+            <p>見たもの（FishGate で押した語、開いた本文の違い・並行箇所・相互参照）は、自動で残ります。記録とは別に消せます。</p>
+            <div class="acct-row"><button class="acct-btn danger app-btn app-btn--danger" id="acct-seen-delete" type="button">見たものを全部消す</button></div>
+            <p class="acct-state" id="acct-seen-msg" role="status" aria-live="polite" hidden></p>
+            <div class="acct-confirm app-card app-card--danger" id="acct-seen-confirm" hidden>
+                <p id="acct-seen-count">見たものを確かめています…</p>
+                <p>消えるもの：見たもの（これまでの全期間）。<br>
+                消えないもの：記録（語カード・メモなど）、手元の訳、ハイライト（色の線）、続きからと履歴、保存した探し方、アカウント、契約。</p>
+                <p>消すと元に戻せません。先に「全部の控えを書き出す」で書き出すと、見たものも残せます。</p>
+                <div class="acct-row">
+                    <button class="acct-btn danger go app-btn app-btn--danger-fill" id="acct-seen-go" type="button" disabled>見たものを削除する</button>
+                    <button class="acct-btn sub app-btn" id="acct-seen-cancel" type="button">やめる</button>
                 </div>
             </div>
         </section>

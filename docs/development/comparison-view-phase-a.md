@@ -317,6 +317,8 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 
 ## 枠2「見たもの」（#590、2026-12-08）
 
+> #934 で作り直した（全期間・1項目1行・5種類）。今の形は [fishgate-viewed-934.md](fishgate-viewed-934.md)。以下は #590 の時点の記録。
+
 仕様：Notion「Claude 実行キュー」#590 の本文（正本）と、アカウント基盤の仕様（ブランチ `work/account-base-spec` の `account-base/spec.md` §5 枠2）。保存の土台は #580（[account-base.md](account-base.md)）の `viewed_items` 表と `Account.viewed.record`。**DB・`account.js` は変えていない**（記録の形・200件の頭打ち・編集不可は #580 のマイグレーションに実装済み。この項目で実 Postgres 16 の検証を足した）。
 
 - **記録の時点**：/prep で**語を選んだとき**（本文などの面で語を押す／辞書のカードを押す）に自動で1行。`compare-page.js` の `selectToken` → `recordViewed` → `Account.viewed.record`。

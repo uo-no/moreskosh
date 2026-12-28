@@ -26,7 +26,7 @@
 | `tests/browser/verify-account.cjs` | ブラウザ検証（Supabase への通信は模擬） |
 | `tests/browser/verify-prep-login.cjs`・`tests/browser/lib/account-session.cjs` | /prep のログイン必須化の検証（#588）と、検証で「ログイン中」を作る部品 |
 | `tests/browser/verify-prep-collected.cjs`・`tests/verify-compare-collected.cjs` | /prep の枠1「集めたもの」の検証（#589） |
-| `tests/browser/verify-prep-viewed.cjs`・`supabase/tests/viewed_items_test.sql` | /prep の枠2「見たもの」の記録（#590）のブラウザ検証と、200件の頭打ちの DB 検証 |
+| `tests/browser/verify-prep-viewed.cjs`・`supabase/tests/viewed_items_test.sql` | /prep の枠2「見たもの」の記録（#590・#934）のブラウザ検証と DB 検証 |
 
 ### 1.1 データの形（Postgres、すべて利用者IDに紐づけ、RLS で本人の行だけ）
 
@@ -35,7 +35,7 @@
 | `profiles` | 最終利用日時 `last_active_at`・3年無ログイン削除の予告を送った日時 `inactivity_notice_sent_at`（#592） | §4・§7（長期未使用の判定の材料） |
 | `collected_items` | 枠1「集めたもの」：`kind` = `word_card`（見出し語・Strong・語義番号・引用ポインタ。**本文は持てない**＝check 制約）／`memo`／`translation`。箇所（書名・章・節）で束ねる索引 | §5 枠1 |
 | `pastel_pastes`（#831） | PasteL で貼った文・箇所・日時・出会った引用の番号と翻訳状態。無料なので利用資格は見ない。形と方針は [pastel-page.md](pastel-page.md) §5 | — |
-| `viewed_items` | 枠2「見たもの」：日時・箇所・語（見出し語＋Strong）・レーンのみ。**update の権限なし**（書き込みさせない）。挿入のたびに新しい200件だけ残す（トリガー） | §5 枠2 |
+| `viewed_items` | 枠2「見たもの」：箇所・種類・語や行き先の識別子・最初と最後に見た日時。1項目1行、上限なし。update できるのは最後に見た日時だけ（#934 で作り直し。形と適用は [fishgate-viewed-934.md](fishgate-viewed-934.md)） | §5 枠2 |
 | `user_settings` | 設定同期：`(利用者, キー)` に JSON 1つ。資産とは別の表 | §5 設定同期 |
 | `pdf_history` | /pdf 生成履歴：日時・対象（冊子の題・`/pdf?url=…`）・ページ数・保存した冊子のパス（任意。#591 から入る） | §5 /pdf |
 | Storage `pdf-exports` | 保存した冊子（印刷用 HTML・`text/html`。旧設計の `application/pdf` も受け付ける）。非公開・1ファイル20MB まで。`{利用者ID}/…` のフォルダの中だけ読み書き | §5 /pdf |
@@ -105,9 +105,9 @@
 
 ## 3. 検証
 
-- DB：素の Postgres（16 で確認）に `supabase/tests/stub-supabase.sql` → マイグレーション → `supabase/tests/account_base_test.sql` の順に `psql -v ON_ERROR_STOP=1` で流す。最後に `ALL PASS`。
+- DB：素の Postgres（16 で確認）に `supabase/tests/stub-supabase.sql` → マイグレーション → `supabase/tests/account_base_test.sql` の順に `psql -v ON_ERROR_STOP=1` で流す。最後に `ALL PASS`。この検査は土台のマイグレーションだけを流した形を見る（枠2の200件は #934 の前の形）。
   確かめる内容：利用者作成で profiles ができる／語カードは本文を持てない／他人の user_id で書けない／設定は (利用者, キー) で1行／枠2は200件まで・古いものから間引く／枠2は編集できない／Storage は自分のフォルダだけ／他人のデータは見えない／匿名は表も RPC も使えない／PDF が残っていれば退会を止める／退会で預かりデータがすべて消え他の利用者は残る。
-  枠2の200件の頭打ち（ちょうど200件までは残る・201件目で最古が消える・500件でも新しい200件・利用者ごと・欄は日時／箇所／語／レーンだけ）は `supabase/tests/viewed_items_test.sql`（#590）が単独で確かめる（同じ手順で、最後に `ALL PASS`）。
+  枠2の今の形（上限なし・1項目1行）は `supabase/tests/viewed_items_test.sql`（#934）が確かめる。20261228 までのマイグレーションの後に流す（20261229 はこのファイルが自分で流す）。
   3年無ログイン削除の予告（#592）は `supabase/tests/inactivity_notice_test.sql`（3つのマイグレーションの後に流す）。
   ※ auth・storage は模擬。実際の Supabase での動作は適用後に確認が要る。
 - 書き出しの .txt・Word（#601）：`node tests/verify-account-export.cjs`（Word で開けるかは LibreOffice の変換と python-docx で確かめる）。予告メールの差し込み：`node scripts/render-inactivity-notices.cjs --selftest`。

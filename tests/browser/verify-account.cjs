@@ -71,6 +71,11 @@ function mockSupabase(ctx, state) {
       if (req.method() === 'POST') return json(201, Object.assign({ id: 'c1', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' }, body));
       return json(200, state.collected || []);
     }
+    if (p === '/rest/v1/viewed_items' && (req.method() === 'HEAD' || req.method() === 'DELETE')) {   /* #934：件数と「見たものを全部消す」。件数は Content-Range で返す */
+      const n = (state.viewed || []).length;
+      if (req.method() === 'DELETE') { state.viewed = []; return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range', 'content-range': `*/${n}` } }); }
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range', 'content-range': n ? `0-${n - 1}/${n}` : '*/0' } });
+    }
     if (p === '/rest/v1/viewed_items') return json(req.method() === 'POST' ? 201 : 200, req.method() === 'POST' ? null : (state.viewed || []));
     if (p === '/rest/v1/user_settings') {
       if (req.method() === 'POST') { state.remoteSetting = { key: body.key, value: body.value, updated_at: '2026-12-08T01:00:00Z' }; return json(201, { key: body.key, updated_at: state.remoteSetting.updated_at }); }
@@ -345,6 +350,34 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     await ctx.close();
   }
 
+  /* ───── G3：見たもの（閲覧履歴）だけを全部消す（#934） ───── */
+  for (const [name, sub] of [['利用中', undefined], ['利用が終わった後', null]]) {
+    const { ctx, page, state } = await newPage(browser, base, { session: true, lastUsed: Date.now() });
+    state.collected = [{ id: '1', kind: 'memo', book: 'ROM', chapter: 8, verse: 28, body: 'x' }];
+    state.viewed = Array.from({ length: 250 }, (_, i) => ({ id: i + 1 }));
+    state.sub = sub;
+    await page.goto(base + '/account#records'); await settle(page, 800);
+    const deletes = () => state.log.filter((r) => r.method === 'DELETE');
+    await page.click('#acct-seen-delete'); await settle(page, 600);
+    const t = (await page.textContent('#acct-seen-confirm')).replace(/\s+/g, ' ');
+    check(`G3 ${name}：確認に消えるもの・残るもの・書き出しの促し（押しただけでは消さない）`, /消えるもの：見たもの/.test(t) && /消えないもの：記録/.test(t) && /書き出す/.test(t) && !deletes().length, t);
+    if (name === '利用中') {
+      check('G3 件数を出す（200件を超えても全部）', /見たものを250件、すべて消します/.test(t), t);
+      await page.click('#acct-seen-cancel');
+      check('G3 「やめる」では消さない', !(await visible(page, '#acct-seen-confirm')) && !deletes().length);
+      await page.click('#acct-seen-delete'); await settle(page, 400);
+      await page.click('#acct-seen-go'); await settle(page, 600);
+      const d = deletes();
+      check('G3 本人の見たものだけを消し、記録は残る。退会はしない', d.length === 1 && d[0].path === '/rest/v1/viewed_items' && d[0].search.includes('user_id=eq.' + USER.id) && !state.viewed.length && state.collected.length === 1 && /見たものを250件消しました/.test(await page.textContent('#acct-seen-msg')) && !state.log.some((r) => /delete_my_account/.test(r.path)), JSON.stringify(d));
+      await page.click('#acct-seen-delete'); await settle(page, 400);
+      check('G3 消した後にもう一度開くと「ありません」と出て、押せない', /消せる「見たもの」はありません/.test(await page.textContent('#acct-seen-confirm')) && await page.isDisabled('#acct-seen-go') && (await page.textContent('#acct-seen-go')).trim() === '見たものを削除する', await page.textContent('#acct-seen-go'));
+    } else {
+      check('G3 利用が終わった後は、消せないことを伝えてボタンを押せなくする', /ご利用中でないため/.test(t) && await page.isDisabled('#acct-seen-go') && !deletes().length, t);
+    }
+    check(`G3 ${name}：画面のエラーなし`, !page.errors.length && !page.csp.length, page.errors.join());
+    await ctx.close();
+  }
+
   /* ───── H：/pdf ───── */
   {
     const { ctx, page } = await newPage(browser, base);
@@ -431,14 +464,14 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
       await Account.collected.add({ kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, lemma: 'εὐαγγέλιον', strong: 'G2098', sense_no: '1', citation: 'NTSJA 2026年版 p.12', text: '本文のコピー' });
       await Account.viewed.promote({ book: 'ROM', chapter: 1, verse: 16, lemma: 'δύναμις', strong: 'G1411', lane: 'dict' });
       try { await Account.viewed.promote({ book: 'ROM', chapter: 1, verse: 16 }); out.noLemma = 'resolved'; } catch (e) { out.noLemma = e.code; }
-      out.limit = Account.viewed.LIMIT;
+      out.limit = 'LIMIT' in Account.viewed;
       out.target = Account.getSaveTarget('prep');
       return out;
     });
     const posts = state.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
     check('J 枠1 語カード：見出し語・Strong・語義番号・引用ポインタだけを送り、本文のコピー（余計な項目）は送らない', posts[0] && posts[0].citation === 'NTSJA 2026年版 p.12' && !('text' in posts[0]) && !('body' in posts[0]), JSON.stringify(posts[0]));
     check('J 枠2 からワンタップで枠1 の語カードへ（レーンは持ち込まない）・語の無い記録は上げない', posts[1] && posts[1].kind === 'word_card' && posts[1].lemma === 'δύναμις' && posts[1].verse === 16 && !('lane' in posts[1]) && r.noLemma === 'no_lemma', JSON.stringify(posts[1]));
-    check('J 枠2 の上限は200件・保存先の既定は「この端末」', r.limit === 200 && r.target === 'device', JSON.stringify(r));
+    check('J 枠2 に件数の上限は無い（#934）・保存先の既定は「この端末」', r.limit === false && r.target === 'device', JSON.stringify(r));
     await ctx.close();
   }
 

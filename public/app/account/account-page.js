@@ -294,6 +294,35 @@
       recMsg(`記録を${n}件消しました。`);
     } catch (e) { $('acct-rec-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
   });
+
+  /* ───────── 見たもの（閲覧履歴）だけを全部消す（#934。記録・続きからと履歴は残す） ───────── */
+  function seenMsg(text) { const m = $('acct-seen-msg'); m.textContent = text || ''; m.hidden = !text; }
+  function seenClose() { $('acct-seen-confirm').hidden = true; $('acct-seen-delete').hidden = false; }
+  $('acct-seen-delete').addEventListener('click', async (ev) => {
+    const open = ev.currentTarget;
+    const count = $('acct-seen-count'), go = $('acct-seen-go');
+    seenMsg(''); open.hidden = true; go.disabled = true;
+    count.textContent = '見たものを確かめています…';
+    $('acct-seen-confirm').hidden = false; $('acct-seen-cancel').focus();
+    try {
+      /* 記録と同じく、利用が終わっていると読めも消せもしない（RLS） */
+      const acc = await A.prepAccess();
+      if (!acc.allowed) { count.textContent = 'FishGate のご利用中でないため、見たものは消せません。書き出しはできます。すべて消すには退会してください。'; return; }
+      const n = await A.viewed.count();
+      count.textContent = n ? `見たものを${n}件、すべて消します。` : '消せる「見たもの」はありません。';
+      go.disabled = !n;
+    } catch (e) { count.textContent = '見たものを確かめられませんでした。時間をおいてもう一度お試しください。'; }
+  });
+  $('acct-seen-cancel').addEventListener('click', () => { seenClose(); $('acct-seen-delete').focus(); });
+  $('acct-seen-go').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    busy(btn, true);
+    try {
+      const n = await A.viewed.removeAll();
+      seenClose();
+      seenMsg(`見たものを${n}件消しました。`);
+    } catch (e) { $('acct-seen-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
+  });
   /* /account#records・#fishgate で来たときは、その欄まで送る（欄はログインの確認の後に出るので、ここで送る） */
   let toSection = ['#records', '#fishgate', '#pastel'].includes(location.hash) ? location.hash.slice(1) : null;
   function scrollToSection() {
