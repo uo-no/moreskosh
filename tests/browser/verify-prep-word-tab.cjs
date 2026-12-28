@@ -156,7 +156,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     await page.click(`${INSP} .cmp-itab[data-itab="cmp"]`); await settle(page);
     const before = await page.evaluate(() => ({ vid: window.__compare.state.selVid, v: window.__compare.state.selVerse, n: document.querySelectorAll('.cmp-sel').length }));
     const cur = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tr[data-v="5"]', (el) => getComputedStyle(el).cursor);
-    await page.click('.cmp-pane[data-unit="text"] .cmp-tr[data-v="5"]'); await settle(page);
+    await page.click('.cmp-pane[data-unit="text"] .cmp-tr[data-v="5"] > .cmp-tr-tag'); await settle(page);   /* #925：箱の中央は対応する語句に当たることがあるので、行の名前を押す */
     const after = await page.evaluate(() => ({ vid: window.__compare.state.selVid, v: window.__compare.state.selVerse, n: document.querySelectorAll('.cmp-sel').length }));
     check('AC4 訳文の箱（1:5）をクリックしても選択・選択枠・節は変わらない', JSON.stringify(before) === JSON.stringify(after) && after.vid === t.vid, JSON.stringify({ before, after }));
     check('AC4 訳文の箱はクリック不可の見た目（カーソルが指にならない）', cur !== 'pointer', cur);

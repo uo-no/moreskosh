@@ -956,8 +956,34 @@
     }
     return out;
   }
+  /* #925：利用者が「並べる順」で決めた順（構成の order。旧約は compare_ot_lanes_v1 の order）を当てる。順に無いものは、元の並びのまま末尾 */
+  function byOrder(list, order) {
+    if (!Array.isArray(order) || !order.length) return list;
+    const rank = (k) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+    return list.slice().sort((a, b) => rank(a) - rank(b));
+  }
+  /* いま並んでいるもの（cur）を1つ動かした、保存する順。いま出ていない項目（ほかの章の手元の訳・外したもの）は、直前の項目の後ろに残す */
+  function movedOrder(order, cur, k, d) {
+    const out = cur.slice(), i = out.indexOf(k), j = i + d;
+    if (i < 0 || j < 0 || j >= out.length) return null;
+    out[i] = out[j]; out[j] = k;
+    const base = Array.isArray(order) ? order : [];
+    base.forEach((x, n) => {
+      if (out.includes(x)) return;
+      let at = 0;
+      for (let m = n - 1; m >= 0; m--) { const q = out.indexOf(base[m]); if (q >= 0) { at = q + 1; break; } }
+      out.splice(at, 0, x);
+    });
+    return out;
+  }
   /* #867：いま本文に出ている項目（置き場所は、埋まっていればその訳に替わる。訳が無い章では置き場所1つが残る） */
-  function shownMats() { const om = orderedMats(); return expandSlots(om.length ? om : cfg.mats); }
+  function shownMats() { const om = orderedMats(); return byOrder(expandSlots(om.length ? om : cfg.mats), cfg.order); }
+  /* #925：「並べる順」の一覧（比較に出ているものが2つ以上のとき）。items＝[{ k, name, builtin }] */
+  function orderListHtml(items) {
+    if (items.length < 2) return '';
+    const btn = (it, d, off) => `<button type="button" class="cmp-ord-b app-btn ${isMobile() ? 'app-btn--lg' : 'app-btn--sm'}" data-act="mats-move" data-k="${esc(it.k)}" data-d="${d}" aria-label="「${esc(it.name)}」を${d < 0 ? '前へ' : '後ろへ'}"${off ? ' disabled' : ''}>${d < 0 ? '↑' : '↓'}</button>`;
+    return `<div class="cmp-ord"><p class="cmp-mat-g">並べる順</p><ol aria-label="並べる順">${items.map((it, i) => `<li data-k="${esc(it.k)}"><span class="cmp-ord-n"${it.builtin ? ' data-builtin' : ''}>${esc(it.name)}</span>${btn(it, -1, i === 0)}${btn(it, 1, i === items.length - 1)}</li>`).join('')}</ol></div>`;
+  }
   /* #867：「比較する翻訳（n）」の数。空の置き場所（案内だけの欄）は数えない（一覧のチェックの数と同じ） */
   const shownCount = () => shownMats().filter((k) => !isSlot(k)).length;
   /* #867：置き場所（slot:）を通して出ている訳（名前では選んでいないもの）。一覧ではチェックが入った状態で見せる */
@@ -1018,7 +1044,7 @@
     const allOn = allTrOn();
     const allLabel = allOn ? '訳文をすべて外す' : '訳文をすべて選ぶ';
     /* #867：名前と補足は1つの箱（cmp-mat-l）に入れる。狭い幅では補足だけが下の行へ回り、名前は折れない */
-    const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l">${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`;
+    const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l"${isTrMat(k) ? ' data-builtin' : ''}>${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`;
     const here = mineChapterLabels();
     const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
     return `
@@ -1036,7 +1062,7 @@
         ${matsImportHtml()}
         <p class="cmp-note">訳文のチェックをすべて外すと、訳文は出ません。</p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
-      </fieldset>${isMobile() ? '' : textLayoutHtml()}`;
+      </fieldset>${orderListHtml(shownMats().filter((k) => !isSlot(k)).map((k) => ({ k, name: readName(k), builtin: isTrMat(k) })))}${isMobile() ? '' : textLayoutHtml()}`;
   }
   function refreshTextMenus() {
     const mob = isMobile();
@@ -1337,8 +1363,7 @@
   /* いま出している材料の名前（ボタンの1行）。比較は選んでいるものを「・」でつなぐ */
   function matNowName(unit) {
     if (unit === 'text') return shownMats().map(readName).join('・');
-    const n = otLanesNow();
-    return [n.heb ? 'ヘブライ語' : '', ...n.trs.map(otTrName), n.lxx ? LX.LABEL : '', ...n.labels].filter(Boolean).join('・');
+    return otLanesNow().seq.map(otReadName).join('・');
   }
   /* ───────── #869：本文の上の言語のタブ（スマホ幅）─────────
      箇所チップと同じ型の［名前 ×］を横に並べ、押すとその言語の本文に切り替わる。×でタブを消す（最後の1つには×を出さない）。
@@ -1832,7 +1857,7 @@
   async function renderText(body, gen) {
     if (gen !== S.gen) return;
     const om = orderedMats();
-    const mats = expandSlots(om.length ? om : [MAT_GREEK]);
+    const mats = byOrder(expandSlots(om.length ? om : [MAT_GREEK]), cfg.order);
     const codes = mats.filter(isTrMat).map((k) => k.slice(3));
     const needSd = mats.includes(MAT_DA);
     const [trs, als, sd] = await Promise.all([Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch)))), Promise.all(codes.map(alignOf)), needSd ? _loadSrChapter(S.ref.book, S.ref.ch) : null]);
@@ -1844,14 +1869,15 @@
     const ch = mineLabs.length ? mineChapter() : null;
     const ents = Object.fromEntries(mineLabs.map((l) => [l, mineEntry(ch, l)]));
     const multi = mats.length > 1;
-    const tag = (t) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}">${esc(t)}</span>` : '');
+    /* #925：内蔵の訳の札には印（data-builtin。「内蔵」の字は CSS が足す） */
+    const tag = (t, builtin) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}${builtin ? '（内蔵）' : ''}"${builtin ? ' data-builtin' : ''}>${esc(t)}</span>` : '');
     /* #771：取り込んだ訳を並べていても、本文の面には取り込みのボタンを置かない（入口は「記録」のタブの1つ） */
     body.classList.add('cmp-textlike');
     const columns = !isMobile() && cfg.textLayout === 'columns' && multi && columnsAllowed(mats);
     if (columns) {
-      const heads = mats.map((k) => (k === MAT_GREEK ? READ_NAMES.greek : TR_BY_CODE[k.slice(3)].short));
+      const heads = mats.map((k) => (k === MAT_GREEK ? { t: READ_NAMES.greek } : { t: TR_BY_CODE[k.slice(3)].short, builtin: true }));
       const n = heads.length;
-      let h = `<div class="cmp-cols" style="grid-template-columns: 2.5em repeat(${n}, minmax(0, 1fr));"><div class="cmp-col-h"></div>${heads.map((x) => `<div class="cmp-col-h">${esc(x)}</div>`).join('')}`;
+      let h = `<div class="cmp-cols" style="grid-template-columns: 2.5em repeat(${n}, minmax(0, 1fr));"><div class="cmp-col-h"></div>${heads.map((x) => `<div class="cmp-col-h"${x.builtin ? ' data-builtin' : ''}>${esc(x.t)}</div>`).join('')}`;
       for (const v of S.verses) {
         h += `<button type="button" class="cmp-vh cmp-cell" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>`;
         for (const k of mats) {
@@ -1869,7 +1895,7 @@
         if (k === MAT_GREEK) h += `<div class="cmp-gk" data-v="${v}">${tag('SBLGNT')}${greekHtml(v)}</div>`;
         else if (k === MAT_WO) h += `<div class="cmp-wo-row" data-v="${v}">${tag('語順')}${woHtml(v)}</div>`;
         else if (k === MAT_DA) h += `<div class="cmp-da-row" data-v="${v}">${tag('文の構造')}${sd ? '<div class="cmp-da"></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
-        else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short)}${trCell(trAt[c], v)}</div>`; }
+        else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short, true)}${trCell(trAt[c], v)}</div>`; }
         else if (isSlot(k)) h += `<div class="cmp-tr cmp-slot" data-v="${v}" data-code="SLOT" data-slot="${k.slice(5)}">${tag(SLOT_NAMES[k])}<span class="cmp-missing">${esc(SLOT_EMPTY)}</span></div>`;
         else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }
       }
@@ -5429,6 +5455,8 @@
       if (e.target.closest('[data-act="sheet-close"]')) { e.preventDefault(); closeTextMenus(); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
       if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); toggleAllTranslations(); return; }
+      const mv = e.target.closest('.cmp-tmenu [data-act="mats-move"]');
+      if (mv) { e.preventDefault(); e.stopPropagation(); moveMat(mv); return; }
       /* #867：シートから取り込みを開く（今開いている書・章が対象） */
       const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
       if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
@@ -5630,6 +5658,26 @@
   }
   /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）。#893：全部選ばれている間は「訳文をすべて外す」。
      対象は一覧の「訳文」の組だけ。原文（ギリシャ語・語順・文の構造）と手元の訳は、選ぶときも外すときも触らない（本人の決定 2026-12-27） */
+  /* #925：「並べる順」の ↑↓。新約は構成の order、旧約は端末の { heb, off, order }。メニューは開いたまま、押したボタン（端なら反対側）にフォーカスを戻す */
+  function moveMat(btn) {
+    const k = btn.dataset.k, d = Number(btn.dataset.d), menu = btn.closest('.cmp-tmenu'), top = menu.scrollTop;
+    if (S.ot) {
+      const o = otLanesLoad();
+      const order = movedOrder(o.order, otLanesNow().seq, k, d);
+      if (!order) return;
+      otLanesSave({ heb: o.heb, off: o.off, order });
+      otLanesRedraw();
+    } else {
+      const order = movedOrder(cfg.order, shownMats().filter((x) => !isSlot(x)), k, d);
+      if (!order) return;
+      setConfig({ order }, { rerender: 'cmp' });
+      refreshSettings();
+    }
+    menu.scrollTop = top;
+    const same = [...menu.querySelectorAll('[data-act="mats-move"]')].filter((b) => b.dataset.k === k && !b.disabled);
+    const next = same.find((b) => Number(b.dataset.d) === d) || same[0];
+    if (next) next.focus({ preventScroll: true });
+  }
   const allTrKeys = () => trChoices([]).map((t) => 'tr:' + t.code);   /* #725・#726：休眠の訳は足さない */
   const allTrOn = () => allTrKeys().every((k) => cfg.mats.includes(k));
   function toggleAllTranslations() {
@@ -6204,11 +6252,14 @@
   function otLanesLoad() {
     try {
       const d = JSON.parse(localStorage.getItem(OT_LANES_KEY) || 'null');
-      return { heb: !(isObj(d) && d.heb === false), off: isObj(d) && Array.isArray(d.off) ? d.off.filter((x) => typeof x === 'string' && x) : [] };
-    } catch (_) { return { heb: true, off: [] }; }
+      const strs = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []);
+      return { heb: !(isObj(d) && d.heb === false), off: strs(isObj(d) && d.off), order: strs(isObj(d) && d.order) };
+    } catch (_) { return { heb: true, off: [], order: [] }; }
   }
   function otLanesSave(o) {
-    try { localStorage.setItem(OT_LANES_KEY, JSON.stringify({ heb: !!o.heb, off: o.off })); return true; } catch (_) { return false; }
+    /* #925：order を渡さない保存（チェックの出し入れ・取り込み）では、保存済みの並びを残す */
+    const order = o.order || otLanesLoad().order;
+    try { localStorage.setItem(OT_LANES_KEY, JSON.stringify(Object.assign({ heb: !!o.heb, off: o.off }, order.length ? { order } : {}))); return true; } catch (_) { return false; }
   }
   /* 今の章で選べる訳名と、いま出すもの */
   function otLanesNow() {
@@ -6219,7 +6270,9 @@
     const trs = otTrsNow().map(otTrKey).filter((k) => !o.off.includes(k));
     const lxx = !o.off.includes(LXX_KEY);   /* #757：七十人訳も外した印だけを覚える（はじめは出す側） */
     const heb = !!S.heb && (o.heb || (!labels.length && !trs.length && !lxx));   /* 何も残らないときはヘブライ語を出す（白い面にしない）。ヘブライ語は赤版のアカウントだけ */
-    return { all, heb, labels, trs, lxx };
+    /* #925：seq＝比較に並べる順（はじめはヘブライ語、内蔵の訳、七十人訳、手元の訳） */
+    const seq = byOrder([heb ? 'heb' : '', ...trs, lxx ? LXX_KEY : '', ...labels.map((l) => 'mine:' + l)].filter(Boolean), o.order);
+    return { all, heb, labels, trs, lxx, seq };
   }
   const otLanesCount = (n) => (n.heb ? 1 : 0) + n.trs.length + (n.lxx ? 1 : 0) + n.labels.length;
   function otMenuLabelHtml() {
@@ -6228,7 +6281,7 @@
   }
   function otMenuHtml() {
     const n = otLanesNow();
-    const box = (k, label, on) => `<label><input type="checkbox" name="cmp-otmat" value="${esc(k)}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
+    const box = (k, label, on) => `<label><input type="checkbox" name="cmp-otmat" value="${esc(k)}"${on ? ' checked' : ''}> <span class="cmp-mat-l"${k.startsWith('tr:') ? ' data-builtin' : ''}>${esc(label)}</span></label>`;
     return `
       <fieldset class="cmp-mats">${matLegendHtml()}
         ${S.heb ? box('heb', 'ヘブライ語', n.heb) : ''}
@@ -6238,7 +6291,7 @@
         ${n.all.map((l) => box('mine:' + l, l, n.labels.includes(l))).join('')}
         ${n.all.length ? '' : MINE_NONE}
         ${matsImportHtml()}
-      </fieldset>`;
+      </fieldset>${orderListHtml(n.seq.map((k) => ({ k, name: otReadName(k), builtin: k.startsWith('tr:') })))}`;
   }
   function otLanesFromMenu(input) {
     const menu = input.closest('.cmp-tmenu');
@@ -6250,6 +6303,9 @@
     /* この章に無い訳名の「外した」は残す（別の章で外したものを、ここで戻さない） */
     const off = prev.off.filter((l) => !all.includes(l) && !trKeys.includes(l)).concat(all.filter((l) => !on.has('mine:' + l)), trKeys.filter((k) => !on.has(k)));
     otLanesSave({ heb: S.heb ? on.has('heb') : prev.heb, off });   /* ヘブライ語の箱が無いアカウントでは、保存済みの heb の印は変えない */
+    otLanesRedraw();
+  }
+  function otLanesRedraw() {
     refreshTextMenus();
     const pane = main.querySelector('.cmp-pane[data-unit="otcmp"]');
     if (pane) {
@@ -6364,7 +6420,7 @@
     const d = ok ? S.heb.data : null;
     const multi = otLanesCount(n) > 1;
     const lxRows = n.lxx && lxx ? (lxx.ok ? LX.rowsFor(lxx, S.verses) : []) : null;   /* #757 */
-    const tag = (t) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}">${esc(t)}</span>` : '');
+    const tag = (t, builtin) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}${builtin ? '（内蔵）' : ''}"${builtin ? ' data-builtin' : ''}>${esc(t)}</span>` : '');
     const ch = mineChapter();
     const ents = Object.fromEntries(n.labels.map((l) => [l, mineEntry(ch, l)]));
     body.classList.add('cmp-textlike');
@@ -6379,18 +6435,23 @@
     if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? '' : failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`));
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
-      if (n.heb) {
-        const row = ok ? RR.verseRowHtml(d, v, S.heb.sel) : null;
-        const miss = ok ? '（この節のヘブライ語本文はありません）' : '（ヘブライ語本文を読み込めませんでした）';
-        h += `<div class="cmp-heb-row" data-v="${v}" data-code="HEB">${tag('ヘブライ語')}${row || `<span class="cmp-missing">${miss}</span>`}</div>`;
+      for (const k of n.seq) {   /* #925：「並べる順」で積む */
+        if (k === 'heb') {
+          const row = ok ? RR.verseRowHtml(d, v, S.heb.sel) : null;
+          const miss = ok ? '（この節のヘブライ語本文はありません）' : '（ヘブライ語本文を読み込めませんでした）';
+          h += `<div class="cmp-heb-row" data-v="${v}" data-code="HEB">${tag('ヘブライ語')}${row || `<span class="cmp-missing">${miss}</span>`}</div>`;
+        } else if (k === LXX_KEY) {
+          /* #757：七十人訳だけにある節は、対応節の行のすぐ下（題字は上）に、別の行として置く */
+          if (!lxRows) continue;
+          const r = lxRows.find((x) => x.v === v) || { v, before: [], main: [], after: [] };
+          h += `${LX.extraHtml(lxx, r.before, v)}<div class="cmp-tr cmp-lxx-row" data-v="${v}" data-code="LXX">${tag(LX.tagName(S.ref.book))}${LX.mainHtml(lxx, r)}</div>${LX.extraHtml(lxx, r.after, v)}`;
+        } else if (k.startsWith('tr:')) {
+          h += `<div class="cmp-tr cmp-ot-tr" data-v="${v}" data-code="${esc(k.slice(3))}">${tag(otTrName(k), true)}${otTrCellHtml(k.slice(3), v)}</div>`;
+        } else {
+          const l = k.slice(5);
+          h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`;
+        }
       }
-      for (const k of n.trs) h += `<div class="cmp-tr cmp-ot-tr" data-v="${v}" data-code="${esc(k.slice(3))}">${tag(otTrName(k))}${otTrCellHtml(k.slice(3), v)}</div>`;
-      /* #757：七十人訳だけにある節は、対応節の行のすぐ下（題字は上）に、別の行として置く */
-      if (lxRows) {
-        const r = lxRows.find((x) => x.v === v) || { v, before: [], main: [], after: [] };
-        h += `${LX.extraHtml(lxx, r.before, v)}<div class="cmp-tr cmp-lxx-row" data-v="${v}" data-code="LXX">${tag(LX.tagName(S.ref.book))}${LX.mainHtml(lxx, r)}</div>${LX.extraHtml(lxx, r.after, v)}`;
-      }
-      for (const l of n.labels) h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`;
       if (n.labels.length) h += mineMemoRows(v);
       h += '</div></section>';
     }

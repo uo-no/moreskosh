@@ -116,6 +116,7 @@
       c.mats = p.mats; c.read = p.read;
       /* #723：最初の列の並びは回答どおりに保つ（作業台が既定の並び替えをしない）。旧回答の並びは従来どおり */
       if (p.keep) c.matsKeep = true; else delete c.matsKeep;
+      delete c.order;   /* #925：並びを答えで決め直すので、作業台で変えた順は引き継がない */
     }
     const tabs = tabsOf(ans);
     if (tabs.length) c.tabs = tabs;
