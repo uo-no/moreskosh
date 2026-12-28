@@ -153,8 +153,8 @@ async function mobile(browser, base) {
   await tapVerse(page, 7);
   i = await info(page);
   check('H1 節番号を押すと、関連がその節で開く', i.on === 'xref' && i.verse === 7 && !i.vid && i.xv === '7' && i.seen, JSON.stringify([i.on, i.verse, i.xv, i.y]));
-  const xr = await page.evaluate(() => ({ t: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((x) => x.textContent), vs: [...document.querySelectorAll('#cmp-pn .cmp-xr:not(.cmp-xr-rest) .cmp-link-i')].map((x) => x.dataset.v), rest: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i').length, open: !!document.querySelector('#cmp-pn .cmp-xr-rest[open]') }));
-  check('H1 関連は、その節のものだけを先に出し、ほかの節の並行箇所は折りたたむ', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t.every((t) => t.startsWith('7節の')) && xr.rest > 0 && !xr.open, JSON.stringify([xr.t, xr.rest]));
+  const xr = await page.evaluate(() => ({ t: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((x) => x.textContent), vs: [...document.querySelectorAll('#cmp-pn .cmp-xr:not(.cmp-xr-rest) .cmp-link-i')].map((x) => x.dataset.v), rest: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i').length, seen: [...document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i')].filter((x) => x.getClientRects().length).length, fold: document.querySelectorAll('#cmp-pn .cmp-pane[data-unit="xref"] details').length }));
+  check('H1 関連は、その節のものだけを先に出し、ほかの節の並行箇所は下に見出しと一覧で出す（#916：折りたたまない）', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t[0].startsWith('7節の') && xr.t[1] === `この箇所のほかの節の並行箇所（${xr.rest}件）` && xr.rest > 0 && xr.seen === xr.rest && !xr.fold, JSON.stringify([xr.t, xr.rest, xr.seen]));
   check('H5 節の記録の対象は、その節', i.tgt === '1:7', i.tgt);
   await shot(page, '04-verse-xref');
   await tapVerse(page, 7);

@@ -3710,8 +3710,8 @@
     if (!pd && r == null) { body.innerHTML = '<p class="cmp-empty">関連箇所を読み込めませんでした。</p>'; return; }
     const items = pd ? CL.parallelsForRange(pd, S.ref) : [];
     const names = bookNames();
-    /* #776：スマホ幅で節（語）を選んでいるときは、その節の並行箇所を先に出し、箇所のほかの節の分は折りたたみに回す
-       （#888：折りたたみは相互参照の前。件数つきの見出しは閉じていても見える） */
+    /* #776：スマホ幅で節（語）を選んでいるときは、その節の並行箇所を先に出し、箇所のほかの節の分はその下に分ける
+       （#916：折りたたまず、件数つきの見出しの下に同じカードの一覧で出す。相互参照の前は #888 のまま） */
     const one = isMobile() && S.selMade;
     body.dataset.made = one ? '1' : '';
     const here = one ? items.filter((it) => Number(it.v) === v) : items;
@@ -3720,10 +3720,7 @@
     let h = '';
     /* #896：件数は切り替えの行にある。見出しは、選んだ節の分とほかの節の分が両方あるときの、選んだ節の分にだけ付ける */
     if (here.length) h += `<section class="cmp-xr cmp-xr-pl" data-rel="par">${rest.length ? `<h3 class="cmp-xr-t">${esc(v)}節の並行箇所（${here.length}件）</h3>` : ''}${listHtml(here)}</section>`;
-    if (rest.length) {
-      if (!here.length && !(r && r.n)) h += `<p class="cmp-empty" data-rel="par">${esc(v)}節の関連箇所はありません。</p>`;
-      h += `<details class="cmp-xr cmp-xr-rest cmp-rest" data-rel="par"><summary>この箇所のほかの節の並行箇所（${rest.length}件）</summary>${listHtml(rest)}</details>`;
-    }
+    if (rest.length) h += `<section class="cmp-xr cmp-xr-rest" data-rel="par"><h3 class="cmp-xr-t">この箇所のほかの節の並行箇所（${rest.length}件）</h3>${listHtml(rest)}</section>`;
     if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref" data-rel="xr">${r.h}</section>`;
     if (h) h = relSwitchHtml(items.length, r ? r.n : 0, v) + h;
     const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '');
@@ -3743,7 +3740,7 @@
   async function linkAction(btn) {
     const act = btn.dataset.link;
     if (act === 'go') { linkGo(btn.dataset.ref); return; }
-    if (act === 'side') {   /* #896：描き直さずに出し分ける（開いた折りたたみはそのまま）。切り替えた一覧は先頭から */
+    if (act === 'side') {   /* #896：描き直さずに出し分ける。切り替えた一覧は先頭から */
       S.relXref = btn.dataset.side === 'xr' ? rangeKey() : '';
       main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body').forEach((b) => { relSideShow(b); b.scrollTop = 0; });
       return;
