@@ -1035,8 +1035,8 @@ a.cmp-btn { text-decoration: none; }
 
 /* ───── #928：中身だけのページの見せ方（.is-solo の中だけ。元のタブの同じ部品には効かない）─────
    主題（語 → 語義 → 箇所）を先頭に。見出しは黒に近い色で、琥珀色は選んだ語・この書の著者の棒だけ。
-   枠は入力欄と条件のチップだけ。ボタンの形は主な操作と「保存」だけで、補助の操作は下線の文字、移る操作は右矢印、開くものは下矢印 */
-.cmp-root.is-solo :is(h2, h3) { color: var(--text-main); }
+   枠は入力欄と選んでいる条件のチップだけ（#929）。ボタンの形は主な操作と「保存」だけで、補助の操作は下線の文字、移る操作は右矢印、開くものは下矢印 */
+.cmp-root.is-solo :is(h1, h2, h3) { color: var(--text-main); }
 .cmp-root.is-solo .cmp-pane { overflow-y: auto; }   /* 先頭の主題も中身と一緒に送る */
 .cmp-root.is-solo .cmp-pane > .cmp-body { flex: none; overflow: visible; padding-top: var(--space-lg); }
 .cmp-subj { flex: 1 1 auto; min-width: 0; }
@@ -1050,15 +1050,20 @@ a.cmp-btn { text-decoration: none; }
 .cmp-subj .cmp-subj-p { margin-top: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .is-solo .cmp-lk-subj { display: flex; align-items: flex-start; gap: var(--space-md); }
 .is-solo .cmp-lk-subj > .app-btn { flex: none; margin: var(--space-xs) 0 0; }
-.is-solo .cmp-lk-cond { margin: var(--space-md) 0 0; border: 0; border-radius: 0; }
+.is-solo .cmp-lk-cond { margin: var(--space-sm) 0 0; border: 0; border-radius: 0; }
 .is-solo .cmp-lk-cond > summary { padding: 0; }
-.is-solo .cmp-lk-cond .cmp-lk-say { padding: var(--space-xs) 0; font-size: var(--text-body); white-space: normal; overflow: visible; }
+.is-solo .cmp-lk-cond-t { flex: 1 1 auto; min-width: 0; padding: var(--space-xs) 0; }
+.is-solo .cmp-lk-cond-t > span { display: block; line-height: 1.5; }
+.is-solo .cmp-lk-cond .cmp-lk-say { padding: 0; font-size: var(--text-body); white-space: normal; overflow: visible; }
 .is-solo .cmp-lk-cond-in { padding: var(--space-xs) 0 var(--space-md); border-top: 0; }
-.is-solo .cmp-lookup-in > .cmp-lk-count { margin: var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); }
-.is-solo .cmp-lookup-in > .cmp-lk-count b { font-weight: normal; }
-.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, [data-lk="pin"]) { padding: 0; border: 0; border-radius: var(--radius-s); background: none; text-decoration: underline; text-decoration-color: var(--text-hint); text-underline-offset: 4px; }
-.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, [data-lk="pin"]):is(:hover, :active) { text-decoration-color: currentColor; }
-.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, [data-lk="pin"]):disabled { text-decoration: none; }
+.is-solo .cmp-dt-folds { border-bottom: 0; }
+.is-solo .cmp-lk-cond .cmp-lk-count b { font-weight: normal; }
+.is-solo .cmp-lk-cond .cmp-lk-count { font-size: var(--text-caption); color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.is-solo .cmp-lookup-in { padding-top: var(--space-md); }
+.is-solo .cmp-lk-r:first-child { padding-top: var(--space-sm); }
+.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, .cmp-lk-subj > *) { padding: 0; border: 0; border-radius: var(--radius-s); background: none; text-decoration: underline; text-decoration-color: var(--text-hint); text-underline-offset: 4px; }
+.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, .cmp-lk-subj > *):is(:hover, :active) { text-decoration-color: currentColor; }
+.is-solo .cmp-lookup .app-btn:not(.app-btn--primary, .cmp-lk-subj > *):disabled { text-decoration: none; }
 .is-solo .cmp-lookup :is(.cmp-lk-ra, .cmp-lk-acts, .cmp-dt-ops, .cmp-lk-rw) { column-gap: var(--space-lg); }
 .is-solo .cmp-go { flex: none; display: inline-flex; color: var(--text-sub); }
 .is-solo :is(.cmp-go, .cmp-lk-fx summary) svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -1082,7 +1087,16 @@ a.cmp-btn { text-decoration: none; }
 .is-solo .cmp-use-s:not(:first-child) { padding-top: 0; border-top: 0; }
 .is-solo .cmp-use-t { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); font-size: var(--text-body-lg); }
 .cmp-use-all { font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); font-variant-numeric: tabular-nums; }
-.cmp-adist-zero { margin: var(--space-xs) 0 0; font-size: var(--text-caption); color: var(--text-hint); }
+.is-solo [data-use="author"] .cmp-acards { gap: var(--space-md); }
+.is-solo [data-use="author"] .cmp-adist { font-size: var(--text-body); gap: var(--space-xs) var(--space-sm); }
+.is-solo [data-use="author"] .cmp-adist-r { color: var(--text-main); }
+.cmp-adist-zero { display: flex; justify-content: space-between; gap: var(--space-md); margin: var(--space-3) 0 0; font-size: var(--text-caption); color: var(--text-hint); }
+.is-solo .cmp-cdist { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--space-sm); align-items: baseline; font-size: var(--text-body); }
+.is-solo .cmp-cdist .cmp-gk-l { color: var(--text-main); }
+.is-solo .cmp-cdist .cmp-cdist-s { overflow: visible; overflow-wrap: anywhere; line-height: 1.6; color: var(--text-main); }
+.is-solo .cmp-cdist .cmp-adist-n { font-size: var(--text-caption); }
+.is-solo .cmp-cdist .cmp-adist-bar { grid-column: 1 / -1; height: 3px; margin: 2px 0 var(--space-3); }
+.is-solo .cmp-cdist .cmp-adist-bar > span { background: var(--border-strong); }
 .is-solo .cmp-gc { padding: 0; border: 0; background: none; }
 .is-solo .cmp-gc-h { font-size: var(--text-body-lg); }
 .is-solo .cmp-gc-note { font-size: var(--text-caption); }
@@ -1093,11 +1107,26 @@ a.cmp-btn { text-decoration: none; }
 .is-solo .cmp-syn-cand > * { padding-left: 0; padding-right: 0; }
 .cmp-cand-l { list-style: none; margin: 0; padding: 0; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-cand-l > li { display: flex; justify-content: space-between; gap: var(--space-md); padding: 2px 0; }
-.is-solo .cmp-dom-path { padding: 0; font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.5; }
+/* #929：いちばん目立つのは今の語義が属する分類（パスの末尾）だけ。上位の分類・同じ分類の語義・件数は小さく薄く */
+.is-solo [data-use="domains"] .cmp-acards { gap: var(--space-lg); }
+.is-solo .cmp-dom-path { padding: 0; font-size: var(--text-title); line-height: 1.5; }
+.is-solo .cmp-dom-path > :last-child { font-weight: var(--weight-semibold); }
+.is-solo .cmp-dom-path > :not(:last-child) { font-size: var(--text-caption); color: var(--text-sub); }
+.is-solo .cmp-dom-same .cmp-syn-t { font-weight: normal; color: var(--text-sub); }
 .is-solo .cmp-dom-list { padding: 0; font-size: var(--text-label); }
+.is-solo .cmp-dom-list .cmp-gk-l { color: var(--text-sub); }
 .is-solo .cmp-dom-list .cmp-dom-num { font-size: var(--text-caption); }
 .is-solo .cmp-dom-others { padding: 0; }
 .is-solo .cmp-dom-credit { margin-top: var(--space-lg); padding: 0; border-top: 0; color: var(--text-hint); }
+.is-solo .cmp-dom-credit a { color: inherit; }
+/* #929：茶色は、当たった語・この書の著者・主要ボタン（--fg-btn）だけ。ほかの差し色・枠・選択は、このページの中だけ黒と灰色に替える */
+.cmp-root.is-solo { --accent: var(--text-main); --accent-mid: var(--border); --fg-strong: var(--text-main); --link: var(--text-main); --focus-ring: var(--text-main); --border-strong: color-mix(in srgb, var(--text-hint) 50%, var(--bg)); --rule: var(--border-strong); }
+.is-solo .cmp-lk-hit { border-bottom-color: var(--fg-y-heading); }
+.is-solo [data-use="author"] .is-cur .cmp-adist-bar > span { background: var(--fg-y-heading); }
+/* #929：丸い枠は「保存」・主要ボタンと、選んでいる条件だけ。選んでいない条件は下線の文字（枠の太さは残し、入り切りで位置をずらさない） */
+.is-solo .cmp-lk-chip:not(.on) { border-color: transparent; border-radius: var(--radius-s); background: none; }
+.is-solo .cmp-lk-chip:not(.on, .is-none) .cmp-lk-t, .is-solo .cmp-lk-chip.is-none { padding-left: var(--space-sm); padding-right: var(--space-sm); text-decoration: underline; text-decoration-color: var(--text-hint); text-underline-offset: 4px; }
+.is-solo .cmp-lk-chip:not(.on) .cmp-lk-e { border-left-color: transparent !important; }
 
 /* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。作業台の中だけに効く） ─────
    語順チップ（.wlv-chip）・ギリシャ語の語（.gk-word）・動詞の視覚文法（.dp-*）・文の構造（.da-*）・語の役割（.role-*／.sd-*）。

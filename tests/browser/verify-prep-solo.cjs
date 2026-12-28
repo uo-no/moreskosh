@@ -7,6 +7,7 @@
  *   T3. 再読み込みしても同じページ。Esc・左右キー・幅の変更・記録のポップアップでも崩れない
  *   T4. 用例の節を本文で開くと、ふつうの画面になる。「← 戻る」で、変えた条件のまま中身だけのページに戻る（本文側で再読み込みしても戻れる）
  *   T6. 見せ方（#928）：先頭は語 → 語義 → 箇所。説明・枠・同じ数の繰り返しが無い。候補は件数だけの一覧
+ *   T7. 強弱（#929）：最初の用例（0件なら「緩める」）がスクロール前に見える。一緒に出る語の意味が切れない。0件の著者と意味の分類の補助は弱い。茶色と丸い枠は決めた所だけ
  *   T5. 範囲に無い語・#t だけの URL は、ふつうの画面で開く
  *
  * 実行：node tests/browser/verify-prep-solo.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -172,12 +173,71 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
           path: parseFloat(getComputedStyle(W.querySelector('.cmp-dom-path')).fontSize), same: parseFloat(getComputedStyle(W.querySelector('.cmp-dom-list')).fontSize), num: parseFloat(getComputedStyle(W.querySelector('.cmp-dom-num')).fontSize) };
       });
       check(`T6 ${at}：用例の総数は1回だけ。0件の説明が無い`, d.uses === 1 && !/前置詞支配/.test(d.text) && !/判定した用例/.test(d.text), d);
-      check(`T6 ${at}：著者は用例のある人だけ棒、無い人は1行`, d.authors.join() === '7,2,5' && /^0件：マルコ・/.test(d.zero) && d.cur === 1, d);
+      check(`T6 ${at}：著者は用例のある人だけ棒、無い人は1行`, d.authors.join() === '7,2,5' && /^マルコ・.*ユダ0$/.test(d.zero) && d.cur === 1, d);
       check(`T6 ${at}：構文候補は件数だけの一覧で、「確定した用法ではありません」を残す`, !d.candBars && d.cand === 4 && /確定した用法ではありません/.test(d.note) && d.credit === 1, d);
       check(`T6 ${at}：意味の分類は、分類の階層 ＞ 同じ分類の語義 ＞ 語義番号`, d.path > d.same && d.same > d.num, d);
       await open('2.6', 'word');
       const h3 = await head();
       check(`T6 ${at}：語義の候補が複数なら、全部を「候補」と付けて並べる（1つに決めない）`, h3.gk === 'μωρός' && h3.cands === 3, h3);
+
+      /* ───── T7（#929） ───── */
+      /* 茶色（文字・地・枠・影・線画）と丸い枠の洗い出し。残してよいもの以外を返す */
+      const stray = () => p.evaluate(() => {
+        const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number), k = /^color\(/.test(c) ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : m[3]]; };
+        const brown = (c) => { const [r, , b, a] = rgba(c); return (r - b) * a > 30; }, seen = (c) => rgba(c)[3] > 0;
+        const out = [];
+        for (const e of document.querySelectorAll('.cmp-root *')) {
+          if (!e.checkVisibility() || !e.getClientRects().length) continue;
+          const s = getComputedStyle(e), h = e.getBoundingClientRect().height, nm = `${e.tagName}.${e.getAttribute('class')}`;
+          const sides = ['Top', 'Bottom', 'Left', 'Right'].filter((k) => parseFloat(s[`border${k}Width`]));
+          const text = e.tagName === 'svg' || [...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim());
+          if (((text && brown(s.color)) || brown(s.backgroundColor) || sides.some((k) => brown(s[`border${k}Color`]))) && !e.matches('.cmp-lk-hit, [data-use="author"] .is-cur .cmp-adist-bar > span, .app-btn--primary')) out.push('茶 ' + nm);
+          if (h >= 20 && parseFloat(s.borderTopLeftRadius) >= h / 2 - 1 && (sides.some((k) => seen(s[`border${k}Color`])) || seen(s.backgroundColor)) && !e.matches('.cmp-lk-subj > [data-lk="pin"], .app-btn--primary, .cmp-lk-chip.on')) out.push('丸 ' + nm);
+        }
+        return [...new Set(out)];
+      });
+      /* 見えている高さ：iPhone の Safari は上下の帯のぶん低い（390×664） */
+      const fold = mobile ? 664 : h;
+      await p.setViewportSize({ width: w, height: fold });
+      for (const [k, nm] of [['2.9', 'φρόνιμος'], ['2.6', 'μωρός（語義の候補が3つ）']]) {
+        await open(k, 'use');
+        const f = await p.evaluate(() => {
+          const L = document.querySelector('#cmp-lookup'), r = L.querySelector('.cmp-lk-r'), y = (e) => Math.round(e.getBoundingClientRect().bottom), say = L.querySelector('.cmp-lk-say');
+          return { top: L.scrollTop, ref: y(r.querySelector('.cmp-lk-ref')), gk: y(r.querySelector('.cmp-lk-gk')), ja: y(r.querySelector('.cmp-lk-ja')), cond: L.querySelector('.cmp-lk-cond').open, cut: say.scrollWidth > say.clientWidth + 1 || say.scrollHeight > say.clientHeight + 1 };
+        });
+        check(`T7 ${at}：${nm}は、開いた直後に最初の用例（箇所・本文・訳）が画面の上半分に見える`, !f.top && !f.cond && !f.cut && f.ref < f.gk && f.gk < f.ja && f.ja <= fold / 2, f);
+      }
+      await open('2.9', 'use');
+      const s1 = await stray();
+      await p.click('#cmp-lookup .cmp-lk-cond > summary'); await p.click('#cmp-lookup .cmp-lk-fx > summary'); await p.waitForTimeout(300);
+      const s2 = await stray();
+      const chips = await p.$$eval('#cmp-lookup .cmp-lk-chip', (xs) => [xs.filter((x) => x.matches('.on')).length, xs.filter((x) => !x.matches('.on')).length]);
+      check(`T7 ${at}：用例の結果で、茶色は当たった語と主要ボタンだけ、丸い枠は保存・主要ボタン・選んでいる条件だけ`, !s1.length && !s2.length && chips.every((x) => x > 0), { s1, s2, chips });
+      const text0 = await p.inputValue('#cmp-lookup [data-lk-fxt]');
+      await p.fill('#cmp-lookup [data-lk-fxt]', 'case = genitive AND ' + text0);
+      await p.click('#cmp-lookup [data-lk-fxform] [type="submit"]');
+      await p.waitForSelector('#cmp-lookup [data-lk-none]');
+      if (await p.$eval('#cmp-lookup .cmp-lk-cond', (x) => x.open)) await p.click('#cmp-lookup .cmp-lk-cond > summary');
+      await p.evaluate(() => { document.querySelector('#cmp-lookup').scrollTop = 0; });
+      const zr = await p.evaluate(() => ({ count: document.querySelector('#cmp-lookup .cmp-lk-count').textContent, last: Math.round([...document.querySelectorAll('#cmp-lookup .cmp-lk-step')].pop().getBoundingClientRect().bottom) }));
+      check(`T7 ${at}：0件のときは「緩める」の階段が全部スクロール前に見える`, zr.count === '0節' && zr.last <= fold, zr);
+
+      for (const [k, nm] of [['2.9', 'φρόνιμος'], ['2.6', 'μωρός']]) {
+        await open(k, 'word');
+        const g = await p.evaluate(() => {
+          const W = document.querySelector('.cmp-pane[data-unit="word"]'), q = (s) => [...W.querySelectorAll(s)], cs = (e) => getComputedStyle(e), fs = (e) => parseFloat(cs(e).fontSize), box = (e) => e.getBoundingClientRect();
+          const cooc = q('.cmp-cdist > li').map((li) => { const [a, b, c] = ['.cmp-gk-l', '.cmp-cdist-s', '.cmp-adist-n'].map((s) => li.querySelector(s)); return { t: b.textContent, cut: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || cs(b).overflow !== 'visible' || cs(b).whiteSpace === 'nowrap', row: box(a).right <= box(b).left && box(b).right <= box(c).left && Math.abs(box(a).top - box(c).top) < 8, size: fs(b) >= fs(c), inside: box(c).right <= innerWidth }; });
+          const z = W.querySelector('.cmp-adist-zero'), row = W.querySelector('[data-use="author"] .cmp-adist-l'), last = z.previousElementSibling;
+          const leaf = W.querySelector('.cmp-dom-path > :last-child'), rest = q('[data-use="domains"] .cmp-acard :is(span, div, li)').filter((e) => !e.matches('.cmp-dom-path, .cmp-dom-path > :last-child') && e.textContent.trim());
+          return { over: document.documentElement.scrollWidth > innerWidth, cooc, zero: { bar: !!z.querySelector('.cmp-adist-bar'), small: fs(z) < fs(row), pale: cs(z).color !== cs(row).color, after: box(z).top >= box(last).bottom, col: Math.abs(box(z.querySelector('.cmp-adist-n')).right - box(last.querySelector('.cmp-adist-n')).right) <= 1 },
+            dom: { leaf: leaf.textContent, size: fs(leaf), bold: Number(cs(leaf).fontWeight), up: fs(W.querySelector('.cmp-dom-path > :first-child')), max: Math.max(...rest.map(fs)), dark: rest.filter((e) => cs(e).color === cs(leaf).color && ![...e.children].length).length } };
+        });
+        check(`T7 ${at}：${nm}の「一緒に出る語」は、語・意味・件数が横に並び、意味が切れない`, !g.over && g.cooc.length >= 2 && g.cooc.every((x) => x.t && !x.cut && x.row && x.size && x.inside), g.cooc);
+        check(`T7 ${at}：${nm}の0件の著者は、棒の下に小さく薄く、件数の列に0`, !g.zero.bar && g.zero.small && g.zero.pale && g.zero.after && g.zero.col, g.zero);
+        check(`T7 ${at}：${nm}の意味の分類は、今の分類だけが大きく太い`, g.dom.size > g.dom.max && g.dom.bold >= 600 && g.dom.up < g.dom.size && (k !== '2.9' || !g.dom.dark), g.dom);
+        const s3 = await stray();
+        check(`T7 ${at}：${nm}の語の詳細で、茶色はこの書の著者だけ、丸い枠は無い`, !s3.length, s3);
+      }
       await p.close();
     }
 

@@ -736,6 +736,7 @@
       return h + bodyHtml() + ladderHtml() + candsNote(R) + coverHtml() + (rowsShown() ? recNote() : '') + fxHtml(q, o) + (LC.activeConds(q).includes('dom') ? env.domCredit() : '');
     }
     /* #928（中身だけのページ。PC・スマホとも）：調べている語 → 語義 → 出発点の箇所を先頭に置き、その下に残りの条件（1行に畳む）と件数、結果の行。
+       #929：件数は条件の要約の下に添え、最初の用例を1行ぶん上へ。
        見出しの語は、探し方の中心の語。語義は条件に入っているときだけ出す（外したのに出すと、絞っているように見える）。中心の語が決まらない探し方は、条件の文を見出しにする */
     function soloResultHtml() {
       const q = LK.q, o = LK.origin, R = LK.res, it = list.find((x) => x.id === LK.hid);
@@ -743,12 +744,12 @@
       const say = sentence(q, o) || 'まだ条件がありません。1つ以上選んでください。', scope = scopeName(q.scope, o, q);
       const rest = !lemma ? scope : q.expr ? say : [scope, ...LC.activeConds(q).filter((c) => c !== 'word' && c !== 'sense').map((c) => LC.condText(q, c, LABELS))].join('・');
       const h = `<header class="cmp-lk-subj">${env.subject({ lemma, say, sense: !q.expr && q.on.sense && q.sense ? esc(q.sense.label) : '', place: `${o.bookName} ${o.ch}:${o.verse}` })}${done ? pinBtn(it, '保存') : ''}</header>`
-        + `<details class="cmp-lk-cond"${LK.condOpen ? ' open' : ''}><summary><span class="cmp-lk-say" data-lk-say>${grk(rest)}</span><span class="cmp-lk-cond-b">条件${ICO('down', 16)}</span></summary>`
+        + `<details class="cmp-lk-cond"${LK.condOpen ? ' open' : ''}><summary><span class="cmp-lk-cond-t"><span class="cmp-lk-say" data-lk-say>${grk(rest)}</span>${LK.busy ? '<span class="cmp-lk-count" role="status">調べています…</span>' : done ? `<span class="cmp-lk-count" role="status"><b>${countText(R.count, R.tokens)}</b></span>` : ''}</span><span class="cmp-lk-cond-b">条件${ICO('down', 16)}</span></summary>`
         + `<div class="cmp-lk-cond-in">${chipsHtml(q)}${scopesHtml(q, o)}${showsHtml(q)}${condNotes(q)}${namedHtml(it)}${toolsBox()}</div></details>${fromHtml()}`;
-      if (LK.busy) return h + '<p class="cmp-lk-count" role="status">調べています…</p>';
+      if (LK.busy) return h;
       if (LK.err) return h + errHtml(q, o);
       if (!R) return h;
-      return h + `<p class="cmp-lk-count" role="status"><b>${countText(R.count, R.tokens)}</b></p>` + bodyHtml() + ladderHtml() + candsNote(R) + coverHtml() + fxHtml(q, o) + (LC.activeConds(q).includes('dom') ? env.domCredit() : '');
+      return h + bodyHtml() + ladderHtml() + candsNote(R) + coverHtml() + fxHtml(q, o) + (LC.activeConds(q).includes('dom') ? env.domCredit() : '');
     }
     function resultHtml() {
       if (env.solo()) return soloResultHtml();
