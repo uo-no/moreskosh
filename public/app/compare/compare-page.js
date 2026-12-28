@@ -1591,30 +1591,6 @@
     const i = pages.findIndex((p) => Number(p.dataset.v) === v);
     return i >= 0 ? i : 0;
   }
-  /* #887：頁の下の余った所に、続きの節を薄く出す（1節が短いと下半分が空くため）。高さは CSS で余りの分だけ（余りが無ければ出ない）。
-     本文の字だけの写しで、選択・語のタップ・読み上げの対象にしない（data-*・共通の class を持たせない） */
-  const NEXT_PREVIEW = 4;
-  function nextPreview(secs) {
-    const box = document.createElement('div');
-    box.className = 'cmp-next';
-    box.setAttribute('aria-hidden', 'true');
-    box.inert = true;
-    for (const sec of secs) {
-      const rows = [...sec.querySelectorAll(':scope > .cmp-verse-b > :is(.cmp-gk, .cmp-tr):not(.cmp-mine-memo)')];
-      if (!rows.length) continue;
-      const v = document.createElement('div');
-      v.className = 'cmp-next-v';
-      v.innerHTML = `<span class="cmp-next-n">${esc(sec.dataset.v)}</span>` + rows.map((row) => {
-        const c = row.cloneNode(true);
-        const tag = c.querySelector('.cmp-tr-tag');
-        const name = tag ? tag.textContent.trim() : '';
-        c.querySelectorAll('.cmp-tr-tag, .v-num, button').forEach((x) => x.remove());
-        return `<p class="${row.matches('.cmp-gk') ? 'is-gk' : ''}">${name ? `<span class="cmp-next-t">${esc(name)}</span>` : ''}${esc(c.textContent.trim())}</p>`;
-      }).join('');
-      box.appendChild(v);
-    }
-    return box.firstChild ? box : null;
-  }
   function pageify(body, unit) {
     const items = [...body.children];
     const verses = items.filter((el) => el.matches('.cmp-verse[data-v]'));
@@ -1636,7 +1612,6 @@
         sec.prepend(box);
       }
     });
-    verses.forEach((sec, i) => { const nx = nextPreview(verses.slice(i + 1, i + 1 + NEXT_PREVIEW)); if (nx) sec.appendChild(nx); });
     const rest = trail.filter((el) => !el.matches('.red-detail'));
     if (rest.length) {
       const x = document.createElement('section');

@@ -5,7 +5,7 @@
  *   P1. 節の表示は送りの行（章:節）の1か所だけ。送り（前後）と「＋ 記録する」は従来どおり。「＋ 記録する」とタブの位置は変わらない
  *   P2. シートの見出しは「比較する翻訳」1つ。開くボタンは「比較する翻訳（n）」。旧名は画面に無い（PC・開始画面の注記を含む）
  *   P3. 「訳文をすべて選ぶ」はチェックの行と同じ形。押すと訳文すべてにチェック
- *   P4. 短い節の頁は下の余りに続きの節が出て、空白のままにならない。長い節では出ない。写しは語のタップ・選択の対象にしない
+ *   P4. 頁はその節だけで終わる（下に続きの節を出さない。#915）。短い節は余白で終わり、長い節は頁の中で縦に送る
  *   P5. 訳の名前は本文より小さく本文の上の行、訳文の間に区切り線
  */
 'use strict';
@@ -70,22 +70,20 @@ const face = (page) => page.evaluate(() => {
   const p = b.children[Math.round(b.scrollLeft / b.clientWidth)];
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const top = (e) => Math.round(e.getBoundingClientRect().top);
-  /* パネルの見える字のうち、節の番号だけ・章:節を含むもの（本文と、続きの節の写しは除く） */
+  /* パネルの見える字のうち、節の番号だけ・章:節を含むもの（本文は除く） */
   const refs = [];
   const w = document.createTreeWalker(pn, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
     const e = n.parentElement, t = n.textContent.trim(), r = e.getBoundingClientRect();
-    if (!t || !vis(e) || e.closest('.cmp-next, .cmp-tr, .cmp-gk') || r.right <= 0 || r.left >= window.innerWidth) continue;
+    if (!t || !vis(e) || e.closest('.cmp-tr, .cmp-gk') || r.right <= 0 || r.left >= window.innerWidth) continue;
     if (/\d+:\d+/.test(t) || /^\d+$/.test(t)) refs.push(t);
   }
   const rows = [...p.querySelectorAll(':scope > .cmp-verse-b > :is(.cmp-gk, .cmp-tr)')];
   const tag = rows[1] && rows[1].querySelector('.cmp-tr-tag');
-  const next = p.querySelector('.cmp-next');
-  const nr = next && next.getBoundingClientRect(), pr = p.getBoundingClientRect(), vr = p.querySelector('.cmp-verse-b').getBoundingClientRect();
-  const blank = pr.bottom - (nr && nr.height > 20 ? nr.bottom : vr.bottom);
+  /* 頁の中に見えている節の本文の塊（.cmp-verse-b）の外に、ほかの節の字が無いか（#915） */
+  const extra = [...p.children].filter((e) => vis(e) && !e.matches('.cmp-verse-b, .cmp-page-lead')).map((e) => e.className);
   return {
-    refs, blank: Math.round(blank), ratio: Math.round(blank / pr.height * 100) / 100, next: nr ? Math.round(nr.height) : 0,
-    nextIds: next ? next.querySelectorAll('[data-token-id], [data-v], .cmp-tr, .cmp-gk').length : 0, nextText: next ? next.textContent.slice(0, 40) : '',
+    refs, extra, verses: p.querySelectorAll(':scope > .cmp-verse-b').length,
     rec: top(pn.querySelector('.cmp-pn-rec button')), tabs: top(pn.querySelector('.cmp-pn-band')),
     tag: tag ? { size: parseFloat(getComputedStyle(tag).fontSize), body: parseFloat(getComputedStyle(rows[1]).fontSize), display: getComputedStyle(tag).display, line: parseFloat(getComputedStyle(rows[1]).borderTopWidth) } : null,
     over: p.scrollHeight - p.clientHeight,
@@ -108,8 +106,7 @@ const next = async (page, act = 'pg-next') => { await page.click(`#cmp-pn [data-
       await next(page);
       const b = await face(page);
       check(`P1 ${n}：次の節へ送ると 25:2 の1か所・「＋ 記録する」とタブの位置は同じ`, b.refs.join() === '25:2' && b.rec === a.rec && b.tabs === a.tabs, JSON.stringify([b.refs, a.rec, b.rec, a.tabs, b.tabs]));
-      check(`P4 ${n}：短い節の頁の下の空白は頁の15%以下（続きの節が出る）・縦の送りは増えない`, b.ratio <= 0.15 && (b.next === 0 || b.over <= 0) && (b.next === 0 || /^3/.test(b.nextText)), JSON.stringify([b.blank, b.ratio, b.next, b.over, b.nextText]));
-      check(`P4 ${n}：続きの節は語・節・訳の行として数えない`, b.nextIds === 0, String(b.nextIds));
+      check(`P4 ${n}：短い節の頁はその節だけで終わる（下に続きの節が無い）`, b.verses === 1 && !b.extra.length, JSON.stringify([b.verses, b.extra, b.over]));
       await next(page, 'pg-prev');
       check(`P1 ${n}：前の節へ戻る`, (await face(page)).refs.join() === '25:1');
       await shot(page, `cmp-${vp.width}`);
@@ -178,12 +175,12 @@ const next = async (page, act = 'pg-next') => { await page.click(`#cmp-pn [data-
       check('#893 訳文だけを出しているときの「すべて外す」は、先頭の訳（口語訳）を残す', mats === 'tr:JA1955', mats);
       errors.push(...page.errors); await ctx.close();
     }
-    /* 長い節：続きは出さず、頁の中で縦に送る。語を選んだときの左上は語だけ */
+    /* 長い節：頁の中で縦に送る。語を選んだときの左上は語だけ */
     {
       const { ctx, page } = await open(browser, base + '/prep/rom/8-1-5', { store: { compare_config_v1: cfg(['greek', 'wo', 'tr:JA1955', 'tr:BUN', 'tr:WEB']) } });
       await openTab(page, 'cmp'); await ready(page);
       const a = await face(page);
-      check('P4 長い節は続きを出さない（高さ0）・頁の中で縦に送れる', a.next <= 1 && a.over > 0, JSON.stringify([a.next, a.over]));
+      check('P4 長い節は頁の中で縦に送れる・下に続きの節が無い', a.over > 0 && !a.extra.length, JSON.stringify([a.over, a.extra]));
       /* 語を選んで比較のタブへ戻ると、左上は語だけ（節は送りの行） */
       await page.click('.cmp-body.cmp-paged .cmp-page[data-v="1"] .cmp-gk [data-token-id]');
       await page.waitForSelector('#cmp-pn .cmp-card.is-open', { timeout: 15000 });
