@@ -347,8 +347,9 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 読書モードの七十人訳（§7-7、CATSS 系）とは別のデータ。`public/assets/data/lxx-swete/`。表示は FishGate の旧約の材料「七十人訳（LXX）」だけ（#757）。画面での帰属は、面の下の短い表示と、情報ページ `/about-lxx`（完全形）。
 
 ### ■ 出典とライセンス
-- **本文（38書。下の20節を除く）**：H. B. Swete, *The Old Testament in Greek according to the Septuagint*（底本はパブリックドメイン）。電子化は Open Greek and Latin Project の First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek 、`data/tlg0527`）、**CC BY-SA 4.0**
-- **本文（伝道者の書の全体と、ほかの書の20節）**：GLAUx の本文（Greek Wikisource 由来）、**CC BY-SA 3.0**。Swete の電子化に本文が無いため。**底本が Swete ではない**。20節は出エジプト20:1、民数17:1・19:1、詩篇118:28–35、ダニエル12:5–13（番号は七十人訳。一覧は `meta.json` の `supplied` と `scripts/lxx-swete/report/fills.tsv`）。データでは章（伝道者の書）または節の `base` が `"glaux"`
+- **本文（下の印刷版からの書き取りと、補った11節を除く）**：H. B. Swete, *The Old Testament in Greek according to the Septuagint*（底本はパブリックドメイン）。電子化は Open Greek and Latin Project の First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek 、`data/tlg0527`）、**CC BY-SA 4.0**
+- **本文（伝道者の書の全体と、ダニエル12:5–13）**：上の電子化に本文が無いため、Swete の印刷版（パブリックドメイン。第2巻480〜505頁・第3巻575頁）から書き取った（#931）。`scripts/lxx-swete/ecc-print.tsv`・`dan12-print.tsv`
+- **本文（補った11節）**：GLAUx の本文（Greek Wikisource 由来）、**CC BY-SA 3.0**。Swete の電子化に本文が無いため。**底本が Swete ではない**。出エジプト20:1、民数17:1・19:1、詩篇118:28–35（番号は七十人訳。一覧は `meta.json` の `supplied` と `scripts/lxx-swete/report/fills.tsv`）。データでは節の `base` が `"glaux"`
 - **lemma・形態**：GLAUx（A. Keersmaekers ほか、https://github.com/alekkeersmaekers/glaux ）の注釈、**CC BY-SA 4.0**。手作業の注釈は創世記（Pedalion）だけで、ほかの書は自動解析
 - **節対応**：TVTMS（STEPBible.org、**CC BY 4.0**）から作った規則。元の表は再配布しない
 - **生成した JSON**：**CC BY-SA 4.0**（MIT の対象外）。各章のファイルに出典・ライセンス・改変の表示が入っている
@@ -356,7 +357,7 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 版（コミット）と取得日は `scripts/lxx-swete/sources.json`。
 
 ### ■ 加工内容（改変の表示）
-TEI から章ごとの JSON へ変換、転記ノイズの修正（1件ずつ `scripts/lxx-swete/report/fixes.tsv` に記録。電子化で抜けた語・字の補いは Swete の印刷版で確かめた）、GLAUx との整列による lemma・形態の移植、その lemma・形態の誤りの修正（2語。同じ fixes.tsv に記録）、付かない語への lemma 候補の補完（語形だけで引いたもの）、電子化で抜けた20節の GLAUx からの補完、節番号の対応づけ。すべて機械処理と人手の修正表で、AI が文を作った箇所は無い。
+TEI から章ごとの JSON へ変換、転記ノイズの修正（1件ずつ `scripts/lxx-swete/report/fixes.tsv` に記録。電子化で抜けた語・字の補いは Swete の印刷版で確かめた）、GLAUx との整列による lemma・形態の移植、その lemma・形態の誤りの修正（2語。同じ fixes.tsv に記録）、付かない語への lemma 候補の補完（語形だけで引いたもの）、電子化に無い伝道者の書とダニエル12:5–13の印刷版からの書き取り、電子化で抜けた11節の GLAUx からの補完、節番号の対応づけ。すべて機械処理と人手の修正表で、AI が文を作った箇所は無い。
 
 ### ■ 使っていないもの
 CATSS、lxx-morph、Eliran Wong の LXX データ、nathans/lxx-swete、GLAUx の sense・head・relation。
