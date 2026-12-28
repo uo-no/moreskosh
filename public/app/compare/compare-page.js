@@ -957,34 +957,54 @@
     }
     return out;
   }
-  /* #925：利用者が「並べる順」で決めた順（構成の order。旧約は compare_ot_lanes_v1 の order）を当てる。順に無いものは、元の並びのまま末尾 */
-  function byOrder(list, order) {
+  /* #925・#936：利用者が一覧の三本線で決めた順（構成の order。旧約は compare_ot_lanes_v1 の order）を当てる。順に無いものは、元の並びのまま末尾。
+     slotOf＝置き場所（#723）を通して出ている訳の、置き場所の名前（順に訳名が無いときは、置き場所の位置に置く） */
+  function byOrder(list, order, slotOf) {
     if (!Array.isArray(order) || !order.length) return list;
-    const rank = (k) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+    const rank = (k) => {
+      let i = order.indexOf(k);
+      if (i < 0 && slotOf) i = order.indexOf(slotOf(k));
+      return i < 0 ? order.length : i;
+    };
     return list.slice().sort((a, b) => rank(a) - rank(b));
   }
-  /* いま並んでいるもの（cur）を1つ動かした、保存する順。いま出ていない項目（ほかの章の手元の訳・外したもの）は、直前の項目の後ろに残す */
-  function movedOrder(order, cur, k, d) {
-    const out = cur.slice(), i = out.indexOf(k), j = i + d;
-    if (i < 0 || j < 0 || j >= out.length) return null;
-    out[i] = out[j]; out[j] = k;
-    const base = Array.isArray(order) ? order : [];
-    base.forEach((x, n) => {
-      if (out.includes(x)) return;
+  /* 新約の構成の並び：置き場所を中の訳に広げてから、順を当てる */
+  function orderedShown(list) {
+    const slot = list.find(isSlot);
+    return byOrder(expandSlots(list), cfg.order, slot ? (k) => (isMineMat(k) && !cfg.mats.includes(k) ? slot : k) : null);
+  }
+  /* #936：順 base にあって out に無いもの（いま一覧に無い項目：ほかの章の手元の訳・空の置き場所）を、直前の項目の後ろに残す */
+  function keepRest(base, out) {
+    const res = out.slice();
+    (Array.isArray(base) ? base : []).forEach((x, n) => {
+      if (res.includes(x)) return;
       let at = 0;
-      for (let m = n - 1; m >= 0; m--) { const q = out.indexOf(base[m]); if (q >= 0) { at = q + 1; break; } }
-      out.splice(at, 0, x);
+      for (let m = n - 1; m >= 0; m--) { const q = res.indexOf(base[m]); if (q >= 0) { at = q + 1; break; } }
+      res.splice(at, 0, x);
     });
-    return out;
+    return res;
   }
+  /* #936：一覧の並び。チェックの入った項目は比較の順（shown）のまま、外れている項目は保存した順の位置（順に無ければ元の並びの位置） */
+  function listOrder(all, shown, order) {
+    const saved = Array.isArray(order) ? order : [];
+    const ref = keepRest(all, saved.filter((k) => all.includes(k) || shown.includes(k)));
+    return keepRest(ref, shown);
+  }
+  /* 保存する順：一覧の行の順（rows）に、行に無い項目（full・前の順）を位置を保って足す */
+  const savedOrder = (prev, full, rows) => keepRest(prev, keepRest(full, rows));
   /* #867：いま本文に出ている項目（置き場所は、埋まっていればその訳に替わる。訳が無い章では置き場所1つが残る） */
-  function shownMats() { const om = orderedMats(); return byOrder(expandSlots(om.length ? om : cfg.mats), cfg.order); }
-  /* #925：「並べる順」の一覧（比較に出ているものが2つ以上のとき）。items＝[{ k, name, builtin }] */
-  function orderListHtml(items) {
-    if (items.length < 2) return '';
-    const btn = (it, d, off) => `<button type="button" class="cmp-ord-b app-btn ${isMobile() ? 'app-btn--lg' : 'app-btn--sm'}" data-act="mats-move" data-k="${esc(it.k)}" data-d="${d}" aria-label="「${esc(it.name)}」を${d < 0 ? '前へ' : '後ろへ'}"${off ? ' disabled' : ''}>${d < 0 ? '↑' : '↓'}</button>`;
-    return `<div class="cmp-ord"><p class="cmp-mat-g">並べる順</p><ol aria-label="並べる順">${items.map((it, i) => `<li data-k="${esc(it.k)}"><span class="cmp-ord-n"${it.builtin ? ' data-builtin' : ''}>${esc(it.name)}</span>${btn(it, -1, i === 0)}${btn(it, 1, i === items.length - 1)}</li>`).join('')}</ol></div>`;
+  function shownMats() { const om = orderedMats(); return orderedShown(om.length ? om : cfg.mats); }
+  /* #936：「比較する翻訳」の一覧（新約）。原文・訳文・手元の訳を分けず1つにし、並びは比較の順。
+     all＝行になる項目（元の並び）、full＝行の無い項目（空の置き場所）も含めた並び、rows＝行の並び */
+  function matList() {
+    const here = mineChapterLabels();
+    const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
+    const all = [MAT_GREEK, MAT_WO, MAT_DA, ...trChoices(cfg.mats).map((t) => 'tr:' + t.code), ...here.concat(away).map((l) => 'mine:' + l)];
+    const full = listOrder(all, shownMats(), cfg.order);
+    return { away, full, rows: full.filter((k) => all.includes(k)) };
   }
+  /* #936：一覧の1行。チェックの行（label）と、右端の三本線（並び替えのつまみ。行を押すのはチェックの切り替え、つかんで動かすのは三本線だけ） */
+  const matRowHtml = (k, name, box) => `<div class="cmp-mat-row" data-k="${esc(k)}">${box}<button type="button" class="cmp-mat-h" data-mat-h aria-label="「${esc(name)}」を並び替える（上下キーで動きます）" title="ドラッグで並び替え">${ICO('grip', 20)}</button></div>`;
   /* #867：「比較する翻訳（n）」の数。空の置き場所（案内だけの欄）は数えない（一覧のチェックの数と同じ） */
   const shownCount = () => shownMats().filter((k) => !isSlot(k)).length;
   /* #867：置き場所（slot:）を通して出ている訳（名前では選んでいないもの）。一覧ではチェックが入った状態で見せる */
@@ -1045,25 +1065,20 @@
     const allOn = allTrOn();
     const allLabel = allOn ? '訳文をすべて外す' : '訳文をすべて選ぶ';
     /* #867：名前と補足は1つの箱（cmp-mat-l）に入れる。狭い幅では補足だけが下の行へ回り、名前は折れない */
-    const box = (k, label, note, off) => `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l"${isTrMat(k) ? ' data-builtin' : ''}>${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`;
-    const here = mineChapterLabels();
-    const away = cfg.mats.filter(isMineMat).map((k) => k.slice(5)).filter((l) => !here.includes(l));
+    const box = (k, label, note, off) => matRowHtml(k, label, `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l"${isTrMat(k) ? ' data-builtin' : ''}>${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`);
+    const list = matList();
+    const row = (k) => (isMineMat(k) && list.away.includes(k.slice(5)) ? box(k, k.slice(5), '（この章にはまだ持ち込んでいないため選べません）', true) : box(k, k === MAT_WO ? '語順' : k === MAT_DA ? '文の構造' : readName(k)));
     return `
       <fieldset class="cmp-mats">${matLegendHtml()}
-        <p class="cmp-mat-g">原文</p>
-        ${box(MAT_GREEK, READ_NAMES.greek)}${box(MAT_WO, '語順')}${box(MAT_DA, '文の構造')}
-        <p class="cmp-mat-g">訳文</p>
         <p class="cmp-mat-pre">${isMobile()
           ? `<button type="button" class="cmp-mat-all" data-act="mats-all-tr"><span class="cmp-mat-all-i" aria-hidden="true">${ICO(allOn ? 'close' : 'check', 18)}</span><span>${allLabel}</span></button>`
           : `<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="mats-all-tr">${allLabel}</button>`}</p>
-        ${trChoices(cfg.mats).map((t) => box('tr:' + t.code, t.label)).join('')}
-        <p class="cmp-mat-g">手元の訳</p>
-        ${here.map((l) => box('mine:' + l, l)).join('')}${away.map((l) => box('mine:' + l, l, '（この章にはまだ持ち込んでいないため選べません）', true)).join('')}
-        ${here.length || away.length ? '' : MINE_NONE}
+        <div class="cmp-mat-list">${list.rows.map(row).join('')}</div>
+        ${list.rows.some(isMineMat) ? '' : MINE_NONE}
         ${matsImportHtml()}
         <p class="cmp-note">訳文のチェックをすべて外すと、訳文は出ません。</p>
         ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}
-      </fieldset>${orderListHtml(shownMats().filter((k) => !isSlot(k)).map((k) => ({ k, name: readName(k), builtin: isTrMat(k) })))}${isMobile() ? '' : textLayoutHtml()}`;
+      </fieldset>${isMobile() ? '' : textLayoutHtml()}`;
   }
   function refreshTextMenus() {
     const mob = isMobile();
@@ -1924,7 +1939,7 @@
   async function renderText(body, gen) {
     if (gen !== S.gen) return;
     const om = orderedMats();
-    const mats = byOrder(expandSlots(om.length ? om : [MAT_GREEK]), cfg.order);
+    const mats = orderedShown(om.length ? om : [MAT_GREEK]);
     const codes = mats.filter(isTrMat).map((k) => k.slice(3));
     const needSd = mats.includes(MAT_DA);
     const [trs, als, sd] = await Promise.all([Promise.all(codes.map((c) => getJson(trUrl(c, S.ref.book, S.ref.ch)))), Promise.all(codes.map(alignOf)), needSd ? _loadSrChapter(S.ref.book, S.ref.ch) : null]);
@@ -5694,8 +5709,6 @@
       if (e.target.closest('[data-act="sheet-close"]')) { e.preventDefault(); closeTextMenus(); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
       if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); toggleAllTranslations(); return; }
-      const mv = e.target.closest('.cmp-tmenu [data-act="mats-move"]');
-      if (mv) { e.preventDefault(); e.stopPropagation(); moveMat(mv); return; }
       /* #867：シートから取り込みを開く（今開いている書・章が対象） */
       const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
       if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
@@ -5808,7 +5821,9 @@
       if (!expandSlots(on).some((k) => !isSlot(k))) { e.target.checked = true; return; } /* 材料は最低1つ */
       /* #723：はじめの3問で決めた並び（matsKeep）は保つ。新しく選んだものは末尾に足す */
       if (cfg.matsKeep) on = cfg.mats.filter((k) => on.includes(k)).concat(on.filter((k) => !cfg.mats.includes(k)));
-      setConfig({ mats: on }, { rerender: 'cmp' });
+      /* #936：切り替える前の一覧の並びを順として保存する（外しても付け直しても位置が変わらないように） */
+      const full = matList().full;
+      setConfig({ mats: on, order: savedOrder(cfg.order, full, full) }, { rerender: 'cmp' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
     }
     else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; mineLaneRefresh(); }
@@ -5900,26 +5915,97 @@
   }
   /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）。#893：全部選ばれている間は「訳文をすべて外す」。
      対象は一覧の「訳文」の組だけ。原文（ギリシャ語・語順・文の構造）と手元の訳は、選ぶときも外すときも触らない（本人の決定 2026-12-27） */
-  /* #925：「並べる順」の ↑↓。新約は構成の order、旧約は端末の { heb, off, order }。メニューは開いたまま、押したボタン（端なら反対側）にフォーカスを戻す */
-  function moveMat(btn) {
-    const k = btn.dataset.k, d = Number(btn.dataset.d), menu = btn.closest('.cmp-tmenu'), top = menu.scrollTop;
+  /* #936：三本線で動かした一覧の並びを保存する。新約は構成の order、旧約は端末の { heb, off, order }。メニューは開いたまま */
+  const matRowKeys = (menu) => [...menu.querySelectorAll('.cmp-mat-row')].map((x) => x.dataset.k);
+  function commitOrder(menu) {
+    const rows = matRowKeys(menu), top = menu.scrollTop;
     if (S.ot) {
       const o = otLanesLoad();
-      const order = movedOrder(o.order, otLanesNow().seq, k, d);
-      if (!order) return;
-      otLanesSave({ heb: o.heb, off: o.off, order });
+      otLanesSave({ heb: o.heb, off: o.off, order: savedOrder(o.order, otList(otLanesNow()).full, rows) });
       otLanesRedraw();
     } else {
-      const order = movedOrder(cfg.order, shownMats().filter((x) => !isSlot(x)), k, d);
-      if (!order) return;
-      setConfig({ order }, { rerender: 'cmp' });
+      setConfig({ order: savedOrder(cfg.order, matList().full, rows) }, { rerender: 'cmp' });
       refreshSettings();
     }
     menu.scrollTop = top;
-    const same = [...menu.querySelectorAll('[data-act="mats-move"]')].filter((b) => b.dataset.k === k && !b.disabled);
-    const next = same.find((b) => Number(b.dataset.d) === d) || same[0];
-    if (next) next.focus({ preventScroll: true });
   }
+  /* 上下キー：1つずつ動かす（動かした行の三本線にフォーカスを戻す） */
+  function matKeyMove(handle, d) {
+    const row = handle.closest('.cmp-mat-row'), menu = handle.closest('.cmp-tmenu');
+    const other = d < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return;
+    if (d < 0) row.after(other); else row.before(other);
+    const k = row.dataset.k;
+    commitOrder(menu);
+    const next = [...menu.querySelectorAll('.cmp-mat-row')].find((x) => x.dataset.k === k);
+    if (next) $('.cmp-mat-h', next).focus();
+  }
+  /* 指・マウスのドラッグ。つかんだ行は DOM から動かさず、まわりの行を入れ替える（指の捕捉が外れないように）。上下の端に寄せると一覧を送る */
+  function matDrag(e, handle) {
+    const row = handle.closest('.cmp-mat-row'), list = row.parentElement, menu = handle.closest('.cmp-tmenu');
+    const before = matRowKeys(menu).join('\n');
+    const id = e.pointerId, y0 = e.clientY, grab = e.clientY - row.getBoundingClientRect().top;
+    let y = y0, moved = false, raf = 0;
+    const EDGE = 64;
+    const place = () => {
+      const lr = list.getBoundingClientRect();
+      const top = Math.max(lr.top, Math.min(y - grab, lr.bottom - row.offsetHeight)), bottom = top + row.offsetHeight;
+      /* 上へはつかんだ行の上端、下へは下端が、隣の行の中ほどを越えたら入れ替える（高さが違っても、端の行の外まで運べて、行き来しない） */
+      const center = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      row.style.transform = '';
+      while (row.previousElementSibling && top < center(row.previousElementSibling)) row.after(row.previousElementSibling);
+      while (row.nextElementSibling && bottom > center(row.nextElementSibling)) row.before(row.nextElementSibling);
+      row.style.transform = `translateY(${top - row.getBoundingClientRect().top}px)`;
+    };
+    const tick = () => {
+      if (!row.isConnected) { end(true); return; }
+      const m = menu.getBoundingClientRect();
+      const d = y < m.top + EDGE ? -6 : y > m.bottom - EDGE ? 6 : 0;
+      if (moved && d) { const was = menu.scrollTop; menu.scrollTop += d; if (menu.scrollTop !== was) place(); }
+      raf = requestAnimationFrame(tick);
+    };
+    const move = (ev) => {
+      if (ev.pointerId !== id) return;
+      y = ev.clientY;
+      if (!moved && Math.abs(y - y0) < 4) return;
+      if (!moved) { moved = true; row.classList.add('is-drag'); }
+      ev.preventDefault();
+      place();
+    };
+    const up = (ev) => { if (ev.pointerId === id) end(false); };
+    const cancel = (ev) => { if (ev.pointerId === id) end(true); };
+    const key = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); end(true); } };
+    const L = [['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['keydown', key]];
+    function end(abort) {
+      L.forEach(([t, f]) => window.removeEventListener(t, f, true));
+      cancelAnimationFrame(raf);
+      row.classList.remove('is-drag');
+      row.style.transform = '';
+      if (moved) {
+        /* 離した先の click は、押したことにしない（一覧の外で離しても閉じない） */
+        const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+        window.addEventListener('click', eat, true);
+        setTimeout(() => window.removeEventListener('click', eat, true), 0);
+      }
+      if (!row.isConnected) return;
+      if (abort) { if (moved) refreshTextMenus(); return; }
+      if (matRowKeys(menu).join('\n') !== before) commitOrder(menu);
+    }
+    L.forEach(([t, f]) => window.addEventListener(t, f, true));
+    raf = requestAnimationFrame(tick);
+  }
+  main.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('.cmp-tmenu [data-mat-h]');
+    if (!h || e.button > 0 || !e.isPrimary) return;
+    e.preventDefault(); e.stopPropagation();   /* 下のパネルのドラッグ（見出し）に渡さない */
+    matDrag(e, h);
+  }, true);
+  main.addEventListener('keydown', (e) => {
+    const h = (e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.closest('.cmp-tmenu [data-mat-h]');
+    if (!h) return;
+    e.preventDefault(); e.stopPropagation();
+    matKeyMove(h, e.key === 'ArrowUp' ? -1 : 1);
+  }, true);
   const allTrKeys = () => trChoices([]).map((t) => 'tr:' + t.code);   /* #725・#726：休眠の訳は足さない */
   const allTrOn = () => allTrKeys().every((k) => cfg.mats.includes(k));
   function toggleAllTranslations() {
@@ -5932,7 +6018,8 @@
       const all = allTrKeys();
       mats = cfg.mats.filter((k) => !all.includes(k)).concat(all);
     }
-    setConfig({ mats }, { rerender: 'cmp' });
+    const full = matList().full;
+    setConfig({ mats, order: savedOrder(cfg.order, full, full) }, { rerender: 'cmp' });
     refreshSettings();
   }
   function setLayout(lid) {
@@ -6529,30 +6616,34 @@
     const n = otLanesNow();
     return `比較する翻訳<span class="cmp-tmenu-cur">（${otLanesCount(n)}）</span><span aria-hidden="true"> ▾</span>`;
   }
+  /* #936：旧約の一覧（新約の matList と同じ形）。並びは比較の順で、外れている項目は保存した順の位置 */
+  function otList(n) {
+    const all = [S.heb ? 'heb' : '', ...otTrsNow().map(otTrKey), LXX_KEY, ...n.all.map((l) => 'mine:' + l)].filter(Boolean);
+    const full = listOrder(all, n.seq, otLanesLoad().order);
+    return { full, rows: full.filter((k) => all.includes(k)) };
+  }
   function otMenuHtml() {
     const n = otLanesNow();
-    const box = (k, label, on) => `<label><input type="checkbox" name="cmp-otmat" value="${esc(k)}"${on ? ' checked' : ''}> <span class="cmp-mat-l"${k.startsWith('tr:') ? ' data-builtin' : ''}>${esc(label)}</span></label>`;
+    const on = new Set(n.seq);
+    const row = (k) => matRowHtml(k, otReadName(k), `<label><input type="checkbox" name="cmp-otmat" value="${esc(k)}"${on.has(k) ? ' checked' : ''}> <span class="cmp-mat-l"${k.startsWith('tr:') ? ' data-builtin' : ''}>${esc(otReadName(k))}</span></label>`);
     return `
       <fieldset class="cmp-mats">${matLegendHtml()}
-        ${S.heb ? box('heb', 'ヘブライ語', n.heb) : ''}
-        ${otTrsNow().length ? `<p class="cmp-mat-g">日本語訳</p>${otTrsNow().map((c) => box(otTrKey(c), otTrName(otTrKey(c)), n.trs.includes(otTrKey(c)))).join('')}` : ''}
-        <p class="cmp-mat-g">ギリシャ語訳</p>${box(LXX_KEY, LX.LABEL, n.lxx)}
-        <p class="cmp-mat-g">手元の訳</p>
-        ${n.all.map((l) => box('mine:' + l, l, n.labels.includes(l))).join('')}
+        <div class="cmp-mat-list">${otList(n).rows.map(row).join('')}</div>
         ${n.all.length ? '' : MINE_NONE}
         ${matsImportHtml()}
-      </fieldset>${orderListHtml(n.seq.map((k) => ({ k, name: otReadName(k), builtin: k.startsWith('tr:') })))}`;
+      </fieldset>`;
   }
   function otLanesFromMenu(input) {
     const menu = input.closest('.cmp-tmenu');
     const on = new Set([...menu.querySelectorAll('input[name="cmp-otmat"]:checked')].map((x) => x.value));
     if (!on.size) { input.checked = true; return; }   /* 最低1つ */
-    const all = otLanesNow().all;
+    const now = otLanesNow(), all = now.all;
+    const rows = otList(now).full;   /* #936：切り替える前の並び（外しても付け直しても位置が変わらないように保存する） */
     const trKeys = otTrsNow().map(otTrKey).concat(LXX_KEY);
     const prev = otLanesLoad();
     /* この章に無い訳名の「外した」は残す（別の章で外したものを、ここで戻さない） */
     const off = prev.off.filter((l) => !all.includes(l) && !trKeys.includes(l)).concat(all.filter((l) => !on.has('mine:' + l)), trKeys.filter((k) => !on.has(k)));
-    otLanesSave({ heb: S.heb ? on.has('heb') : prev.heb, off });   /* ヘブライ語の箱が無いアカウントでは、保存済みの heb の印は変えない */
+    otLanesSave({ heb: S.heb ? on.has('heb') : prev.heb, off, order: savedOrder(prev.order, rows, rows) });   /* ヘブライ語の箱が無いアカウントでは、保存済みの heb の印は変えない */
     otLanesRedraw();
   }
   function otLanesRedraw() {

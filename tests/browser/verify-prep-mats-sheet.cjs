@@ -2,7 +2,7 @@
 /**
  * verify-prep-mats-sheet.cjs — FishGate の「比較する翻訳」「読むもの」シートと手元の訳（キュー #867、追加指示1・2）
  *
- *   S1. 「比較する翻訳」は「手元の訳」の見出しに名前の一覧だけ（置き場所の行は無い）。入口ボタン「手元の訳を持ち込む」は1つ。
+ *   S1. 「比較する翻訳」は1つの一覧で、手元の訳は名前の行だけ（置き場所の行は無い。#936）。入口ボタン「手元の訳を持ち込む」は1つ。
  *       名前を付けて複数持ち込める。チェックを外しても行が残り、開き直し・読み込み直しでもあり、入れ直すと戻る。「比較する翻訳（n）」はチェックの数
  *   S2. スマホ幅（390・320）で名前が折れない
  *   S3. シートから今の章（マタイ25）へ持ち込むと、その訳の行がチェック済みで出て、比較に表示される
@@ -112,7 +112,7 @@ async function importHere(page, label, text) {
       await openTab(page, 'cmp'); await ready(page);
       await openSheet(page);
       const z = await sheet(page), h = await heads(page), bt = await btns(page);
-      check('S1 持ち込む前：置き場所の行は無い・見出し「手元の訳」・ボタン「手元の訳を持ち込む」が1つ・数はチェックの数', !z.keys.some((k) => k.startsWith('slot:')) && h.includes('手元の訳') && bt.join() === '手元の訳を持ち込む' && z.n === 2, JSON.stringify({ z, h, bt }));
+      check('S1 持ち込む前：置き場所の行は無い・組の見出しは無い（#936：1つの一覧）・ボタン「手元の訳を持ち込む」が1つ・数はチェックの数', !z.keys.some((k) => k.startsWith('slot:')) && !h.length && bt.join() === '手元の訳を持ち込む' && z.n === 2, JSON.stringify({ z, h, bt }));
       check('S1 画面に「持ち込んだ訳」「自分の訳」が無い', !(await oldWords(page)), await oldWords(page));
       await importHere(page, '新改訳2017', '1 そのころ\n2 これは');
       await openSheet(page);
@@ -186,7 +186,7 @@ async function importHere(page, label, text) {
       const { ctx, page } = await open(browser, base + '/prep/luk/2-1-20', { vp: PC, store: { compare_config_v1: cfg(['greek', 'slot:imp', 'tr:JA1955']) } });
       await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
       const r = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { slot: m.querySelectorAll('input[value^="slot:"]').length, h: [...m.querySelectorAll('.cmp-mat-g')].map((x) => x.textContent), imp: [...m.querySelectorAll('[data-act="mats-import"]')].map((x) => x.textContent), btn: document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu-b').textContent }; });
-      check('S5 PC も「手元の訳」・置き場所の行は無い・ボタンは1つ・数はチェックの数', r.slot === 0 && r.h.includes('手元の訳') && r.imp.join() === '手元の訳を持ち込む' && /（2）/.test(r.btn), JSON.stringify(r));
+      check('S5 PC も組の見出しと置き場所の行は無い・ボタンは1つ・数はチェックの数', r.slot === 0 && !r.h.length && r.imp.join() === '手元の訳を持ち込む' && /（2）/.test(r.btn), JSON.stringify(r));
       await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-import"]');
       check('S5 PC のボタンから持ち込みのポップアップが開く', await page.isVisible('#cmp-mpop .cmp-mine-in'), '');
       await shot(page, 'pc-mats-pop');

@@ -775,6 +775,9 @@ a.cmp-btn { text-decoration: none; }
   .cmp-sheet-sub { display: block; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.4; color: var(--text-sub); font-size: var(--text-caption); }
   .cmp-sheet-p .cmp-mats { margin: 0; }
   .cmp-sheet-p .cmp-mats label { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border-bottom: 1px solid var(--border-soft); font-size: var(--text-body); }
+  .cmp-sheet-p .cmp-mats .cmp-mat-row { border-bottom: 1px solid var(--border-soft); }
+  .cmp-sheet-p .cmp-mats .cmp-mat-row > label { min-height: 43px; border-bottom: 0; }   /* 区切り線（行）を足して 44px */
+  .cmp-sheet-p .cmp-mats .cmp-mat-h { width: 44px; height: 44px; margin: 0 -10px -1px 0; }
   .cmp-sheet-p .cmp-mats label input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--fg-strong); }
   /* #867：名前は1行、補足はその下の行 */
   /* #887・#893：「訳文をすべて選ぶ／外す」はチェックの行と同じ形（左の印の幅・行の高さ・区切り線） */
@@ -1300,14 +1303,15 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
   .cmp-verse-b > :has(> .cmp-tr-tag) { position: relative; padding-left: 5.75rem; }   /* #925：内蔵の印の分だけ名前の列を広げる */
   .cmp-verse-b > * > .cmp-tr-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 5.5rem; margin: 0; padding-left: var(--space-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); line-height: calc(1.9 * var(--cmp-tr, var(--text-body))); }
 }
-/* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・並べる順・比較の行の名前・列の見出し */
-.cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-col-h[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after, .cmp-root .cmp-ord-n[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
-/* #925：「比較する翻訳」の中の並べる順 */
-.cmp-ord { margin: var(--space-md) 0 0; }
-.cmp-ord ol { list-style: none; margin: 0; padding: 0; }
-.cmp-ord li { display: flex; align-items: center; gap: var(--space-xs); padding: 2px 0; border-bottom: 1px solid var(--border-soft); }
-.cmp-ord-n { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.cmp-ord-b { flex: none; }
+/* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・比較の行の名前・列の見出し */
+.cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-col-h[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
+/* #936：「比較する翻訳」の1つの一覧。行の右端の三本線をつかんで並び替える（指は三本線だけがドラッグ。行を押すのはチェックの切り替え） */
+.cmp-mat-row { display: flex; align-items: center; gap: var(--space-xs); background: var(--bg); }
+.cmp-tmenu .cmp-mat-row > label { flex: 1 1 auto; min-width: 0; }
+.cmp-mat-h { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-sub); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cmp-mat-h:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.cmp-mat-row.is-drag { position: relative; z-index: 2; box-shadow: var(--shadow-card); }
+.cmp-mat-row.is-drag .cmp-mat-h { cursor: grabbing; }
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
 .cmp-otcmp-none { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); }

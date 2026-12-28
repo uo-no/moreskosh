@@ -120,7 +120,7 @@ const next = async (page, act = 'pg-next') => { await page.click(`#cmp-pn [data-
       await page.click('#cmp-pn .cmp-pane-h .cmp-mat-b'); await page.waitForTimeout(400);
       const s = await page.evaluate(() => {
         const m = document.querySelector('#cmp-pn .cmp-tmenu'), vis = (e) => e.getBoundingClientRect().width > 2 && e.getBoundingClientRect().height > 2;
-        const all = m.querySelector('[data-act="mats-all-tr"]'), row = m.querySelector('input[value="tr:JA1955"]').closest('label');
+        const all = m.querySelector('[data-act="mats-all-tr"]'), row = m.querySelector('input[value="tr:JA1955"]').closest('.cmp-mat-row');   /* #936：区切り線と行の形は行の箱が持つ */
         const box = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [Math.round(r.left), Math.round(r.width), Math.round(r.height), c.fontSize, c.borderBottomWidth, c.borderRadius]; };
         const textLeft = (e) => Math.round(e.getBoundingClientRect().left);
         return { heads: [...m.querySelectorAll('.cmp-sheet-h b, legend')].filter(vis).map((x) => x.textContent), btn: document.querySelector('#cmp-pn .cmp-pane-h .cmp-mat-s').textContent.trim(), all: box(all), row: box(row), lx: [textLeft(all.lastElementChild), textLeft(row.querySelector('.cmp-mat-l'))], old: /表示するもの/.test(document.documentElement.innerHTML) };
