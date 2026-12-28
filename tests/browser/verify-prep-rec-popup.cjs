@@ -316,6 +316,25 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       }
       return out;
     }, [SHEET, top, bottom]);
+    /* #933：アドレス表示が重なる帯（見えている範囲の下端から） */
+    const BAR = 64;
+    const barGap = (page, bottom) => page.evaluate(([q, bt]) => Math.round(bt - document.querySelector(`${q} [data-memo="save"]`).getBoundingClientRect().bottom), [SHEET, bottom]);
+    /* 「N節にメモ」も同じシート（長い書きかけでメモ欄が伸びても同じ） */
+    for (const [vp, kb] of [[SP, [480, 0]], [SP, [420, 60]], [{ width: 320, height: 568 }, [300, 0]]]) jobs.push(async () => {
+      const name = `N節にメモ ${vp.width}×${vp.height}（盤 ${kb[0]}・${kb[1]}）`;
+      const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1`, vp);
+      await ready(page);
+      await page.evaluate(() => window.__compare.selectVerse(3)); await tab(page, 'xref');
+      await page.click('.cmp-memofab'); await page.waitForSelector(SHEET);
+      await keyboard(page, ...kb); await page.focus(`${SHEET} textarea`);
+      await page.fill(`${SHEET} textarea`, '長いメモ\n'.repeat(12)); await page.waitForTimeout(200);
+      const g = await reach(page, kb[1], kb[1] + kb[0]), gap = await barGap(page, kb[1] + kb[0]);
+      check(`C7 ${name}：メモ欄・「保存」に届き、「保存」の下に ${BAR}px 以上空く`, g.ta && g.save && g.x && gap >= BAR, JSON.stringify({ g, gap }));
+      await shot(page, `memo-kb-${vp.width}-${kb[0]}`);
+      await saveSheet(page); await page.waitForTimeout(300);
+      check(`C8 ${name}：そのまま保存できる`, db.rows.length === 1 && db.rows[0].kind === 'memo', JSON.stringify(db.rows.map((r) => r.kind)));
+      errors.push(...page.errors); await ctx.close();
+    });
     for (const [vp, kb] of [[SP, [480, 0]], [SP, [420, 60]], [{ width: 320, height: 568 }, [300, 0]], [{ width: 844, height: 390 }, [200, 0]], [{ width: 667, height: 375 }, [190, 20]]]) jobs.push(async () => {
       const name = `${vp.width}×${vp.height}（盤 ${kb[0]}・${kb[1]}）`;
       const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
@@ -335,6 +354,14 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       const box = await shape(page);
       check(`C2 ${name}：入力の盤が出ても、ポップアップは見えている範囲の中。メモ欄・「保存」・× に届く`, g.ta && g.save && g.x && box.t >= top - 1 && vp.height - box.b <= bottom + 1, JSON.stringify({ g, box }));
       await shot(page, `kb-${vp.width}x${vp.height}-${kb[0]}`);
+      if (vp.width < vp.height) {
+        const gap = await barGap(page, bottom);
+        check(`C5 ${name}：「保存」の下に、Safari のアドレス表示の分（${BAR}px 以上）が空く`, gap >= BAR, String(gap));
+        await keyboard(page, vp.height, 0); await page.waitForTimeout(200);
+        const back = await shape(page);
+        check(`C6 ${name}：盤を閉じると中央に戻る`, centered(back), JSON.stringify(back));
+        await keyboard(page, ...kb); await page.waitForTimeout(200);
+      }
       await page.fill(`${SHEET} textarea`, '盤を出して保存');
       await saveSheet(page); await page.waitForTimeout(300);
       check(`C3 ${name}：そのまま入力して保存できる`, db.rows.length === 1 && db.rows[0].body === '盤を出して保存', JSON.stringify(db.rows));

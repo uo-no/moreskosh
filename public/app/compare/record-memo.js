@@ -92,8 +92,17 @@
       if (!vv || el.hidden) return;
       el.style.setProperty('--memo-kb', `${Math.max(0, Math.round(root.innerHeight - vv.height - vv.offsetTop))}px`);
       el.style.setProperty('--memo-top', `${Math.max(0, Math.round(vv.offsetTop))}px`);
+      /* #933：盤が出ている＝見えている高さがレイアウトより大きく縮んでいる（指で広げただけの分は scale で戻して除く）。
+         このときはスマホ縦の CSS が、下端に Safari のアドレス表示の分を空けて上に寄せる */
+      el.style.setProperty('--memo-vh', `${Math.round(vv.height)}px`);
+      el.classList.toggle('is-kb', vv.height * (vv.scale || 1) < Math.max(root.innerHeight, document.documentElement.clientHeight) - 120);
     };
-    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    if (vv) {
+      vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+      /* iOS Safari は盤を閉じたときに resize が来ないことがある（#711 と同じ）。焦点の出入りの後にも測り直す */
+      const refit = () => [120, 350, 700].forEach((ms) => setTimeout(fit, ms));
+      el.addEventListener('focusin', refit); el.addEventListener('focusout', refit);
+    }
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-memo]');
       if (!b) return;
