@@ -79,9 +79,9 @@ const WD = '.cmp-pane[data-unit="word"]';
       const url = page.url();
       const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click(`.cmp-card.is-open a[href$="open=${kind}"]`)]);
       await tab.setViewportSize({ width: w, height: h });
-      await settle(tab);
+      /* #927：開いた先は中身だけのページ（本文の面は無い）。形は verify-prep-solo.cjs で確かめる */
       await tab.waitForSelector(kind === 'use' ? '#cmp-lookup .cmp-lk-say' : WD + ' .cmp-use', { timeout: 60000 });
-      await settle(tab);
+      await tab.waitForTimeout(500);
       const z = await tab.evaluate(([k, WD]) => ({ path: location.pathname, sel: window.__compare.state.selVid, text: (document.querySelector(k === 'use' ? '#cmp-lookup .cmp-lk-say' : WD + ' .cmp-word-t') || {}).textContent }), [kind, WD]);
       check(`N3 ${at}：新しいタブで${kind === 'use' ? '用例の結果' : '語の詳細'}が出る`, z.path === '/prep/mat/20-30' && !!z.sel && !!z.text, z);
       check(`N3 ${at}：元のタブはそのまま（${kind}）`, page.url() === url && (await openCards(page)).length === 1 && await page.locator(WD).count() === 0 && !(await page.locator('#cmp-lookup').isVisible()));
