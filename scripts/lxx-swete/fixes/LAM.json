@@ -7,6 +7,13 @@
   {"at": "LAM 1:19", "from": "ἴνα", "to": "ἵνα", "kind": "glyph", "why": "3.364"},
   {"at": "LAM 1:20", "from": "Ἵδε,", "to": "Ἴδε,", "kind": "glyph", "why": "3.364"},
   {"at": "LAM 1:20", "from": "θλίμβομαι·", "to": "θλίβομαι·", "kind": "glyph", "why": "3.364"},
-  {"at": "LAM 1:20", "from": "ἐμοί", "to": "ἐμοί·", "kind": "glyph", "why": "3.364"}
+  {"at": "LAM 1:20", "from": "ἐμοί", "to": "ἐμοί·", "kind": "glyph", "why": "3.364"},
+  {"at": "LAM 1:2", "from": "αὐτή", "to": "αὐτῇ", "kind": "glyph", "why": "3.360"},
+  {"at": "LAM 1:2", "from": "αὐτὴν·", "to": "αὐτήν·", "kind": "glyph", "why": "3.360"},
+  {"at": "LAM 1:2", "from": "Ἄλεφ.", "to": "Βήθ.", "kind": "glyph", "why": "3.360"},
+  {"at": "LAM 1:3", "from": "εἶρεν", "to": "εὗρεν", "kind": "glyph", "why": "3.360"},
+  {"at": "LAM 1:3", "from": "Γἱμελ", "to": "Γίμελ.", "kind": "glyph", "why": "3.360"},
+  {"at": "LAM 1:", "from": "Ἱερεμίας", "to": "Ἰερεμίας", "kind": "glyph", "why": "3.360"},
+  {"at": "LAM 1:", "from": "Ἰερουσαλήμ", "to": "Ἰερουσαλὴμ", "kind": "glyph", "why": "3.360"}
 ]
 }

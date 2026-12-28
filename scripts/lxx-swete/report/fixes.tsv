@@ -19576,7 +19576,6 @@ JER	JER 11:22	glyph	人手	λιμῳ,	λιμῷ,	3.249
 JER	JER 11:22	glyph	人手	αὐτοὺς·	αὐτούς·	3.249
 JER	JER 11:22	glyph	人手	ὶδοὺ	ἰδοὺ	3.249
 JER	JER 11:23	glyph	人手	οὐτῶν.	αὐτῶν.	3.249
-JER	JER 11:23	glyph	人手	ἐνιαυτῴ	ἐνιαυτῷ	3.249
 JER	JER 12:2	glyph	人手	αὺτῶν,	αὐτῶν,	3.249
 JER	JER 12:7	glyph	人手	ψυχήν μου,	ψυχήν μου	3.249
 JER	JER 12:8	glyph	人手	ἐμέ	ἐμὲ	3.249
@@ -19608,6 +19607,7 @@ JER	JER 14:8	glyph	人手	ἴνα	ἵνα	3.253
 JER	JER 14:10	glyph	人手	εὐόδωσιν	εὐόδωσεν	3.253
 JER	JER 14:12	glyph	人手	αὐτοὺς.	αὐτούς.	3.254
 JER	JER 14:13	merge	人手	εἶπα	εἶπα Ὁ	3.254
+JER	JER 14:13	glyph	人手	τόπω	τόπω	3.254
 JER	JER 14:14	glyph	人手	ὑμὶν,	ὑμῖν.	3.254
 JER	JER 14:19	glyph	人手	ἡμίν	ἡμῖν	3.254-255
 JER	JER 14:20	glyph	人手	συυ.	σου.	3.255
@@ -19849,6 +19849,141 @@ JER	JER 44:8	glyph	人手	Χολδαῖοι	Χαλδαῖοι	3.329
 JER	JER 44:13	glyph	人手	Ἀνανίου,	Ἁνανίου,	3.330
 JER	JER 44:17	glyph	人手	Ἐστιν·	Ἔστιν·	3.330
 JER	JER 44:18	glyph	人手	φυλακῆς	φυλακῆς;	3.330
+JER	JER 45:1	glyph	人手	σὓς	οὓς	3.331
+JER	JER 45:2	glyph	人手	πολει	πόλει	3.331
+JER	JER 45:4	glyph	人手	ἄυθρωπος	ἄνθρωπος	3.331
+JER	JER 45:5	glyph	人手	ἡδύνατο	ἠδύνατο	3.331
+JER	JER 45:5	glyph	人手	Ἰδοὐ	Ἰδοὺ	3.331
+JER	JER 45:6	glyph	人手	βόρβορος.	βόρβορος,	3.331
+JER	JER 45:7	glyph	人手	πύλη	πύλῃ	3.331-332
+JER	JER 45:7	glyph	人手	ἣν	ἦν	3.331-332
+JER	JER 45:7	glyph	人手	βορβόρῳ	βορβόρῳ.	3.331-332
+JER	JER 45:14	glyph	人手	ὁ βασιλεὺς Ἐρωτήσω	ὁ βασιλεύς Ἐρωτήσω	3.332
+JER	JER 45:20	glyph	人手	ψυχὴ	ψυχή	3.333
+JER	JER 45:24	glyph	人手	βασιλεὺς	βασιλεύς	3.333
+JER	JER 45:25	glyph	人手	πρὸς σέ	πρὸς σὲ	3.333
+JER	JER 46:16	glyph	人手	Ἰηοὺ	Ἰδοὺ	3.335
+JER	JER 46:18	glyph	人手	ψυχὴ	ψυχή	3.335
+JER	JER 47:5	merge	人手	γῆ Ἰούδαεἰς	γῇ Ἰούδα· εἰς	3.335-336
+JER	JER 47:5	glyph	人手	δέ	δὲ	3.335-336
+JER	JER 47:6	glyph	人手	γῆ.	γῇ.	3.336
+JER	JER 47:7	glyph	人手	γῆ,	γῇ,	3.336
+JER	JER 47:11	glyph	人手	Ἰούδα,	Ἰούδᾳ,	3.336
+JER	JER 47:15	glyph	人手	σέ	σὲ	3.337
+JER	JER 47:15	glyph	人手	Γοθολίᾳ	Γοδολίᾳ	3.337
+JER	JER 47:16	glyph	人手	ὑπέρ	ὑπὲρ	3.337
+JER	JER 48:1	glyph	人手	ἄμα.	ἅμα.	3.337
+JER	JER 48:2	glyph	人手	ἄνδρες οἱ	ἄνδρες οἳ	3.337
+JER	JER 48:3	glyph	人手	ἐκεῖ	ἐκεῖ.	3.337
+JER	JER 48:4	glyph	人手	τὸυ	τὸν	3.337
+JER	JER 48:5	glyph	人手	Συχέμ	Συχὲμ	3.337-338
+JER	JER 48:9	glyph	人手	Ἰσραὴλ·	Ἰσραήλ·	3.338
+JER	JER 48:9	glyph	人手	εἰς ὁ	εἰς ὃ	3.338
+JER	JER 48:11	glyph	人手	δυνάμεαως	δυνάμεως	3.338
+JER	JER 48:15	glyph	人手	ἀνθρώποις.	ἀνθρώποις,	3.338
+JER	JER 48:15	glyph	人手	καὶ᾿	καὶ	3.338
+JER	JER 48:17	glyph	人手	Αἵγυπτον	Αἴγυπτον	3.339
+JER	JER 49:3	glyph	人手	ᾖ	ᾗ	3.339
+JER	JER 49:6	glyph	人手	ἴνα	ἵνα	3.339
+JER	JER 49:8	glyph	人手	δυνάμεαως	δυνάμεως	3.339-340
+JER	JER 49:16	glyph	人手	καταλημψεται	καταλήμψεται	3.340
+JER	JER 49:17	glyph	人手	αὐτοὺς.	αὐτούς.	3.340
+JER	JER 49:18	glyph	人手	οἶ	οὐ	3.340
+JER	JER 49:19	glyph	人手	γνώσεσθ	γνώσεσθε	3.340-341
+JER	JER 50:2	glyph	人手	ἐκεῖ	ἐκεῖ,	3.341
+JER	JER 50:2	glyph	人手	εἶπε·	εἶπεν	3.341
+JER	JER 50:3	glyph	人手	Βαροὐχ	Βαροὺχ	3.341
+JER	JER 50:6	glyph	人手	Ἀχεικαμ,	Ἀχεικάμ,	3.341-342
+JER	JER 50:7	glyph	人手	Γαφνάς.	Ταφνάς.	3.342
+JER	JER 50:7	glyph	人手	ἥκουσιν	ἤκουσαν	3.342
+JER	JER 50:7	latin	人手	Aἵγυπτον,	Αἴγυπτον,	3.342
+JER	JER 50:8	glyph	人手	Γαηφνὰς	Ταφνὰς	3.342
+JER	JER 50:8	glyph	人手	λθγος	λόγος	3.342
+JER	JER 50:9	latin	人手	oύδα,	Ἰούδα,	3.342
+JER	JER 50:9	glyph	人手	Γαφνάς,	Ταφνάς,	3.342
+JER	JER 50:11	glyph	人手	όομφαίαν·	ῥομφαίαν·	3.342
+JER	JER 50:13	glyph	人手	ἐυ Ὢν,	ἐν Ὤν,	3.342
+JER	JER 51:1	glyph	人手	Αἰγόπτου	Αἰγύπτου	3.342
+JER	JER 51:3	glyph	人手	θυμιῶν	θυμιᾷν	3.343
+JER	JER 51:4	glyph	人手	πράγμα	πρᾶγμα	3.343
+JER	JER 51:5	glyph	人手	θυμιῖν	θυμιᾷν	3.343
+JER	JER 51:5	glyph	人手	οὗς	οὖς	3.343
+JER	JER 51:7	glyph	人手	Ινα	Ἵνα	3.343
+JER	JER 51:8	glyph	人手	θυμιῶν	θυμιᾷν	3.343
+JER	JER 51:9	glyph	人手	ὦν	ὧν	3.343
+JER	JER 51:10	glyph	人手	ὅν	ὧν	3.343
+JER	JER 51:12	glyph	人手	φομφαίᾳ	ῥομφαίᾳ	3.343-344
+JER	JER 51:13	glyph	人手	άομφαίᾳ	ῥομφαίᾳ	3.344
+JER	JER 51:14	glyph	人手	ἡ	ἢ	3.344
+JER	JER 51:14	glyph	人手	ἐκεῖ	ἐκεῖ·	3.344
+JER	JER 51:14	glyph	人手	ἐν γῆ	ἐν γῇ	3.344
+JER	JER 51:14	merge	人手	ἐπί λοιπῶν	ἐπιλοίπων	3.344
+JER	JER 51:14	glyph	人手	σεσαοσμένος	σεσωσμένος	3.344
+JER	JER 51:15	glyph	人手	συναγαογὴ	συναγωγὴ	3.344
+JER	JER 51:15	glyph	人手	πᾶσα	πᾶσαι	3.344
+JER	JER 51:15	glyph	人手	Ἱερεμίᾳ	Ἰερεμίᾳ	3.344
+JER	JER 51:16	glyph	人手	ὁν	ὃν	3.344
+JER	JER 51:16	glyph	人手	’Ο	Ὁ	3.344
+JER	JER 51:17	glyph	人手	εἶδομεν.	εἴδομεν.	3.344
+JER	JER 51:17	glyph	人手	θυμιῖν	θυμιᾷν	3.344
+JER	JER 51:17	glyph	人手	ὅς	ὃς	3.344
+JER	JER 51:18	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.344
+JER	JER 51:20	glyph	人手	Ἱερεμίας	Ἰερεμίας	3.344
+JER	JER 51:22	glyph	人手	ἡδύνατο	ἠδύνατο	3.345
+JER	JER 51:23	glyph	人手	ὡὡν	ὧν	3.345
+JER	JER 51:23	glyph	人手	ὡν	ὧν	3.345
+JER	JER 51:24	glyph	人手	Ἱερεμίας	Ἰερεμίας	3.345
+JER	JER 51:25	glyph	人手	θυμιᾶν	θυμιᾷν	3.345
+JER	JER 51:25	glyph	人手	ὅς	ἃς	3.345
+JER	JER 51:25	glyph	人手	'Υμεῖς	Ὑμεῖς	3.345
+JER	JER 51:26	glyph	人手	ὠμοσα	ὤμοσα	3.345
+JER	JER 51:27	glyph	人手	όομφαίᾳ	ῥομφαίᾳ	3.345
+JER	JER 51:28	glyph	人手	ἐνμένει.	ἐνμενεῖ.	3.345-346
+JER	JER 51:28	glyph	人手	όομφαίας	ῥομφαίας	3.345-346
+JER	JER 51:28	glyph	人手	σεσαοσμένοι	σεσωσμένοι	3.345-346
+JER	JER 51:30	glyph	人手	εἰπὲν	εἶπεν	3.346
+JER	JER 51:31	glyph	人手	Ἰοόδα.	Ἰούδα.	3.346
+JER	JER 51:31	glyph	人手	Ἰωσίᾳ	Ἰωσία	3.346
+JER	JER 51:31	glyph	人手	λθγους	λόγους	3.346
+JER	JER 51:31	glyph	人手	Βαροὐχ	Βαροὺχ	3.346
+JER	JER 51:31	glyph	人手	Ἱερεμίας	Ἰερεμίας	3.346
+JER	JER 51:31	glyph	人手	λγγος δν	λόγος ὃν	3.346
+JER	JER 51:32	glyph	人手	Βαρούχ.	Βαρούχ,	3.346
+JER	JER 51:32	glyph	人手	Οὅτως	Οὕτως	3.346
+JER	JER 51:33	glyph	人手	Οἶμοι ομιοι,	Οἴμοι οἴμοι,	3.346
+JER	JER 51:34	glyph	人手	καθαιρῶ	καθαιρῶ	3.346
+JER	JER 51:34	glyph	人手	ἀκοδόμησα,	ὠκοδόμησα,	3.346
+JER	JER 51:34	glyph	人手	δοῦ οΟς	Ἰδοὺ οὓς	3.346
+JER	JER 51:35	glyph	人手	μεγάλα	μεγάλα;	3.346
+JER	JER 52:1	glyph	人手	Ἀμειταὰλ	Ἁμειταὰλ	3.346
+JER	JER 52:1	glyph	人手	Ὄωτος	Ὄντος	3.346
+JER	JER 52:4	glyph	人手	δεκάτη	δεκάτῃ	3.346-347
+JER	JER 52:7	glyph	人手	λαλδαῖοι	Χαλδαῖοι	3.347
+JER	JER 52:7	glyph	人手	ἣν	ἦν	3.347
+JER	JER 52:8	glyph	人手	διέσπαρησαν	διεσπάρησαν	3.347
+JER	JER 52:11	glyph	人手	πέδαις	πέδαις·	3.347
+JER	JER 52:12	glyph	人手	ἰρχιμώγειρος	ἀρχιμάγειρος	3.347
+JER	JER 52:12	glyph	人手	ἥλθεν	ἦλθεν	3.347
+JER	JER 52:14	glyph	人手	ἀρχιμαγείρου	ἀρχιμαγείρου.	3.347
+JER	JER 52:16	glyph	人手	γεαοργούς.	γεωργούς.	3.347-348
+JER	JER 52:16	glyph	人手	ἀρχιμμγειρος	ἀρχιμάγειρος	3.347-348
+JER	JER 52:17	glyph	人手	Καλδαῦι,	Χαλδαῖοι,	3.348
+JER	JER 52:19	glyph	人手	ἀρχιμάγειρυς.	ἀρχιμάγειρος.	3.348
+JER	JER 52:19	glyph	人手	ἣν	ἦν	3.348
+JER	JER 52:20	glyph	人手	δὼδεκα	δώδεκα	3.348
+JER	JER 52:21	glyph	人手	πήχεααον	πήχεων	3.348
+JER	JER 52:21	glyph	人手	κτίλου	στύλου	3.348
+JER	JER 52:22	glyph	人手	ὸόαι	ῥόαι	3.348
+JER	JER 52:22	glyph	人手	πήχεαων	πήχεων	3.348
+JER	JER 52:23	glyph	人手	ἴξ ἕν μέρος.	ἓξ ἓν μέρος,	3.348
+JER	JER 52:23	glyph	人手	ὸόαι	ῥόαι	3.348
+JER	JER 52:25	glyph	人手	ἐξήκοντα	ἑξήκοντα	3.349
+JER	JER 52:25	glyph	人手	ὸς	ὃς	3.349
+JER	JER 52:25	glyph	人手	εὺνοῦχον	εὐνοῦχον	3.349
+JER	JER 52:31	glyph	人手	ἐφυλασσετο,	ἐφυλάσσετο,	3.349
+JER	JER 52:33	glyph	人手	ἂς	ἃς	3.349
+JER	JER 52:33	glyph	人手	ἡσθιεν	ἤσθιεν	3.349
+JER	JER 52:33	glyph	人手	ἥλλαξαν	ἤλλαξαν	3.349
 JER	JER 52:9	split	機械	8 ⁹	8／9	
 JER	JER 4:31	innerPunct	半機械	Σειών·ἐκλυθήσεται,	Σειών· ἐκλυθήσεται,	
 JER	JER 8:4	punct	機械	ἀναστρέφει ;	ἀναστρέφει;	
@@ -19887,21 +20022,14 @@ JER	JER 41:7	punct	機械	Ἀζηκά ,	Ἀζηκά,
 JER	JER 44:20	punct	機械	ἐκεῖ ;	ἐκεῖ;	
 JER	JER 45:7	digit	機械	⁷καὶ	καὶ	
 JER	JER 47:14	punct	機械	ψυχήν ;	ψυχήν;	
-JER	JER 50:7	homo	半機械	Aἵγυπτον,	Αἵγυπτον,	
-JER	JER 50:9	homo	半機械	oύδα,	ούδα,	
-JER	JER 51:16	breathing	機械	’Ο	Ὀ	
-JER	JER 51:25	breathing	機械	’Υμεῖς	Υ̓μεῖς	
-JER	JER 51:34	midCapital	機械	οΟς	οος	
 JER	JER 7:17	iota	半機械	ὁρᾶς	ὁρᾷς	
 JER	JER 13:5	iota	半機械	Εὐφράτη	Εὐφράτῃ	
-JER	JER 14:13	iota	半機械	τόπω	τόπῳ	
 JER	JER 15:7	iota	半機械	διασπορᾶ	διασπορᾷ	
 JER	JER 15:10	iota	半機械	τῆ	τῇ	
 JER	JER 22:25	iota	半機械	εὐλαβῆ	εὐλαβῇ	
 JER	JER 23:15	iota	半機械	τῆ	τῇ	
 JER	JER 31:7	iota	半機械	ἀποικία	ἀποικίᾳ	
 JER	JER 39:17	iota	半機械	τῆ	τῇ	
-JER	JER 51:34	iota	半機械	καθαιρῶ	καθαιρῷ	
 JER	JER 42:2	annotation	人手	αὐλῶν αὐλός n-p---fg-	αὐλῶν αὐλή n-p---fg-	主の家の庭の一つ（μίαν τῶν αὐλῶν）。GLAUx は同形の αὐλός（笛）を当てている。性は初めから女性なので、見出し語だけを直す
 LAM	LAM 2:5	latin	人手	H ’Ἐγενήθη	Ἥ. Ἐγενήθη	
 LAM	LAM 2:8	glyph	人手	‟Ηθ.	Ἥθ.	
@@ -19911,6 +20039,13 @@ LAM	LAM 1:19	glyph	人手	ἴνα	ἵνα	3.364
 LAM	LAM 1:20	glyph	人手	Ἵδε,	Ἴδε,	3.364
 LAM	LAM 1:20	glyph	人手	θλίμβομαι·	θλίβομαι·	3.364
 LAM	LAM 1:20	glyph	人手	ἐμοί	ἐμοί·	3.364
+LAM	LAM 1:2	glyph	人手	αὐτή	αὐτῇ	3.360
+LAM	LAM 1:2	glyph	人手	αὐτὴν·	αὐτήν·	3.360
+LAM	LAM 1:2	glyph	人手	Ἄλεφ.	Βήθ.	3.360
+LAM	LAM 1:3	glyph	人手	εἶρεν	εὗρεν	3.360
+LAM	LAM 1:3	glyph	人手	Γἱμελ	Γίμελ.	3.360
+LAM	LAM 1:0	glyph	人手	Ἱερεμίας	Ἰερεμίας	3.360
+LAM	LAM 1:0	glyph	人手	Ἰερουσαλήμ	Ἰερουσαλὴμ	3.360
 LAM	LAM 1:0	homo	半機械	ΚAI	ΚΑΙ	
 LAM	LAM 1:8	breathing	機械	’Αμαρτίαν	Ἀμαρτίαν	
 LAM	LAM 1:14	homo	半機械	Nούν.	Νούν.	
