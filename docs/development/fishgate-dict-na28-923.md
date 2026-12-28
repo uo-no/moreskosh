@@ -2,6 +2,8 @@
 
 > 種別：設計・実装の記録（UX）。スマホ・PC とも。前提：[fishgate-word-detail-922.md](fishgate-word-detail-922.md)。
 
+> #924 で変えた：語の情報の出し方・並びの形・色は [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md) が正。
+
 対象：`app/compare/compare-page.js`・`compare-data.js`・`compare-lookup.js`・`prep-workbench.html`・`prep/sw.js`（`SHELL_VERSION` 66）。検査：`tests/browser/verify-prep-dict-na28.cjs`。
 
 ## 1. 本文の違い

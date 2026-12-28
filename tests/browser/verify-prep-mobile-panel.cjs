@@ -242,7 +242,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
     }
     /* 指の操作（CDP の touch。マウスの一連とは、慣性・タップの扱いが違う） */
     {
-      const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`);
+      const { ctx, page } = await open(browser, `${base}/prep/rev/20-4-15`);   /* #924：語の並びが2段になって短くなったので、送れるだけ語のある節で見る */
       const cdp = await ctx.newCDPSession(page);
       const T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
       const swipe = async (x, y, dy, ms) => { await T('touchStart', x, y); for (let k = 1; k <= 10; k++) { await T('touchMove', x, y + (dy * k) / 10); if (ms) await page.waitForTimeout(ms / 10); } await T('touchEnd'); await page.waitForTimeout(400); };
@@ -258,9 +258,9 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       i = await info(page);
       check('P4 指：下へ払うと閉じ、直後の1回目のタップで開く', shut && i.open && i.on === 'dict', `${shut} ${i.on}`);
       await swipe(195, 700, -200, 200);
-      const st = await page.evaluate(() => document.querySelector('#cmp-pn .cmp-body').scrollTop);
+      const [st, room] = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-body'); return [b.scrollTop, b.scrollHeight - b.clientHeight]; });
       const k = await info(page);
-      check('P4 指：中身のスクロールでは高さも本文の位置も変わらない', st > 0 && k.pn.h === i.pn.h && k.scroll === i.scroll, `${st} ${k.pn.h} ${k.scroll}`);
+      check('P4 指：中身のスクロールでは高さも本文の位置も変わらない', st > 0 && k.pn.h === i.pn.h && k.scroll === i.scroll, `${st}/${room} ${k.pn.h} ${k.scroll}`);
       await swipe(195, 300, -100, 200);
       i = await info(page);
       check('P2 指：パネルを開いたまま本文をスクロールできる', i.open && i.scroll > 50, String(i.scroll));

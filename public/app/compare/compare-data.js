@@ -62,6 +62,7 @@
     voice: { active: '能動', middle: '中動', passive: '受動' },
     mood: { indicative: '直接', subjunctive: '接続', optative: '希求', imperative: '命令', infinitive: '不定', participle: '分詞' },
   };
+  /* #924：画面では使っていない（文法情報は開いた語の「語形」＝morphLabelJa にだけ出す） */
   function morphShortJa(token, decoded) {
     const d = decoded || {};
     const s = (k) => (d[k] && MORPH_SHORT[k][d[k]]) || '';

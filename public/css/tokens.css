@@ -153,6 +153,11 @@
     --fg-y-line-strong: #cbbd98;   /* ボタンの枠・強い罫線（くすんだ黄土） */
     --fg-y-tint:        rgba(60,48,20,0.05);
     --fg-y-tint-mid:    rgba(134,97,15,0.14);
+    --fg-n-panel:       #f4f4f4;   /* ここから5つは無彩色（キュー #924）。割り当ては prep-workbench.html の辞書の面だけ */
+    --fg-n-line:        #e5e5e5;
+    --fg-n-line-strong: #cccccc;
+    --fg-n-text-sub:    #4d4d4d;
+    --fg-n-text-hint:   #696969;   /* 白の上で 4.5:1 以上 */
     --fg-y-glass:       rgba(255,255,255,0.80);   /* 浮くナビ・ピルの半透明 */
     --fg-y-glass-hover: rgba(243,242,239,0.94);
     --fg-y-night:       #262521;   /* LP の濃い面（どんな道具か） */
