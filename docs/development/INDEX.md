@@ -318,6 +318,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)（FishGate、#918：検索の入口を開いた語の「この語の用例を調べる」1つに。保存・最近・組み立ては結果の画面の中、同じ語の押し直しは条件を保つ、旧約は入口なし、辞書タブの節の表示と出す語の切り替えを外した）
 - [fishgate-word-detail-922.md](fishgate-word-detail-922.md)（FishGate、#922：開いた語の「もう少し見る」の先に、構文の候補・著者ごと・一緒に出る語・役割ごと・意味の分類を置く。PC は4つ目の面、スマホは辞書と入れ替わり。辞書は語義と2つの入口だけ（#920 を含む）、検索は `/prep` の中で完結）
 - [fishgate-solo-page-927.md](fishgate-solo-page-927.md)（FishGate、#927：「用例を調べる」「もう少し見る」を新しいタブで開いた先は、箇所の帯・本文・パネルの無い、中身だけのページ）
+- [fishgate-solo-look-928.md](fishgate-solo-look-928.md)（FishGate、#928：新しいタブで開いた2ページは、語・語義・箇所を先頭に置き、説明・枠・ボタンを減らす）
 - [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md)（FishGate、#924：辞書タブの語の並びはギリシャ語と日本語訳の2段。語の情報は並びに重ねて出し、並びを動かさない）
 - [fishgate-dict-na28-923.md](fishgate-dict-na28-923.md)（FishGate、#923：辞書の語の並びの下に本文の違いと違いのある語。「用例を調べる」「もう少し見る」は新しいタブで開く）
 - [fishgate-dict-flow-907.md](fishgate-dict-flow-907.md)（FishGate スマホ、#907：辞書タブの語の塊の枠と影を外して文の流れに並べる。文字の大きさの関係・行の下に開く仕組み・押せる範囲）
