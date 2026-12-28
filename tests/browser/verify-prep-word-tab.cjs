@@ -165,9 +165,9 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const v = await page.evaluate(() => ({
       pressed: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh[aria-pressed="true"]')].map((b) => b.dataset.v).join(),
       shadow: getComputedStyle(document.querySelector('.cmp-pane[data-idx="0"] .cmp-vh[data-v="4"]')).boxShadow,
-      head: document.querySelector('.cmp-pane[data-insp="1"] .cmp-dict-ref').textContent,
+      words: (document.querySelector('.cmp-pane[data-insp="1"] .cmp-cards').getAttribute('aria-label') || '') + [...document.querySelectorAll('.cmp-pane[data-insp="1"] .cmp-card')].every((c) => c.dataset.vid.slice(6, 9) === '004'),
     }));
-    check('仕様3 「1節を選ぶ」（4）：押下状態が見え（その節だけ aria-pressed・枠）、辞書の見出しが 4節 に連動（#647：見出しは節番号だけ）', v.pressed === '4' && v.shadow !== 'none' && /^4節$/.test(v.head), JSON.stringify(v));
+    check('仕様3 「1節を選ぶ」（4）：押下状態が見え（その節だけ aria-pressed・枠）、辞書の語が 4節 の語に替わる（#918：節の表示は出さない）', v.pressed === '4' && v.shadow !== 'none' && v.words === '4節の語true', JSON.stringify(v));
     check('AC3/AC4 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }

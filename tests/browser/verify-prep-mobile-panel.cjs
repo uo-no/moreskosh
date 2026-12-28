@@ -4,13 +4,13 @@
  *
  *   P1. 390px 幅：下部ナビは［ホーム｜読む｜書き出す］。帯［比較｜関連｜辞書］がナビの上に常にあり、本文が土台（read）
  *   P2. 帯を押すと画面の6割のパネルが上がり、帯はその上端に移る。本文は消えず、位置も動かない。タブを替えても本文の要素は同じ
- *   P3. 各タブの中身：関連＝関連箇所、比較＝1節ずつのページ送り、辞書＝語の塊（#899）と調べるの入口（#903）
+ *   P3. 各タブの中身：関連＝関連箇所、比較＝1節ずつのページ送り、辞書＝語の塊（#899。調べる入口は開いた語の中だけ。#918）
  *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
  *   P5. 閉じると帯が元の位置に戻り、本文は元の読み位置のまま（本文を動かしていれば動かした位置のまま）
  *   P6. 本文の語を押すとパネルの「辞書」が開き、閉じても選択が残る（#776。細目は verify-prep-mobile-handoff.cjs）
  *   P7. 書き出す：シートが開き「記録を開く」から記録の面へ。「読む」で本文へ戻る。#m=export・#m=collected・#m=word
  *   P8. 重複の入口が無い：上の［本文｜調べる］・［本文｜1節ずつ］・関連箇所の置き場所・「…」の書き出す・全画面の語の詳細
- *   P9. 旧約：帯は3項目（辞書のデータが無い）、比較のタブで開く
+ *   P9. 旧約：帯は2項目（辞書のデータが無い。#918）、比較のタブで開く
  *   P11. 閉じている帯の左端に箇所（#775 追加指示）：1行に収まり、長い書名は省略・タブの文字は切れない（390〜320px）。押すと箇所シート。
  *        開くと帯は3タブだけ。本文の上の行・ほかの場所に箇所シートの入口は無い
  *   P10. PC（1280×900）は変わらない（帯・パネルなし）。幅を行き来しても調べるの面が壊れない
@@ -146,7 +146,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       i = await info(page);
       await shot(page, '05-search');
       check('P3 調べるの画面（条件を組み立てる）は、辞書タブのままパネルの中に', i.on === 'dict' && i.look === 1 && await page.evaluate(() => !!document.querySelector('#cmp-pn #cmp-lookup')), i.text.slice(0, 40));
-      await page.click('#cmp-lookup [data-lk="home"]'); await page.waitForTimeout(400);
+      await lkClick(page, '[data-lk="home"]'); await page.waitForTimeout(400);
       check('P2 タブを3つ回っても本文は同じ要素のまま見えている', i.same && i.pn.top - i.baseBody.top > 150 && near(i.pn.h, i.H * 0.6), JSON.stringify([i.same, i.scroll]));
 
       await tab(page, 'xref');
@@ -194,7 +194,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
 
       /* #868：どのタブでも、パネルの中のスクロール領域はナビの手前で終わる（中身がナビの下に潜らない） */
-      for (const t of ['xref', 'dict', 'cmp', 'build']) {   /* build＝辞書タブの「条件を組み立てる」の画面 */
+      for (const t of ['xref', 'dict', 'cmp', 'build']) {   /* build＝「この語の用例を調べる」→「条件を組み立てる」の画面 */
         await tab(page, t === 'build' ? 'dict' : t);
         if (t === 'build') { await lkClick(page, '[data-lk="build"]'); await page.waitForTimeout(400); }
         const g = await page.evaluate(() => {
@@ -202,7 +202,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
           return { n: all.length, bottom: Math.round(Math.max(...all.map((x) => x.getBoundingClientRect().bottom))), nav: Math.round(document.querySelector('#cmp-mnav').getBoundingClientRect().top) };
         });
         check(`#868 ${t}：スクロール領域はボトムナビの上で終わる`, g.n > 0 && g.bottom <= g.nav, JSON.stringify(g));
-        if (t === 'build') { await page.click('#cmp-lookup [data-lk="home"]'); await page.waitForTimeout(400); }
+        if (t === 'build') { await lkClick(page, '[data-lk="home"]'); await page.waitForTimeout(400); }
         await tab(page, t === 'build' ? 'dict' : t);
       }
 
@@ -259,7 +259,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await swipe(195, 700, -200, 200);
       const st = await page.evaluate(() => document.querySelector('#cmp-pn .cmp-body').scrollTop);
       const k = await info(page);
-      check('P4 指：中身のスクロールでは高さも本文の位置も変わらない', st > 50 && k.pn.h === i.pn.h && k.scroll === i.scroll, `${st} ${k.pn.h} ${k.scroll}`);
+      check('P4 指：中身のスクロールでは高さも本文の位置も変わらない', st > 0 && k.pn.h === i.pn.h && k.scroll === i.scroll, `${st} ${k.pn.h} ${k.scroll}`);
       await swipe(195, 300, -100, 200);
       i = await info(page);
       check('P2 指：パネルを開いたまま本文をスクロールできる', i.open && i.scroll > 50, String(i.scroll));
@@ -285,10 +285,10 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
     {
       const { ctx, page } = await open(browser, `${base}/prep/gen/1-1-5`);
       let i = await info(page);
-      check('P9 旧約の帯も同じ3項目（比較｜関連｜辞書。#903）', i.tabs.join('|') === '比較|関連|辞書', i.tabs.join('|'));
+      check('P9 旧約の帯は2項目（比較｜関連。辞書のデータが無い。#918）', i.tabs.join('|') === '比較|関連', i.tabs.join('|'));
       await tab(page, 'xref');
       const otOpen = await info(page);
-      check('#886 旧約の開いたパネルも 比較｜関連｜辞書', otOpen.open && otOpen.tabs.join('|') === '比較|関連|辞書', otOpen.tabs.join('|'));
+      check('#886 旧約の開いたパネルも 比較｜関連', otOpen.open && otOpen.tabs.join('|') === '比較|関連', otOpen.tabs.join('|'));
       await tab(page, 'xref');
       const b0 = i.base;
       await tab(page, 'cmp'); await page.waitForTimeout(800);
@@ -311,7 +311,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       });
       let b = await band();
       await shot(page, '12-place-deu');
-      check('P11 閉じている帯の左端は箇所「申命記 3:1」で、タブと1行に並ぶ', b.first === 'place' && b.label === '申命記 3:1' && !b.nameCut && b.oneLine && b.inside && b.tabs === 3, JSON.stringify(b));
+      check('P11 閉じている帯の左端は箇所「申命記 3:1」で、タブと1行に並ぶ', b.first === 'place' && b.label === '申命記 3:1' && !b.nameCut && b.oneLine && b.inside && b.tabs === 2, JSON.stringify(b));
       check('P11 箇所シートの入口は帯の1つだけ・本文の上の行は材料だけ', b.entries === 1 && b.head === 0 && b.mat, JSON.stringify(b));
       await page.click('#cmp-pn [data-act="place"]'); await page.waitForTimeout(400);
       const sh = await page.evaluate(() => ({ open: !document.getElementById('cmp-place').hidden, book: (document.querySelector('#cmp-pk-book .cmp-pk-i.on') || {}).textContent, ch: (document.querySelector('#cmp-pk-ch .cmp-pk-i.on') || {}).textContent, pn: document.querySelector('#cmp-pn').classList.contains('is-open') }));

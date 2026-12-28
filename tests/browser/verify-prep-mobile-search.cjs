@@ -150,9 +150,9 @@ async function mobile(browser, base) {
   await read(page);
   await tab(page, 'dict');
   check('S3 移った先の辞書は、当たった語の塊（#903）', !(await page.locator('#cmp-lookup').isVisible()) && /ζωή/.test((await page.innerText('#cmp-pn .cmp-card.is-open')).normalize('NFC')));
-  await lkClick(page, '[data-lk="results"]'); await settle(page);
+  await runSel(page); await rowsReady(page);   /* #918：移った先の語で調べ直す（その箇所の既定の条件） */
   s = await st(page);
-  check('S3 「さきほどの結果を開く」で結果の一覧', s.view === 'result' && s.count === s0.count, s.view);
+  check('S3 移った先でも、入口は開いた語の「この語の用例を調べる」', s.view === 'result' && s.say !== s0.say, s.say);
   await page.click(LK + '[data-lk="home"]'); await settle(page);
   await tab(page, 'dict');   /* 閉じる */
   await goBack(page);
@@ -192,7 +192,6 @@ async function compare(browser, base) {
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
   await openLookup(page);
-  await page.locator('.cmp-dt [data-lk="build"]').waitFor({ timeout: 20000 });
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'ζωή').verseId);
   await page.evaluate((v) => window.__compare.selectToken(v), vid);
   await closeLookup(page); await openLookup(page);

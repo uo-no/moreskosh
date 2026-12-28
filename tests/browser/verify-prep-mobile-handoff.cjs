@@ -206,20 +206,16 @@ async function mobile(browser, base) {
   check('H6 語のカード・辞書のカードの「記録する」は無い', await page.locator('.cmp-wcard, #cmp-pn .cmp-card .cmp-coll-add').count() === 0);
   check('H6 右上の「＋ 記録する」は画面に1つ', await page.locator('[data-pnrec]').count() === 1);
 
-  /* H4：絞り込み中でも、本文で押した語は出る */
-  await page.click('#cmp-pn [data-df="assigned"]'); await settle(page);
-  const noSense = await page.evaluate(async (BASE) => {
-    const S = window.__compare.state, shown = new Set([...document.querySelectorAll('#cmp-pn .cmp-card')].map((x) => x.dataset.vid));
-    const v = S.selVerse;
-    const t = S.range.find((x) => Number(x.verse) === v && x.lemma && !shown.has(x.verseId) && document.querySelector(`${BASE} [data-token-id="${Number(x.tokenId)}"]`));
+  /* H4：出す語の切り替えは無く（#918）、語義の印が無い語も本文で押せば出る */
+  const noSense = await page.evaluate((BASE) => {
+    const S = window.__compare.state, t = S.range.find((x) => x.lemma.normalize('NFC') === 'ὁ'.normalize('NFC') && x.verseId !== S.selVid && document.querySelector(`${BASE} [data-token-id="${Number(x.tokenId)}"]`));
     return t && t.verseId;
   }, BASE);
   if (noSense) {
     await tapWord(page, noSense);
     i = await info(page);
-    check('H4 「語義のある語」に絞っていても、押した語は出る', i.card === noSense, `${i.lemma}`);
-  } else check('H4 「語義のある語」に絞っていても、押した語は出る', false, '対象の語が見つからない');
-  await page.click('#cmp-pn [data-df="all"]'); await settle(page);
+    check('H4 語義の印が無い語（冠詞）も、押せば出る。切り替えは無い', i.card === noSense && await page.locator('#cmp-pn [data-df]').count() === 0, `${i.lemma}`);
+  } else check('H4 語義の印が無い語（冠詞）も、押せば出る', false, '対象の語が見つからない');
 
   /* H7：語から調べる（#903：辞書タブの中。語の並びは語の塊が兼ねる） */
   await tapVerse(page, 5);
@@ -246,10 +242,10 @@ async function mobile(browser, base) {
   i = await info(page);
   check('H7 結果を出しているときに別の語を押すと、その語の塊に替わる', i.on === 'dict' && i.card === other && !(await isResult()), `${L} → ${i.lemma}`);
   await shot(page, '07-search-held');
-  await lkClick(page, '[data-lk="results"]'); await page.waitForTimeout(400);
-  check('H7 直した条件の結果は「さきほどの結果を開く」に残る', await isResult() && /^新約全体から/.test(edited) && await say() === edited, edited);
+  await tapWord(page, vid); await runSel(page); await page.waitForSelector('#cmp-lookup .cmp-lk-count b');
+  check('H7 直した条件の結果は、元の語でもう一度押すと続きから開く（#918）', await isResult() && /^新約全体から/.test(edited) && await say() === edited, edited);
   await page.click('#cmp-lookup [data-lk="home"]'); await settle(page);
-  check('H7 戻ると、いまの語の塊', (await info(page)).card === other);
+  check('H7 戻ると、いまの語の塊', (await info(page)).card === vid);
 
   /* H3：箇所を移る */
   await page.click(`${BASE} [data-act="place"], [data-act="place"]`).catch(() => {});

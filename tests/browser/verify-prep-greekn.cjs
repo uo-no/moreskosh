@@ -6,13 +6,13 @@
  * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-links.cjs と同じ模擬の collected_items）。
  *
  * 受け入れ条件との対応：
- *   G1. ワークスペースでヨハネ1:1 を開き λόγος を選んだ状態で、箇所バーの「検索」→ 同じタブで /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5。
+ *   G1. ワークスペースでヨハネ1:1 を開き λόγος を選んだ状態で、ワークスペースに Greekn の入口が無い（#918）。箇所と語つきの URL（/ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5）で開くと、
  *       λόγος の検索結果が開き、画面の下に「← ヨハネの福音書 1:1へ戻る」が出ている
  *   G2. 検索結果のヒット（ヨハネ1:14）の「ワークスペースで開く」（#713 で「比較で開く」から改名）→ ワークスペースで /prep/jhn/1-14 を開き、λόγος（1:14 の3語目）を選び、
  *       箇所バーに「← 検索結果に戻る」と「← ヨハネの福音書 1:1へ戻る」（A1 と同じ置き場所）
  *   G3. 「← 検索結果に戻る」で検索結果へ戻り、別のヒット（ヨハネ2:22）も比較で開ける。箇所バーの「← 戻る」で元の箇所へ戻ると、
  *       ヨハネ1:1・λόγος の選択・記録タブ（右の面のタブ）が遷移前どおり。Greekn の「← 戻る」からも同じ
- *   G4. ブラウザの「戻る」：元の箇所 → 検索結果 → 比較表示 → 検索結果 → 元の箇所 と戻っても、どの画面も壊れない（選択も保つ）
+ *   G4. ブラウザの「戻る」：元の箇所 → 検索結果 → 比較表示 → 検索結果 → 元の箇所 と戻っても、どの画面も壊れない
  *   G5. ヒットの「＋ 記録する」：kind＝search・起点 JHN 1:1・行き先 JHN 1:14・要約「検索「λόγος」」。「記録済み・メモを足す」になり、もう一度押しても
  *       二重にならない。開き直しても印が付く。ワークスペースの記録タブ（ヨハネ1:1）の「記録した箇所」に「検索から」と要約つきで出る
  *   G6. 語のページ（λόγος）の「＋ 記録する」：既存の語カードと同じ形（kind＝word_card・JHN 1:1・λόγος・G3056・語義番号なし）。
@@ -145,12 +145,11 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.waitForTimeout(400);
     const before = await state(page);
     await shot(page, 'pc-ws-before');
-    /* #738：検索の入口は読むの中の切り替え「調べる」の中へ移した */
+    /* #918：ワークスペースから Greekn へ行くボタンは無い。Greekn 側の受け方（?fg=・?fgw=）は変えていないので、その URL で開いて続ける */
+    const greekn = `${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1')}&fgw=1.5`;
     await openLookup(page);
-    check('G1 調べるの中に検索の入口（1つ）', (await page.$$('.cmp-dt [data-act="search"]')).length === 1);
-    await Promise.all([page.waitForNavigation(), page.click('.cmp-dt [data-act="search"]')]);
-    const su = dec(page.url());
-    check('G1 同じタブで /ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5', /\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(su), su);
+    check('G1 ワークスペースに Greekn の入口は無い（#918）', (await page.$$('[data-act="search"]')).length === 0 && !/Greekn/.test(await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').innerText)));
+    await page.goto(greekn);
     await searchReady(page);
     const label = await page.$eval('#result-query-label', (e) => e.textContent).catch(() => '');
     check('G1 λόγος の検索結果が開く', /λόγος/.test(label) && (await page.$$('.hit-card')).length > 0, label);
@@ -233,7 +232,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
 
     /* G3：Greekn の「← 戻る」からも元の箇所へ（もう一度検索へ行って、帯から戻る） */
     await openLookup(page);
-    await Promise.all([page.waitForNavigation(), page.click('.cmp-dt [data-act="search"]')]);
+    await page.goto(greekn);
     await searchReady(page);
     await Promise.all([page.waitForNavigation(), page.click('#fg-return .fg-return-a')]);
     await wsReady(page);
@@ -253,7 +252,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     }
     check('G4 ブラウザの「戻る」を続けても、どの画面も壊れない', hist.every((h) => h.ok), JSON.stringify(hist));
     const wsHits = hist.filter((h) => /\/prep\/jhn\/1-1$|\/prep\/jhn\/1-1#/.test(h.u));
-    check('G4 「戻る」で戻った元の箇所でも λόγος を選んだまま', wsHits.length > 0 && wsHits.every((h) => h.sel === 'n43001001005'), JSON.stringify(wsHits));
+    check('G4 「戻る」で元の箇所まで戻れる（語の選択を履歴に書いてから出るボタンは #918 で無くした。選択つきで戻るのは G3 の「← 戻る」）', wsHits.length > 0, JSON.stringify(wsHits));
     check('G1–G5 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();
   }
@@ -402,7 +401,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const nav = await page.$$eval('#cmp-mnav a, #cmp-mnav button', (x) => x.length).catch(() => 0);
     check('G12 下部ナビは3項目（#775：ホーム／読む／書き出す。調べるは辞書タブへ。#903）', nav === 3, String(nav));
     await openLookup(page);
-    check('G12 スマホの辞書タブ・下部ナビ・上部バーに Greekn の入口は無い（#871・#903）', !(await page.$('#cmp-pn [data-act="search"]')) && !!(await page.$('#cmp-pn .cmp-dt [data-lk-find]')) && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
+    check('G12 スマホの辞書タブ・下部ナビ・上部バーに Greekn の入口は無い（#871・#903）', !(await page.$('#cmp-pn [data-act="search"]')) && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
     /* Greekn は別に開ける。ワークスペースから来た形（?fg=）の URL で、戻る帯を確かめる */
     await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1-5')}&fgw=1.5`);
