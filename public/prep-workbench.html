@@ -75,6 +75,14 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lookup { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
 .cmp-lookup[hidden] { display: none; }
 .cmp-lookup-in { box-sizing: border-box; max-width: 34em; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-xl); }
+/* #927：新しいタブで開いた「中身だけのページ」。語の詳細か用例の結果だけを、1枚の読む幅で出す */
+.cmp-root.is-solo > :is(.cmp-bar, .cmp-hint, .cmp-mnav, .cmp-dockl) { display: none; }
+.cmp-root.is-solo > .cmp-main { background: var(--bg); }
+.cmp-root.is-solo:has(> .cmp-lookup:not([hidden])) > .cmp-main { display: none; }
+.cmp-root.is-solo .cmp-pane { border: 0; background: var(--bg); }
+.cmp-root.is-solo .cmp-word-h, .cmp-root.is-solo .cmp-pane > .cmp-body { padding-left: max(var(--space-md), calc((100% - 34rem) / 2)); padding-right: max(var(--space-md), calc((100% - 34rem) / 2)); }
+.cmp-root.is-solo .cmp-word-h { flex: none; border: 0; background: none; padding-top: var(--space-md); }
+.cmp-root.is-solo .cmp-pane > .cmp-body, .cmp-root.is-solo .cmp-lookup-in { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); }
 .cmp-lookup-h { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
 /* #739：調べる（語から組み立てた条件のチップ・緩め方・節の行・保存した探し方）。描画は app/compare/compare-lookup.js */
 .cmp-lk-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); min-width: 0; }

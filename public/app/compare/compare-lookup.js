@@ -710,7 +710,7 @@
       + (R.splits ? `<p class="cmp-lk-note" data-lk-split>うち${n(R.splits)}語は、主語の注記が2通りに分かれている語です（点線の印）。subjref と frame の A0 が違う語を指していて、どちらかが条件に合えば数えています。</p>` : '');
     const errHtml = (q, o) => `<p class="cmp-lk-err" role="status">${esc(LK.err)}</p>${ix && !(LC.relUsed(q) && !(ix.hasRel && (ix.hasNeg || !LC.polUsed(q)))) ? fxHtml(q, o) : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="retry">もう一度</button>'}`;
     /* 結果の「← 戻る」（辞書の語へ） */
-    const homeBtn = '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="辞書へ戻る" title="辞書へ戻る">← 戻る</button>';
+    const homeBtn = () => (env.solo() ? '' : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="辞書へ戻る" title="辞書へ戻る">← 戻る</button>');   /* #927：中身だけのページには戻る先の辞書が無い */
     /* いまの条件を保存する・やめる。一覧から消した直後（it が無い）でも、もう一度保存できる */
     const pinBtn = (it, label) => { const on = !!it && it.pin; return `<button type="button" class="cmp-btn${on ? ' on' : ''} app-btn app-btn--sm" data-lk="pin" data-id="${esc(it ? it.id : '')}" aria-pressed="${on}"${on || label === 'この探し方を保存' ? '' : ' aria-label="この探し方を保存"'}>${ICO('pin', 16)}<span>${on ? '保存済み' : label}</span></button>`; };
     /* #903（スマホ幅）：件数と結果の行を先に出す。条件は1行の要約に畳み、開くとチップ・範囲・並べ方・名前。緩める階段・注記・検索式は行の下 */
@@ -719,7 +719,7 @@
       const done = !LK.busy && !LK.err && R;
       const count = LK.busy ? '調べています…' : done ? `<b>${countText(R.count, R.tokens)}</b>` : '';
       const pin = done ? pinBtn(it, '保存') : '';
-      const h = `<div class="cmp-lk-top">${homeBtn}${count ? `<p class="cmp-lk-count" role="status">${count}</p>` : ''}${pin}</div>`
+      const h = `<div class="cmp-lk-top">${homeBtn()}${count ? `<p class="cmp-lk-count" role="status">${count}</p>` : ''}${pin}</div>`
         + `<details class="cmp-lk-cond"${LK.condOpen ? ' open' : ''}><summary><span class="cmp-lk-say" data-lk-say>${esc(sentence(q, o) || 'まだ条件がありません。1つ以上選んでください。')}</span><span class="cmp-lk-cond-b">条件${ICO('down', 16)}</span></summary>`
         + `<div class="cmp-lk-cond-in">${chipsHtml(q)}${scopesHtml(q, o)}${showsHtml(q)}${condNotes(q)}${namedHtml(it)}${toolsBox()}</div></details>${fromHtml()}`;
       if (LK.busy) return h;
@@ -730,7 +730,7 @@
     function resultHtml() {
       if (env.isMobile()) return mobileResultHtml();
       const q = LK.q, o = LK.origin, it = list.find((x) => x.id === LK.hid);
-      let h = `<div class="cmp-lk-top">${homeBtn}</div>`
+      let h = (env.solo() ? '' : `<div class="cmp-lk-top">${homeBtn()}</div>`)
         + sentenceHtml(q, o)
         + fromHtml()
         + chipsHtml(q) + scopesHtml(q, o) + showsHtml(q)
@@ -1048,7 +1048,7 @@
         render();
       });
     }
-    return { render, hide, act, entryHtml, sync: () => { own(); sync(); }, isOpen, toHome, restore, rerun: (s) => { const word = env.tokenOf(s.vid); if (word) start(s.q, { word, cands: true }); }, runToken, markRecords, state: LK, list: () => list };
+    return { render, hide, act, entryHtml, sync: () => { own(); sync(); }, isOpen, toHome, restore, rerun: (s) => { const word = env.tokenOf(s.vid); if (word) return start(s.q, { word, cands: true }); }, runToken, markRecords, state: LK, list: () => list };
   }
   window.CompareLookup = { create };
 })();
