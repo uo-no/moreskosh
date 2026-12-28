@@ -1,6 +1,7 @@
 # FishGate：語の詳細を中に置き、検索も中で完結させる（キュー #922）
 
 > 種別：設計・実装の記録（UX）。スマホ・PC とも。前提：[fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)、[fishgate-pc-three.md](fishgate-pc-three.md)。
+> #924 で変えた：語の情報の出し方・並びの形・色は [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md) が正。
 > #920（辞書タブを語義と2つの入口だけにし、「用例を調べる」「もう少し見る」に改める）は未実施だったため、この変更に含めた。
 
 対象：`app/compare/compare-page.js`・`compare-lookup.js`・`prep-workbench.html`・`prep/sw.js`（`SHELL_VERSION`）。検査：`tests/browser/verify-prep-word-detail.cjs`。

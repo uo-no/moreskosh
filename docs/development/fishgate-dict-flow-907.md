@@ -1,6 +1,7 @@
 # FishGate スマホ辞書タブ：語の塊を文の流れに並べる（キュー #907）
 
 > 種別：設計・実装の記録（UX）。対象はスマホ幅（760px 以下）の「辞書」タブの語の塊。PC 幅・旧約（語の塊が無い）は変えていない。
+> #924 で変えた：語の情報の出し方・並びの形・色は [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md) が正。
 > 前提：#899（語の塊とタップで開く形）、[fishgate-dict-search-903.md](fishgate-dict-search-903.md)。
 
 ## 1. 形

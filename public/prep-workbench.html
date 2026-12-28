@@ -345,8 +345,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 /* #660：文字の3段。見出し語＝セリフ体で大きく／語義＝ゴシックで中程度／出典・番号＝灰色で小さく */
 .cmp-card-gk { font-family: var(--font-greek); font-size: var(--text-title); line-height: 1.3; }
 .cmp-card-sum { font-size: var(--text-body); color: var(--text-main); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* #771：語義の記載の無い語も灰色にしない（意味の分からない色分けをしない）。開いたカードでは、語義は中の1か所だけに出す */
-.cmp-card.is-open .cmp-card-sum { display: none; }
+/* #771：語義の記載の無い語も灰色にしない（意味の分からない色分けをしない）。#924：語を開いても行は変えない */
 .cmp-card-a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-sm); }
 .cmp-card-a .cmp-btn, .cmp-card-a .cmp-coll-add { margin: 0; }
 .cmp-ext { font-size: var(--text-caption); color: var(--text-sub); }   /* #923：新しいタブで開く印 */
@@ -355,25 +354,45 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-dna-t { margin: var(--space-md) 0 var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-card-b { display: none; padding: 0 var(--space-sm) var(--space-sm); font-size: var(--text-body); }
 .cmp-card-b .cmp-card-m, .cmp-card-b .cmp-note { font-size: var(--text-caption); }
-.cmp-card.is-open .cmp-card-b { display: block; }
-/* #899：スマホ幅の辞書は語の塊を本文順に並べる（インターリニア風）。
-   #907：枠と影を持たない語の塊を、文の流れとして横に並べて折り返す。区切りは余白と文字の大きさ・濃さだけ。
-   #914：開いた語は背景を塗らず、ギリシャ語と日本語訳の文字色（--fg-strong）とギリシャ語の下線（2px）で示す。
-   3段は、追う段＝日本語訳（16px・本文の色・中太）、ギリシャ語（16px・一段薄い色）、語情報（10px・いちばん薄い色）。
-   開いた語は display:contents にして、塊はその位置に残し、中身（.cmp-card-b）はその行の下いっぱいに置く
-   （中身は order:1、次の行より後の語は .is-after で order:2。行の切れ目は compare-page.js の arrangeInter が測る） */
-.cmp-cards.cmp-inter { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: var(--space-sm); }
+/* #924：辞書の面。色は無彩色寄り（差し色は選んだ語だけ）。語の情報は、並びの上に重ねて面の下端か上端に出す（compare-page.js の placeDock）。
+   基準は面（.cmp-pane）なので、並びを送っても動かない。--dock-h は、重なった分まで並びを送れるようにする末尾の余白 */
+.cmp-pane[data-unit="dict"] { position: relative; }
+.cmp-pane[data-unit="dict"] > .cmp-body { --bg: var(--fg-y-card); --bg-panel: var(--fg-n-panel); --text-sub: var(--fg-n-text-sub); --text-hint: var(--fg-n-text-hint); --border: var(--fg-n-line); --border-soft: var(--fg-n-line); --border-strong: var(--fg-n-line-strong); --rule: var(--fg-n-line-strong); background: var(--bg); }
+.cmp-pane[data-unit="dict"] > .cmp-body::after { content: ''; display: block; height: var(--dock-h, 0px); }
+.cmp-card.is-open .cmp-card-b { position: absolute; z-index: 2; left: var(--space-sm); right: var(--space-sm); bottom: var(--space-sm); display: flex; flex-direction: column; box-sizing: border-box; padding: 0; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-card); }
+.cmp-card.is-open .cmp-card-b[data-side="top"] { bottom: auto; }
+.cmp-card-i { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-sm) 44px var(--space-xs) var(--space-3); }
+.cmp-card-b > .cmp-card-x { position: absolute; top: 2px; right: 2px; }
+.cmp-card-b > .cmp-card-a { flex: none; gap: 0; margin: 0; padding: 0 var(--space-xs); border-top: 1px solid var(--border); }
+/* 語義がいちばん目立つ段（20px）。語義の番号・見出し語・Strong 番号・語形は、項目名を出さずに小さく添える（項目名は読み上げ用に残す） */
+.cmp-card-i :is(.cmp-sense:not(.is-multi), .cmp-sense-c) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-sm); }
+.cmp-card-i .cmp-sense-l { order: 1; font-size: var(--text-title); line-height: 1.35; }
+.cmp-card-i .is-multi .cmp-sense-l { font-size: var(--text-body-lg); }
+.cmp-card-i .cmp-badge:is(.cmp-badge, .is-fb, .is-cand) { order: 2; margin: 0; padding: 0; border: 0; background: none; color: var(--text-hint); }
+.cmp-card-i .cmp-sense-d { order: 3; flex: 0 0 100%; margin: 2px 0 0; line-height: 1.6; }
+.cmp-card-i .cmp-sense-note { font-size: var(--text-caption); }
+.cmp-card-i .cmp-fb { flex-flow: row wrap; align-items: baseline; gap: 0 var(--space-sm); }
+.cmp-card-i .cmp-fb-g { order: 1; font-size: var(--text-title); line-height: 1.35; font-weight: var(--weight-semibold); color: var(--text-main); }
+.cmp-card-i .cmp-fb-id { order: 3; flex: 0 0 100%; }
+.cmp-card-i > .cmp-card-m { display: flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin: var(--space-xs) 0 0; line-height: 1.5; }
+.cmp-card-i > .cmp-card-m dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cmp-card-i > .cmp-card-m dd { color: var(--text-hint); }
+.cmp-card-b:not(.is-cut) > .cmp-card-i > .cmp-card-m, .cmp-card-b:not(.is-cut) .cmp-sense:not(.is-multi) > .cmp-sense-d { margin-right: -32px; }
+.cmp-card-b:not(.is-cut) .cmp-sense:not(.is-multi) > .cmp-sense-d { flex-basis: calc(100% + 32px); }
+/* #899・#907：スマホ幅の辞書は、枠と影を持たない語の塊を本文順に並べ、文の流れとして折り返す（インターリニア風）。
+   #924：塊はギリシャ語と日本語訳の2段だけ。塊の幅は中身なりで、塊どうしの間はどこでも同じ（横 16px・縦 12px）。行の頭は左端にそろう。
+   押せる範囲は、間の半分ずつまで広げる（::after。塊どうしの範囲は隣り合い、重ならない）。
+   追う段＝日本語訳（16px・本文の色・中太）、ギリシャ語（16px・一段薄い色）。開いた語は背景を塗らず、文字色（--fg-strong）とギリシャ語の下線（2px）で示す（#914） */
+.cmp-cards.cmp-inter { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: var(--space-3) var(--space-md); margin: var(--space-xs); }
 .cmp-inter .cmp-card.app-card { min-width: 0; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; }
-.cmp-inter .cmp-card-h { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; height: 100%; min-width: 3.5rem; max-width: 100%; min-height: 44px; padding: var(--space-xs); border-radius: var(--radius-s); overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+.cmp-inter .cmp-card-h { position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; height: 100%; min-width: 28px; max-width: 100%; padding: 0; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+.cmp-inter .cmp-card-h::after { content: ''; position: absolute; inset: calc(var(--space-3) / -2) calc(var(--space-md) / -2); }
 .cmp-inter .cmp-card-gk { font-size: var(--text-body-lg); line-height: 1.25; color: var(--text-sub); }
 .cmp-inter .cmp-card-ja { font-size: var(--text-body-lg); font-weight: var(--weight-medium); color: var(--text-main); line-height: 1.3; }
-.cmp-inter .cmp-card-mo { font-size: 10px; color: var(--text-hint); line-height: 1.3; word-break: keep-all; }
-.cmp-inter .cmp-card.app-card.is-open { display: contents; }
-.cmp-inter .cmp-card.is-open > .cmp-card-h { flex: 0 0 auto; width: auto; height: auto; }
+:is(.cmp-card-ja, .cmp-card-sum).is-op { text-indent: -0.5em; }
+.cmp-card-ja.is-cl { margin-right: -0.5em; }
 .cmp-inter .cmp-card.is-open > .cmp-card-h > :is(.cmp-card-gk, .cmp-card-ja) { color: var(--fg-strong); }
 .cmp-inter .cmp-card.is-open > .cmp-card-h > .cmp-card-gk { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.cmp-inter .cmp-card.is-open > .cmp-card-b { order: 1; flex: 0 0 100%; box-sizing: border-box; min-width: 0; padding: var(--space-sm); border-radius: var(--radius-s); background: var(--bg-panel); }
-.cmp-inter .cmp-card.is-after { order: 2; }
 .cmp-inter .cmp-card.cmp-flash { animation: none; }
 .cmp-inter .cmp-card.cmp-flash > .cmp-card-h > .cmp-card-gk { animation: cmp-flash-line 0.9s ease-out; }
 @keyframes cmp-flash-line { 0%, 50% { text-decoration-thickness: 4px; } 25%, 100% { text-decoration-thickness: 2px; } }
@@ -398,9 +417,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 @keyframes cmp-flash { 0%, 50% { box-shadow: 0 0 0 3px var(--accent); } 25%, 100% { box-shadow: 0 0 0 1px var(--accent); } }
 @media (prefers-reduced-motion: reduce) { .cmp-card.cmp-flash { animation: none; } }
 /* #616：辞書の面の上部（スクロールしない帯）：開いている語の見出しと「× 閉じる」 */
-.cmp-wsel { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); }
-.cmp-wsel[hidden] { display: none; }
-.cmp-wsel-x { flex: 0 0 auto; }
 .cmp-card-m { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-sm); margin: 0 0 var(--space-xs); color: var(--text-sub); }
 .cmp-card-m dt { font-weight: var(--weight-medium); }
 .cmp-card-m dd { margin: 0; color: var(--text-main); }

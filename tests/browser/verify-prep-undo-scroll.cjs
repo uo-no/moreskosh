@@ -11,7 +11,7 @@
  *   S3. 「＋ 面を追加」でも 16節を失わない。面を足した後に「面を閉じました」の知らせが残らない
  *   S4. 分割幅の変更（区切りのドラッグ）でも 16節が面の中にある
  *   S5. 節を選んでいないときは、操作の前に面の上端に見えていた節を保つ
- *   L1. 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の帯＝「← 戻る」
+ *   L1. 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の情報＝「×」
  *   U1. 「集める」の直後に「取り消す」付きの知らせ。取り消すと、いま加えた行だけを消し、ボタンは「集める」に戻る
  *   U2. 語カードの「外す」：確認なしで画面から消え、「取り消す」で同じ行（id・内容）が元の位置に戻る。サーバーへは何も送らない
  *   U3. メモの「削除」：確認ダイアログなしで画面から消え（無反応にならない）、「取り消す」で対象範囲・並び順ごと戻る。
@@ -136,10 +136,10 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     const xl = await page.$eval('.cmp-pane[data-insp="1"] [data-act="close"]', (b) => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label') })).catch(() => null);
     const tok = await page.$('.cmp-pane[data-unit="read"] .cmp-verse[data-v="16"] [data-token-id]');
     if (tok) await tok.click();
-    await page.waitForFunction(() => { const b = document.querySelector('.cmp-wsel'); return b && !b.hidden; }, null, { timeout: 10000 }).catch(() => {});
-    const wl = await page.$eval('.cmp-wsel-x', (b) => b.textContent.trim()).catch(() => '');
-    check('L1 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の帯＝「← 戻る」', xl && xl.text === '' && xl.label === '右の欄を閉じる' && wl === '← 戻る', JSON.stringify({ xl, wl }));
-    await page.click('.cmp-wsel-x');
+    await page.waitForFunction(() => { return !!document.querySelector('.cmp-card.is-open .cmp-card-x'); }, null, { timeout: 10000 }).catch(() => {});
+    const wl = await page.$eval('.cmp-card.is-open .cmp-card-x', (b) => b.getAttribute('aria-label')).catch(() => '');
+    check('L1 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の情報＝「×」（aria-label「…の情報を閉じる」。#924）', xl && xl.text === '' && xl.label === '右の欄を閉じる' && /^\S+の情報を閉じる$/.test(wl), JSON.stringify({ xl, wl }));
+    await page.click('.cmp-card.is-open .cmp-card-x');
     await page.waitForTimeout(300);
     const b1 = await verseInfo(page, 16);
 

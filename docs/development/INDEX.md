@@ -317,6 +317,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-dict-search-903.md](fishgate-dict-search-903.md)（FishGate スマホ、#903：検索タブを辞書タブに統合してタブを3つに。入口の置き場所・戻り先・結果の並び・共通部品とスマホ専用部品の分かれ方・残る「検索」の文言）
 - [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)（FishGate、#918：検索の入口を開いた語の「この語の用例を調べる」1つに。保存・最近・組み立ては結果の画面の中、同じ語の押し直しは条件を保つ、旧約は入口なし、辞書タブの節の表示と出す語の切り替えを外した）
 - [fishgate-word-detail-922.md](fishgate-word-detail-922.md)（FishGate、#922：開いた語の「もう少し見る」の先に、構文の候補・著者ごと・一緒に出る語・役割ごと・意味の分類を置く。PC は4つ目の面、スマホは辞書と入れ替わり。辞書は語義と2つの入口だけ（#920 を含む）、検索は `/prep` の中で完結）
+- [fishgate-dict-calm-924.md](fishgate-dict-calm-924.md)（FishGate、#924：辞書タブの語の並びはギリシャ語と日本語訳の2段。語の情報は並びに重ねて出し、並びを動かさない）
 - [fishgate-dict-na28-923.md](fishgate-dict-na28-923.md)（FishGate、#923：辞書の語の並びの下に本文の違いと違いのある語。「用例を調べる」「もう少し見る」は新しいタブで開く）
 - [fishgate-dict-flow-907.md](fishgate-dict-flow-907.md)（FishGate スマホ、#907：辞書タブの語の塊の枠と影を外して文の流れに並べる。文字の大きさの関係・行の下に開く仕組み・押せる範囲）
 - [fishgate-word-tap-record.md](fishgate-word-tap-record.md)（FishGate「読む」、#876：口語訳・WEB の語のタップ、語とメモをまとめた「＋ 記録する」のポップアップ、言語を足す「＋」。SQL・直した検査・未確認）
