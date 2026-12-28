@@ -4159,6 +4159,11 @@
       return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
     const vtext = (x) => esc(CD.collectedVerseText(x));
+    /* #921：「調べる」の用例に付けたメモは、どの用例のメモかを添える */
+    const lookupMemoHtml = (x) => {
+      const u = window.AccountExport && window.AccountExport.lookupOfMemo(items, x);
+      return u ? `<span class="cmp-coll-src">用例 ${esc(CL ? CL.displayLabel(u.citation, bookNames()) : u.citation)} のメモ</span>` : '';
+    };
     /* #771：メモの入力欄を先頭に置く。対象は見出し1つ（collTargetHtml）、保存先は保存ボタンの横の1行だけ */
     const tgt = collTarget();
     let h = `<div class="cmp-coll-form"><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
@@ -4228,6 +4233,7 @@
         const editing = COLL.editing === x.id;
         h += `<li class="cmp-coll-i is-note app-card app-card--sm" data-id="${esc(x.id)}" data-v="${Number(x.verse)}"><div class="cmp-coll-ih"><span class="cmp-coll-v">${vtext(x)}</span>`
           + (editing ? '' : `<span class="cmp-mine-act">${editBtn(x)}<button type="button" class="app-btn app-btn--sm" data-coll="del" data-id="${esc(x.id)}">削除</button></span>`) + '</div>'
+          + lookupMemoHtml(x)
           + (editing
             ? editHtml(x, title)
             : `<div class="cmp-coll-body">${esc(x.body)}</div>`)
@@ -5912,7 +5918,8 @@
       const c = lookRec(o);
       if (!acct() || !c || c.state !== 'ready') return;
       openRec({
-        id: `search|${row.citation}`, row, same: (x) => CD.sameLink(x, row), items: () => { const n = lookRec(o); return n && n.state === 'ready' ? n.items : null; },
+        id: `search|${RM.tagOf(row)}`, row, same: (x) => CD.sameLink(x, row), items: () => { const n = lookRec(o); return n && n.state === 'ready' ? n.items : null; },
+        place: 'この用例が根拠になる理由（空のままでも記録できます）',   /* #921 */
         name: label, snip: row.citation, from: `${o.bookName} ${o.ch}:${row.verse}の記録へ：${row.body}`,
         made: (memo) => `${label}${memo ? 'とメモ' : ''}を、${o.bookName} ${o.ch}:${row.verse}の記録に加えました。`, back,
       });

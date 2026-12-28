@@ -56,12 +56,18 @@
     {
       kind: 'search',
       title: '記録した検索の箇所',
-      notice: ['Greekn（moreskosh の検索）の結果と、FishGate の「調べる」の結果から記録した、箇所の組み合わせだけを書き出しています。聖書本文は含みません。'],
+      notice: ['Greekn（moreskosh の検索）の結果と、FishGate の「調べる」の結果から記録した箇所の組み合わせを書き出しています。「調べる」の分には、調べた条件と語（見出し語・Strong 番号・語義番号）を添えています。聖書本文は含みません。'],
     },
   ];
   /* #831：PasteL の引用の訳文（CC BY-SA 4.0）。ほかの部分に及ばないよう、別の節に分けて注記を付ける。FishGate のコピー（compare-copy.js）も同じ文を使う */
   const PASTEL_SOURCE = 'GLAUx（https://github.com/alekkeersmaekers/glaux）と First1KGreek（https://github.com/OpenGreekAndLatin/First1KGreek）のギリシャ語を抜き出して機械で日本語にした、未確認の下訳です。CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/）で提供されます。';
   const PASTEL_NOTICE = `この節の引用の訳文は、${PASTEL_SOURCE}CC BY-SA 4.0 が及ぶのはこの節だけです。`;
+  /* #921：FishGate の「調べる」の用例の記録（形は検索の行。要約の書き出しで見分ける。CompareData.isLookupRow と同じ）と、
+     それに付けたメモの結び付け（CompareData.memoTag と同じ）。アカウントの画面は CompareData を読まないので、ここに置く */
+  const isLookup = (r) => r.kind === 'search' && String(r.body || '').startsWith('調べる「');
+  const lookupNote = (r) => (isLookup(r) ? `　${r.body}` : '');
+  const lookupOfMemo = (items, m) => (m.kind === 'memo' && m.citation ? (items || []).find((r) => isLookup(r) && r.book === m.book && Number(r.chapter) === Number(m.chapter)
+    && Number(r.verse) === Number(m.verse) && m.citation === (r.strong ? `${r.citation} ${r.strong}` : r.citation)) : null) || null;
   const lines = (s) => String(s).replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
   /* 貼った文（箇所・日時・出会った引用の名前と状態）→ 出会った引用の訳文（重ねない）→ FishGate に記録した引用 の3節 */
   function pastelSections(data, name, ord) {
@@ -108,8 +114,8 @@
       for (const kind of ['translation', 'memo', 'word_card']) {
         const rows = g.rows.filter((r) => r.kind === kind).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
         for (const r of rows) {
-          const when = stamp(r.updated_at || r.created_at);
-          entries.push({ label: `${labelOf(r)}${when ? `（${when}）` : ''}`, body: r.body.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n') });
+          const when = stamp(r.updated_at || r.created_at), use = lookupOfMemo(data.collected, r);
+          entries.push({ label: `${labelOf(r)}${use ? `（用例 ${linkLabel(use.citation, name)}）` : ''}${when ? `（${when}）` : ''}`, body: r.body.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n') });
         }
       }
       return { ref, entries };
@@ -118,7 +124,7 @@
     const links = LINK_SECTIONS.map((sec) => {
       const rows = linkRows.filter((r) => r.kind === sec.kind)
         .sort((a, b) => ord(a.book) - ord(b.book) || String(a.book).localeCompare(String(b.book)) || a.chapter - b.chapter || a.verse - b.verse || String(a.created_at).localeCompare(String(b.created_at)));
-      return { title: sec.title, notice: sec.notice, lines: rows.map((r) => `${name[r.book] || r.book} ${r.chapter}:${r.verse} → ${linkLabel(r.citation, name)}`) };
+      return { title: sec.title, notice: sec.notice, lines: rows.map((r) => `${name[r.book] || r.book} ${r.chapter}:${r.verse} → ${linkLabel(r.citation, name)}${lookupNote(r)}`) };
     }).filter((sec) => sec.lines.length).concat(pastelSections(data, name, ord));
     const pasted = !!(data && data.pastel && data.pastel.length);
     return {
@@ -256,7 +262,7 @@
     ]);
   }
 
-  const api = { toText, toDocx, pastelText, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
+  const api = { toText, toDocx, pastelText, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE, lookupNote, lookupOfMemo };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AccountExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);
