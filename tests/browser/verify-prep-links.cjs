@@ -129,7 +129,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     const items = await plTexts(page);
     const mk = items.find((x) => /^マルコ\S* 15:47$/.test(x.ref));
     const lk = items.find((x) => /^ルカ\S* 23:55$/.test(x.ref));
-    check('K1 切り替え「並行箇所 n件｜相互参照 m件」。既定は並行箇所の一覧だけ（#896）', st0 && /^並行箇所 [1-9]\d*件｜相互参照 [1-9]\d*件$/.test(st0.text) && st0.on === 'par' && st0.pl > 0 && st0.xr === 0 && !st0.v && st0.label === '関連箇所の切り替え', JSON.stringify(st0));
+    check('K1 切り替え「並行箇所 n件｜相互参照 m件」。既定は並行箇所の一覧だけ（#896）', st0 && /^並行箇所 [1-9]\d*件｜相互参照 [1-9]\d*件｜背景と証言 \d+件$/.test(st0.text) && st0.on === 'par' && st0.pl > 0 && st0.xr === 0 && !st0.v && st0.label === '関連箇所の切り替え', JSON.stringify(st0));
     check('K1 マルコ15:47・ルカ23:55 が出る', !!mk && !!lk, items.map((x) => x.ref).join(' / '));
     check('K1 箇所名＋本文の冒頭（口語訳）', mk && mk.t.length > 5 && lk && lk.t.length > 5, mk && mk.t);
     check('K1 カードは口語訳だけ（ギリシャ語と語の対応の印が無い。#895）', items.length > 0 && items.every((x) => x.gk === 0), JSON.stringify(items.map((x) => x.gk)));
@@ -181,7 +181,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await page.waitForTimeout(600);
     const x59 = await page.$eval(`${INSP} .cmp-body`, (b) => b.textContent);
     const st59 = await relState(page);
-    check('K5 つながりの無い節（27:59）は「相互参照 0件」が押せず、並行箇所の一覧を出す。「ありません」の文は出さない', /相互参照 0件/.test(st59.text) && st59.off === 'xr' && st59.on === 'par' && st59.pl > 0 && !/ありません/.test(x59), JSON.stringify(st59));
+    check('K5 つながりの無い節（27:59）は「相互参照 0件」が押せず、並行箇所の一覧を出す。「ありません」の文は出さない', /相互参照 0件/.test(st59.text) && st59.off === 'xr,bg' && st59.on === 'par' && st59.pl > 0 && !/ありません/.test(x59), JSON.stringify(st59));
 
     /* K3 箇所を開いて戻る */
     /* #771：語を選び、「関連箇所」のタブを開いた状態から移る。押す前から、行の全体がボタンで右端に矢印がある */
@@ -303,12 +303,12 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await page.waitForSelector('#cmp-pn .cmp-xr-ref .cmp-link-t:not(:empty)', { timeout: 15000, state: 'attached' }).catch(() => {});
     await page.waitForTimeout(800);
     const s25 = await relState(page, '#cmp-pn');
-    check('#896 マタイ25:1–13：件数が両方見え、既定は並行箇所だけ', s25 && /^並行箇所 [1-9]\d*件｜相互参照 \d+件$/.test(s25.text) && s25.on === 'par' && s25.pl > 0 && s25.xr === 0, JSON.stringify(s25));
+    check('#896 マタイ25:1–13：件数が両方見え、既定は並行箇所だけ', s25 && /^並行箇所 [1-9]\d*件｜相互参照 \d+件｜背景と証言 \d+件$/.test(s25.text) && s25.on === 'par' && s25.pl > 0 && s25.xr === 0, JSON.stringify(s25));
     const order = await page.evaluate(() => [...document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body').children].map((c) => ['cmp-xr-pl', 'cmp-xr-rest', 'cmp-xr-ref', 'cmp-link-srcs'].find((k) => c.classList.contains(k)) || c.className));
     const heads = await page.$$eval('#cmp-pn .cmp-xr-rest .cmp-xr-t', (a) => a.length);
     const flat = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'), a = [...b.querySelectorAll('.cmp-xr-rest .cmp-link-i')]; return { fold: b.querySelectorAll('details, summary').length, n: a.length, seen: a.filter((e) => e.getClientRects().length).length, none: /節の関連箇所はありません/.test(b.textContent) }; });
     check('#916・#940 折りたたみも見出しも無く、ほかの節の並行箇所が最初からカードで出る（「n節の関連箇所はありません。」は出さない）', flat.fold === 0 && flat.n > 0 && flat.seen === flat.n && !flat.none && heads === 0, JSON.stringify({ ...flat, heads }));
-    check('R1 1節に並行箇所が無くても、ほかの節の並行箇所が相互参照より前', order.join('|') === 'cmp-relsw|cmp-xr-rest|cmp-xr-ref|cmp-link-srcs', order.join('|'));
+    check('R1 1節に並行箇所が無くても、ほかの節の並行箇所が相互参照より前', order.join('|') === 'cmp-relsw|cmp-xr-rest|cmp-xr-ref|cmp-xr cmp-wit|cmp-link-srcs', order.join('|'));
     const gap = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'); return b.querySelector('.cmp-xr-rest .cmp-link-i').getBoundingClientRect().top - b.querySelector('.cmp-relsw').getBoundingClientRect().bottom; });
     check('#940 見出しが無い分、一覧は切り替えの行のすぐ下（16px 以内）', gap >= 0 && gap <= 16, String(gap));
     const src = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'); return { end: (b.lastElementChild.textContent || ''), mid: b.querySelectorAll('.cmp-xr .cmp-link-src').length }; });
@@ -346,7 +346,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await page.waitForSelector('#cmp-pn .cmp-xr-pl .cmp-link-t:not(:empty)', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(600);
     const ch = await relState(page, '#cmp-pn');
-    check('#896 マタイ25章：「並行箇所 18件｜相互参照 n件」が両方見え、既定は並行箇所の一覧だけ', ch && /^並行箇所 18件｜相互参照 \d+件$/.test(ch.text) && ch.on === 'par' && ch.pl === 18 && ch.xr === 0, JSON.stringify(ch));
+    check('#896 マタイ25章：「並行箇所 18件｜相互参照 n件」が両方見え、既定は並行箇所の一覧だけ', ch && /^並行箇所 18件｜相互参照 \d+件｜背景と証言 \d+件$/.test(ch.text) && ch.on === 'par' && ch.pl === 18 && ch.xr === 0, JSON.stringify(ch));
     await shot(page, 'mobile-896-par');
     await side(page, 'xr', '#cmp-pn');
     await shot(page, 'mobile-896-xr');
