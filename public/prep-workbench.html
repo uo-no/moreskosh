@@ -347,7 +347,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-tmenu[hidden] { display: none; }
 .cmp-pane-t { font-size: var(--text-caption); font-weight: var(--weight-semibold); padding: 2px var(--space-xs); }
 .cmp-pane-t .cmp-note { font-weight: normal; margin-left: var(--space-xs); }
-/* #901：右の面の見出し。1段目＝タブと「＋ 記録する」（どのタブでも同じ場所）と閉じるアイコン、2段目＝そのタブの操作 */
+/* #901：右の面の見出し。1段目＝タブと「メモ」（どのタブでも同じ場所）と閉じるアイコン、2段目＝そのタブの操作 */
 .cmp-insp-h { flex-wrap: wrap; row-gap: 2px; }
 .cmp-insp-1 { display: flex; align-items: center; gap: var(--space-xs); flex: 1 0 100%; min-width: 0; }
 .cmp-insp-1 .cmp-itabs { flex: none; }
@@ -622,14 +622,11 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-link-go > svg { position: absolute; right: 2px; top: 6px; color: var(--accent-dark); }
 .cmp-link-go:hover { background: var(--accent-light); }
 .cmp-link-go:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-/* #888：カードを小さくする。1行目は箇所名と矢印、「＋ 記録する」は右上に重ねる（ボタンの中にボタンは置けないので兄弟にして、1行目の右を空ける） */
+/* #888：カードを小さくする。1行目は箇所名と矢印（#947：行の「＋ 記録する」は外した） */
 .cmp-link-i { position: relative; }
 .cmp-link-i .cmp-link-go { padding: 0; }
 .cmp-link-head { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: var(--space-xs); min-height: 36px; }
 .cmp-link-i .cmp-link-head > svg { flex: none; color: var(--accent-dark); }
-.cmp-link-i:has(> .cmp-link-rec) .cmp-link-head { padding-right: 112px; }
-.cmp-link-i:has(> .cmp-link-rec.is-done) .cmp-link-head { padding-right: 176px; }
-.cmp-link-i > .cmp-link-rec { position: absolute; top: var(--space-xs); right: var(--space-xs); margin: 0; padding: 0 var(--space-sm); }
 .cmp-link-cut { margin-left: var(--space-xs); color: var(--text-hint); font-size: var(--text-caption); white-space: nowrap; }
 .cmp-coll-i .cmp-link-go, .cmp-hl-h .cmp-link-go { width: auto; }
 span.cmp-link-t { display: block; }
@@ -997,7 +994,7 @@ a.cmp-btn { text-decoration: none; }
   /* ── #723：比較のページ送り（1画面1節。横スワイプ／前・次。長い節はその頁の中だけ縦にスクロール） ── */
   .cmp-body.cmp-paged { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 !important; scrollbar-width: none; }
   .cmp-body.cmp-paged::-webkit-scrollbar { display: none; }
-  /* #883：本文の下端のボタン（記録する／N節にメモ）は、帯の上の右下に本文へ重ねる（本文の面は短くしない＝ボタンの左に空の帯を作らない）。
+  /* #883：本文の下端のボタン（N節にメモ）は、帯の上の右下に本文へ重ねる（本文の面は短くしない＝ボタンの左に空の帯を作らない）。
      最後の行をボタンの上まで送れるように、本文の下の余白にボタンの分を足す */
   .cmp-root { --memofab-h: calc(44px + 2 * var(--space-xs)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-memofab { position: absolute; z-index: 1; margin: 0; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-xs)); }
@@ -1028,12 +1025,12 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pn-band .cmp-pn-prop[hidden] { display: none; }
   .cmp-pn-prop .cmp-propb-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
   .cmp-pn-prop .cmp-propb-d { display: none; }
-  .cmp-pn-band .cmp-pn-prop:not([hidden]) ~ .cmp-pn-b { flex: 0 0 auto; padding-inline: var(--space-xs); }   /* 余った幅は命題へ（タブは44pxのまま） */
+  .cmp-pn:not(.is-open) .cmp-pn-prop:not([hidden]) ~ .cmp-pn-b { flex: 0 0 auto; padding-inline: var(--space-xs); }   /* 閉じた帯は、余った幅を命題へ（タブは44pxのまま）。開いたパネルはタブで帯を等分する */
   .cmp-pn-band .cmp-pn-prop + .cmp-pn-b { position: relative; }
   .cmp-pn:not(.is-open) .cmp-pn-prop + .cmp-pn-b::before { content: ''; position: absolute; left: -2px; top: 12px; bottom: 12px; width: 1px; background: var(--border); }
   /* 狭い画面：箇所名（書名の頭と節）を残したまま命題が入るように、字を小さくし、矢印と間隔を省く */
   @media (max-width: 359px) {
-    .cmp-pn-band:has(> .cmp-pn-prop:not([hidden])) { gap: 0; }
+    .cmp-pn:not(.is-open) .cmp-pn-band:has(> .cmp-pn-prop:not([hidden])) { gap: 0; }
     .cmp-pn-band .cmp-place-b:has(~ .cmp-pn-prop:not([hidden])) { padding: 0 0 0 var(--space-xs); font-size: var(--text-caption); }
     .cmp-pn-band .cmp-place-b:has(~ .cmp-pn-prop:not([hidden])) > svg { display: none; }
     .cmp-pn-band .cmp-pn-prop { padding-inline: 2px; }
@@ -1057,7 +1054,7 @@ a.cmp-btn { text-decoration: none; }
   @media (prefers-reduced-motion: reduce) { .cmp-pn.is-open { animation: none; } }
   .cmp-pn.is-open > .cmp-pn-top { flex: none; padding: 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); touch-action: none; -webkit-user-select: none; user-select: none; }
   .cmp-pn.is-open .cmp-pn-band { margin-bottom: var(--space-xs); border-radius: var(--radius-pill); background: var(--bg-panel); }
-  /* #776：見出しの行＝対象（語・節）｜つまみ｜「＋ 記録する」（どのタブでも同じ場所） */
+  /* #776：見出しの行＝対象（語・節）｜つまみ｜右の列は空き（#947：記録の入口は置かない） */
   .cmp-pn-h { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(max-content, 1fr); align-items: center; height: 44px; }
   .cmp-pn-grip { position: relative; height: 44px; cursor: row-resize; -webkit-tap-highlight-color: transparent; }
   .cmp-pn-grip::before { content: ''; position: absolute; left: 50%; top: 20px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--border-strong); }
@@ -1068,7 +1065,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pn-c > .cmp-lookup > .cmp-lookup-in { padding-top: 0; }   /* #903：上はタブの線。結果の行を少しでも上に出す */
   /* 中の材料シートを開いている間は、面ごとナビの上へ */
   .cmp-pn:has(.cmp-tmenu.cmp-sheet-p:not([hidden])) { z-index: 45; }
-  /* #868：ナビの分の余白はパネルの下端で取り、中のスクロール領域はナビの手前で終える（中身がナビの下に潜らない。最後の行・「＋ 記録する」まで見えて押せる）。
+  /* #868：ナビの分の余白はパネルの下端で取り、中のスクロール領域はナビの手前で終える（中身がナビの下に潜らない。最後の行まで見えて押せる）。
      土台の本文は、最後の行をパネルの上まで送れるだけの余白を取る（読んでいる位置は動かない） */
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn.is-open { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page, .cmp-pn-c > .cmp-lookup > .cmp-lookup-in:not(.is-ask) { padding-bottom: var(--space-lg); }
@@ -1076,6 +1073,9 @@ a.cmp-btn { text-decoration: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn:not(.is-pn-full) .cmp-main > .cmp-pane.has-memofab .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--memofab-h) + var(--space-lg)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); }
   .cmp-root.is-pn-full.has-pn .cmp-memofab { display: none; }
+  /* #947：「用例を調べる」の質問の間は下端のメモのボタンを置かず、その分をパネルに渡す（低くしたパネルを画面の60%まで戻すだけ。320×568 で、選択肢が下端の「検索」の帯の下に隠れないように） */
+  .cmp-root.has-pn:has(.cmp-pn.is-open .cmp-lookup-in.is-ask) .cmp-memofab { display: none; }
+  .cmp-root:not(.is-pn-full) .cmp-pn.is-open:has(.cmp-lookup-in.is-ask) { height: max(var(--pn-h, 60vh), min(calc(var(--pn-h, 60vh) + var(--memofab-h)), 60dvh)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--pn-h, 60vh) + 34vh); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged:has(.red-detail) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 46vh); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .red-detail { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); max-height: 30vh; }
@@ -1128,7 +1128,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pk-foot { flex: none; display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-pk-go { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
-/* ───── #941：中央と右の面の帯は、同じ高さ・同じ形の1行。中央＝読み方（左）と「表示」（右端）、右＝タブと「＋ 記録する」。
+/* ───── #941：中央と右の面の帯は、同じ高さ・同じ形の1行。中央＝読み方（左）と「表示」（右端）、右＝タブと「メモ」。
    読み方はタブと同じ形（下線が今の読み方）。「比較する翻訳」は比較タブの中身の先頭 ───── */
 @media (min-width: 761px) {
   .cmp-root:not(.is-solo) .cmp-main > .cmp-pane:is([data-idx="0"], [data-insp]) > .cmp-pane-h { min-height: 44px; padding-block: 2px; }
@@ -1183,13 +1183,13 @@ a.cmp-btn { text-decoration: none; }
 .cmp-side.is-rail :is(.cmp-side-n, .cmp-side-k) { display: none; }
 .cmp-side.is-rail .cmp-side-r { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: var(--space-xs) 0; text-align: center; }
 /* #930：中央と右の面をスマホの基準にそろえる（PC だけ）。見出しは黒に近い色、罫と副ボタンの枠は灰色。
-   茶色は、主ボタンと面の見出しの「＋ 記録する」、いまの選択（タブ・節・語）だけ。中身だけのページ（.is-solo）は自分の決まり（#929）のまま */
+   茶色は、主ボタンと面の見出しの「メモ」、いまの選択（タブ・節・語）だけ。中身だけのページ（.is-solo）は自分の決まり（#929）のまま */
 @media (min-width: 761px) {
   .cmp-root:not(.is-solo) .cmp-main { --border-strong: var(--fg-n-line-strong); --rule: var(--fg-n-line-strong); }
   .cmp-root:not(.is-solo) .cmp-main .cmp-pn-rec { --border-strong: var(--fg-y-line-strong); }
   .cmp-root:not(.is-solo) .cmp-main > .cmp-pane :is(h2, h3) { color: var(--text-main); }
   .cmp-root:not(.is-solo) .cmp-pane-h { border-top: 0; min-height: 41px; box-sizing: border-box; }
-  .cmp-root:not(.is-solo) .cmp-insp-1 { min-height: 36px; }   /* 2段目の有無で「＋ 記録する」の高さが動かないように */
+  .cmp-root:not(.is-solo) .cmp-insp-1 { min-height: 36px; }   /* 2段目の有無で「メモ」の高さが動かないように */
   .cmp-root:not(.is-solo) .cmp-link-i.app-card--mark { --rule: var(--fg-n-line-strong); }
   .cmp-root:not(.is-solo) .cmp-link-i svg { color: var(--text-sub); }
   .cmp-entry { display: inline-flex; align-items: center; margin-right: var(--space-sm); }   /* 入口の本体（4つ目の面）と ↗（新しいタブ） */

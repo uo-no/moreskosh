@@ -2,7 +2,7 @@
 /**
  * verify-prep-compare-panel.cjs — FishGate スマホ「読む」の比較のパネル（キュー #887）
  *
- *   P1. 節の表示は送りの行（章:節）の1か所だけ。送り（前後）と「＋ 記録する」は従来どおり。「＋ 記録する」とタブの位置は変わらない
+ *   P1. 節の表示は送りの行（章:節）の1か所だけ。送り（前後）は従来どおり。タブの位置は変わらない。パネルに記録の入口は無く、下端の「N節にメモ」が出る（#947）
  *   P2. シートの見出しは「比較する翻訳」1つ。開くボタンは「比較する翻訳（n）」。旧名は画面に無い（PC・開始画面の注記を含む）
  *   P3. 「訳文をすべて選ぶ」はチェックの行と同じ形。押すと訳文すべてにチェック
  *   P4. 頁はその節だけで終わる（下に続きの節を出さない。#915）。短い節は余白で終わり、長い節は頁の中で縦に送る
@@ -84,7 +84,7 @@ const face = (page) => page.evaluate(() => {
   const extra = [...p.children].filter((e) => vis(e) && !e.matches('.cmp-verse-b, .cmp-page-lead')).map((e) => e.className);
   return {
     refs, extra, verses: p.querySelectorAll(':scope > .cmp-verse-b').length,
-    rec: top(pn.querySelector('.cmp-pn-rec button')), tabs: top(pn.querySelector('.cmp-pn-band')),
+    rec: pn.querySelectorAll('.cmp-pn-rec button').length, tabs: top(pn.querySelector('.cmp-pn-band')),
     tag: tag ? { size: parseFloat(getComputedStyle(tag).fontSize), body: parseFloat(getComputedStyle(rows[1]).fontSize), display: getComputedStyle(tag).display, line: parseFloat(getComputedStyle(rows[1]).borderTopWidth) } : null,
     over: p.scrollHeight - p.clientHeight,
   };
@@ -105,13 +105,13 @@ const next = async (page, act = 'pg-next') => { await page.click(`#cmp-pn [data-
       check(`P5 ${n}：訳の名前は本文より小さく本文の上・区切り線`, a.tag && a.tag.size < a.tag.body && a.tag.display === 'block' && a.tag.line >= 1, JSON.stringify(a.tag));
       await next(page);
       const b = await face(page);
-      check(`P1 ${n}：次の節へ送ると 25:2 の1か所・「＋ 記録する」とタブの位置は同じ`, b.refs.join() === '25:2' && b.rec === a.rec && b.tabs === a.tabs, JSON.stringify([b.refs, a.rec, b.rec, a.tabs, b.tabs]));
+      check(`P1 ${n}：次の節へ送ると 25:2 の1か所・タブの位置は同じ`, b.refs.join() === '25:2' && !a.rec && !b.rec && b.tabs === a.tabs, JSON.stringify([b.refs, a.rec, b.rec, a.tabs, b.tabs]));
       check(`P4 ${n}：短い節の頁はその節だけで終わる（下に続きの節が無い）`, b.verses === 1 && !b.extra.length, JSON.stringify([b.verses, b.extra, b.over]));
       await next(page, 'pg-prev');
       check(`P1 ${n}：前の節へ戻る`, (await face(page)).refs.join() === '25:1');
       await shot(page, `cmp-${vp.width}`);
-      await page.click('#cmp-pn [data-pnrec="add"]'); await page.waitForTimeout(600);
-      check(`P1 ${n}：「＋ 記録する」で記録のポップアップが開く`, await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some((d) => d.getClientRects().length && /25:1/.test(d.textContent))));
+      await page.click('.cmp-memofab'); await page.waitForTimeout(600);
+      check(`P1 ${n}：「25節にメモ」でメモのシートが開く`, await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some((d) => d.getClientRects().length && /25:1/.test(d.textContent))));
       errors.push(...page.errors); await ctx.close();
     }
     {
