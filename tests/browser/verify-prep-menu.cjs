@@ -69,7 +69,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── PC：作業台 ───── */
   {
-    const { ctx, page } = await open('/prep/luk/1-1-2', PC);
+    const { ctx, page } = await open('/prep/LUK/1/1-2', PC);
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
@@ -107,7 +107,7 @@ const SP = { width: 390, height: 844 };
     check('M2 ホーム（ダッシュボード）は左の面の一番上の FishGate にあり、メニューには重ねない（#660・#941）', m.open && m.home === null && await page.getAttribute('.cmp-side .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
     check('M2 本文の「表示」に画面の並びは無い（#901：3面で固定。左右の面は開閉のボタン）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
     check('M2 本文の「表示」は文字の大きさだけ（訳文の並べ方は「比較する翻訳」の中。#901。辞書に出す語は無い。#918）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
-    check('M2 人型のアイコンのメニューはアカウントの項目だけ（保存先・表示の設定なし。#771）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
+    check('M2 人型のアイコンのメニューはアカウントの項目だけ（保存先・表示の設定なし。#771）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/LUK/1/1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
     await page.click('[data-act="view"]');
     check('M2 「表示」を開くとアカウントのメニューは閉じる', await page.evaluate(() => document.querySelector('#cmp-settings').hidden && !document.querySelector('#cmp-view').hidden));
     await shot(page, 'pc-view');
@@ -157,17 +157,17 @@ const SP = { width: 390, height: 844 };
 
   /* ───── M7：分割の初期値 ───── */
   {
-    const { ctx, page } = await open('/prep/luk/1-1-2', PC);
+    const { ctx, page } = await open('/prep/LUK/1/1-2', PC);
     await settle(page);
     check('M7 初期は50:50', (await cols(page)) === '0.5fr 0.5fr', await cols(page));
     await ctx.close();
     const base647 = { uiv: 615, layout: '2h', panes: ['text', 'insp'], mats: ['greek', 'tr:JA1955', 'tr:WEB'] };
-    const o = await open('/prep/luk/1-1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.55, 0.45] } } })) });
+    const o = await open('/prep/LUK/1/1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.55, 0.45] } } })) });
     await settle(o.page);
     const saved = await o.page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes);
     check('M7 #646 までの既定値（0.55:0.45）が保存されていても50:50で開き、端末の構成から旧既定値を外す', (await cols(o.page)) === '0.5fr 0.5fr' && !saved['2h'], JSON.stringify({ cols: await cols(o.page), saved }));
     await o.ctx.close();
-    const d = await open('/prep/luk/1-1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.62, 0.38] } } })) });
+    const d = await open('/prep/LUK/1/1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.62, 0.38] } } })) });
     await settle(d.page);
     check('M7 ドラッグで決めた比率（0.62:0.38）はそのまま', (await cols(d.page)) === '0.62fr 0.38fr', await cols(d.page));
     await d.ctx.close();
@@ -175,7 +175,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── スマホ：作業台 ───── */
   {
-    const { ctx, page } = await open('/prep/luk/1-1-2', SP);
+    const { ctx, page } = await open('/prep/LUK/1/1-2', SP);
     await settle(page);
     const b = await barVisible(page);
     /* #723：スマホの上部バーは外した。箇所名はナビの上のピル、書き出す・アカウントはナビの行の丸い「…」の中へ */

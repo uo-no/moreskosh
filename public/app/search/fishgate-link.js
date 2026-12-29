@@ -10,7 +10,7 @@
  *   4. 未ログインでもボタンは出す。「＋ 記録する」を押したときだけ1行の案内（ログイン／ご利用プラン）を出す。検索にログインは要らない。
  *
  * URL の約束（compare-page.js の「Greekn 連動」と対）：
- *   ワークスペースで開く：/prep/<書>/<章>-<節>?s=<この検索結果の URL>&w=<節.語の位置>
+ *   ワークスペースで開く：/prep/<書>/<章>/<節>?s=<この検索結果の URL>&w=<節.語の位置>
  *   元の箇所へ：<fg>#t=<fgw>
  *   ログインの後に戻る：この検索結果の URL に &fgrec=<書.章.節>（ヒット）または &fgrec=word（語のページ）を付けて /account?return= へ。
  *     戻ってきたら、押したヒットに印を付けて見える位置へ送る（語のページは開き直す）。そのまま「＋ 記録する」を押せば記録できる。
@@ -31,7 +31,8 @@
   'use strict';
 
   const SESSION_KEY = 'sb-qtybsbykpkdkpbfvxnwa-auth-token';   /* account.js の Supabase の保存キー（highlight-sync.js と同じ） */
-  const FG_RE = /^\/prep\/([1-3]?[a-z]{2,3})\/(\d{1,3}(?:-\d{1,3}){0,3})$/;
+  /* #952：/prep/DEU/2/24-37。旧形式 /prep/deu/2-24-37（前に共有した検索の URL）も読む */
+  const FG_RE = /^\/prep\/([1-3]?[A-Za-z]{2,3})\/(?:(\d{1,3}(?:-\d{1,3}){0,3})|(\d{1,3})\/(\d{1,3}(?:-\d{1,3}){0,2}))$/;
   const KEY_RE = /^(\d{1,3})\.(\d{1,3})$/;
   const REC_RE = /^([1-3]?[A-Z]{2,3})\.(\d{1,3})\.(\d{1,3})$/;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -43,13 +44,14 @@
     const m = FG_RE.exec(fg);
     if (!m) return null;
     const book = m[1].toUpperCase();
-    const n = m[2].split('-').map(Number);
+    const n = (m[2] || `${m[3]}-${m[4]}`).split('-').map(Number);
     if (n.some((x) => !(x >= 1))) return null;
     const fgw = KEY_RE.test(params.get('fgw') || '') ? params.get('fgw') : '';
     const sel = fgw ? KEY_RE.exec(fgw) : null;
     /* 起点の節：選んでいた語の節。語を選んでいなければ箇所の始めの節（章のみの形は1節） */
     const from = n.length >= 2 ? n[1] : 1;
-    return { path: fg, key: fgw, book, ch: n[0], verse: sel ? Number(sel[1]) : from, tokenIndex: sel ? Number(sel[2]) : 0, n };
+    const path = `/prep/${book}/${n[0]}${n.length > 1 ? '/' + n.slice(1).join('-') : ''}`;
+    return { path, key: fgw, book, ch: n[0], verse: sel ? Number(sel[1]) : from, tokenIndex: sel ? Number(sel[2]) : 0, n };
   }
   const origin = readOrigin();
   const recWant = (() => {
@@ -395,7 +397,7 @@
       const q = new URLSearchParams();
       q.set('s', searchUrlNow());
       if (hit.ti) q.set('w', `${hit.verse}.${hit.ti}`);
-      return `/prep/${hit.book.toLowerCase()}/${hit.ch}-${hit.verse}?${q.toString()}`;
+      return `/prep/${hit.book.toUpperCase()}/${hit.ch}/${hit.verse}?${q.toString()}`;
     };
     go.href = href();
     go.addEventListener('click', () => { go.href = href(); });   /* 押した時点の検索の URL（絞り込みの変更を含む）を渡す */

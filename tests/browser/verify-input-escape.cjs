@@ -169,7 +169,7 @@ async function partD(browser, base) {
     await ctx.close();
   };
   await Promise.all([one('検索語', `/ja/search/${enc(ALL)}`), one('?q=・?tab=・?lemma_tab=', `/ja/search?q=${enc(P.img)}&tab=${enc(P.attr)}&lemma_tab=${enc(P.img)}`)]);
-  await Promise.all([one('?syntax_id=', `/ja/search?syntax_id=${enc(ALL)}`), one('?excl=・形態・?fg=', `/ja/search/${enc(LEMMA)}?excl=${enc(LEMMA + ':' + ALL)}&case=${enc('N,' + ALL)}&fg=${enc('/prep/rom/1' + P.attr)}&fgw=${enc(P.img)}`)]);
+  await Promise.all([one('?syntax_id=', `/ja/search?syntax_id=${enc(ALL)}`), one('?excl=・形態・?fg=', `/ja/search/${enc(LEMMA)}?excl=${enc(LEMMA + ':' + ALL)}&case=${enc('N,' + ALL)}&fg=${enc('/prep/ROM/1' + P.attr)}&fgw=${enc(P.img)}`)]);
 }
 
 /* ── E ── */
@@ -209,7 +209,7 @@ async function partF(browser, base) {
     const { ctx, page } = await open(browser, { signedIn: true, rows, local });
     await page.setViewportSize(vp);
     const w = `[${vp.width}]`;
-    await page.goto(base + '/prep/rom/1-1-5');
+    await page.goto(base + '/prep/ROM/1/1-5');
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
     await page.waitForTimeout(800);
     await safe(page, `F ${w} ワークスペースを開く`);
@@ -219,7 +219,7 @@ async function partF(browser, base) {
     check(`F ${w} 通常の文のメモがそのまま出る`, txt.includes(PLAIN)); check(`F ${w} 攻撃の文字列も文字として出る`, txt.includes(ALL));
     await page.click('[data-coll="mine"]').catch(() => {}); await page.waitForTimeout(500);
     await safe(page, `F ${w} 自分の訳文の取り込み`);
-    await page.goto(base + '/prep/jhn/1-1-5#m=text');
+    await page.goto(base + '/prep/JHN/1/1-5#m=text');
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
     await page.waitForTimeout(500);
     await openLookup(page);   /* 結果の画面の中の「保存した探し方」（#918） */
@@ -337,13 +337,13 @@ async function partH(browser, base) {
   check('H Word：入れた文が段落としてそのまま出る', lines.every((l) => dx.ps.includes(l)));
   await safe(page, 'H /account（書き出しの後）');
 
-  await page.goto(base + '/prep/rom/1-1-5');
+  await page.goto(base + '/prep/ROM/1/1-5');
   await page.waitForFunction(() => window.CompareCopy && window.__compare, null, { timeout: 40000 });
   const cp = await page.evaluate(({ items, all, plain, attr }) => {
     /* #935：コピーは「この箇所の書き出し」の一覧から組み立てる。命題・手元の訳・記録・語義の名前のすべてに同じ文を入れる */
     const CC = window.CompareCopy;
     const listed = CC.itemsOf({ lib: { CD: window.CompareData, CL: window.CompareLinks, CV: window.CompareViewed }, ref: { book: 'ROM', ch: 1, from: 1, to: 200 }, records: items.map((r) => Object.assign({}, r, { book: 'ROM', chapter: 1, verse: 1, verse_end: null })), viewed: [], senseLabel: () => all, linkLabel: (c) => c });
-    const doc = CC.build({ place: { label: all, url: location.origin + '/prep/rom/1' + attr }, proposition: all, verses: [1, 2], trs: [{ id: 'mine:x', name: all, mine: true, verses: { 1: all, 2: plain } }], items: listed });
+    const doc = CC.build({ place: { label: all, url: location.origin + '/prep/ROM/1' + attr }, proposition: all, verses: [1, 2], trs: [{ id: 'mine:x', name: all, mine: true, verses: { 1: all, 2: plain } }], items: listed });
     const d = new DOMParser().parseFromString(doc.html, 'text/html');
     const tags = [...new Set([...d.body.querySelectorAll('*')].map((e) => e.localName))];
     return { tags, attrs: [...d.body.querySelectorAll('*')].flatMap((e) => [...e.attributes].map((a) => a.name)).filter((n) => n !== 'href').length,

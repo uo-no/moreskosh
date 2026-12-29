@@ -33,7 +33,7 @@ async function recordAndExport(browser, base, vp) {
     await page.goto(base + '/prep/home');
     await page.fill('#dsh-q', 'ヨハネ 3:16', T);
     await page.press('#dsh-q', 'Enter');
-    await page.waitForURL(/\/prep\/jhn\/3-16/, T);
+    await page.waitForURL(/\/prep\/JHN\/3\/16/, T);
     await workspaceReady(page); await settle(page);
     check(n('ホームで箇所を入力すると、その箇所が開く'), await page.evaluate(() => window.__compare.state.ref.from === 16), page.url().replace(base, ''));
 
@@ -110,7 +110,7 @@ async function compareStep(browser, base, vp) {
   const { ctx, page } = await openPage(browser, base, vp, { login: true });
   const n = (s) => `C ${vp} ${s}`;
   try {
-    await page.goto(base + '/prep/jhn/3-16-18');
+    await page.goto(base + '/prep/JHN/3/16-18');
     await workspaceReady(page); await settle(page);
     if (vp === 'sp') {
       await openTab(page, 'cmp');
@@ -135,7 +135,7 @@ async function compareStep(browser, base, vp) {
       const b = await step('next');
       const c = await step('prev');
       check(n('比較に16–18節が並ぶ'), a.v === '16,17,18', JSON.stringify(a));
-      check(n('次の範囲へ送ると19–21節'), b.path === '/prep/jhn/3-19-21' && b.v === '19,20,21', JSON.stringify(b));
+      check(n('次の範囲へ送ると19–21節'), b.path === '/prep/JHN/3/19-21' && b.v === '19,20,21', JSON.stringify(b));
       check(n('前の範囲で元の16–18節に戻る'), c.path === a.path && c.v === a.v, JSON.stringify(c));
     }
     check(n('ページのエラーなし'), page.errors.length === 0, page.errors.join(' | '));

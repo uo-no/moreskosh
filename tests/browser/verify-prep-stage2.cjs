@@ -23,7 +23,7 @@
  *   C3. Q1 で選ばなかった言語は置かない。ギリシャ語なし → 語義チップ・語を起点にする調べ方を出さない
  *   C4. 完成画面：見出し・ヨハネ 1:1 の見本（比較の人＝縦に重ねた材料／読むの人＝本文の書き出し）・λόγος の選択と語義1行・
  *       置いたものだけのチップ・調べ方の名前・注記・「登録して開く」と下の1行・「答えを変える」（回答を保って Q1 へ）・値段を出さない
- *   C5. 登録の後：「登録して開く」から登録して戻ると、トライアルを始めてホームを通さずワークスペース（/prep/jhn/1）へ。続きの箇所があればそこへ
+ *   C5. 登録の後：「登録して開く」から登録して戻ると、トライアルを始めてホームを通さずワークスペース（/prep/JHN/1）へ。続きの箇所があればそこへ
  *   C6. ワークスペース：持ち込んだ訳の列は取り込む前は空欄の場所として出る。取り込みの案内は1回だけ
  *   C7. PC：右の面を分布で終えた構成は分布で開く。語を選ぶ前は最初の節の語が対象
  *   C8. 旧回答（look）の完了済み回答でも完成画面が壊れない
@@ -120,7 +120,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const ctx = await acctContext(browser);
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
-      await openWs(page, base + '/prep/jhn/1-1-7');
+      await openWs(page, base + '/prep/JHN/1/1-7');
       /* 読むで始める */
       const bar = await page.evaluate(() => document.querySelector('.cmp-bar').getBoundingClientRect().height);
       const pane = await rectOf(page, '.cmp-pane');
@@ -221,7 +221,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const ctx = await acctContext(browser, { init: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['read', 'insp'], uiv: 615, rv: 666, mats: ['greek', 'tr:JA1955'], read: 'greek', insp: { tab: 'dict' }, m: { lane: 'read', text: 'read' } }) } });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
-      await openWs(page, base + '/prep/jhn/1');
+      await openWs(page, base + '/prep/JHN/1');
       /* A5：最後の行がピルに隠れない */
       const last = await page.evaluate(async () => {
         const b = [...document.querySelectorAll('.cmp-pane .cmp-body')].find((x) => x.getClientRects().length);
@@ -241,7 +241,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const ctx = await acctContext(browser);
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
-      await openWs(page, base + '/prep/jhn/1-14?s=' + encodeURIComponent('/ja/search/λόγος?fg=/prep/jhn/1-1') + '&w=14.3');
+      await openWs(page, base + '/prep/JHN/1/14?s=' + encodeURIComponent('/ja/search/λόγος?fg=/prep/JHN/1/1') + '&w=14.3');
       const r = await page.evaluate(() => [...document.querySelector('#cmp-dockl').children].map((x) => x.classList.contains('cmp-more-b') ? 'more' : x.classList.contains('cmp-linkback') ? 'back' : '?'));
       const nav = await rectOf(page, '#cmp-mnav');
       const more = await rectOf(page, '#cmp-dockl .cmp-linkback');
@@ -253,7 +253,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const ctx = await acctContext(browser, { mobile: false });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
-      await openWs(page, base + '/prep/jhn/1-1-7');
+      await openWs(page, base + '/prep/JHN/1/1-7');
       const dockHidden = await page.evaluate(() => { const d = document.querySelector('#cmp-dockl'); return !d || d.hidden || getComputedStyle(d).display === 'none'; });
       check('PC：丸ボタンの列は出さない（PC の骨格は変えない）', dockHidden);
       await shot(page, 'pc-compare');
@@ -350,7 +350,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await ctx.close();
     }
     /* C5：登録の後 → トライアルを始めてワークスペースへ直接 */
-    for (const lp of [null, '/prep/rom/8-28']) {
+    for (const lp of [null, '/prep/ROM/8/28']) {
       const st = { active: false, row: null };
       const init = { prep_start_answers_v1: JSON.stringify({ v: 1, step: 3, langs: ['ja', 'grc'], imp: 'yes', side: 'tool', done: true, applied: true }), prep_start_reg_v1: String(Date.now()),
         compare_config_v1: JSON.stringify({ layout: '2h', panes: ['text', 'insp'], uiv: 615, rv: 666, mats: ['greek', 'slot:imp', 'tr:JA1955'], read: 'greek', matsKeep: true, insp: { tab: 'dist', dist: 'author', distPicked: true }, m: { lane: 'text', text: 'text' } }) };
@@ -359,9 +359,9 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(base + '/prep/start');
-      await page.waitForURL((u) => /\/prep\/(jhn|rom)\//.test(u.pathname), { timeout: 20000 }).catch(() => {});
+      await page.waitForURL((u) => /\/prep\/(JHN|ROM)\//.test(u.pathname), { timeout: 20000 }).catch(() => {});
       const u = new URL(page.url()).pathname;
-      check(`C5 登録の後：トライアルを始めてホームを通さず ${lp || '/prep/jhn/1'} へ`, st.starts === 1 && u === (lp || '/prep/jhn/1'), `starts=${st.starts} url=${u}`);
+      check(`C5 登録の後：トライアルを始めてホームを通さず ${lp || '/prep/JHN/1'} へ`, st.starts === 1 && u === (lp || '/prep/JHN/1'), `starts=${st.starts} url=${u}`);
       if (!lp) {
         /* C6：持ち込んだ訳の空欄と取り込みの案内 */
         await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
@@ -377,7 +377,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const ctx = await acctContext(browser, { mobile: false, init: { compare_config_v1: JSON.stringify({ layout: '2h', panes: ['read', 'insp'], uiv: 901, rv: 666, mats: ['greek', 'slot:imp', 'tr:JA1955'], read: 'greek', matsKeep: true, insp: { tab: 'dist', dist: 'author', distPicked: true }, m: { lane: 'text', text: 'text' } }) } });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
-      await openWs(page, base + '/prep/jhn/1');
+      await openWs(page, base + '/prep/JHN/1');
       await page.waitForTimeout(1500);
       const r = await page.evaluate(() => { const i = window.__compare.inspector(); const b = document.querySelector('.cmp-pane[data-insp] .cmp-card'); return { tab: i.tab, dist: i.dist, v: b ? String(Number(b.dataset.vid.slice(6, 9))) : null, sel: window.__compare.state.selVid, cards: document.querySelectorAll('.cmp-pane[data-insp] .cmp-card').length }; });
       check('C7 PC：用例を選んだ構成は、右の面が辞書で開く（#922）。語を選ぶ前は最初の節の語', r.tab === 'dict' && r.v === '1' && !r.sel && r.cards > 0, JSON.stringify(r));

@@ -74,7 +74,7 @@ const PC = { width: 1440, height: 900 };
   });
   /* PC の左の面の同じ一覧 */
   const pcSide = async (page) => {
-    await page.goto(base + '/prep/mat/3');
+    await page.goto(base + '/prep/MAT/3');
     await page.waitForFunction(() => document.querySelector('.cmp-side .cmp-side-g') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 });
     return page.evaluate(() => {
       const out = { pins: [], hist: [] };
@@ -137,8 +137,8 @@ const PC = { width: 1440, height: 900 };
     await page.click('.dsh-h-pin[aria-label="ローマ 8:1–11をピン留め"]');
     check('C 残せなければ元に戻して知らせる', (await until(async () => /ピン留めを保存できませんでした/.test(await page.textContent('#dsh-hist-msg')))) && !(await sheet(page)).pins.includes('ローマ 8:1–11'));
     db.failPut = false;
-    await page.click('.dsh-h-go[href="/prep/jhn/3-16-18"]');
-    await page.waitForURL((u) => u.pathname === '/prep/jhn/3-16-18');
+    await page.click('.dsh-h-go[href="/prep/JHN/3/16-18"]');
+    await page.waitForURL((u) => u.pathname === '/prep/JHN/3/16-18');
     check('B 行を押すとその箇所へ移る', true);
     await page.waitForFunction(() => document.querySelector('.cmp-more-b'), null, { timeout: 30000 });
     await page.click('.cmp-more-b');

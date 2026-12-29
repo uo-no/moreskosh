@@ -144,7 +144,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
 
@@ -261,7 +261,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
   for (const [w, vp, touch] of [['390', MOB, true], ['375', { width: 375, height: 667 }, true], ['PC', { width: 1366, height: 800 }, false]]) {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, vp, { touch });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     await tapWord(page, LOGOS);
     if (touch) { await wcReady(page); await closeTab(page); }
@@ -314,7 +314,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true, noSw: true });
-    await page.goto(base + '/prep/jhn/1-1');
+    await page.goto(base + '/prep/JHN/1/1');
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
 
@@ -322,20 +322,20 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     await openLookup(page);
     check('W9 辞書タブに Greekn の入口は無い（#918）', !(await page.$('[data-act="search"]')) && !/Greekn/.test(await page.evaluate(() => document.getElementById('cmp-pn').innerText)));
     await shot(page, 'm-4-lookup-noword');
-    await page.goto(`${base}/ja/search?fg=${encodeURIComponent('/prep/jhn/1-1')}`);
+    await page.goto(`${base}/ja/search?fg=${encodeURIComponent('/prep/JHN/1/1')}`);
     await page.waitForSelector('#fg-return', { timeout: 60000 }).catch(() => {});
     const rb = await page.evaluate(() => { const n = document.querySelector('#fg-return .fg-return-n'); const a = document.querySelector('#fg-return .fg-return-a'); return { n: n ? n.textContent : '', cut: n ? n.scrollWidth > n.clientWidth + 1 : true, a: a ? a.textContent : '' }; });
     check('W9 戻る帯：戻るボタン（箇所名つき）と短い添え書き「FishGateから検索中」が切れない', /ヨハネの福音書 1:1へ戻る/.test(rb.a) && rb.n === 'FishGateから検索中' && !rb.cut, JSON.stringify(rb));
     await Promise.all([page.waitForNavigation(), page.click('#fg-return .fg-return-a')]);
     await wsReady(page);
-    check('W9 元の箇所へ戻れる', /\/prep\/jhn\/1-1$/.test(new URL(page.url()).pathname), page.url());
+    check('W9 元の箇所へ戻れる', /\/prep\/JHN\/1\/1$/.test(new URL(page.url()).pathname), page.url());
 
     /* W10：開いた語（λόγος）から戻れる形の URL */
     await page.waitForFunction(() => document.querySelector('#cmp-mnav .pnav-i'), null, { timeout: 10000 }).catch(() => {});
     await tapWord(page, LOGOS);
     await wcReady(page);
     check('W10 開いた語の中にも Greekn の入口は無い（#918）', !(await page.$('#cmp-pn [data-act="search"]')));
-    await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1')}&fgw=1.5`);
+    await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/JHN/1/1')}&fgw=1.5`);
     await searchReady(page);
     const g = await page.evaluate(() => {
       const card = [...document.querySelectorAll('.hit-card')].find((c) => c.querySelector('.fg-open'));
@@ -376,7 +376,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, MOB, { touch: true, keepHints: true });
-    await page.goto(base + '/prep/jhn/1-1');
+    await page.goto(base + '/prep/JHN/1/1');
     await wsReady(page);
     const hint = await page.evaluate(() => (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent || '');
     check('W11 初回の案内は実挙動に合う文（語を押すと、意味と次の操作が出ます）', hint === '語を押すと、意味と次の操作が出ます。気になるものは記録して、最後に書き出せます。', hint);
@@ -392,7 +392,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 });
-    await page.goto(base + '/prep/jhn/1-1');
+    await page.goto(base + '/prep/JHN/1/1');
     await wsReady(page);
     await tapWord(page, LOGOS);
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-unit="dict"] .cmp-card.is-open'), null, { timeout: 15000 }).catch(() => {});

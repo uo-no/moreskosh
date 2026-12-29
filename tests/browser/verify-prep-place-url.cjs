@@ -6,8 +6,8 @@
  * 横取りして模擬する（実プロジェクトには接続しない。行は RLS の後の「自分の行」を、アクセストークンごとに分けて返す）。
  *
  * 確かめること：
- *   A. 箇所URL：/prep/luk/1・/prep/luk/1-1・/prep/luk/1-1-2 がそれぞれの箇所で作業台を開き、画面内で箇所を移ると URL が追随する
- *   B. 章またぎ：/prep/luk/1-1-2-3 は始めの章（1:1–章末）で開き、章ごとのボタンで 2:1–3 へ移れる。その間 URL は章またぎのまま。
+ *   A. 箇所URL：/prep/LUK/1・/prep/LUK/1/1・/prep/LUK/1/1-2 がそれぞれの箇所で作業台を開き、画面内で箇所を移ると URL が追随する
+ *   B. 章またぎ：/prep/LUK/1/1-2-3 は始めの章（1:1–章末）で開き、章ごとのボタンで 2:1–3 へ移れる。その間 URL は章またぎのまま。
  *      集めたものは範囲の章すべてから引く（章ごとの件数）。箇所バーで別の範囲を開くと章またぎを解く
  *   C. 存在しない書名・範囲・逆向きの範囲は、壊れたページにせずダッシュボードへ戻る案内を出す
  *   D. その箇所の自分のメモ・集めたもの・訳文が作業台に出る。別アカウントでは他人のデータが出ない
@@ -142,23 +142,23 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
 
   /* ───── A：箇所URL ───── */
   {
-    const cases = [['/prep/luk/1', 'LUK.1.1-80', '/prep/luk/1'], ['/prep/luk/1-1', 'LUK.1.1-1', '/prep/luk/1-1'], ['/prep/luk/1-1-2', 'LUK.1.1-2', '/prep/luk/1-1-2'], ['/prep/1co/13-4-7/', '1CO.13.4-7', '/prep/1co/13-4-7']];
+    const cases = [['/prep/LUK/1', 'LUK.1.1-80', '/prep/LUK/1'], ['/prep/LUK/1/1', 'LUK.1.1-1', '/prep/LUK/1/1'], ['/prep/LUK/1/1-2', 'LUK.1.1-2', '/prep/LUK/1/1-2'], ['/prep/1CO/13/4-7/', '1CO.13.4-7', '/prep/1CO/13/4-7']];
     for (const [u, want, wantPath] of cases) {
       const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
       const ok = await opened(page);
       const r = ok ? await refOf(page) : '';
       check(`A ${u} は ${want} でワークスペースを開く（URL は ${wantPath}）`, ok && r === want && pathOf(page) === wantPath, `${r} ${pathOf(page)}`);
-      if (u === '/prep/luk/1-1-2') {
+      if (u === '/prep/LUK/1/1-2') {
         await pickPlace(page, { from: 1, to: 4 });
         await page.waitForFunction(() => window.__compare.state.ref.to === 4, null, { timeout: 15000 }).catch(() => {});
-        check('A 箇所バーで終わりの節を 4 にすると、URL が /prep/luk/1-1-4 に追随する', pathOf(page) === '/prep/luk/1-1-4', pathOf(page));
+        check('A 箇所バーで終わりの節を 4 にすると、URL が /prep/LUK/1/1-4 に追随する', pathOf(page) === '/prep/LUK/1/1-4', pathOf(page));
         const h0 = await page.evaluate(() => history.length);
         await page.click('[data-act="next"]');
         await page.waitForFunction(() => window.__compare.state.ref.from === 5, null, { timeout: 15000 }).catch(() => {});
-        check('A 次の範囲へ移ると URL も /prep/luk/1-5-8 に追随する（履歴は積まない）', pathOf(page) === '/prep/luk/1-5-8' && (await page.evaluate(() => history.length)) === h0, pathOf(page));
+        check('A 次の範囲へ移ると URL も /prep/LUK/1/5-8 に追随する（履歴は積まない）', pathOf(page) === '/prep/LUK/1/5-8' && (await page.evaluate(() => history.length)) === h0, pathOf(page));
         await pickPlace(page, { ch: 2 });
         await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
-        check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
+        check('A 章を替えると章のみの形 /prep/LUK/2 になる', pathOf(page) === '/prep/LUK/2', pathOf(page));
         check('A 左の面の一番上の FishGate がホームへの導線（#660・#941）', (await page.getAttribute('.cmp-side .cmp-brand', 'href')) === '/prep/home');
         check('A タイトルは FishGate（compare の名が無い）', /^FishGate：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
         check('A ワークスペースに noindex', /noindex/.test(await robots(page)), await robots(page));
@@ -170,18 +170,18 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await ctx.close();
     }
     /* 旧約（手元の訳だけの書）も箇所URLで開く */
-    const ot = await open(browser, base + '/prep/gen/1-1-3', { token: 'token-a' });
+    const ot = await open(browser, base + '/prep/GEN/1/1-3', { token: 'token-a' });
     await ot.page.waitForFunction(() => window.__compare && window.__compare.state.ref, null, { timeout: 30000 }).catch(() => {});
-    check('A 旧約 /prep/gen/1-1-3 も開く', (await refOf(ot.page)) === 'GEN.1.1-3' && pathOf(ot.page) === '/prep/gen/1-1-3', await refOf(ot.page));
+    check('A 旧約 /prep/GEN/1/1-3 も開く', (await refOf(ot.page)) === 'GEN.1.1-3' && pathOf(ot.page) === '/prep/GEN/1/1-3', await refOf(ot.page));
     await ot.ctx.close();
   }
 
   /* ───── B・D：章またぎと、箇所に束ねた自分のデータ ───── */
   {
-    const { ctx, page, log } = await open(browser, base + '/prep/luk/1-1-2-3', { token: 'token-a' });
+    const { ctx, page, log } = await open(browser, base + '/prep/LUK/1/1-2-3', { token: 'token-a' });
     const ok = await opened(page);
-    check('B /prep/luk/1-1-2-3 は始めの章（1:1–80）で開く', ok && (await refOf(page)) === 'LUK.1.1-80', await refOf(page).catch(() => ''));
-    check('B URL は章またぎのパスのまま', pathOf(page) === '/prep/luk/1-1-2-3', pathOf(page));
+    check('B /prep/LUK/1/1-2-3 は始めの章（1:1–80）で開く', ok && (await refOf(page)) === 'LUK.1.1-80', await refOf(page).catch(() => ''));
+    check('B URL は章またぎのパスのまま', pathOf(page) === '/prep/LUK/1/1-2-3', pathOf(page));
     await page.waitForFunction(() => /この範囲の記録/.test((document.querySelector('#cmp-span') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
     const span = await page.$eval('#cmp-span', (e) => ({ hidden: e.hidden, text: e.textContent, btns: [...e.querySelectorAll('[data-span-ch]')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()) })).catch(() => null);
     check('B 章ごとのボタン（1章 1節–・2章 1–3節）が出る', span && !span.hidden && span.btns.length === 2 && /^1章 1節–/.test(span.btns[0]) && /^2章 1–3節/.test(span.btns[1]), JSON.stringify(span && span.btns));
@@ -190,7 +190,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await page.click('#cmp-span [data-span-ch="2"]');
     await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 20000 }).catch(() => {});
     await opened(page);
-    check('B 「2章」で 2:1–3 を開き、URL は章またぎのまま', (await refOf(page)) === 'LUK.2.1-3' && pathOf(page) === '/prep/luk/1-1-2-3', `${await refOf(page)} ${pathOf(page)}`);
+    check('B 「2章」で 2:1–3 を開き、URL は章またぎのまま', (await refOf(page)) === 'LUK.2.1-3' && pathOf(page) === '/prep/LUK/1/1-2-3', `${await refOf(page)} ${pathOf(page)}`);
     /* D：その箇所の自分のデータ（集めたもの：インスペクタのタブ） */
     await openRecord(page);
     await page.waitForFunction(() => /MARK643T/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
@@ -199,19 +199,19 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     check('D 範囲外（2:10）のメモは出ない', !/範囲外のメモ/.test(body), '');
     await pickPlace(page, { from: 1, to: 2 });
     await page.waitForFunction(() => window.__compare.state.ref.to === 2, null, { timeout: 15000 }).catch(() => {});
-    check('B 箇所バーで別の範囲を開くと章またぎを解き、URL は /prep/luk/2-1-2', pathOf(page) === '/prep/luk/2-1-2' && (await page.$eval('#cmp-span', (e) => e.hidden)), pathOf(page));
+    check('B 箇所バーで別の範囲を開くと章またぎを解き、URL は /prep/LUK/2/1-2', pathOf(page) === '/prep/LUK/2/1-2' && (await page.$eval('#cmp-span', (e) => e.hidden)), pathOf(page));
     check('B・D 画面のエラーなし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
     await shot(page, 'span-pc.png');
     await ctx.close();
 
-    const a = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-a' });
+    const a = await open(browser, base + '/prep/LUK/1/1-3', { token: 'token-a' });
     await opened(a.page);
     await openRecord(a.page);
     await a.page.waitForFunction(() => /MARK643A/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
     const ta = await a.page.textContent('body');
     check('D A さんのワークスペース（ルカ 1:1–3）に A さんのメモが出て、B さんのメモは出ない', /MARK643A/.test(ta) && !/MARK643B/.test(ta), '');
     await a.ctx.close();
-    const b = await open(browser, base + '/prep/luk/1-1-3', { token: 'token-b' });
+    const b = await open(browser, base + '/prep/LUK/1/1-3', { token: 'token-b' });
     await opened(b.page);
     await openRecord(b.page);
     await b.page.waitForFunction(() => /MARK643B/.test(document.body.textContent), null, { timeout: 15000 }).catch(() => {});
@@ -220,9 +220,20 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     await b.ctx.close();
   }
 
+  /* ───── A2：旧形式の URL は今の形に替わって同じ箇所が開く（#952） ───── */
+  {
+    for (const [u, want, range] of [['/prep/luk/1-1-2', '/prep/LUK/1/1-2', 'LUK.1.1-2'], ['/prep/luk/1', '/prep/LUK/1', 'LUK.1.1-80'], ['/prep/1co/13-4-7/', '/prep/1CO/13/4-7', '1CO.13.4-7']]) {
+      const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
+      await page.waitForSelector('.cmp-pane', { timeout: 30000 }).catch(() => null);
+      const path = new URL(page.url()).pathname;
+      check(`A2 旧形式 ${u} は ${want} になって ${range} が開く`, path === want && !!(await page.$('.cmp-pane')) && !page.errors.length, `${path} ${page.errors.join(' / ')}`);
+      await ctx.close();
+    }
+  }
+
   /* ───── C：存在しない書名・範囲 ───── */
   {
-    for (const u of ['/prep/xyz/1', '/prep/luk/99', '/prep/luk/1-100', '/prep/luk/1-5-3', '/prep/luk/2-1-1-3', '/prep/luk/1-1-2-99', '/prep/luk/abc', '/prep/LUK/1']) {
+    for (const u of ['/prep/XYZ/1', '/prep/LUK/99', '/prep/LUK/1/100', '/prep/LUK/1/5-3', '/prep/LUK/2/1-1-3', '/prep/LUK/1/1-2-99', '/prep/luk/abc', '/prep/DEU/2-1/3']) {
       const { ctx, page } = await open(browser, base + u, { token: 'token-a' });
       await page.waitForSelector('.cmp-gate', { timeout: 20000 }).catch(() => null);
       const g = await page.$('[data-gate-dashboard]');
@@ -249,9 +260,9 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
            訳文（アカウントの translation・この端末の compare_texts_v2）は「手元の訳あり」の印 */
         /* #738：続き（最後に開いた箇所）が無いので、最近の備えの先頭は「続きから」のカードへ上がる */
         const top = await page.$eval('#dsh-cont', (a) => [a.getAttribute('href'), a.textContent]).catch(() => ['', '']);
-        check('E 続きから（#738）：最後に開いた箇所が無ければ、いちばん最近の備えを大きく出す', top[0] === '/prep/rom/8-28' && /メモ 1/.test(top[1]) && /手元の訳：あり/.test(top[1]), JSON.stringify(top));
+        check('E 続きから（#738）：最後に開いた箇所が無ければ、いちばん最近の備えを大きく出す', top[0] === '/prep/ROM/8/28' && /メモ 1/.test(top[1]) && /手元の訳：あり/.test(top[1]), JSON.stringify(top));
         const rows = await page.$$eval('#dsh-recent .dsh-item', (as) => as.map((a) => [a.getAttribute('href'), (a.querySelector('.dsh-item-m') || {}).textContent || '', /手元の訳あり/.test(a.textContent)]));
-        check('E 最近の備え（#671）：記録のある箇所を最近触った順に、範囲のリンクと種類ごとの件数・手元の訳の印', JSON.stringify(rows) === JSON.stringify([['/prep/luk/2-1-10', 'メモ 1', true], ['/prep/luk/1-1-3', '語カード 1・メモ 1', false]]), JSON.stringify(rows));
+        check('E 最近の備え（#671）：記録のある箇所を最近触った順に、範囲のリンクと種類ごとの件数・手元の訳の印', JSON.stringify(rows) === JSON.stringify([['/prep/LUK/2/1-10', 'メモ 1', true], ['/prep/LUK/1/1-3', '語カード 1・メモ 1', false]]), JSON.stringify(rows));
         check('E 最近見た箇所（viewed_items）は読まない・出さない（#671）', !(await page.$('#dsh-viewed')) && !log.some((r) => /viewed_items/.test(r.path)), log.filter((r) => /viewed/.test(r.path)).map((r) => r.path).join(' '));
         const plan = await page.textContent('#dsh-plan');
         check('E ご利用の状態（/account と同じ判定）と /account への導線（#647：導線は右上のアカウントのアイコンのメニューの1か所。ご利用中は欄にボタンを重ねない）', /月額プランをご利用中です/.test(plan) && (await page.$$('#dsh-mi-account[href^="/account"]')).length === 1 && await page.$eval('#dsh-plan-go', (a) => a.hidden), plan);
@@ -263,15 +274,15 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         check('E 読み込むのは自分の一覧だけ（書き込みなし）', !log.some((r) => r.method !== 'GET' && r.method !== 'OPTIONS' && !/touch_last_active|is_student|is_monitor|is_trial/.test(r.path)), log.filter((r) => r.method !== 'GET').map((r) => r.method + r.path).join(' '));
         await shot(page, 'dashboard-pc.png');
         await page.fill('#dsh-q', 'ヨハネ 3章');
-        await Promise.all([page.waitForURL('**/prep/jhn/3', { timeout: 15000 }).catch(() => {}), page.press('#dsh-q', 'Enter')]);
-        check('E 箇所入力（#671）「ヨハネ 3章」で /prep/jhn/3 へ', pathOf(page) === '/prep/jhn/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
+        await Promise.all([page.waitForURL('**/prep/JHN/3', { timeout: 15000 }).catch(() => {}), page.press('#dsh-q', 'Enter')]);
+        check('E 箇所入力（#671）「ヨハネ 3章」で /prep/JHN/3 へ', pathOf(page) === '/prep/JHN/3' && (await opened(page)) && (await refOf(page)) === 'JHN.3.1-36', pathOf(page));
       } else {
         check('H スマホ幅（390px）：ダッシュボードが横にはみ出さない', await noOverflow(page));
         await shot(page, 'dashboard-sp.png');
       }
       await ctx.close();
     }
-    const sp = await open(browser, base + '/prep/luk/1-1-2-3', { token: 'token-a', vp: SP });
+    const sp = await open(browser, base + '/prep/LUK/1/1-2-3', { token: 'token-a', vp: SP });
     await opened(sp.page);
     check('H スマホ幅（390px）：章またぎのワークスペースが横にはみ出さない', await noOverflow(sp.page));
     await shot(sp.page, 'span-sp.png');
@@ -302,7 +313,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
   /* ───── G：静的な確認 ───── */
   {
     const sm = fs.readdirSync(PUB).filter((f) => /^sitemap.*\.xml$/.test(f)).map((f) => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n');
-    check('G sitemap に /prep/home・箇所URL・/prep/compare が無い', !/\/prep\/(dashboard|home|compare|[1-3]?[a-z]{2,3}\/)/.test(sm));
+    check('G sitemap に /prep/home・箇所URL・/prep/compare が無い', !/\/prep\/(dashboard|home|compare|[1-3]?[A-Za-z]{2,3}\/)/.test(sm));
     const red = fs.readFileSync(path.join(PUB, '_redirects'), 'utf8');
     check('G _redirects：/prep/compare・/build/compare の行が無く、! 強制フラグも無い', !/\/prep\/compare|\/build\/compare/.test(red) && !/\s\d+!/.test(red));
     const lines = red.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -341,7 +352,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await shot(d.page, `644-dashboard-${nm}.png`);
       await d.ctx.close();
 
-      const w = await open(browser, base + '/prep/luk/1-1-2', { token: 'token-a', vp });
+      const w = await open(browser, base + '/prep/LUK/1/1-2', { token: 'token-a', vp });
       await opened(w.page);
       const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--border-strong', '--bg', '--bg-panel', '--text', '--text-sub', '--text-hint', '--link', '--core', '--mod', '--adv', '--rule', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
       const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('.cmp-side .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), brand: (document.querySelector('.cmp-side .cmp-brand-n') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
@@ -376,13 +387,13 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       await w.ctx.close();
     }
     /* ログイン案内・見つからない箇所・プランの案内：白黒で、ロゴ（BibleGreen）・本文を読むリンクなし。戻り先表示は従来どおり */
-    const g = await open(browser, base + '/prep/luk/1-1-2');
+    const g = await open(browser, base + '/prep/LUK/1/1-2');
     await g.page.waitForSelector('[data-gate-login]', { timeout: 15000 });
     const gt = await g.page.evaluate(() => { const b = document.querySelector('.cmp-gate .app-btn--primary'); return { bg: getComputedStyle(b).backgroundColor, logo: !!document.querySelector('.cmp-gate-logo, .cmp-gate img'), home: !!document.querySelector('.cmp-gate a[href="/"]'), href: document.querySelector('[data-gate-login]').dataset.return, title: document.title, text: document.querySelector('.cmp-gate').textContent }; });
-    check('I ログイン案内：ボタンが黄土色、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gt.bg === OCHRE && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/prep/luk/1-1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
+    check('I ログイン案内：ボタンが黄土色、ロゴ・BibleGreen へのリンクなし、タイトルに FishGate、戻り先は従来どおり', gt.bg === OCHRE && !gt.logo && !gt.home && /^FishGate：/.test(gt.title) && gt.href === '/prep/LUK/1/1-2' && /ルカの福音書 1:1–2/.test(gt.text), JSON.stringify({ bg: gt.bg, logo: gt.logo, home: gt.home, href: gt.href, title: gt.title }));
     await shot(g.page, '644-login-gate.png');
     await g.ctx.close();
-    const nf = await open(browser, base + '/prep/xyz/1', { token: 'token-a' });
+    const nf = await open(browser, base + '/prep/XYZ/1', { token: 'token-a' });
     await nf.page.waitForSelector('[data-gate-dashboard]', { timeout: 15000 });
     check('I 見つからない箇所の案内：ボタンが黄土色、BibleGreen へのリンクなし、タイトルに FishGate', await nf.page.evaluate(() => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(document.querySelector('.cmp-gate-btn')).backgroundColor); return `${m[1]},${m[2]},${m[3]}` === '134,97,15' && !document.querySelector('.cmp-gate a[href="/"]') && /^FishGate：/.test(document.title); }));
     await nf.ctx.close();
@@ -409,11 +420,11 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       if (vp === SP) {
         await shot(d.page, '646-dashboard-sp.png');
         /* ワークスペースの下部ナビ「ホーム」からは、従来どおりここへ戻る */
-        await d.page.goto(base + '/prep/luk/1-1-2');
+        await d.page.goto(base + '/prep/LUK/1/1-2');
         await opened(d.page);
         await d.page.click('#cmp-mnav [data-pnav="home"]');
         await ready(d.page);
-        check('J ワークスペースの「ホーム」で戻り、続きからが開いた箇所になる', pathOf(d.page) === '/prep/home' && (await d.page.getAttribute('#dsh-cont', 'href')) === '/prep/luk/1-1-2', pathOf(d.page));
+        check('J ワークスペースの「ホーム」で戻り、続きからが開いた箇所になる', pathOf(d.page) === '/prep/home' && (await d.page.getAttribute('#dsh-cont', 'href')) === '/prep/LUK/1/1-2', pathOf(d.page));
       }
       await d.ctx.close();
     }

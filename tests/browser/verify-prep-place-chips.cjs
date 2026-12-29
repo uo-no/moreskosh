@@ -95,7 +95,7 @@ async function pick(page, book, ch) {
   await page.click(`#cmp-pk-ch .cmp-pk-i[data-v="${ch}"]`);
   await page.waitForTimeout(400);
   await page.click('#cmp-place [data-act="pk-go"]');
-  return at(page, `/prep/${book.toLowerCase()}/${ch}`);
+  return at(page, `/prep/${book}/${ch}`);
 }
 const shift = async (page, dir) => { await page.click(`#cmp-main .cmp-range [data-act="${dir}"]`); await page.waitForTimeout(1200); await ready(page); return state(page); };
 const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback'); return at(page, p); };
@@ -110,7 +110,7 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
     /* ───── C1・C2 ───── */
     await Promise.all([(async () => {
     for (const vp of [SP, { width: 320, height: 568 }]) {
-      const o = await open(browser, base + '/prep/mat/25', { vp }), { page } = o, w = vp.width;
+      const o = await open(browser, base + '/prep/MAT/25', { vp }), { page } = o, w = vp.width;
       let s = await state(page);
       check(`C1 ${w}：上端の帯・アバターが無く、本文の面が画面の上端から始まる`, s.paneTop === 0 && s.tabTop < 20 && await page.evaluate(() => !document.querySelector('.cmp-root > .cmp-chips, .cmp-chips-av')), JSON.stringify(s));
       console.log(`INFO  C1 ${w}：面の上端 ${s.paneTop}px・本文の高さ ${s.bodyH}px`);
@@ -121,42 +121,42 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
       await shot(page, `sp-sheet-empty-${w}`);
       await page.click('.cmp-chip-keep'); await page.waitForTimeout(300);
       s = await state(page);
-      check(`C2 ${w}：今の箇所だけを残したとき、保存はされ、チップも見出しも空の枠も出ない（#890）`, s.sheet && s.chips === '' && s.add === '' && s.head === '' && s.stored === '["/prep/mat/25"]' && await page.evaluate(() => !document.querySelector('#cmp-chips').offsetParent), JSON.stringify(s));
-      await page.evaluate((k) => localStorage.setItem(k, '["/prep/mat/25","/prep/jhn/1"]'), KEY);
+      check(`C2 ${w}：今の箇所だけを残したとき、保存はされ、チップも見出しも空の枠も出ない（#890）`, s.sheet && s.chips === '' && s.add === '' && s.head === '' && s.stored === '["/prep/MAT/25"]' && await page.evaluate(() => !document.querySelector('#cmp-chips').offsetParent), JSON.stringify(s));
+      await page.evaluate((k) => localStorage.setItem(k, '["/prep/MAT/25","/prep/JHN/1"]'), KEY);
       await shut(page); s = await sheet(page);
-      check(`C2 ${w}：ほかの残した箇所は見出し「残した箇所」とチップで並ぶ（今の箇所は除く）`, s.chips === '/prep/jhn/1' && s.head === '残した箇所' && s.add === '', JSON.stringify(s));
+      check(`C2 ${w}：ほかの残した箇所は見出し「残した箇所」とチップで並ぶ（今の箇所は除く）`, s.chips === '/prep/JHN/1' && s.head === '残した箇所' && s.add === '', JSON.stringify(s));
       const box = await page.evaluate(() => { const r = (x) => document.querySelector(x).getBoundingClientRect(); const c = r('#cmp-chips'), st = r('#cmp-pk-steps'), h = r('#cmp-place .cmp-sheet-h'), b = r('.cmp-chip-b'), x = r('.cmp-chip-x'); return { order: h.bottom <= c.top + 1 && c.bottom <= st.top + 1, b: b.height, x: [x.width, x.height], grid: r('#cmp-pk-ch').height, over: document.documentElement.scrollWidth > innerWidth }; });
       check(`C2 ${w}：シートの上のほう（見出しと［書｜章｜節］の間）。押せる高さ 40px、選ぶ面も残る`, box.order && box.b >= 40 && box.x[1] >= 40 && box.x[0] >= 36 && box.grid >= 120 && !box.over, JSON.stringify(box));
       await page.reload(); await ready(page);
       s = await sheet(page);
-      check(`C2 ${w}：読み込み直しても残る`, s.chips === '/prep/jhn/1' && s.stored === '["/prep/mat/25","/prep/jhn/1"]', s.chips);
+      check(`C2 ${w}：読み込み直しても残る`, s.chips === '/prep/JHN/1' && s.stored === '["/prep/MAT/25","/prep/JHN/1"]', s.chips);
       await page.click('.cmp-chip-x'); await page.waitForTimeout(300);
       s = await state(page);
-      check(`C2 ${w}：×で外れ、今の箇所の保存は残る`, s.sheet && s.chips === '' && s.head === '' && s.stored === '["/prep/mat/25"]', JSON.stringify(s));
+      check(`C2 ${w}：×で外れ、今の箇所の保存は残る`, s.sheet && s.chips === '' && s.head === '' && s.stored === '["/prep/MAT/25"]', JSON.stringify(s));
       await done(o);
     }
 
     })(), (async () => {
     /* ───── C3・B1（残した箇所） ───── */
     {
-      const many = ['/prep/luk/1-1-2-3', '/prep/deu/6-4-9', '/prep/rom/8-1-4', '/prep/jhn/1', '/prep/1co/13-4-7', '/prep/mat/5-1-12', '/prep/php/2-5-11', '/prep/heb/11-1-6'];
-      const o = await open(browser, base + '/prep/heb/11-1-6', { store: { [KEY]: many } }), { page } = o;
+      const many = ['/prep/LUK/1/1-2-3', '/prep/DEU/6/4-9', '/prep/ROM/8/1-4', '/prep/JHN/1', '/prep/1CO/13/4-7', '/prep/MAT/5/1-12', '/prep/PHP/2/5-11', '/prep/HEB/11/1-6'];
+      const o = await open(browser, base + '/prep/HEB/11/1-6', { store: { [KEY]: many } }), { page } = o;
       let s = await sheet(page);
       const l = await page.evaluate(() => { const e = document.querySelector('.cmp-chips-l'), r = e.getBoundingClientRect(); return { sw: e.scrollWidth, cw: e.clientWidth, bar: e.offsetHeight - e.clientHeight, left: e.scrollLeft, n: [...e.querySelectorAll('.cmp-chip-b')].slice(0, 4).map((x) => x.textContent).join('|') }; });
       check('C3 以前の保存データがそのまま並ぶ（章またぎ・旧約の名前）。横スクロール、今の箇所は並ばない', s.chips === many.slice(0, -1).join() && l.n === 'ルカ 1:1–2:3|申命 6:4–9|ローマ 8:1–4|ヨハネ 1章' && l.sw > l.cw && l.bar === 0 && l.left === 0, JSON.stringify(l));
       await shot(page, 'sp-sheet-many');
-      await page.click('.cmp-chip-b[data-path="/prep/luk/1-1-2-3"]');
-      s = await at(page, '/prep/luk/1-1-2-3');
+      await page.click('.cmp-chip-b[data-path="/prep/LUK/1/1-2-3"]');
+      s = await at(page, '/prep/LUK/1/1-2-3');
       check('B1 残した箇所（章またぎ）へ：シートが閉じ、「← ヘブル 11:1–6」が出る', !s.sheet && /^ヘブ.* 11:1–6$/.test(s.back) && s.backN === 1 && await page.isVisible('#cmp-span'), JSON.stringify(s));
       await shot(page, 'sp-back-span');
-      await sheet(page); await page.click('.cmp-chip-b[data-path="/prep/deu/6-4-9"]');
-      s = await at(page, '/prep/deu/6-4-9');
+      await sheet(page); await page.click('.cmp-chip-b[data-path="/prep/DEU/6/4-9"]');
+      s = await at(page, '/prep/DEU/6/4-9');
       check('B1 続けて旧約へ：戻る先は直前の章またぎの箇所', s.back === 'ルカ 1:1–2:3', JSON.stringify(s));
-      s = await goBack(page, '/prep/luk/1-1-2-3');
+      s = await goBack(page, '/prep/LUK/1/1-2-3');
       check('B1 戻ると章またぎで開き、その前の箇所へも戻れる', /11:1–6$/.test(s.back) && await page.isVisible('#cmp-span'), JSON.stringify(s));
       await page.reload(); await ready(page); s = await state(page);
       check('B1 章またぎを読み込み直しても戻る先が残る', /11:1–6$/.test(s.back), JSON.stringify(s));
-      s = await goBack(page, '/prep/heb/11-1-6');
+      s = await goBack(page, '/prep/HEB/11/1-6');
       check('B1 最初の箇所まで戻ると戻るは消える', s.back === '' && s.chain.length === 0, JSON.stringify(s));
       await done(o);
     }
@@ -164,7 +164,7 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
     })(), (async () => {
     /* ───── B1〜B3（箇所シート・前後） ───── */
     {
-      const o = await open(browser, base + '/prep/mat/25'), { page } = o;
+      const o = await open(browser, base + '/prep/MAT/25'), { page } = o;
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane > .cmp-body').scrollTop = 900; });
       await page.waitForTimeout(200);
       const from = (await state(page)).top;
@@ -173,23 +173,23 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
       await shot(page, 'sp-back');
       await page.reload(); await ready(page); s = await state(page);
       check('B1 読み込み直しても残る', s.back === 'マタイ 25章', JSON.stringify(s));
-      s = await goBack(page, '/prep/mat/25');
-      check('B1・B3 押すと元の箇所・元のスクロール位置に戻り、戻るは消える', s.path === '/prep/mat/25' && s.back === '' && s.paneTop === 0 && from > 0 && Math.abs(s.top - from) <= 4, JSON.stringify({ from, s }));
+      s = await goBack(page, '/prep/MAT/25');
+      check('B1・B3 押すと元の箇所・元のスクロール位置に戻り、戻るは消える', s.path === '/prep/MAT/25' && s.back === '' && s.paneTop === 0 && from > 0 && Math.abs(s.top - from) <= 4, JSON.stringify({ from, s }));
       s = await pick(page, 'MAT', 25);
       check('B2 同じ箇所を開き直しても出ない', s.back === '', JSON.stringify(s));
       s = await shift(page, 'next');
-      check('B2 次の範囲では出ない', s.path !== '/prep/mat/25' && s.back === '', JSON.stringify(s));
+      check('B2 次の範囲では出ない', s.path !== '/prep/MAT/25' && s.back === '', JSON.stringify(s));
       s = await shift(page, 'prev');
       check('B2 前の範囲でも出ない', s.back === '', JSON.stringify(s));
       const home = s.path;
       s = await pick(page, 'ROM', 8);
       const label = s.back;
       s = await shift(page, 'next');
-      check('B2 戻り先があるときに次の範囲へ移っても、元の箇所への戻りは保つ', s.path !== '/prep/rom/8' && s.back === label && s.chain.length === 1, JSON.stringify(s));
+      check('B2 戻り先があるときに次の範囲へ移っても、元の箇所への戻りは保つ', s.path !== '/prep/ROM/8' && s.back === label && s.chain.length === 1, JSON.stringify(s));
       s = await goBack(page, home);
       check('B2 そこから元の箇所へ1回で戻れる', s.path === home && s.back === '', JSON.stringify(s));
       for (let i = 0; i < 3; i++) { await pick(page, 'ROM', 8); s = await pick(page, 'JHN', 1); }
-      check('B2 3往復しても戻り先は溜まらない（同じ箇所は1つ・今の箇所は入らない）', s.chain.length === new Set(s.chain).size && s.chain.length <= 2 && !s.chain.includes('/prep/jhn/1') && s.back === 'ローマ 8章', JSON.stringify(s.chain));
+      check('B2 3往復しても戻り先は溜まらない（同じ箇所は1つ・今の箇所は入らない）', s.chain.length === new Set(s.chain).size && s.chain.length <= 2 && !s.chain.includes('/prep/JHN/1') && s.back === 'ローマ 8章', JSON.stringify(s.chain));
       while ((await state(page)).back) { await page.click('#cmp-dockl .cmp-linkback'); await page.waitForTimeout(900); await ready(page); }
       await page.click('.cmp-more-b'); await page.waitForTimeout(200);
       await page.click('#cmp-settings [data-act="m-acct"]');
@@ -200,7 +200,7 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
     })(), (async () => {
     /* ───── T1：「…」⇄「←」（位置・大きさ・色・読み上げ・焦点） ───── */
     for (const vp of [SP, { width: 320, height: 568 }]) {
-      const o = await open(browser, base + '/prep/luk/24-44-49', { vp }), { page } = o, w = vp.width;
+      const o = await open(browser, base + '/prep/LUK/24/44-49', { vp }), { page } = o, w = vp.width;
       const geo = () => page.evaluate(() => {
         const d = document.querySelector('#cmp-dockl'), b = d.firstElementChild, r = b.getBoundingClientRect(), c = getComputedStyle(b);
         return { n: d.children.length, box: [r.left, r.top, r.width, r.height].map(Math.round).join(), bg: c.backgroundColor, fg: c.color, name: b.getAttribute('aria-label'), more: b.classList.contains('cmp-more-b'), focus: document.activeElement === b, body: Math.round(document.querySelector('#cmp-main > .cmp-pane > .cmp-body').getBoundingClientRect().height), row: !!document.querySelector('#cmp-backrow') };
@@ -213,7 +213,7 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
       const g1 = await geo();
       check(`T1 ${w}：戻れるあいだ、「…」と同じ場所・同じ大きさで「←」に替わる。読み上げは「元の箇所（○○）へ戻る」。本文の高さは変わらない`, g0.more && !g1.more && g1.n === 1 && g1.box === g0.box && g1.name === '元の箇所（ルカ 24:44–49）へ戻る' && g1.body === g0.body && !g1.row, JSON.stringify([g0, g1]));
       check(`T1 ${w}：色で見分けがつく（「…」の地との差 3:1 以上、矢印と地の差 4.5:1 以上）`, ratio(g0.bg, g1.bg) >= 3 && ratio(g1.fg, g1.bg) >= 4.5, `${ratio(g0.bg, g1.bg).toFixed(1)} / ${ratio(g1.fg, g1.bg).toFixed(1)}`);
-      const s = await goBack(page, '/prep/luk/24-44-49');
+      const s = await goBack(page, '/prep/LUK/24/44-49');
       await page.mouse.move(w / 2, 200); await page.waitForTimeout(200);   /* 押した位置に残るホバーの色を避ける */
       const g2 = await geo();
       check(`T1 ${w}：戻ると「…」に戻り（色・名前も）、焦点もそこにある`, s.back === '' && g2.more && g2.bg === g0.bg && g2.name === g0.name && g2.focus, JSON.stringify(g2));
@@ -224,7 +224,7 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
     })(), (async () => {
     /* ───── B1・P1：取り込みの知らせの「その箇所を開く」（data-mine="goto"） ───── */
     for (const vp of [SP, PC]) {
-      const o = await open(browser, base + (vp === PC ? '/prep/deu/6-4-9' : '/prep/mat/25-1-13'), { vp, store: vp === PC ? { compare_ot_read_v1: '"mine"' } : null }), { page } = o, pc = vp === PC;   /* PC は旧約の「自分の訳文」の面にボタンがある */
+      const o = await open(browser, base + (vp === PC ? '/prep/DEU/6/4-9' : '/prep/MAT/25/1-13'), { vp, store: vp === PC ? { compare_ot_read_v1: '"mine"' } : null }), { page } = o, pc = vp === PC;   /* PC は旧約の「自分の訳文」の面にボタンがある */
       if (!(await page.locator('[data-mine="pop"]:visible').count())) { await page.locator('.cmp-main .cmp-mat-b:visible').first().click(); await page.waitForTimeout(400); }
       await page.locator('button:visible', { hasText: '手元の訳を持ち込む' }).first().click();
       await page.waitForTimeout(500);
@@ -233,13 +233,13 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
       await page.waitForTimeout(1200); await ready(page);
       if (pc) {
         const p = await page.evaluate((key) => ({ path: location.pathname, t: (document.querySelector('#cmp-bar .cmp-linkback') || {}).textContent, chips: !!document.querySelector('#cmp-chips'), n: document.querySelectorAll('.cmp-linkback').length, stored: localStorage.getItem(key) }), KEY);
-        check('P1 PC：上部バーの「← 戻る」が出る。残した箇所は出ない・戻るは1つ', ok && p.path === '/prep/rom/8-1-4' && p.t === '← 戻る（申命記 6:4–9）' && !p.chips && p.n === 1 && p.stored === null, JSON.stringify(p));
+        check('P1 PC：上部バーの「← 戻る」が出る。残した箇所は出ない・戻るは1つ', ok && p.path === '/prep/ROM/8/1-4' && p.t === '← 戻る（申命記 6:4–9）' && !p.chips && p.n === 1 && p.stored === null, JSON.stringify(p));
         await shot(page, 'pc');
         await page.click('#cmp-bar .cmp-linkback'); await page.waitForTimeout(1200);
-        check('P1 PC：押すと戻る', await page.evaluate(() => location.pathname === '/prep/deu/6-4-9' && !document.querySelector('#cmp-bar .cmp-linkback')));
+        check('P1 PC：押すと戻る', await page.evaluate(() => location.pathname === '/prep/DEU/6/4-9' && !document.querySelector('#cmp-bar .cmp-linkback')));
       } else {
         const s = await state(page);
-        check('B1 取り込みの知らせから開いても「← マタイ 25:1–13」が出る', ok && s.path === '/prep/rom/8-1-4' && s.back === 'マタイ 25:1–13', JSON.stringify(s));
+        check('B1 取り込みの知らせから開いても「← マタイ 25:1–13」が出る', ok && s.path === '/prep/ROM/8/1-4' && s.back === 'マタイ 25:1–13', JSON.stringify(s));
       }
       await done(o);
     }
@@ -264,7 +264,7 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
     const asApp = (ctx) => ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true }));
     for (const inset of [0, 59]) {
       const area = async (ctx, page) => { const c = await ctx.newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: inset, bottom: inset ? 34 : 0 } }); };
-      const o = await open(browser, base + '/prep/mat/25', { before: asApp, page: area }), { page } = o;
+      const o = await open(browser, base + '/prep/MAT/25', { before: asApp, page: area }), { page } = o;
       const want = Math.max(inset, 12);
       let m = await strips(page);
       check(`M1 standalone（上の安全域 ${inset}px）：上端の当たり判定で ${want}px の不透明な帯が見つかり、言語のタブはその下から`, topOk(m, want), JSON.stringify(m));
@@ -281,18 +281,18 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
       check(`M1 standalone（${inset}px）：パネルを開いていても上端は同じ`, opened && topOk(m, want), JSON.stringify({ opened, t: m.t }));
       await shot(page, `standalone-panel-${inset}`);
       await done(o);
-      const q = await open(browser, base + '/prep/mat/25', { before: asApp, page: area });
+      const q = await open(browser, base + '/prep/MAT/25', { before: asApp, page: area });
       await pick(q.page, 'ROM', 8);
       check(`M1 standalone（${inset}px）：戻るが出ても中身は帯の下から`, topOk(await strips(q.page), want));
       await shot(q.page, `standalone-back-${inset}`);
       await done(q);
-      const n = await open(browser, base + '/prep/mat/25', { page: area });
+      const n = await open(browser, base + '/prep/MAT/25', { page: area });
       const k = await strips(n.page);
       check(`M1 ブラウザで開いたとき（${inset}px）：帯は無い（中身は安全域の下から）`, k.edges === 0 && !k.t && k.pseudo === 'none' && k.pane === inset, JSON.stringify(k));
       await done(n);
     }
     {
-      const o = await open(browser, base + '/prep/mat/25', { vp: PC, before: asApp });
+      const o = await open(browser, base + '/prep/MAT/25', { vp: PC, before: asApp });
       const m = await o.page.evaluate(() => ({ app: document.documentElement.classList.contains('is-app'), edges: [...document.querySelectorAll('.cmp-edge')].filter((e) => getComputedStyle(e).display !== 'none').length, sb: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content, tc: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor }));
       const hex = '#' + m.bg.match(/\d+/g).map((x) => Number(x).toString(16).padStart(2, '0')).join('');
       check('M1 PC では帯を出さない。meta の色はページの背景と同じ', m.app && m.edges === 0 && m.sb === 'default' && m.tc === hex, JSON.stringify(m));

@@ -47,12 +47,12 @@ const WD = '.cmp-pane[data-unit="word"]';
     const errors = [];
     ctx.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)));
 
-    await dict(page, mobile, '/prep/mat/25-1');
+    await dict(page, mobile, '/prep/MAT/25/1');
     check(`N1 ${at}：違いの無い節には何も出さない`, await page.locator(DNA).count() === 0);
-    await dict(page, mobile, '/prep/mat/3-16');
+    await dict(page, mobile, '/prep/MAT/3/16');
     check(`N1 ${at}：追加だけの節は読みだけ（開く語は出さない）`, await page.locator(DNA + ' .cmp-na28-i').count() > 0 && await page.locator(DNA + ' .cmp-card').count() === 0);
 
-    await dict(page, mobile, '/prep/mat/20-30');
+    await dict(page, mobile, '/prep/MAT/20/30');
     const d = await page.evaluate(() => {
       const s = document.querySelector('.cmp-dna'), list = document.querySelector('.cmp-cards');
       return { below: !!(list.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING), head: s.querySelector('.cmp-vd-h').textContent, reads: s.querySelector('.cmp-na28-r').textContent, words: [...s.querySelectorAll('.cmp-card-gk')].map((x) => x.textContent), over: document.documentElement.scrollWidth > innerWidth };
@@ -62,7 +62,7 @@ const WD = '.cmp-pane[data-unit="word"]';
     await first.click(); await page.waitForTimeout(300);
     let o = await openCards(page);
     check(`N2 ${at}：違いの語を押すと、その側だけが開く。語義と2つの入口だけ`, o.length === 1 && o[0].diff && o[0].sense && o[0].acts.join('|') === '用例を調べる↗|もう少し見る↗' && !o[0].more, o);
-    check(`N3 ${at}：2つの入口に新しいタブのリンク（PC は右端の ↗。#930）があり、入口は1つずつ`, o[0].tags.length === 2 && o[0].tags.every((t) => /^A _blank \/prep\/mat\/20-30#t=30\.\d+&open=(use|word)$/.test(t)) && await page.locator('[data-lk="run-token"]:visible').count() === 1 && await page.locator('[data-word="open"]:visible').count() === 1, o[0].tags);
+    check(`N3 ${at}：2つの入口に新しいタブのリンク（PC は右端の ↗。#930）があり、入口は1つずつ`, o[0].tags.length === 2 && o[0].tags.every((t) => /^A _blank \/prep\/MAT\/20\/30#t=30\.\d+&open=(use|word)$/.test(t)) && await page.locator('[data-lk="run-token"]:visible').count() === 1 && await page.locator('[data-word="open"]:visible').count() === 1, o[0].tags);
     if (SHOTS) { await page.locator(DNA + ' .cmp-card.is-open .cmp-card-a').scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `n2-${w}.png`) }); }
     await second.click(); await page.waitForTimeout(300);
     const o2 = await openCards(page);
@@ -83,7 +83,7 @@ const WD = '.cmp-pane[data-unit="word"]';
       await tab.waitForSelector(kind === 'use' ? '#cmp-lookup .cmp-lk-say' : WD + ' .cmp-use', { timeout: 60000 });
       await tab.waitForTimeout(500);
       const z = await tab.evaluate(([k, WD]) => ({ path: location.pathname, sel: window.__compare.state.selVid, text: (document.querySelector(k === 'use' ? '#cmp-lookup .cmp-lk-say' : WD + ' .cmp-word-t') || {}).textContent }), [kind, WD]);
-      check(`N3 ${at}：新しいタブで${kind === 'use' ? '用例の結果' : '語の詳細'}が出る`, z.path === '/prep/mat/20-30' && !!z.sel && !!z.text, z);
+      check(`N3 ${at}：新しいタブで${kind === 'use' ? '用例の結果' : '語の詳細'}が出る`, z.path === '/prep/MAT/20/30' && !!z.sel && !!z.text, z);
       check(`N3 ${at}：元のタブはそのまま（${kind}）`, page.url() === url && (await openCards(page)).length === 1 && await page.locator(WD).count() === 0 && !(await page.locator('#cmp-lookup').isVisible()));
       if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `n3-${kind}-${w}.png`) });
       await tab.close();

@@ -4,7 +4,7 @@
  *
  *   G1. MAT 27:61 を選ぶと、節パネルに折りたたみ「並行箇所」が1つだけ出る（「関連する箇所」との二重表示なし）。中身は箇所名だけ
  *       （本文の冒頭・語の対応・相互参照は出さない）。UBS の出典行
- *   G2. FishGate への導線が1行（/prep/mat/27-61）
+ *   G2. FishGate への導線が1行（/prep/MAT/27/61）
  *   G3. 箇所名を押すと読書モードのままその箇所へ移る（MRK 15）
  *   G4. 並行箇所の無い節（MAT 27:62）では何も出さない
  *   G5. スマホ幅でも同じ（並行箇所の折りたたみ1つ・FishGate の導線1行）
@@ -61,7 +61,7 @@ const panelState = (page) => page.evaluate(() => {
     check(`G1 ${vpName}：「並行箇所」の折りたたみが1つ（「関連する箇所」は無い）`, s.n === 1 && s.summary === '並行箇所' && !s.oldLabel, `n=${s.n} ${s.summary}`);
     check(`G1 ${vpName}：箇所名だけ（マルコ15:47・ルカ23:55）`, s.refs.some((r) => /15:47$/.test(r)) && s.refs.some((r) => /23:55$/.test(r)) && !s.extra, s.refs.join(' / '));
     check(`G1 ${vpName}：UBS の出典行`, /UBS Parallel Passage Database/.test(s.src), s.src);
-    check(`G2 ${vpName}：FishGate への導線が1行`, s.fg.length === 1 && s.fg[0] === '/prep/mat/27-61', s.fg.join(','));
+    check(`G2 ${vpName}：FishGate への導線が1行`, s.fg.length === 1 && s.fg[0] === '/prep/MAT/27/61', s.fg.join(','));
     await page.evaluate(() => { const d = document.querySelector('details.rel-passages'); if (d) d.scrollIntoView({ block: 'center' }); });
     await page.waitForTimeout(300);
     await shot(page, `reader-${vpName}-parallels`);

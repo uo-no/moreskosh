@@ -24,7 +24,7 @@ const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, USER, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
 const SITE = 'https://moreskosh.com';
-const PREP = '/prep/rom/1-1-7';
+const PREP = '/prep/ROM/1/1-7';
 const TOKEN = 'test-google-id-token';
 const SHOTS = process.env.SHOTS || '';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1';
@@ -109,7 +109,7 @@ async function openStart(page, url) {
     ['ホームの案内', '/prep/home', '#dsh-gate', (p) => p === '/prep/home'],
     ['/account（戻り先つき）', '/account?return=' + encodeURIComponent(PREP), '#acct-signin', (p) => p === PREP],
     ['/account', '/account', '#acct-signin', (p) => p === '/account'],
-    ['/prep/start', '/prep/start', '#st-login', (p) => /^\/prep\/[a-z0-9]+\/[0-9-]+$/.test(p)],   /* 登録の続き：ワークスペースを開くところまで進む */
+    ['/prep/start', '/prep/start', '#st-login', (p) => /^\/prep\/[A-Z0-9]+\/[0-9]+(\/[0-9-]+)?$/.test(p)],   /* 登録の続き：ワークスペースを開くところまで進む */
   ];
   for (const [name, url, box, dest] of CASES) {
     const { ctx, page, st } = await newPage(browser, local);

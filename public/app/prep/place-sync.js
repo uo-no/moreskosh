@@ -15,18 +15,39 @@
   const LAST_AT_KEY = 'prep_last_place_at_v1';    /* #738 */
   const CLEARED_KEY = 'prep_places_cleared_v1';   /* { uid, at }：この端末で知っている「消した時刻」 */
   const TR_AT_KEY = 'compare_texts_at_v1';        /* { "書.章": 自分の訳文を最後に直した時刻（ミリ秒） } */
-  const PATH_RE = /^\/prep\/([1-3]?[a-z]{2,3})\/([0-9]+)(?:-[0-9]+){0,3}$/;
+  /* #952：画面の URL は /prep/DEU/2/24-37。アカウントの表（prep_places・prep_place_history。DB の check 制約あり）には
+     これまでの形 /prep/deu/2-24-37 のまま置き（SQL の変更なし・行が二重にならない）、ここで出し入れのときに読み替える。
+     受け取るのはどちらの形でもよい。画面へ返すのは今の形だけ */
+  const PATH_RE = /^\/prep\/([1-3]?[A-Za-z]{2,3})\/(?:([0-9]+(?:-[0-9]+){0,3})|([0-9]+)\/([0-9]+(?:-[0-9]+){0,2}))$/;
+  function parts(path) {
+    const m = PATH_RE.exec(String(path || ''));
+    if (!m) return null;
+    let n = (m[2] || `${m[3]}-${m[4]}`).split('-').map(Number);
+    if (n.length === 4 && n[2] === n[0]) n = [n[0], n[1], n[3]];
+    if (n.length === 3 && n[1] === n[2]) n = [n[0], n[1]];
+    return { code: m[1], n };
+  }
+  function storePath(path) {
+    const p = parts(path);
+    return p ? `/prep/${p.code.toLowerCase()}/${p.n.join('-')}` : '';
+  }
+  function urlPath(path) {
+    const p = parts(path);
+    if (!p) return '';
+    const [ch, ...rest] = p.n;
+    return `/prep/${p.code.toUpperCase()}/${ch}${rest.length ? '/' + rest.join('-') : ''}`;
+  }
   const RECENT_MAX = 5;
 
   const read = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { /* 静寂 */ } };
   const json = (k) => { try { const v = JSON.parse(read(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } };
   const ms = (iso) => Date.parse(iso || '') || 0;
-  const validPath = (p) => typeof p === 'string' && p.length <= 64 && PATH_RE.test(p);
+  const validPath = (p) => typeof p === 'string' && p.length <= 64 && !!parts(p);
   /* パス → "書.章"（書名コードは大文字） */
   function chapterKey(path) {
-    const m = PATH_RE.exec(String(path || ''));
-    return m ? `${m[1].toUpperCase()}.${Number(m[2])}` : null;
+    const p = parts(path);
+    return p ? `${p.code.toUpperCase()}.${p.n[0]}` : null;
   }
   const uidOf = (A) => { const u = A && A.user ? A.user() : null; return u ? u.id : null; };
 
@@ -56,7 +77,8 @@
     const remote = validPath(r.last_path) ? { path: r.last_path, at: ms(r.last_at) } : null;
     const lasts = [localLast(), remote].filter(alive);
     lasts.sort((a, b) => b.at - a.at);
-    return { last: lasts[0] || null, recent: cleanRecent(r.recent).filter(alive), cleared };
+    const out = (x) => ({ path: urlPath(x.path), at: x.at });
+    return { last: lasts[0] ? out(lasts[0]) : null, recent: cleanRecent(r.recent).filter(alive).map(out), cleared };
   }
 
   const getRow = async (A) => (A && A.prepPlaces && uidOf(A) ? A.prepPlaces.get() : null);
@@ -80,14 +102,14 @@
       const cleared = Math.max(clearedLocal(uid), ms(row.cleared_at));
       let recent = cleanRecent(row.recent).filter((x) => !cleared || x.at > cleared);
       let last = validPath(row.last_path) && ms(row.last_at) > cleared ? { path: row.last_path, at: ms(row.last_at) } : null;
-      if (o.last && validPath(o.last.path) && (!last || o.last.at >= last.at)) last = o.last;
+      if (o.last && validPath(o.last.path) && (!last || o.last.at >= last.at)) last = { path: storePath(o.last.path), at: o.last.at };
       if (o.tr && validPath(o.tr.path)) {
         const key = chapterKey(o.tr.path);
         const prev = recent.find((x) => chapterKey(x.path) === key);
         recent = recent.filter((x) => x !== prev);
         if (o.tr.has) {
           const at = Math.max(Number(o.tr.at) || 0, prev ? prev.at : 0) || Date.now();
-          if (!cleared || at > cleared) recent.push({ path: o.tr.path, at });
+          if (!cleared || at > cleared) recent.push({ path: storePath(o.tr.path), at });
         }
       }
       recent = recent.sort((a, b) => b.at - a.at).slice(0, RECENT_MAX);
@@ -123,7 +145,7 @@
     const p = H.chain.then(async () => {
       if (uid !== H.uid || H.state === 'none' || !H.ops.includes(o)) return false;
       let ok = false, err = null;
-      try { ok = await A.prepHistory.put([row]); } catch (e) { err = e; }
+      try { ok = await A.prepHistory.put([Object.assign({}, row, { path: storePath(row.path) })]); } catch (e) { err = e; }
       if (uid !== H.uid) return false;
       H.ops = H.ops.filter((x) => x !== o);
       if (ok || (err && keep)) hMerge(H.rows, o);
@@ -178,7 +200,8 @@
         if (uid !== H.uid) return;
         if (err) { if (H.state !== 'ready') H.state = 'error'; } else if (!list) H.state = 'none';
         else {
-          H.rows = new Map(list.filter((r) => r && validPath(r.path)).map((r) => [r.path, { path: r.path, opened: ms(r.opened_at), pinned: ms(r.pinned_at) }]));
+          H.rows = new Map();
+          list.filter((r) => r && validPath(r.path)).forEach((r) => hMerge(H.rows, { path: urlPath(r.path), opened: ms(r.opened_at), pinned: ms(r.pinned_at) }));
           H.state = 'ready'; H.at = Date.now();
         }
         hEmit();
@@ -189,6 +212,7 @@
     /* 箇所を開いた。hold：書・章・節を1つずつ選んでいる途中かもしれないので、少し置いてから残す（置いている間に次の箇所を開いたら残さない） */
     open(A, path, hold) {
       if (!hUser(A) || H.state === 'none' || !validPath(path)) return;
+      path = urlPath(path);
       const held = H.ops.find((x) => x.timer);
       if (held) { clearTimeout(held.timer); H.ops = H.ops.filter((x) => x !== held); }
       const o = { path, opened: Date.now() };
