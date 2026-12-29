@@ -45,7 +45,8 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
 .cmp-bar-place { grid-area: place; justify-content: center; }
 .cmp-bar-tools { grid-area: tools; justify-content: flex-end; }
-.cmp-barplace { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.cmp-barplace { font-variant-numeric: tabular-nums; }
+.cmp-barplace > span { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }   /* 文字の大きさは中の字に当てる（共通ボタンの形は上書きしない） */
 .cmp-brand { display: inline-flex; align-items: center; color: var(--text-main); text-decoration: none; padding: 2px 0; border-radius: var(--radius-s); white-space: nowrap; }
 .cmp-brand-n { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
 .cmp-brand:hover .cmp-brand-n { text-decoration: underline; text-underline-offset: 2px; }
