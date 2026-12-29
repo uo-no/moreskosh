@@ -40,7 +40,6 @@
   const PDF_BUCKET = 'pdf-exports';
   const BOOKLET_MAX_COUNT = 50;                  /* 保存できる冊子の数（#606）。超えたら作成日時の古い順に自動で削除 */
   const BOOKLET_MAX_BYTES = 20 * 1024 * 1024;   /* Storage のバケツの1ファイル上限（DB 側の設定と同じ） */
-  const VIEWED_LIMIT = 200;
   const SERVICES = ['prep', 'pdf'];
 
   /* localStorage が使えない環境（プライベートモード等）でも落とさない */
@@ -340,20 +339,59 @@
     },
   };
 
-  /* ───────── 枠2「見たもの」（書き込み＝編集はさせない。記録・一覧・枠1へ上げる・削除だけ） ───────── */
-  const VIEWED_COLS = 'id,viewed_at,book,chapter,verse,lemma,strong,lane';
+  /* ───────── 枠2「見たもの」（#934：全期間・1項目1行。残す・読む・枠1へ上げる・消すだけで、中身の編集はさせない） ─────────
+     行の形は app/compare/compare-viewed.js。日時はサーバーが付ける（first_viewed_at＝最初、viewed_at＝最後に見た日時）。
+     SQL（20261229000000_viewed_items_all_time.sql）の実行前は、従来どおり新約の語だけを残し、足した列なしで読む */
+  const VIEWED_COLS_OLD = 'id,viewed_at,book,chapter,verse,lemma,strong,lane';
+  const VIEWED_COLS = VIEWED_COLS_OLD + ',first_viewed_at,kind,verse_end,pos,target';
+  const VIEWED_PAGE = 1000;   /* 1回の応答の上限（PostgREST の既定） */
+  let viewedOld = false;      /* SQL の実行前と分かったら、この画面の間は前の形で扱う */
+  /* 全部のページを読む。narrow：絞り込みを足す関数 (query, old) => query */
+  async function readViewed(narrow) {
+    requireUser();
+    for (;;) {
+      const old = viewedOld, out = [];
+      for (let from = 0; ; from += VIEWED_PAGE) {
+        const { data, error } = await narrow(getClient().from('viewed_items').select(old ? VIEWED_COLS_OLD : VIEWED_COLS), old)
+          .order('viewed_at', { ascending: false }).order('id', { ascending: false }).range(from, from + VIEWED_PAGE - 1);
+        if (error && !old && error.code === '42703') { viewedOld = true; break; }   /* 列がまだ無い */
+        if (error) throw error;
+        out.push(...(data || []));
+        if (!data || data.length < VIEWED_PAGE) return out;
+      }
+    }
+  }
   const viewed = {
-    LIMIT: VIEWED_LIMIT,
-    async record(v) {
+    /* 1つの操作で見た項目をまとめて残す（同じ項目は、最後に見た日時だけが替わる） */
+    async record(rows) {
       requireUser();
-      const { error } = await getClient().from('viewed_items').insert(pick(v, ['book', 'chapter', 'verse', 'lemma', 'strong', 'lane']));
-      if (error) throw error;
+      const items = rows.map((r) => pick(r, ['kind', 'book', 'chapter', 'verse', 'verse_end', 'lemma', 'strong', 'pos', 'target']));
+      if (!items.length) return;
+      if (!viewedOld) {
+        const { error, status } = await getClient().rpc('record_viewed_items', { items });
+        if (!error) return;
+        if (!notDeployed(error, status)) throw error;
+        viewedOld = true;
+      }
+      for (const r of items.filter((x) => x.kind === 'word')) {
+        const { error } = await getClient().from('viewed_items').insert(pick(r, ['book', 'chapter', 'verse', 'lemma', 'strong']));
+        if (error) throw error;
+      }
     },
-    async list() {
+    /* 全期間（新しい順） */
+    async list() { return readViewed((q) => q); },
+    /* 1つの章の from〜to 節にかかるものだけ（節をまたぐ項目は、一部でもかかれば入る） */
+    async listByRange(book, chapter, from, to) {
+      return readViewed((q, old) => {
+        const x = q.eq('book', book).eq('chapter', Number(chapter)).lte('verse', Number(to));
+        return old ? x.gte('verse', Number(from)) : x.or(`verse.gte.${Number(from)},verse_end.gte.${Number(from)}`);
+      });
+    },
+    async count() {
       requireUser();
-      const { data, error } = await getClient().from('viewed_items').select(VIEWED_COLS).order('viewed_at', { ascending: false }).order('id', { ascending: false }).limit(VIEWED_LIMIT);
+      const { error, count } = await getClient().from('viewed_items').select('id', { count: 'exact', head: true });
       if (error) throw error;
-      return data;
+      return Number(count) || 0;
     },
     /* ワンタップで枠1へ上げる：語があれば語カード（語義番号・引用は後から枠1側で足す） */
     async promote(v) {
@@ -364,6 +402,13 @@
       requireUser();
       const { error } = await getClient().from('viewed_items').delete().eq('id', id);
       if (error) throw error;
+    },
+    /* 見たものだけを全部消す（記録・ハイライト・続きからと履歴は別の表なので触れない）。戻り値＝消した件数 */
+    async removeAll() {
+      const u = requireUser();
+      const { error, count } = await getClient().from('viewed_items').delete({ count: 'exact' }).eq('user_id', u.id);
+      if (error) throw error;
+      return Number(count) || 0;
     },
   };
 

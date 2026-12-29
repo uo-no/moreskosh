@@ -6,7 +6,7 @@
  *   1. /privacy・/terms が配信され（末尾スラッシュも）、CSP の拒否・画面のエラーが無い
  *   2. 公開済み（#611）：下書きの囲み・「（下書き）」の表記が無い・noindex が無い（meta も X-Robots-Tag も）・sitemap-core.xml に https://moreskosh.com/privacy・/terms が載っている・canonical が moreskosh.com
  *   3. 決定事項がすべて盛り込まれている（保存の範囲・聖書本文を保存しない・書き出し3つ（テキスト・Word・全部の控え。#601）・即時の退会・3年無ログインと30日前の予告・学生の自己申告・有料化の時の扱い）
- *   4. 文面の数字が実装と一致する（枠2の200件＝Account.viewed.LIMIT、無活動30日＝Account.IDLE_LIMIT_MS）
+ *   4. 文面の数字が実装と一致する（無活動30日＝Account.IDLE_LIMIT_MS）
  *   5. 文面は確定済み（#605）：「予定」・【要確認】は残っていない。連絡先は info@moreskosh.com を記入済みで、本文（囲みの外）に要記入の印は無い
  *   8. #605 の決定事項：運営者・準拠法と管轄・Clarity の開示・Supabase の地域・冊子と聖書本文の区別・呼び方（MakePDF／ユーザー）・無料範囲の一文・サービスの終了の条項
  *   6. /account の両方の画面（未ログイン・ログイン中）から2ページへ行ける。2ページは互いにリンクする
@@ -79,8 +79,8 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
     const page = await ctx.newPage();
     await page.goto(base + '/account');
     await page.waitForFunction(() => window.Account);
-    const impl = await page.evaluate(() => ({ viewed: Account.viewed.LIMIT, idleDays: Account.IDLE_LIMIT_MS / 864e5 }));
-    check(`4 文面の数字は実装と一致：枠2は直近${impl.viewed}件・無活動${impl.idleDays}日`, impl.viewed === 200 && impl.idleDays === 30 && /直近200件/.test(P) && /30日間まったく使わなかった/.test(P) && /30日間まったく使わなければ/.test(T), JSON.stringify(impl));
+    const impl = await page.evaluate(() => ({ limit: 'LIMIT' in Account.viewed, idleDays: Account.IDLE_LIMIT_MS / 864e5 }));
+    check(`4 文面の数字は実装と一致：見たものは件数の上限なし（#934）・無活動${impl.idleDays}日`, !impl.limit && impl.idleDays === 30 && !/直近200件/.test(P) && /同じものは1件にまとめ、件数の上限はなく、自分で消すまで残ります/.test(P) && /見たものを全部消す/.test(P) && /30日間まったく使わなかった/.test(P) && /30日間まったく使わなければ/.test(T), JSON.stringify(impl));
     check('5 文面は確定済み：「予定」の表記が残っていない（学生・ご利用プランは実装済み）', !/予定/.test(P + T) && /学生は、申告だけで FishGate を無料で使えます/.test(P) && /学生は、申告だけで FishGate を無料で使えます/.test(T));
     const out = await page.$$eval('a', (as) => as.map((a) => a.getAttribute('href')));
     check('6 /account（未ログイン）から2ページへ', out.includes('/terms') && out.includes('/privacy'));

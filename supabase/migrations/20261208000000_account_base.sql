@@ -90,10 +90,17 @@ begin
 end;
 $$;
 
+-- #934（20261229000000_viewed_items_all_time.sql）で200件の上限はなくなった。その後にこのファイルを流し直しても、
+-- トリガーを付け直さない（付け直すと、次に語を選んだときに古い履歴が消える）。
 drop trigger if exists viewed_items_trim on public.viewed_items;
-create trigger viewed_items_trim
-  after insert on public.viewed_items
-  for each row execute function public.trim_viewed_items();
+do $$ begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'viewed_items' and column_name = 'first_viewed_at') then
+    create trigger viewed_items_trim
+      after insert on public.viewed_items
+      for each row execute function public.trim_viewed_items();
+  end if;
+end $$;
 
 -- ───────── 設定同期：レーン構成のプリセット・表示設定（資産とは別枠） ─────────
 create table if not exists public.user_settings (

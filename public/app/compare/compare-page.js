@@ -3732,6 +3732,7 @@
   /* 本文の印・左の面の節番号から、比較のその節へ */
   function naGo(v) {
     if (!S.verses.includes(v)) return;
+    viewedVariants(v).then(recordViewed).catch(() => {});
     selectVerse(v);
     if (!isMobile()) { openInspector({ tab: 'cmp' }); const p = inspPane(); if (p) revealVerse($('.cmp-body', p), true); return; }
     S.naFocus = v;
@@ -3894,7 +3895,7 @@
   }
   async function linkAction(btn) {
     const act = btn.dataset.link;
-    if (act === 'go') { linkGo(btn.dataset.ref); return; }
+    if (act === 'go') { linkViewed(btn).catch(() => {}); linkGo(btn.dataset.ref); return; }
     if (act === 'side') {   /* #896：描き直さずに出し分ける。切り替えた一覧は先頭から */
       S.relXref = btn.dataset.side === 'xr' ? rangeKey() : '';
       main.querySelectorAll('.cmp-pane[data-unit="xref"] .cmp-body').forEach((b) => { relSideShow(b); b.scrollTop = 0; });
@@ -5008,35 +5009,54 @@
     }
   }
 
-  /* ───────── 枠2「見たもの」（キュー #590。アカウント基盤の仕様 §5 枠2）─────────
-     /prep で語を選ぶたびに、自動で1行ずつ貯める（Account.viewed.record → viewed_items）。
-     保存するのは 日時（サーバーが付ける）・箇所（書・章・節）・語（見出し語と Strong 番号）・見たレーン（その語を押した面の表示単位）だけ。
-       語義カード・引用・本文・訳文・メモは入れない。編集の窓口は作らない（DB も update を許さない）。
-     上限 200 件はサーバー側（挿入のたびに古いものから自動で間引くトリガー。supabase/migrations/…_account_base.sql）が守る。
-     枠1「集めたもの」（collected_items）・設定同期（user_settings）とは別の表で、何も混ぜない。
-     記録は画面の動作を止めない（失敗しても黙って捨てる＝静寂）。同じ語を同じ面で続けて押したときは1回だけ。語の無い選択（節の選択）は記録しない。
-     旧約の箇所（語の単位の選択が無い）・ログインしていないときは何もしない。
-     この項目では記録だけ。一覧の表示・枠1へ上げる操作は別の作業（FUTURE）。 */
+  /* ───────── 枠2「見たもの」（キュー #590 → #934：全期間・1項目1行）─────────
+     利用者が次の操作をしたときだけ、自動で残す（Account.viewed.record → viewed_items）。画面に出ただけのもの・自動で選ばれたものは残さない。
+       語：新約の語・七十人訳の語を押したとき（訳文の対応する区間を押したときも同じ語）
+       本文の違い：その節の違いを開いたとき（本文の印・左の面。naGo）、または違う語を押したとき。その節の違いを全部見たものとする
+       並行箇所・相互参照：行き先を開いたとき（linkAction）
+     残すのは箇所と、項目を見分ける識別子だけ（形は compare-viewed.js）。語義・引用・本文・訳文・メモは入れない。日時はサーバーが付ける。
+     記録は画面の動作を止めない（失敗しても黙って捨てる＝静寂）。続けて同じものを見たときは1回だけ送る。キーボードの前後移動は残さない。
+     枠1「集めたもの」（collected_items）・設定同期（user_settings）とは別の表で、何も混ぜない。 */
+  const CV = window.CompareViewed;
   let _viewedLast = '';
-  function recordViewed(t, lane) {
+  function recordViewed(rows) {
     const A1 = window.Account;
-    if (!A1 || S.ot || !S.ref || !t || !t.lemma || !A1.user()) return;
-    const row = { book: S.ref.book, chapter: Number(S.ref.ch), verse: Number(t.verse), lemma: t.lemma, strong: t.strong || null, lane: String(lane).slice(0, 64) };
-    if (!Number.isInteger(row.verse) || row.verse < 1) return;
-    const key = [row.book, row.chapter, row.verse, row.lemma, row.strong, row.lane].join('|');
+    const items = rows.filter(Boolean);
+    if (!A1 || !items.length || !A1.user()) return;
+    const key = JSON.stringify(items);
     if (key === _viewedLast) return;
     _viewedLast = key;
-    Promise.resolve().then(() => A1.viewed.record(row)).catch(() => { if (_viewedLast === key) _viewedLast = ''; });
+    Promise.resolve().then(() => A1.viewed.record(items)).catch(() => { if (_viewedLast === key) _viewedLast = ''; });
+  }
+  /* 節 v の本文の違い（全部）。word：押した語。渡したときは、その語が違う語のときだけ */
+  async function viewedVariants(v, word = null) {
+    const ref = Object.assign({}, S.ref), tokens = S.tokens;
+    const list = ((await diffVerses()) || new Map()).get(v) || [];
+    if (word && !list.some((it) => CD.na28TextWords(it, tokens.filter((t) => Number(t.verse) >= it.verseFrom && Number(t.verse) <= it.verseTo)).includes(word))) return [];
+    return list.map((it) => CV.variant(ref, it));
+  }
+  async function wordViewed(t) {
+    const row = CV.word(S.ref, t);
+    recordViewed([row, ...await viewedVariants(Number(t.verse), t).catch(() => [])]);
+  }
+  /* 並行箇所・相互参照の行き先を開いた。押したボタンのある行（関連・記録の一覧）から、種類と起点の節を読む。検索から記録した箇所は対象外 */
+  async function linkViewed(btn) {
+    const li = btn.closest('li[data-v]');
+    const x = li && li.dataset.id ? COLL.items.find((i) => String(i.id) === li.dataset.id) : null;
+    const kind = li && (li.dataset.kind || (x && x.kind)), v = li && Number(li.dataset.v), label = btn.dataset.ref;
+    const ref = x ? { book: x.book, ch: x.chapter } : Object.assign({}, S.ref);
+    if (kind === 'xref') recordViewed([CV.xref(ref, v, label)]);
+    else if (kind === 'parallel') recordViewed([CV.parallel(ref, await linkData('par', ref.book), v, label)]);
   }
 
   /* ───────── 選択とハイライト ───────── */
-  /* lane：この語を押した面の表示単位（枠2「見たもの」の「見たレーン」。キーボードの前後移動など面が決まらないときは渡さず、記録しない） */
+  /* lane：この語を押した面の表示単位。渡したとき（利用者が語を押したとき）だけ「見たもの」に残す。キーボードの前後移動・自動の選択では渡さない */
   /* reveal（#616）：本文・構造・役割の面で語を押したとき。PC では右の面を「辞書」のタブにし（閉じていれば出し）、該当行まで送って展開し、
      一瞬の枠の点滅で開いた場所を示す */
   function selectToken(vid, { fromDict = false, lane = null, reveal = false, inDiff = false } = {}) {
     const t = S.byVid.get(vid);
     if (!t) return;
-    if (lane) recordViewed(t, lane);
+    if (lane) wordViewed(t);
     if (isMobile()) S.wd = null;   /* #922：スマホ幅は、語を押したら辞書の語の塊へ */
     S.selVid = vid;
     S.selDiff = inDiff;   /* #923：同じ語が語の並びと「違いのある語」の両方にあるので、押した側を開く */
@@ -5683,7 +5703,7 @@
     const rw = e.target.closest('[data-red-w]');
     if (rw && S.heb && S.heb.data) { e.preventDefault(); if (S.lxxSel) selectLxxWord(null); selectHebWord(S.heb.sel === rw.dataset.redW ? null : rw.dataset.redW); return; }
     const lw = e.target.closest('[data-lxx-w]');   /* #758：七十人訳の語 */
-    if (lw) { e.preventDefault(); e.stopPropagation(); if (S.heb && S.heb.sel) selectHebWord(null); S.lxxFrom = lw.closest('.cmp-body'); selectLxxWord(S.lxxSel === lw.dataset.lxxW ? null : lw.dataset.lxxW); return; }
+    if (lw) { e.preventDefault(); e.stopPropagation(); if (S.heb && S.heb.sel) selectHebWord(null); S.lxxFrom = lw.closest('.cmp-body'); const wid = S.lxxSel === lw.dataset.lxxW ? null : lw.dataset.lxxW; selectLxxWord(wid); if (wid) recordViewed([CV.lxxWord(S.ref, S.lxx, wid)]); return; }
     if (e.target.closest('[data-lxx-d="close"]')) { e.preventDefault(); e.stopPropagation(); selectLxxWord(null, { focus: true }); return; }
     if (e.target.closest('[data-red="close"]') && S.heb) { e.preventDefault(); selectHebWord(null); return; }
     const rn = e.target.closest('.cmp-range [data-act]');   /* #890：本文の末尾の前後の範囲 */
