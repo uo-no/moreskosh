@@ -1302,17 +1302,6 @@
     /* 別の端末で開いた箇所・ピン留め：この画面に戻ってきたときに読み直す（30秒に1回まで） */
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !gated && !isMobile() && S.ref) placeHist.load(acct(), 30000); });
   }
-  /* 日付の区切り：今日・昨日・過去7日間・過去30日間、それより前は月ごと（この端末の暦日） */
-  function dayGroup(at, now) {
-    const day = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
-    const n = Math.round((day(now) - day(at)) / 86400000);
-    if (n <= 0) return '今日';
-    if (n === 1) return '昨日';
-    if (n <= 7) return '過去7日間';
-    if (n <= 30) return '過去30日間';
-    const d = new Date(at);
-    return `${d.getFullYear()}年${d.getMonth() + 1}月`;
-  }
   function histHtml() {
     const rows = placeHist && placeHist.view(acct());
     if (!rows) return placeHist && placeHist.state(acct()) === 'error' ? '<h2 class="cmp-side-t">最近開いた箇所</h2><p class="cmp-side-e">読み込めませんでした。</p>' : '';
@@ -1322,19 +1311,9 @@
       return `<li class="cmp-side-p"><button type="button" class="cmp-side-g app-menu-item app-menu-item--side" data-side-act="go" data-path="${esc(r.path)}"${cur ? ' aria-current="page"' : ''} title="${l}"><span>${l}</span></button>`
         + `<button type="button" class="cmp-side-pin" data-side-act="pin" data-path="${esc(r.path)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${ICO('pin', 16, { fill: pin })}</button></li>`;
     };
-    const ok = rows.filter((r) => CD.parsePlacePath(r.path, books));
-    const pins = ok.filter((r) => r.pinned), rest = ok.filter((r) => !r.pinned);
+    const { pins, days } = placeHist.sections(rows.filter((r) => CD.parsePlacePath(r.path, books)), at);
     let h = pins.length ? `<h2 class="cmp-side-t">ピン留め済み</h2><ul class="cmp-side-l">${pins.map(item).join('')}</ul>` : '';
-    if (rest.length) {
-      h += '<h2 class="cmp-side-t">最近開いた箇所</h2>';
-      let g = '';
-      for (const r of rest) {
-        const d = dayGroup(r.opened, at);
-        if (d !== g) { h += `${g ? '</ul>' : ''}<h3 class="cmp-side-d">${d}</h3><ul class="cmp-side-l">`; g = d; }
-        h += item(r);
-      }
-      h += '</ul>';
-    }
+    if (days.length) h += '<h2 class="cmp-side-t">最近開いた箇所</h2>' + days.map((d) => `<h3 class="cmp-side-d">${d.label}</h3><ul class="cmp-side-l">${d.rows.map(item).join('')}</ul>`).join('');
     return h;
   }
   function paintSide(el, diff, par) {
