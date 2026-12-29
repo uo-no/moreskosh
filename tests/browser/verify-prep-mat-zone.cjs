@@ -5,11 +5,10 @@
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  *   #775：本文の下の「節の材料の置き場所」（.cmp-mz）と境目のドラッグ（旧 Z2）は廃止。並行箇所・相互参照は切り替えの帯の「関連」に出す
  *   （高さのドラッグ・払う・キーボードは verify-prep-mobile-panel.cjs の P4）。
- *   Z1. スマホ（390×844）の「関連」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）。本文・比較の中には続けない
+ *   Z1. スマホ（390×844）の「関連」：見出し「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名。記録のボタンは無い。#947）。本文・比較の中には続けない
  *   Z3. 相互参照は選んでいる節に追随する（比較で次の頁へ送ると、「関連」の見出しの節が替わる）
  *   Z4. 本文の違い：比較ではその節の頁の翻訳の一覧の上に「本文の違い」（#898）。本文の下（末尾の注釈）には出さない。
  *       本文（読む）では違いのある節の番号の横に「*」（#889）だけ。印を押すと比較のその節の頁が開き、「本文の違い」が見える
- *   Z5. 記録する導線：カードの「＋ 記録する」が残り、保存すると記録される
  *   Z6. 本文の最後の行は帯の上で終わる（帯に隠れない）
  *   Z7. 旧約の箇所（スマホ）でも同じ
  *   Z8. PC（1280×900）：従来どおり（本文の下に本文の違いの注釈、印は無い）。材料の一覧に休眠の訳（Karl XII・RVR1909）は出ない（仕様追加）。
@@ -22,7 +21,6 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openTab, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -89,21 +87,13 @@ async function ready(page) {
       const heads = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-relsw-b')].map((b) => b.getAttribute('aria-label')));
       const z1 = await page.evaluate(() => {
         const li = [...document.querySelectorAll('#cmp-pn .cmp-xr-pl .cmp-link-i')];
-        return { details: document.querySelectorAll('#cmp-pn .cmp-xr details').length, n: li.length, card: !!li[0] && !!li[0].querySelector('.cmp-link-go') && !!li[0].querySelector('.cmp-link-rec'), xr: document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i').length,
+        return { details: document.querySelectorAll('#cmp-pn .cmp-xr details').length, n: li.length, card: !!li[0] && !!li[0].querySelector('.cmp-link-go') && !li[0].querySelector('.cmp-link-rec'), xr: document.querySelectorAll('#cmp-pn .cmp-xr-ref .cmp-link-i').length,
           mz: document.querySelectorAll('.cmp-mz').length, inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note)').length };
       });
       const h1 = await heads();
-      check('Z1 「関連」に切り替え「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名・＋ 記録する）', h1.length === 2 && /^並行箇所 \d+件$/.test(h1[0]) && /^相互参照 \d+件（1節）$/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
+      check('Z1 「関連」に切り替え「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名。記録のボタンは無い。#947）', h1.length === 2 && /^並行箇所 \d+件$/.test(h1[0]) && /^相互参照 \d+件（1節）$/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
       check('Z1 本文の下には並行箇所・相互参照・本文の違いを続けない（置き場所も無い）', z1.inBody === 0 && z1.mz === 0, JSON.stringify(z1));
       await shot(page, 'sp-xref');
-
-      /* Z5：記録する */
-      const rec = page.locator('#cmp-pn .cmp-xr-pl .cmp-link-rec').first();
-      const before = await rec.evaluate((b2) => ({ dis: b2.disabled, t: b2.textContent }));
-      await rec.click(); await saveSheet(page);
-      await page.waitForTimeout(800);
-      const recAfter = await page.evaluate(() => ({ t: document.querySelector('#cmp-pn .cmp-xr-pl .cmp-link-rec').textContent, toast: (document.querySelector('.cmp-toast') || {}).textContent || '' }));
-      check('Z5 カードの「＋ 記録する」が残り、保存すると記録される', !before.dis && before.t === '＋ 記録する' && recAfter.t === '記録済み・メモを足す' && /を記録しました/.test(recAfter.toast), JSON.stringify({ before, recAfter }));
 
       /* Z3：相互参照は選んでいる節 */
       await openTab(page, 'cmp');

@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const pickPlace = require('./lib/pick-place.cjs');
-const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：メモはポップアップの「保存」を通る */
 const { openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
@@ -112,7 +112,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await openRecord(page);
     await page.waitForTimeout(500);
     const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: String(!document.querySelector('[data-act="add-pane"]') && !!document.querySelector('.cmp-pane[data-unit="collected"] .cmp-panel-b.on')), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
-    check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && /記録/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
+    check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && !/メモ|記録する/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
     check('A 対象は開いている箇所全体（#771：見出し「この箇所全体にメモ」の1か所）', a1.tgt.trim() === 'この箇所全体にメモ', a1.tgt);
     await shot(page, 'pc-ot-collected');
     /* B：メモを保存 */
@@ -124,12 +124,14 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     check('B メモの保存：book＝DEU・chapter＝6・verse＝4・verse_end＝9・kind＝memo・本文', w.length === 1 && wb.kind === 'memo' && wb.book === 'DEU' && wb.chapter === 6 && wb.verse === 4 && wb.verse_end === 9 && wb.body === MEMO, JSON.stringify(wb));
     const b1 = await page.evaluate(() => ({ list: [...document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-body')].map((e) => e.textContent), n: String(document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-body').length) }));
     check('B 保存すると記録の面に出て、件数は1', b1.list.join() === MEMO && b1.n === '1', JSON.stringify(b1));
-    /* 並行箇所の「＋ 記録する」（#685）が旧約の箇所でも記録できる */
-    await pcTab(page, 'xref'); await page.waitForSelector('[data-link="rec"]:not([disabled])', { timeout: 15000 }).catch(() => {});   /* #901：旧約も右の面の「関連」 */
-    const rec = await page.$('[data-link="rec"]');
-    if (rec) { await rec.click(); await saveSheet(page); await page.waitForTimeout(600); }
+    /* #947：関連の行に「＋ 記録する」は無い。節のメモは右の面の「メモ」から書く */
+    await pcTab(page, 'xref'); await page.waitForSelector('.cmp-link-i', { timeout: 15000 }).catch(() => {});   /* #901：旧約も右の面の「関連」 */
+    const links = await page.locator('.cmp-link-i').count(), rec = await page.locator('[data-link="rec"]').count();
+    check('B 旧約の「関連」に「＋ 記録する」は無い', links > 0 && rec === 0, JSON.stringify([links, rec]));
+    await page.click('.cmp-pane[data-idx="0"] .cmp-vh[data-v="5"]'); await page.waitForTimeout(400);
+    await page.click('.cmp-pn-rec [data-pnrec="memo"]'); await saveSheet(page, '5節のメモ'); await page.waitForTimeout(600);
     const w2 = writes(db).slice(1);
-    check('B 並行箇所・相互参照の「＋ 記録する」が旧約でも記録できる（kind＝parallel|xref・book＝DEU）', !!rec && w2.length === 1 && ['parallel', 'xref'].includes(w2[0].body.kind) && w2[0].body.book === 'DEU' && w2[0].body.chapter === 6, JSON.stringify(w2.map((x) => x.body)));
+    check('B 「メモ」で旧約の節のメモを書ける（kind＝memo・book＝DEU）', w2.length === 1 && w2[0].body.kind === 'memo' && w2[0].body.book === 'DEU' && w2[0].body.chapter === 6 && w2[0].body.verse === 5, JSON.stringify(w2.map((x) => x.body)));
     /* もう一度押す（記録の面が出ているときは本文だけに戻さず、その面へ移るだけ＝新約の挙動に合わせる）→ 閉じるのは「本文だけにする」 */
     await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
     await page.waitForTimeout(400);
@@ -141,13 +143,13 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await page.waitForTimeout(500);
     const b2 = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-coll-body')].map((e) => e.textContent).join());
     const n2 = (await page.evaluate(() => window.Account.collected.listAll())).length;
-    check('B 再読み込み後も残る（件数2＝メモ＋記録した箇所・記録の面にメモ）', n2 === 2 && b2 === MEMO, JSON.stringify({ n2, b2 }));
+    check('B 再読み込み後も残る（件数2＝箇所全体と5節のメモ・記録の面にメモ）', n2 === 2 && b2.includes(MEMO) && b2.includes('5節のメモ'), JSON.stringify({ n2, b2 }));
     /* C：書き出し */
     await page.click('#cmp-bar [data-act="export"]');
     await page.click('#cmp-export [data-exp-tab="all"]');   /* #935：すべての箇所は書き出しの中のタブ */
     await page.waitForTimeout(600);
     const c1 = await page.evaluate(() => (document.querySelector('#cmp-export .cmp-exp-items') || {}).textContent || '');
-    check('C 書き出しの件数に旧約のメモが入る', /自分のメモ1件/.test(c1) && /記録した箇所1件/.test(c1), c1);
+    check('C 書き出しの件数に旧約のメモが入る', /自分のメモ2件/.test(c1), c1);
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), page.click('#cmp-export [data-exp="txt"]')]);
     let txt = '';
     if (dl) txt = fs.readFileSync(await dl.path(), 'utf8');
@@ -166,7 +168,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await openCollected(page);
     await page.waitForTimeout(500);
     const d1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset.pnav, toast: document.querySelectorAll('#cmp-toast').length, memo: [...document.querySelectorAll('.cmp-coll-body')].map((e) => e.textContent).join(), over: document.documentElement.scrollWidth - innerWidth }));
-    check('D スマホ：書き出すの「記録を開く」を押すと（#775）記録の1面（メモが出る・理由の知らせなし・はみ出しなし）', d1.units === 'collected' && d1.cur === 'export' && d1.toast === 0 && d1.memo === MEMO && d1.over <= 0, JSON.stringify(d1));
+    check('D スマホ：書き出すの「記録を開く」を押すと（#775）記録の1面（メモが出る・理由の知らせなし・はみ出しなし）', d1.units === 'collected' && d1.cur === 'export' && d1.toast === 0 && d1.memo.includes(MEMO) && d1.memo.includes('5節のメモ') && d1.over <= 0, JSON.stringify(d1));
     await shot(page, 'phone-ot-collected');
     await page.tap('#cmp-mnav [data-pnav="text"]');
     await page.waitForTimeout(500);

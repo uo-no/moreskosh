@@ -336,6 +336,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mat-order-936.md](fishgate-mat-order-936.md)（FishGate、#936：「比較する翻訳」の選択と並び替えを1つの一覧に。三本線のドラッグ、保存の形は不変、検査・未確認）
 - [fishgate-viewed-934.md](fishgate-viewed-934.md)（FishGate 閲覧履歴を全期間の「見たもの」に、#934：データの形・見たとするとき／しないとき・消し方・本番 SQL の適用と確認・戻し方）
 - [fishgate-place-export-935.md](fishgate-place-export-935.md)（FishGate 中心命題と、この箇所の書き出し一覧、#935：入口・項目と初期チェック・選択の残り方・データと権限・本番 SQL の適用と確認・戻し方）
+- [fishgate-record-entries-943.md](fishgate-record-entries-943.md)（FishGate の記録入口の棚卸し、#943：入口ごとの代替可否と失うもの・重複・メモの置き場所・案A〜Dと推奨。§8 が案D の実装、#947）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)
