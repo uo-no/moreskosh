@@ -175,7 +175,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           await look('関連');
           const cards = await page.$$eval('.cmp-link-i', (l) => l.length);
           if (!ot) { await word(page, 61, 0); await page.waitForTimeout(800); if (mob) await tab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]'); await page.waitForTimeout(1500); await look('語'); if (mob) { await page.click('#cmp-pn .cmp-pn-b.on'); await page.waitForTimeout(600); await look('語・パネルを閉じた'); } }
-          const bad = seen.filter(([w, g]) => g.add.length || g.link || g.pn || g.memo.length > 1 || (w !== '開いた直後' && g.memo.join() !== (mob ? `${ot ? 2 : 61}節にメモ` : 'メモ')));
+          const bad = seen.filter(([w, g]) => g.add.length || g.link || g.pn || g.memo.length > 1 || (w !== '開いた直後' && g.memo.join() !== (mob ? (w.startsWith('語') ? 'この語にメモ' : `${ot ? 2 : 61}節にメモ`) : 'メモ')));
           check(`M1 ${W}${ot ? '（旧約）' : ''}：「＋ 記録する」が出ず、メモの入口は1つ（関連のカード ${cards} 件）`, !bad.length && cards > 0, JSON.stringify(bad.length ? bad : seen));
           errors.push(...page.errors); await ctx.close();
         }

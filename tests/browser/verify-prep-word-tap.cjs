@@ -5,7 +5,7 @@
  *   T1. 口語訳・WEB の区間を押すと、対応する先頭のギリシャ語が選ばれ、辞書がその語で開く（スマホはパネル、PC は辞書の面）。選択の印が付く
  *   T2. 本文の文字は1字も変わらない（区間を入れても余分な空白が無い）。対応の無い所・文語訳・対応付けの無い章は何も起きない
  *   T3. 比較（1節ずつ）の訳文も同じ
- *   R1. （#947）メモの入口は1つ：PC は右の見出しの「メモ」（語があれば語のメモ）、スマホは下端の「N節にメモ」（節のメモ）
+ *   R1. （#947）メモの入口は1つ：PC は右の見出しの「メモ」（語があれば語のメモ）、スマホは下端の「この語にメモ」（語のメモ。語を選んでいなければ「N節にメモ」）
  *   R2. ポップアップ：語の情報・メモ欄・「保存」1つ。閉じると何も保存しない。空なら語だけ、書けば語の記録に付く
  *   R3. 記録済みの語：メモを足す・直す・消す（語は二重に記録しない）
  *   R4. DB の制約を緩める前（23514）：語カード＋節のメモに分けて保存し、その旨を出す。取り消すと両方消える。2件目だけ失敗しても語は二重にならない
@@ -131,7 +131,7 @@ async function taps(browser, base, vp, name) {
     let s = await st(page);
     check(`T1 ${name} ${code}：区間を押すと、対応する語が選ばれて辞書がその語で開く`, !!seg && s.tid === seg && s.card === s.vid && (vp === PC || s.panel === 'dict'), JSON.stringify([seg, s.tid, s.lemma, s.card, s.panel]));
     check(`T1 ${name} ${code}：押した区間に選択の印`, s.mark.includes(seg), s.mark.join('|'));
-    check(`R1 ${name} ${code}：メモの入口は1つ`, vp === PC ? s.rec.join() === 'メモ' : s.rec.length === 1 && /^\d+節にメモ$/.test(s.rec[0]), s.rec.join('|'));
+    check(`R1 ${name} ${code}：メモの入口は1つ`, vp === PC ? s.rec.join() === 'メモ' : s.rec.join() === 'この語にメモ', s.rec.join('|'));
     await shot(page, `t1-${name}-${code}`);
     const m = await tapSeg(page, B, { multi: true });
     s = await st(page);
@@ -249,11 +249,11 @@ async function closedFab(browser, base) {
   await tapSeg(page, B, { v: 1 });
   await page.click('#cmp-pn [data-pn="dict"]'); await page.waitForTimeout(500);
   let s = await st(page);
-  check('R1 sp：パネルを閉じている間は、本文の下端に「1節にメモ」1つ', s.panel === null && s.rec.join() === '1節にメモ', s.rec.join('|'));
+  check('R1 sp：パネルを閉じている間は、本文の下端に「この語にメモ」1つ', s.panel === null && s.rec.join() === 'この語にメモ', s.rec.join('|'));
   await shot(page, 'r1-closed-sp');
   await openRec(page); await page.fill('#cmp-memo textarea', 'x'); await save(page);
   s = await st(page);
-  check('R2 sp：閉じたままで節のメモを1件保存。知らせに「取り消す」', db.rows.length === 1 && db.rows[0].kind === 'memo' && db.rows[0].body === 'x' && /1節にメモを保存しました/.test(s.toast) && s.rec.join() === '1節にメモ', JSON.stringify([s.toast, s.rec]));
+  check('R2 sp：閉じたままで語のメモを1件保存。知らせに「取り消す」', db.rows.length === 1 && db.rows[0].kind === 'word_card' && db.rows[0].body === 'x' && /語のメモを保存しました/.test(s.toast) && s.rec.join() === 'この語にメモ', JSON.stringify([s.toast, s.rec]));
   await ctx.close();
 }
 

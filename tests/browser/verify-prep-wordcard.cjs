@@ -10,7 +10,7 @@
  *   W1. 本文の語（ヨハネ1:1 の λόγος）を押すと、パネルの「辞書」に見出し語・箇所・この箇所での意味・操作が出る。押した語はパネルに隠れない
  *   W2. 選んだ語の行が開いて見えている
  *   W3. パネルを閉じても選択の枠は残る
- *   W4. （#947）下端の「1節にメモ」→ 節のメモが保存され（kind＝memo）、下部ナビ「書き出す」の件数が増え、知らせから取り消せる
+ *   W4. （#947）下端の「この語にメモ」→ 語のメモが保存され（kind＝word_card）、下部ナビ「書き出す」の件数が増え、知らせから取り消せる
  *   W5. 別の語を押すとその語に替わる。節番号を押すと節の選択に移る
  *   W6. 開いている語の見出しを押すと、語の選択が外れる（節の選択は残る）
  *   W7. 記録の面へ移るとパネルは出ない。訳文の箱を押しても選択は変わらない
@@ -212,10 +212,11 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const selMark = await page.$$eval('.cmp-pane .cmp-sel[data-token-id]', (e) => e.length);
     check('W6 開いている語の見出しを押すと、語の選択が外れる（節の選択は残る）', !w6.vis && w6.sel === null && w6.verse === 1 && selMark === 0, JSON.stringify({ w6, selMark }));
 
-    /* W4：下端の「1節にメモ」（#947） */
+    /* W4：下端の「この語にメモ」（#947） */
     await tapWord(page, LOGOS);
     await wcReady(page);
     await page.click('.cmp-memofab');
+    await page.waitForSelector('#cmp-memo:not([hidden]) textarea');
     await page.fill('#cmp-memo textarea', 'λόγος のこと');
     await page.click('#cmp-memo [data-memo="save"]');
     await page.waitForSelector('#cmp-toast .cmp-toast-b', { timeout: 10000 }).catch(() => {});
@@ -223,7 +224,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const post = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
     const badge = () => page.evaluate(() => (document.querySelector('#cmp-mnav [data-pnav="export"] .pnav-n') || {}).textContent || '');
     const w4 = await wcState(page);
-    check('W4 節のメモを保存（kind＝memo・JHN 1:1）', post.length === 1 && post[0].kind === 'memo' && post[0].book === 'JHN' && post[0].chapter === 1 && post[0].verse === 1 && post[0].body === 'λόγος のこと', JSON.stringify(post));
+    check('W4 語のメモを保存（kind＝word_card・body・JHN 1:1）', post.length === 1 && post[0].kind === 'word_card' && post[0].lemma === 'λόγος' && post[0].book === 'JHN' && post[0].chapter === 1 && post[0].verse === 1 && post[0].body === 'λόγος のこと', JSON.stringify(post));
     check('W4 下部ナビ「書き出す」の件数が増え、パネルは開いたまま', w4.vis && await badge() === '1', JSON.stringify([w4.vis, await badge()]));
     await shot(page, 'm-2-recorded');
     await page.click('#cmp-toast .cmp-toast-b');
