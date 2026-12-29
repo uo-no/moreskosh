@@ -431,7 +431,7 @@
   }
   function histRow(r) {
     const l = esc(histLabel(CD.parsePlacePath(r.path, BOOKS))), pin = r.pinned > 0;
-    return `<li class="dsh-h-p"><a class="dsh-h-go app-menu-item app-menu-item--side" href="${esc(r.path)}"><span>${l}</span></a>`
+    return `<li class="dsh-h-p"><a class="dsh-h-go app-menu-item" href="${esc(r.path)}"><span>${l}</span></a>`
       + `<button type="button" class="dsh-h-pin" data-path="${esc(r.path)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${window.PrepIcons.svg('pin', { size: 20, fill: pin })}</button></li>`;
   }
   function renderHist() {
