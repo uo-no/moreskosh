@@ -168,7 +168,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── #820・#890：箇所シートの「開く」と、本文の末尾の前／次の範囲は画面内（行き先を省略しない） ───── */
   for (const width of [390, 360, 320]) {
     const { ctx, page } = await newPage(browser, { width, height: 740 });
-    await page.goto(base + '/prep/rom/8-1-4');
+    await page.goto(base + '/prep/ROM/8/1-4');
     await wsReady(page);
     const nav = await page.evaluate(() => [...document.querySelectorAll('#cmp-main .cmp-range .cmp-sbtn')].map((e) => {
       e.scrollIntoView({ block: 'nearest' });
@@ -189,7 +189,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K1・K2・K10・K11：新約の骨格 ───── */
   {
     const { ctx, page } = await newPage(browser, MOB);
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     const nav = await navItems(page);
     check('K1 下部ナビは3項目（#775：ホーム／読む／書き出す）', nav.map((x) => x.l).join() === 'ホーム,読む,書き出す', nav.map((x) => x.l).join());
@@ -221,7 +221,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* K10：本文の表示領域（ヨハネ 1:1–51）。#880：箇所チップの帯は無い */
   {
     const { ctx, page } = await newPage(browser, MOB, { store: { prep_place_chips_v1: [] } });
-    await page.goto(base + '/prep/jhn/1-1-51');
+    await page.goto(base + '/prep/JHN/1/1-51');
     await wsReady(page);
     const b = await bodyBox(page);
     const rowH = await page.evaluate(() => Math.round(document.querySelector('.cmp-pill-h').getBoundingClientRect().height));   /* #775：材料の1行（画面下のピルから本文の上へ移した）も除いて比べる */
@@ -247,7 +247,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* K2：プロフィール画像（読めるとき・読めないとき） */
   for (const mode of ['ok', 'fail']) {
     const { ctx, page } = await newPage(browser, MOB, { avatar: mode });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     await page.waitForTimeout(300);
     const bi = await barInfo(page);
@@ -266,7 +266,7 @@ const bodyBox = (page) => page.evaluate(() => {
       const r = b.getBoundingClientRect(); const img = b.querySelector('img');
       return { w: Math.round(r.width), h: Math.round(r.height), av: b.classList.contains('fg-av') || b.classList.contains('cmp-avatar-row'), text: b.textContent.trim(), img: !!img && img.naturalWidth > 0, icon: (b.querySelector('svg') || { getAttribute: () => '' }).getAttribute('class') || '' };
     }, sel);
-    for (const [where, url, sel] of [['ワークスペース', '/prep/jhn/1-1-5', '#cmp-bar .cmp-menu-b'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
+    for (const [where, url, sel] of [['ワークスペース', '/prep/JHN/1/1-5', '#cmp-bar .cmp-menu-b'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
       for (const mode of ['ok', 'fail']) {
         const { ctx, page } = await newPage(browser, PC, { avatar: mode });
         await page.goto(base + url);
@@ -280,7 +280,7 @@ const bodyBox = (page) => page.evaluate(() => {
       }
     }
     const { ctx, page } = await newPage(browser, MOB, { avatar: 'ok' });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     await page.click('#cmp-dockl [data-act="settings"]');
     await page.waitForTimeout(500);
@@ -294,7 +294,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K3：箇所シート ───── */
   {
     const { ctx, page } = await newPage(browser, MOB);
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(200);
@@ -324,19 +324,19 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.click('#cmp-pk-book [data-v="ROM"]');
     await page.waitForTimeout(600);
     let st = await pk(page);
-    check('K3 書を押すと章の格子が替わるだけ（まだ移らない・シートは開いたまま・節は章全体）', st.path === '/prep/jhn/1-1-5' && st.open && st.on.book === 'ROM' && st.on.ch === '1' && st.nCh === 16 && st.on.v === '' && st.go === 'ローマ 1章を開く', JSON.stringify(st));
+    check('K3 書を押すと章の格子が替わるだけ（まだ移らない・シートは開いたまま・節は章全体）', st.path === '/prep/JHN/1/1-5' && st.open && st.on.book === 'ROM' && st.on.ch === '1' && st.nCh === 16 && st.on.v === '' && st.go === 'ローマ 1章を開く', JSON.stringify(st));
     await page.click('#cmp-pk-ch [data-v="3"]');
     await page.waitForFunction(() => document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length > 20, null, { timeout: 10000 }).catch(() => {});
     await page.click('#cmp-pk-v [data-v="21"]');
     st = await pk(page);
-    check('K3 節を1回押すと1節（ローマ 3:21）', st.path === '/prep/jhn/1-1-5' && st.open && st.on.ch === '3' && st.on.v === '21' && st.go === 'ローマ 3:21 を開く', JSON.stringify(st));
+    check('K3 節を1回押すと1節（ローマ 3:21）', st.path === '/prep/JHN/1/1-5' && st.open && st.on.ch === '3' && st.on.v === '21' && st.go === 'ローマ 3:21 を開く', JSON.stringify(st));
     await page.click('#cmp-pk-v [data-v="26"]');
     st = await pk(page);
     check('K3 続けて別の節を押すと範囲（ローマ 3:21–26）', st.on.v === '21,22,23,24,25,26' && st.go === 'ローマ 3:21–26 を開く' && st.open, JSON.stringify(st));
     await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
     st = await pk(page);
-    check('K3 「開く」でその範囲へ移り、シートは閉じる（ローマ 3:21–26）', st.path === '/prep/rom/3-21-26' && st.place === 'ローマ 3:21–26' && !st.open, JSON.stringify(st));
+    check('K3 「開く」でその範囲へ移り、シートは閉じる（ローマ 3:21–26）', st.path === '/prep/ROM/3/21-26' && st.place === 'ローマ 3:21–26' && !st.open, JSON.stringify(st));
     /* 1節だけ（範囲の後に押すと新しい1節から） */
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(200);
@@ -356,7 +356,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ ref: window.__compare.state.ref, path: location.pathname, last: window.__compare.state.chapterVerses.slice(-1)[0] }));
-    check('K3 節を選ばずに開くと章全体（ローマ 2章）', st.ref.ch === 2 && st.ref.from === 1 && st.ref.to === st.last && st.path === '/prep/rom/2', JSON.stringify(st));
+    check('K3 節を選ばずに開くと章全体（ローマ 2章）', st.ref.ch === 2 && st.ref.from === 1 && st.ref.to === st.last && st.path === '/prep/ROM/2', JSON.stringify(st));
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(200);
     await page.click('#cmp-pk-ch [data-v="3"]');
@@ -368,11 +368,11 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.click('#cmp-main .cmp-range [data-act="next"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-    check('K3 本文の末尾の「次の範囲」で移る', st.path !== '/prep/rom/3-21-26' && /^\/prep\/rom\//.test(st.path) && !st.open, JSON.stringify(st));
+    check('K3 本文の末尾の「次の範囲」で移る', st.path !== '/prep/ROM/3/21-26' && /^\/prep\/ROM\//.test(st.path) && !st.open, JSON.stringify(st));
     await page.click('#cmp-main .cmp-range [data-act="prev"]');
     await wsReady(page);
     st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-    check('K3 本文の末尾の「前の範囲」でも移る', st.path !== '/prep/rom/3-26-31' && /^\/prep\/rom\/3-/.test(st.path) && !st.open, JSON.stringify(st));
+    check('K3 本文の末尾の「前の範囲」でも移る', st.path !== '/prep/ROM/3/26-31' && /^\/prep\/ROM\/3\//.test(st.path) && !st.open, JSON.stringify(st));
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(150);
     await page.keyboard.press('Escape');
@@ -390,7 +390,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K4：材料の1行 ───── */
   {
     const { ctx, page } = await newPage(browser, MOB, { store: { compare_texts_v2: { 'JHN.1': { set: ['新改訳2017'], entries: [{ label: '新改訳2017', verses: { 1: '初めにことばがあった。', 2: 'この方は、初めに神とともにおられた。' } }] } } } });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     const head = await page.evaluate(() => {
       const h = document.querySelector('.cmp-pane-h');
@@ -451,7 +451,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K5・K6・K7：語のカードと語の詳細 ───── */
   {
     const { ctx, page } = await newPage(browser, MOB);
-    await page.goto(base + '/prep/jhn/1-1-51');
+    await page.goto(base + '/prep/JHN/1/1-51');
     await wsReady(page);
     await openTab(page, 'cmp'); await wsReady(page);
     /* 4節を面の上端まで送ってから、4節の最初の語を押す（戻ったときの本文の位置の確認のため） */
@@ -499,7 +499,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await wsReady(page);
     const k7a = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('has-pn') }));
     check('K7 保存済みの構成が語の面でも、開き直すと本文（語の詳細は開かない）', k7a.unit === 'read' && !k7a.wd, JSON.stringify(k7a));
-    await page.goto(base + '/prep/jhn/1-1-5#m=word');
+    await page.goto(base + '/prep/JHN/1/1-5#m=word');
     await wsReady(page);
     const k7b = await page.evaluate(() => ({ unit: window.__compare.visibleUnits()[0], wd: document.getElementById('cmp-root').classList.contains('has-pn') }));
     check('K7 古いリンクの #m=word でも本文（語の詳細は開かない）', k7b.unit === 'read' && !k7b.wd, JSON.stringify(k7b));
@@ -516,7 +516,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K8：説明文は初回のみ ───── */
   {
     const { ctx, page } = await newPage(browser, MOB, { keepHints: true });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     const first = await page.evaluate(() => { const h = document.getElementById('cmp-hint'); return !h.hidden && h.dataset.kind; });
     check('K8 初回は順路の案内が出る', first === 'flow', String(first));
@@ -537,7 +537,7 @@ const bodyBox = (page) => page.evaluate(() => {
   {
     const { ctx, page } = await newPage(browser, MOB, { red: true, keepHints: true });
     await page.evaluate(() => 0).catch(() => {});
-    await page.goto(base + '/prep/deu/6-4-9');
+    await page.goto(base + '/prep/DEU/6/4-9');
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
     const nav = await navItems(page);
@@ -578,7 +578,7 @@ const bodyBox = (page) => page.evaluate(() => {
   /* ───── K12：PC 幅は従来どおり ───── */
   {
     const { ctx, page } = await newPage(browser, PC);
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     const pc = await page.evaluate(() => ({
       brand: !!document.querySelector('.cmp-side .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place .cmp-barplace') && !document.querySelector('#cmp-bar select'), search: document.querySelectorAll('#cmp-bar .cmp-look-b').length === 0 && !document.querySelector('#cmp-bar [data-act="search"]'),
@@ -597,7 +597,7 @@ const bodyBox = (page) => page.evaluate(() => {
 
   /* ───── K13：ダッシュボード（ホーム） ───── */
   {
-    const { ctx, page } = await newPage(browser, MOB, { store: { prep_last_place_v1: '/prep/jhn/1-1-5' } });
+    const { ctx, page } = await newPage(browser, MOB, { store: { prep_last_place_v1: '/prep/JHN/1/1-5' } });
     await page.goto(base + '/prep/home');
     await page.waitForFunction(() => document.querySelector('#dsh-cont'), null, { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(800);

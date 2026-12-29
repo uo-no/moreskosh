@@ -44,6 +44,8 @@
 /prep/dashboard/ /prep/home 301
 /prep/:book/:range /prep-workbench 200
 /prep/:book/:range/ /prep-workbench 200
+/prep/:book/:chapter/:range /prep-workbench 200
+/prep/:book/:chapter/:range/ /prep-workbench 200
 /pages/about /about 301
 /pages/about/ /about 301
 /pages/contact /tokushoho 301

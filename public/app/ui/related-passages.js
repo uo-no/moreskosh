@@ -71,7 +71,7 @@ function _relBuildHTML(entry, fg) {
 function _relFishGateHTML(bookKey, ch, vNum) {
     if (window.I18N && I18N.lang && I18N.lang !== 'ja') return '';
     if (!/^[1-3]?[A-Z]{2,3}$/.test(String(bookKey || ''))) return '';
-    const href = `/prep/${String(bookKey).toLowerCase()}/${Number(ch)}-${Number(vNum)}`;
+    const href = `/prep/${String(bookKey).toUpperCase()}/${Number(ch)}/${Number(vNum)}`;
     return `<div class="rel-fg"><a class="rel-fg-link" href="${_escH(href)}" target="_blank" rel="noopener">FishGate で並行箇所と相互参照を見る</a></div>`;
 }
 

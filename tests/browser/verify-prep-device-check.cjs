@@ -122,7 +122,7 @@ const memo = (page) => page.evaluate(() => {
       check('D1 回答の言語が、構成のタブに入る（口語訳・WEB）', JSON.stringify(JSON.parse(start.compare_config_v1).tabs) === '["tr:JA1955","tr:WEB"]', start.compare_config_v1.slice(0, 200));
       await ctx.close();
     }
-    const toWs = (page) => page.waitForURL(/\/prep\/[a-z0-9]+\/\d/, { timeout: 20000 }).then(() => ready(page));
+    const toWs = (page) => page.waitForURL(/\/prep\/[A-Z0-9]+\/\d/, { timeout: 20000 }).then(() => ready(page));
     /* ── D1：既存のアカウントでログインして戻った ── */
     {
       const { ctx, page } = await open(browser, base + '/prep/start', { store: start });
@@ -158,7 +158,7 @@ const memo = (page) => page.evaluate(() => {
 
     /* ── D3：案内 ── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { hint: true, store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:BUN'], read: 'tr:BUN' } } });   /* #876：口語訳は語を押せるようになったので、押せない訳（文語訳）で確かめる */
+      const { ctx, page } = await open(browser, base + '/prep/MAT/25/1-46', { hint: true, store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:BUN'], read: 'tr:BUN' } } });   /* #876：口語訳は語を押せるようになったので、押せない訳（文語訳）で確かめる */
       const vis = () => page.isVisible('#cmp-hint');
       const a = await vis(), mark = await page.evaluate(() => localStorage.getItem('prep_hint_flow_done_v1'));
       await tab(page, 'greek'); const b = await vis(); const text = await page.textContent('#cmp-hint'); await shot(page, 'd3-greek');
@@ -172,7 +172,7 @@ const memo = (page) => page.evaluate(() => {
     /* ── A1・D5・D6・A3 ── */
     for (const vp of [SP, SMALL]) {
       const w = vp.width;
-      const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { vp });
+      const { ctx, page } = await open(browser, base + '/prep/MAT/25/1-46', { vp });
       let c = await chips(page);
       check(`A1 ${w}：開いただけでは残した箇所に入らない（#880）`, c.c.length === 0 && c.keep === '＋ この箇所を残す', JSON.stringify(c));
       await shot(page, `a1-first-${w}`);
@@ -216,7 +216,7 @@ const memo = (page) => page.evaluate(() => {
     /* ── A3：タブ ── */
     {
       const mine = 'mine:私の試訳';
-      const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:JA1955', 'tr:WEB'], read: 'greek' } } });
+      const { ctx, page } = await open(browser, base + '/prep/MAT/25/1-46', { store: { compare_config_v1: { v: 1, mats: ['greek', 'tr:JA1955', 'tr:WEB'], read: 'greek' } } });
       let t = await tabs(page);
       check('A3 構成の言語が並ぶ（SBLGNT・口語訳・WEB）。押せる高さ', t.n.join() === 'SBLGNT,口語訳,WEB' && t.cur === 'greek' && t.x === 3 && t.minH >= 40, JSON.stringify(t));
       /* #897：本文の呼び名は「SBLGNT」（タブの表示・読み上げ名・title） */
@@ -276,7 +276,7 @@ const memo = (page) => page.evaluate(() => {
     }
     /* 旧約 */
     {
-      const { ctx, page } = await open(browser, base + '/prep/gen/1-1-5');
+      const { ctx, page } = await open(browser, base + '/prep/GEN/1/1-5');
       const t = await tabs(page);
       check('A3 旧約もタブで並ぶ', !!t && t.k.length >= 1 && t.k.includes(t.cur), JSON.stringify(t));
       const o = await page.evaluate((q) => [...document.querySelectorAll(q + ' input[name="cmp-otread"], ' + q + ' .cmp-tmenu input[type="radio"]')].map((x) => x.value), R);
@@ -296,7 +296,7 @@ const memo = (page) => page.evaluate(() => {
     }
     /* PC：従来どおり */
     {
-      const { ctx, page } = await open(browser, base + '/prep/mat/25-1-46', { vp: PC });
+      const { ctx, page } = await open(browser, base + '/prep/MAT/25/1-46', { vp: PC });
       const s = await page.evaluate(() => ({ t: document.querySelectorAll('.cmp-ltabs').length, chips: localStorage.getItem('prep_place_chips_v1'), back: document.querySelectorAll('.cmp-linkback').length }));
       check('PC：タブ・戻る・自動の箇所チップは出ない（従来どおり）', s.t === 0 && s.chips === null && s.back === 0, JSON.stringify(s));
       await page.locator('.cmp-main .cmp-vh[data-v="1"], .cmp-main .cmp-run-v[data-v="1"]').first().click(); await page.waitForTimeout(500);

@@ -91,7 +91,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     for (const [name, vp] of [['390', SP390], ['375', SP375]]) {
       const db = newDb();
       const { ctx, page } = await open(browser, db, vp);
-      await page.goto(base + '/prep/jhn/1-1-5');
+      await page.goto(base + '/prep/JHN/1/1-5');
       await wsReady(page);
       check(`M1 ${name}：節を選ぶ前は入口を出さない`, !(await page.$('.cmp-memofab')));
       await page.evaluate(() => window.__compare.selectVerse(3));
@@ -129,7 +129,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     {
       const db = newDb();
       const { ctx, page } = await open(browser, db, PC);
-      await page.goto(base + '/prep/jhn/1-1-5');
+      await page.goto(base + '/prep/JHN/1/1-5');
       await wsReady(page);
       await page.evaluate(() => window.__compare.selectVerse(3));
       await page.waitForSelector('.cmp-pn-rec [data-pnrec="memo"]:not([disabled])', { timeout: 10000 });
@@ -157,7 +157,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     {
       const db = newDb();
       const { ctx, page } = await open(browser, db, SP390);
-      await page.goto(base + '/prep/jhn/1-1-5');
+      await page.goto(base + '/prep/JHN/1/1-5');
       await wsReady(page);
       await page.evaluate(() => window.__compare.selectVerse(2));
       await page.click('.cmp-memofab');
@@ -171,7 +171,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     for (const [name, vp] of [['390', SP390], ['375', SP375]]) {
       const db = newDb();
       const { ctx, page } = await open(browser, db, vp);
-      await page.goto(base + '/prep/jhn/1-1-5');
+      await page.goto(base + '/prep/JHN/1/1-5');
       await wsReady(page);
       const tid = await page.evaluate(() => String(Number(window.__compare.state.byVid.get('n43001001005').tokenId)));
       await page.locator(`.cmp-pane [data-token-id="${tid}"]:visible`).first().click();
@@ -195,10 +195,10 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       const db = newDb();
       const trAt = Date.now() - 2 * 86400e3;
       const a = await open(browser, db, PC, { local: { compare_texts_v2: { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '上げてはいけない本文' } }], set: [] } }, compare_texts_at_v1: { 'GAL.5': trAt } } });
-      await a.page.goto(base + '/prep/gal/5-1-5');
+      await a.page.goto(base + '/prep/GAL/5/1-5');
       await wsReady(a.page);
       await until(() => db.places && db.places.recent.length);
-      await a.page.goto(base + '/prep/luk/1-1-2');
+      await a.page.goto(base + '/prep/LUK/1/1-2');
       await wsReady(a.page);
       await until(() => db.places && db.places.last_path === '/prep/luk/1-1-2');
       const p = db.places || {};
@@ -214,7 +214,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
         await homeReady(b.page);
         const read = () => b.page.evaluate(() => ({ cont: (document.querySelector('#dsh-cont') || { getAttribute: () => null }).getAttribute('href'), rows: [...document.querySelectorAll('#dsh-recent .dsh-item')].map((x) => [x.getAttribute('href'), x.textContent]), over: document.documentElement.scrollWidth - innerWidth }));
         const d = await read();
-        check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/luk/1-1-2' && d.rows.map((r) => r[0]).join() === '/prep/rom/8-28,/prep/gal/5,/prep/eph/2-8' && (vp === PC ? /手元の訳：あり（別の端末）/ : /記録なし・最後に触れた日/).test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
+        check(`P2 ${name}：別の端末でも続きからが出て、最近の備えが時刻の順（記録と訳文）に並ぶ`, d.cont === '/prep/LUK/1/1-2' && d.rows.map((r) => r[0]).join() === '/prep/ROM/8/28,/prep/GAL/5,/prep/EPH/2/8' && (vp === PC ? /手元の訳：あり（別の端末）/ : /記録なし・最後に触れた日/).test(d.rows[1][1]) && d.over <= 0, JSON.stringify(d));
         await shot(b.page, `home-synced-${name}`);
         /* #768・#770：別の端末の訳文があるときは、置き場所と保存先の設定への入口を添える。ボタンでアカウント設定の保存先へ移る */
         /* #840：スマホ幅の履歴の行は箇所・記録の有無・日付だけなので、注記は続きからの箇所の分だけ。保存先へは右上のメニューから */
@@ -262,11 +262,11 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     {
       const db = newDb({ table: false });
       const { ctx, page } = await open(browser, db, SP390);
-      await page.goto(base + '/prep/luk/1-1-2');
+      await page.goto(base + '/prep/LUK/1/1-2');
       await wsReady(page);
       await page.goto(base + '/prep/home');
       await homeReady(page);
-      check('P4 表が無くても、端末の最後の箇所が続きからに出る', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/luk/1-1-2');
+      check('P4 表が無くても、端末の最後の箇所が続きからに出る', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/LUK/1/1-2');
       await goAccount(page, base);
       await page.click('#acct-clear');
       await page.click('#acct-clear-go');
@@ -279,7 +279,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
     /* ───── P5：消せないとき ───── */
     {
       const db = newDb({ failPut: true });
-      const { ctx, page } = await open(browser, db, SP390, { local: { prep_last_place_v1: '/prep/rom/8' } });
+      const { ctx, page } = await open(browser, db, SP390, { local: { prep_last_place_v1: '/prep/ROM/8' } });
       await page.goto(base + '/prep/home');
       await homeReady(page);
       await goAccount(page, base);
@@ -288,7 +288,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await clearSaid(page, /消せませんでした/);
       await page.goto(base + '/prep/home');
       await homeReady(page);
-      check('P5 消せないときは知らせて、何も消さない', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/rom/8');
+      check('P5 消せないときは知らせて、何も消さない', (await page.getAttribute('#dsh-cont', 'href')) === '/prep/ROM/8');
       await ctx.close();
     }
   } finally {
