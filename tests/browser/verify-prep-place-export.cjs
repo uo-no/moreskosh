@@ -4,7 +4,7 @@
  *
  * public/ を本番の _redirects・_headers（CSP）を再現して配信し、Supabase は横取りして模擬する（lib/prep-export-mock.cjs。実プロジェクトには接続しない）。
  *
- *   P. 申命記3:1–5（PC・スマホ幅）：命題を入れて保存し、記録の一覧の先頭にも出る。一覧で一部を外し、テキストと Word が同じ選択・節の順になる。
+ *   P. 申命記3:1–5（PC・スマホ幅）：命題を入れて保存する。#942：記録の一覧に欄は無く、箇所名の横の1か所（PC は欄が広がり、スマホはシート）で全文を書き直せる。範囲を変えると替わる。一覧で一部を外し、テキストと Word が同じ選択・節の順になる。
  *      4つの形で同じ項目。横にはみ出さない。スマホ幅は、盤が出ている間（見えている高さを縮めて模擬）も入力欄と「保存する」が隠れない
  *   R. ローマ1:16–17・10:5：実際に押した語と本文の違いだけに初期チェック。見ていないものを入れる・見たものを外す・開き直しで残る・
  *      後で見ても戻らない・新しい記録は入る・初期状態に戻す（取り消せる）
@@ -142,19 +142,46 @@ const DEU = [
       const tap = await page.$$eval(`${PEX} .cmp-pex-i label, ${PEX} .cmp-pex-trs label, ${PEX} summary`, (l) => Math.min(...l.filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect().height)));
       check(n('チェックの行・畳みは44px以上'), tap >= 43.5, tap);
     }
-    /* 記録の一覧の先頭 */
+    /* #942：記録の一覧には命題の欄を置かない。入口は箇所名の横の1つ */
     const want = drafts(db)[0].proposition;
     if (mob) await page.click('#cmp-export [data-exp="coll"]', T); else { await closeExp(page); await page.click('.cmp-side [data-side-act="rec"]', T); }
-    await page.waitForSelector('.cmp-pane[data-unit="collected"] [data-prop="in"]', T);
-    const L = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="collected"] .cmp-body'); const p = b.querySelector('[data-prop-box]'), c = b.querySelector('.cmp-coll-i, .cmp-coll-body'); return { v: p.querySelector('textarea').value, first: !!(p.compareDocumentPosition(c) & 4), copy: b.querySelectorAll('[data-coll^="copy"]').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-    check(n('記録の一覧の先頭に同じ命題。横にはみ出さない'), L.v === want && L.first && L.over <= 0, L);
+    await page.waitForSelector('.cmp-pane[data-unit="collected"] .cmp-coll-i', T);
+    const L = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="collected"] .cmp-body'); return { prop: b.querySelectorAll('[data-prop-box], textarea[data-prop]').length, copy: b.querySelectorAll('[data-coll^="copy"]').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+    check(n('記録の一覧に命題の欄は無い。横にはみ出さない'), L.prop === 0 && L.over <= 0, L);
     check(`E ${mob ? 'スマホ幅' : 'PC'}：記録の一覧にコピーのボタンは無く、「書き出す」は1か所`, L.copy === 0 && await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /^書き出す/.test(b.textContent.trim())).length) === 1, await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /書き出|コピー/.test(b.textContent)).map((b) => b.outerHTML.slice(0, 160))));
     await shot(page, mob ? 'sp-record' : 'pc-record');
-    await setProp(page, '.cmp-pane[data-unit="collected"]', '記録の側で直した命題');
-    check(n('記録の一覧でも書き直せる（選択は変わらない）'), drafts(db)[0].proposition === '記録の側で直した命題' && drafts(db)[0].choice.off.join() === 'rec:d2');
+    await page.reload(); await ready(page);
+    const ENTRY = mob ? '#cmp-pn .cmp-pn-prop' : '#cmp-bar .cmp-bar-prop button[data-prop="open"]';
+    await page.waitForFunction((s) => !!(document.querySelector(s) || {}).textContent, ENTRY, T);
+    const E1 = await page.evaluate((s) => { const b = document.querySelector(s), t = b.querySelector('.cmp-propb-t'), place = document.querySelector(s.startsWith('#cmp-pn') ? '#cmp-pn .cmp-place-b' : '#cmp-bar .cmp-barplace').getBoundingClientRect(), r = b.getBoundingClientRect(); return { text: t.textContent, right: r.left >= place.right - 1, row: Math.abs((r.top + r.height / 2) - (place.top + place.height / 2)) < 8, h: r.height, entries: [...document.querySelectorAll('button[data-prop="open"]')].filter((x) => x.getClientRects().length).length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }, ENTRY);
+    check(n('箇所名の右の同じ行に、命題が1行（スマホは2行まで）で出る。入口は1つ'), E1.text === want.replace(/\s+/g, ' ') && E1.right && E1.row && E1.h <= 48 && E1.entries === 1 && E1.over <= 0, E1);
+    await shot(page, mob ? 'sp-entry' : 'pc-entry');
+    await page.click(ENTRY, T);
+    const E2 = await page.evaluate(() => { const p = document.querySelector('#cmp-prop'), ta = p.querySelector('textarea'); return { open: !p.hidden, v: ta.value, all: ta.scrollHeight <= ta.clientHeight + 2, focus: document.activeElement === ta }; });
+    check(n('押すと全文が見える欄（スマホはシート）が開く'), E2.open && E2.v === want && E2.all && E2.focus === !mob, E2);
+    if (mob) {
+      await page.tap('#cmp-prop [data-prop="in"]');
+      await page.evaluate(() => { Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => 430 }); window.visualViewport.dispatchEvent(new Event('resize')); });
+      await page.fill('#cmp-prop [data-prop="in"]', Array(20).fill('長い命題の行').join('\n'));
+      await page.waitForTimeout(900);
+      const k = await page.evaluate(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom), b]; }; const [, , b] = r('#cmp-prop [data-prop="save"]'); const e = document.elementFromPoint(b.left + 5, b.top + b.height / 2); return { kb: document.querySelector('#cmp-prop').classList.contains('is-kb'), ta: r('#cmp-prop textarea').slice(0, 2), save: r('#cmp-prop [data-prop="save"]').slice(0, 2), hit: !!(e && e.closest('[data-prop="save"]')), fs: parseFloat(getComputedStyle(document.querySelector('#cmp-prop textarea')).fontSize) }; });
+      check(n('シート：盤が出ていて長文でも、入力欄と「保存する」が見えている'), k.kb && k.ta[0] >= 0 && k.save[1] <= 430 - 72 && k.hit && k.fs >= 16, k);
+      await shot(page, 'sp-sheet-keyboard');
+      await page.evaluate(() => { delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); });
+    }
+    await setProp(page, '#cmp-prop', '箇所名の横で直した命題');
+    check(n('箇所名の横の欄で書き直せる（選択は変わらない）'), drafts(db)[0].proposition === '箇所名の横で直した命題' && drafts(db)[0].choice.off.join() === 'rec:d2');
+    if (mob) await page.click('#cmp-prop button[data-prop="close"]', T); else await page.keyboard.press('Escape');
+    check(n('閉じると、入口に保存した命題が出る'), await page.evaluate((s) => document.querySelector('#cmp-prop').hidden && document.querySelector(s).textContent === '箇所名の横で直した命題', ENTRY));
+    /* 範囲を変えると、その範囲の命題（無ければ「命題を書く」） */
+    await goto(page, base + '/prep/deu/3-6-8');
+    await page.waitForFunction((s) => (document.querySelector(s) || {}).textContent === '命題を書く', ENTRY, T);
+    check(n('範囲を変えると、その範囲の命題に替わる（無ければ「命題を書く」）'), true);
+    await goto(page, base + '/prep/deu/3-1-5');
+    await page.waitForFunction((s) => (document.querySelector(s) || {}).textContent === '箇所名の横で直した命題', ENTRY, T);
     await page.reload(); await ready(page); await openExp(page, mob);
     const s2 = await state(page);
-    check(n('開き直しても命題と選択が残る'), s2.prop === '記録の側で直した命題' && !s2.on.includes('rec:d2') && s2.on.includes(add), s2);
+    check(n('開き直しても命題と選択が残る（書き出しの先頭にも同じ命題）'), s2.prop === '箇所名の横で直した命題' && !s2.on.includes('rec:d2') && s2.on.includes(add), s2);
     /* すべての箇所・全部の控え */
     await page.click('#cmp-export [data-exp-tab="all"]', T);
     await page.waitForSelector('#cmp-export .cmp-exp-items', T);
