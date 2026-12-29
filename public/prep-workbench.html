@@ -41,14 +41,14 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 
 /* 箇所バー（PC。#941 から左の面の右側だけ） */
 /* #660：区画は中央の箇所指定と右の書き出す・アカウント。見た目は入口ページ（/prep）の上部の帯にそろえる（白・薄い罫。影は付けない） */
-.cmp-bar { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "place right"; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; box-sizing: border-box; border-bottom: 1px solid var(--border); background: var(--bg); }
+.cmp-bar { position: relative; display: grid; grid-template-columns: auto minmax(max-content, 1fr); grid-template-areas: "place right"; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; box-sizing: border-box; border-bottom: 1px solid var(--border); background: var(--bg); }
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
 .cmp-bar-place { grid-area: place; justify-content: center; }
 .cmp-bar-tools { flex: none; justify-content: flex-end; margin-left: auto; }
 .cmp-barplace { font-variant-numeric: tabular-nums; }
 /* #942：箇所名の右の中心命題。普段は1行（長ければ「…」）。押すと下に欄が広がる */
 .cmp-bar-right { grid-area: right; display: flex; align-items: center; gap: var(--space-md); min-width: 0; }
-.cmp-bar-prop { position: relative; display: flex; flex: 1 1 0; min-width: 0; }
+.cmp-bar-prop { position: relative; display: flex; flex: 1 1 0; min-width: 96px; contain: inline-size; }   /* 命題の長さで他の列を押し出さない */
 .cmp-propb { display: flex; align-items: center; gap: var(--space-xs); box-sizing: border-box; min-width: 0; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
 .cmp-propb[hidden] { display: none; }
 .cmp-propb-t { min-width: 0; overflow: hidden; }
@@ -64,7 +64,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-propx .cmp-prop-in { max-height: 45vh; }
 /* 広い画面では箇所名を中央に置いたまま（#941）、命題は右半分。欄は左へ広げる。狭い PC は箇所名を左に寄せて命題の幅を取る */
 @media (min-width: 1200px) {
-  .cmp-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: ". place right"; }
+  .cmp-bar { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); grid-template-areas: ". place right"; }
   .cmp-propx-pop { left: auto; right: 0; }
 }
 .cmp-barplace > span { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }   /* 文字の大きさは中の字に当てる（共通ボタンの形は上書きしない） */
@@ -868,7 +868,7 @@ a.cmp-btn { text-decoration: none; }
   /* #942：中心命題のシート。盤が出ている間は書き出しと同じく見えている範囲へ寄せ、欄を縮めて「保存する」を残す */
   .cmp-propx-p { display: flex; flex-direction: column; padding-top: var(--space-sm); }
   .cmp-propx .cmp-prop { display: flex; flex-direction: column; min-height: 0; }
-  .cmp-propx .cmp-prop-in { flex: 0 1 auto; min-height: 3.6em; }
+  .cmp-propx .cmp-prop-in { flex: 0 1 auto; }
   .cmp-propx.is-kb .cmp-propx-p { top: var(--exp-top, 0px); bottom: auto; max-height: calc(var(--exp-vh) - 4.5rem); border-radius: 0 0 var(--radius-l) var(--radius-l); }
   .cmp-propx.is-kb .cmp-prop-in { max-height: max(3.6em, calc(var(--exp-vh) - 16rem)); }
   .cmp-pex-trs label, .cmp-pex-rest > summary { min-height: 44px; }
