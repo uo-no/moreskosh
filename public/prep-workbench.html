@@ -46,6 +46,8 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-bar-place { grid-area: place; justify-content: center; }
 .cmp-bar-tools { flex: none; justify-content: flex-end; margin-left: auto; }
 .cmp-barplace { font-variant-numeric: tabular-nums; }
+.cmp-chapter { white-space: nowrap; text-decoration: none; }   /* #945：章全体 ↗ */
+.cmp-chapter[hidden] { display: none; }
 /* #942：箇所名の右の中心命題。普段は1行（長ければ「…」）。押すと下に欄が広がる */
 .cmp-bar-right { grid-area: right; display: flex; align-items: center; gap: var(--space-md); min-width: 0; }
 .cmp-bar-prop { position: relative; display: flex; flex: 1 1 0; min-width: 96px; contain: inline-size; }   /* 命題の長さで他の列を押し出さない */
@@ -1007,11 +1009,17 @@ a.cmp-btn { text-decoration: none; }
   /* 狭い画面：箇所名（書名の頭と節）を残したまま命題が入るように、字を小さくし、矢印と間隔を省く */
   @media (max-width: 359px) {
     .cmp-pn-band:has(> .cmp-pn-prop:not([hidden])) { gap: 0; }
-    .cmp-pn-band .cmp-place-b:has(+ .cmp-pn-prop:not([hidden])) { padding: 0 0 0 var(--space-xs); font-size: var(--text-caption); }
-    .cmp-pn-band .cmp-place-b:has(+ .cmp-pn-prop:not([hidden])) > svg { display: none; }
+    .cmp-pn-band .cmp-place-b:has(~ .cmp-pn-prop:not([hidden])) { padding: 0 0 0 var(--space-xs); font-size: var(--text-caption); }
+    .cmp-pn-band .cmp-place-b:has(~ .cmp-pn-prop:not([hidden])) > svg { display: none; }
     .cmp-pn-band .cmp-pn-prop { padding-inline: 2px; }
+    /* #945：章全体 ↗ も並ぶときは、箇所名を2段（書名／章と節）にして節の番号を残す */
+    .cmp-pn-band .cmp-place-b:has(~ .cmp-pn-ch:not([hidden])) .cmp-place-t { flex-direction: column; align-items: flex-start; line-height: 1.3; }
+    .cmp-pn-band .cmp-place-b:has(~ .cmp-pn-ch:not([hidden])) .cmp-place-r { white-space: nowrap; }
   }
-  .cmp-pn.is-open :is(.cmp-place-b, .cmp-pn-prop) { display: none; }
+  /* #945：箇所名の横の「章全体 ↗」。帯の幅を取らないように2段（章全体／↗） */
+  .cmp-pn-band .cmp-pn-ch { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; border-radius: var(--radius-m); color: var(--text-main); font-size: var(--text-caption); line-height: 1.3; white-space: normal; text-align: center; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
+  .cmp-pn-band .cmp-pn-ch[hidden] { display: none; }
+  .cmp-pn.is-open :is(.cmp-place-b, .cmp-pn-prop, .cmp-pn-ch) { display: none; }
   .cmp-pn-b { flex: 1 0 auto; min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-main); font: inherit; font-size: var(--text-body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cmp-pn-b:hover { background: var(--accent-light); }
   .cmp-pn-b.was { box-shadow: inset 0 0 0 1px var(--border-strong); }   /* #776：閉じた帯で、続きから見られるタブ */
@@ -1559,6 +1567,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 <!-- 作業台 -->
 <script src="/app/prep/place-sync.js"></script>
 <script src="/app/prep/shelf-link.js"></script>
+<script src="/app/prep/chapter-link.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-links.js"></script>
 <script src="/app/compare/compare-viewed.js"></script>

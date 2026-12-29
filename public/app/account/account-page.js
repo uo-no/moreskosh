@@ -59,6 +59,7 @@
       loadPastel();
       $('acct-target').value = A.getSaveTarget('prep');
       $('acct-shelf').value = window.ShelfLink.get();
+      $('acct-chapter').value = window.ChapterLink.get();
       scrollToSection();
     } else {
       clearReset();
@@ -399,6 +400,9 @@
   /* ───────── 本棚で開く（#839）：ワークスペースの「本棚で開く」の行き先。既定は「使わない」（ボタンを出さない） ───────── */
   $('acct-shelf').addEventListener('change', (ev) => { window.ShelfLink.set(ev.target.value); });
   window.ShelfLink.link(() => { $('acct-shelf').value = window.ShelfLink.get(); });
+  /* #945：章全体 ↗ の行き先。既定は「なし」（入口を出さない） */
+  $('acct-chapter').addEventListener('change', (ev) => { window.ChapterLink.set(ev.target.value); });
+  window.ChapterLink.link(() => { $('acct-chapter').value = window.ChapterLink.get(); });
 
   /* ───────── 続きからと履歴を消す（#740。#770：ホームから移した） ─────────
      消すのは保存してある「最後の箇所」と「履歴」だけ（アカウントと端末）。記録と自分の訳文は消えない */
