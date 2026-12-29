@@ -65,24 +65,27 @@
   }
   /* アカウントのアバター（#719：右上の円）。ワークスペースとダッシュボードで共通。
    * Google のプロフィール画像（Account.user().avatar、https だけ）があれば画像、無ければ名前（無ければメール）の頭文字、
-   * それも無ければ人の形のアイコン。形（円・色）は css/prep-nav.css の .fg-av。 */
+   * それも無ければ人の形のアイコン。形（円・色）は css/prep-nav.css の .fg-av。
+   * #951：PC・スマホの両方で使う。画像も頭文字も無いときに今の別のアイコンを残す場所は、fallback（HTML）を渡す。 */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const initialOf = (u) => ((u && (u.name || u.email)) || '').trim().charAt(0).toUpperCase();
-  function avatar(user) {
+  const hasFace = (u) => !!(u && (u.avatar || initialOf(u)));   /* 画像か頭文字が出せる */
+  const personHtml = (fallback) => fallback || svg('user', { size: 20 });
+  function avatar(user, fallback) {
     if (user && user.avatar) return `<img class="fg-av-img" src="${esc(user.avatar)}" alt="" referrerpolicy="no-referrer">`;
     const ini = initialOf(user);
-    return ini ? `<span class="fg-av-i">${esc(ini)}</span>` : svg('user', { size: 20 });
+    return ini ? `<span class="fg-av-i">${esc(ini)}</span>` : personHtml(fallback);
   }
   /* 画像が読めないとき（回線・期限切れ・CSP）は頭文字に戻す。avatar() の HTML を入れた直後に呼ぶ */
-  function bindAvatar(root, user) {
+  function bindAvatar(root, user, fallback) {
     const img = root && root.querySelector('.fg-av-img');
     if (!img) return;
     img.addEventListener('error', () => {
       const ini = initialOf(user);
       const tmp = document.createElement('span');
-      tmp.innerHTML = ini ? `<span class="fg-av-i">${esc(ini)}</span>` : svg('user', { size: 20 });
+      tmp.innerHTML = ini ? `<span class="fg-av-i">${esc(ini)}</span>` : personHtml(fallback);
       img.replaceWith(tmp.firstChild);
     }, { once: true });
   }
-  window.PrepIcons = { svg, avatar, bindAvatar };
+  window.PrepIcons = { svg, avatar, bindAvatar, hasFace };
 })();

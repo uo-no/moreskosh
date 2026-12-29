@@ -498,12 +498,13 @@
     }
   }
 
-  /* ───────── スマホ幅のアイコンとアバター（#719：アイコンの全面統一・右上は円形のアバター） ─────────
-   * スマホ幅だけ、入力欄の本のアイコン（#768：記録の検索と取り違えないよう、虫眼鏡でなく本）を共通のアイコン（app/prep/prep-icons.js）に、右上のアカウントのボタンをアバター
-   *（プロフィール画像、無ければ名前の頭文字）に替える。PC 幅では HTML に書いたもの（従来の形）に戻す。 */
+  /* ───────── アイコンとアバター（#719：アイコンの全面統一・右上は円形のアバター。#951：アバターは PC 幅にも） ─────────
+   * 右上のアカウントのボタンは、画像か頭文字が出せれば PC・スマホともアバター（app/prep/prep-icons.js）。出せないときは、
+   * PC 幅は HTML に書いた人の形、スマホ幅は共通の人の形。入力欄の本のアイコン（#768：記録の検索と取り違えないよう、虫眼鏡でなく本）は
+   * スマホ幅だけ共通のアイコンに替え、PC 幅では HTML に書いたもの（従来の形）に戻す。 */
   const MOBILE_Q = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
   const pcIcons = {};
-  function applyMobileIcons() {
+  function applyIcons() {
     const PI = window.PrepIcons;
     const btn = $('dsh-menu-b');
     const find = $('dsh-find');
@@ -511,21 +512,21 @@
     if (pcIcons.btn == null) { pcIcons.btn = btn.innerHTML; pcIcons.find = (find.querySelector('.dsh-find-ico') || {}).outerHTML || ''; }
     const mob = !!(MOBILE_Q && MOBILE_Q.matches);
     const ico = find.querySelector('.dsh-find-ico');
+    const u = A && A.user ? A.user() : null;
+    const face = mob || PI.hasFace(u);
+    const fallback = mob ? '' : pcIcons.btn;
+    btn.innerHTML = face ? PI.avatar(u, fallback) : pcIcons.btn;
+    btn.classList.toggle('fg-av', face);
+    if (face) PI.bindAvatar(btn, u, fallback);
     if (mob) {
-      const u = A && A.user ? A.user() : null;
-      btn.innerHTML = PI.avatar(u);
-      btn.classList.add('fg-av');
-      PI.bindAvatar(btn, u);
       if (ico && !ico.classList.contains('fg-ico')) { const t = document.createElement('span'); t.innerHTML = PI.svg('read', { size: 20, cls: 'dsh-find-ico' }); ico.replaceWith(t.firstChild); }
-    } else {
-      btn.innerHTML = pcIcons.btn;
-      btn.classList.remove('fg-av');
-      if (ico && ico.classList.contains('fg-ico') && pcIcons.find) { const t = document.createElement('span'); t.innerHTML = pcIcons.find; ico.replaceWith(t.firstChild); }
+    } else if (ico && ico.classList.contains('fg-ico') && pcIcons.find) {
+      const t = document.createElement('span'); t.innerHTML = pcIcons.find; ico.replaceWith(t.firstChild);
     }
   }
   let redraw = null;   /* 幅の境をまたいだときの描き直し（#840） */
   if (MOBILE_Q) {
-    const onQ = () => { if ($('dsh-in').hidden) return; applyMobileIcons(); placeParts(); if (redraw) redraw(); };
+    const onQ = () => { if ($('dsh-in').hidden) return; applyIcons(); placeParts(); if (redraw) redraw(); };
     if (MOBILE_Q.addEventListener) MOBILE_Q.addEventListener('change', onQ); else if (MOBILE_Q.addListener) MOBILE_Q.addListener(onQ);
   }
 
@@ -558,7 +559,7 @@
     setupFind();
     setupAccountMenu();
     setupHistory();
-    applyMobileIcons();
+    applyIcons();
     renderCards();
     const local = localTranslations();
     let items;
