@@ -86,7 +86,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(200));
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
   const openMenu = async (page) => { if (await page.$eval('#cmp-view', (e) => e.hidden)) await page.click('[data-act="view"]'); };
-  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]'); };
+  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (!(await page.$('.cmp-pane[data-unit="text"] .cmp-tmenu-b'))) { await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]'); return; } if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
   /* #901：PC は3面。中央（idx 0）はいつも本文（読むもの）、比較（text）・関連・辞書は右の面のタブ、記録は左の面の「記録」から右に開く一覧。
      #922：著者ごと・一緒に出る語・役割ごと・意味の分類は、語の詳細（開いた語の「もう少し見る」）の中の区画。旧い単位名のまま setUnit に渡すと、語の詳細を開く。
      モバイルの辞書は語の塊で、タブは持たない（#899） */
@@ -176,7 +176,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const P = idx == null ? '.cmp-pane[data-unit="text"]' : `.cmp-pane[data-idx="${idx}"]`;
     if (!(await page.$eval(`${P} .cmp-tmenu`, (m) => m.hidden))) return;
     /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
-    await page.click(`${P} .cmp-itab[data-itab="cmp"]`);
+    if (!(await page.$(`${P} .cmp-tmenu-b`))) { await page.click(`${P} .cmp-itab[data-itab="cmp"]`); return; }   /* #941：PC は「比較」のタブ */
+    if (await page.$eval(`${P} .cmp-tmenu-b`, (b) => b.hidden || !b.getClientRects().length)) await page.evaluate((Q) => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll(`${Q} [data-act="mats-open"]`)]).click(), P);
+    else await page.click(`${P} .cmp-tmenu-b`);
   }
   /* 本文の材料のチェック（本文の面のメニューの下段） */
   async function setMat(page, value, on = true) {
@@ -1844,7 +1846,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     {
       const m = await open(SP, '/prep/rom/1-1-3');
       await openTMenu(m.page);
-      const m0 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-unit="text"]'); return { b: p.querySelector('.cmp-itab[data-itab="cmp"]').getAttribute('aria-expanded'), units: [...p.querySelectorAll('.cmp-rtab')].map((x) => x.dataset.rtab + (x.classList.contains('on') ? '*' : '')).join(), mats: [...p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]:checked')].map((x) => x.value).join() }; });
+      const m0 = await m.page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-unit="text"]'); return { b: p.querySelector('.cmp-tmenu-b').getAttribute('aria-expanded'), units: [...p.querySelectorAll('.cmp-rtab')].map((x) => x.dataset.rtab + (x.classList.contains('on') ? '*' : '')).join(), mats: [...p.querySelectorAll('.cmp-tmenu input[name="cmp-mat"]:checked')].map((x) => x.value).join() }; });
       await setMat(m.page, 'tr:BUN');
       await setMat(m.page, 'greek', false);
       const m1 = await m.page.evaluate(() => ({ open: !document.querySelector('#cmp-pn .cmp-tmenu').hidden, rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code).join(), gk: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-gk').length }));
@@ -2111,7 +2113,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     });
     for (const picked of [false, true]) {
       const r1 = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text', 'cooc'] }).replace('"distPicked":true', `"distPicked":${picked}`) } });
-      const st = await r1.page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), tab: (document.querySelector('.cmp-itab.on') || { dataset: {} }).dataset.itab }));
+      const st = await r1.page.evaluate(() => ({ u: window.__compare.visibleUnits().join(), tab: (document.querySelector('.cmp-pane[data-insp] .cmp-itab.on') || { dataset: {} }).dataset.itab }));
       check(`#663→#922 旧い保存値（用例の面・共起。チップを${picked ? '自分で選んだ' : '選んでいない'}）は辞書で開く`, st.u === 'read,dict' && st.tab === 'dict' && !r1.page.errors.length, JSON.stringify(st) + r1.page.errors.join('|'));
       if (!picked) {
         await openWord(r1.page, b.verseId);
