@@ -6,7 +6,7 @@
  *   H2. 対象がパネルに隠れるときだけ本文を寄せ、見える位置に出す。もともと見えていれば動かさない
  *   H3. 閉じても語・節・タブ・読んでいた位置を保つ（閉じた帯に印。上へ払うとそのタブで開く）。箇所を移ると語の選択だけ外れる
  *   H4. 語を選んでいない辞書は節の語一覧。「語義のある語」に絞っていても、本文で押した語は出る
- *   H5. 「＋ 記録する」は3つのタブで同じ場所。記録してもパネルは開いたまま「記録しました・取り消す」。取り消すと行が消える。失敗・記録済み
+ *   H5. 「N節にメモ」は3つのタブで出る。保存してもパネルは開いたまま、取り消せる。失敗を知らせる（#947）
  *   H6. 同じ対象の記録の入口は1つだけ（語のカード・辞書のカードの「記録する」は無い）。記録の一覧はホームの棚と「書き出す」から
  *   H7. 調べる語：節だけ＝節の語の塊から選ぶ／語＝その語。直した条件の結果は、別の語を選んでも「さきほどの結果を開く」に残る（#903）
  *   H8. 旧約：節番号で「関連」、記録は節
@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
-const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
+const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：メモはポップアップの「保存」を通る */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { lkClick, openCond, runSel } = require('./lib/prep-mobile-nav.cjs');
@@ -156,56 +156,46 @@ async function mobile(browser, base) {
   check('H1 節番号を押すと、関連がその節で開く', i.on === 'xref' && i.verse === 7 && !i.vid && i.xv === '7' && i.seen, JSON.stringify([i.on, i.verse, i.xv, i.y]));
   const xr = await page.evaluate(() => ({ t: [...document.querySelectorAll('#cmp-pn .cmp-xr-t')].map((x) => x.textContent), vs: [...document.querySelectorAll('#cmp-pn .cmp-xr:not(.cmp-xr-rest) .cmp-link-i')].map((x) => x.dataset.v), rest: document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i').length, seen: [...document.querySelectorAll('#cmp-pn .cmp-xr-rest .cmp-link-i')].filter((x) => x.getClientRects().length).length, fold: document.querySelectorAll('#cmp-pn .cmp-pane[data-unit="xref"] details').length }));
   check('H1 関連は、その節のものだけを先に出し、ほかの節の並行箇所は下に一覧で出す（#916：折りたたまない。#940：見出しなし）', xr.vs.length > 0 && xr.vs.every((v) => v === '7') && xr.t[0].startsWith('7節の') && xr.t.length === 1 && xr.rest > 0 && xr.seen === xr.rest && !xr.fold, JSON.stringify([xr.t, xr.rest, xr.seen]));
-  check('H5 節の記録の対象は、その節', i.tgt === '1:7', i.tgt);
+  check('H5 節の対象は、その節', i.tgt === '1:7', i.tgt);
   await shot(page, '04-verse-xref');
   await tapVerse(page, 7);
   i = await info(page);
   check('H1 もう一度押すと、選択だけやめる（パネルは開いたまま）', i.open && !i.made, JSON.stringify([i.open, i.made]));
   await tapVerse(page, 7);
 
-  /* H5：3つのタブで記録・取り消し（#903 で検索タブは辞書へ） */
-  const pos = [];
+  /* H5：3つのタブで節のメモ・取り消し（#947：パネルの「＋ 記録する」は無く、入口は下端の「N節にメモ」1つ） */
   for (const id of ['xref', 'dict', 'cmp']) {
     if ((await info(page)).on !== id) await tab(page, id);
-    i = await info(page);
-    const before = db.rows.length, at = i.recX, was = i.rec;
-    await page.click('#cmp-pn [data-pnrec="add"]'); await saveSheet(page); await page.waitForTimeout(500);
+    const before = db.rows.length;
+    const lab = (await page.textContent('.cmp-memofab')).trim();
+    await page.click('.cmp-memofab'); await saveSheet(page, `7節のメモ ${id}`); await page.waitForTimeout(500);
     const a = await info(page);
     const saved = db.rows[db.rows.length - 1];
     if (id === 'cmp') await shot(page, '05-recorded');
     const added = db.rows.length === before + 1;
-    await page.click('#cmp-pn [data-pnrec="undo"]'); await page.waitForTimeout(500);
-    const b = await info(page);
-    pos.push(at.join());
-    check(`H5 ${id}：記録してもパネルは開いたまま、その場で取り消せる`, was === '＋ 記録する' && added && saved.kind === 'passage' && saved.verse === 7 && a.open && a.on === id && a.rec === '記録しました 取り消す' && !a.toast && db.rows.length === before && b.rec === '＋ 記録する' && !b.toast,
-      JSON.stringify([was, added, a.rec, a.toast, b.rec, b.toast]));
+    await page.click('#cmp-toast button'); await page.waitForTimeout(500);
+    check(`H5 ${id}：メモを保存してもパネルは開いたまま、取り消せる`, lab === '7節にメモ' && added && saved.kind === 'memo' && saved.verse === 7 && a.open && a.on === id && db.rows.length === before,
+      JSON.stringify([lab, added, saved && saved.kind, a.toast, db.rows.length]));
   }
-  check('H5 ボタンは3つのタブで同じ場所・押せる大きさ', new Set(pos).size === 1 && Number(pos[0].split(',')[0]) > 360 && Number(pos[0].split(',')[2]) >= 36, pos[0]);
 
-  /* H5：語の記録（語義のポインタつき）・記録済み・失敗 */
+  /* H5：語を選んでいても「N節にメモ」は出る・失敗 */
   await tapWord(page, vid);
   await tab(page, 'xref');
-  await page.click('#cmp-pn [data-pnrec="word"]'); await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(500);
   i = await info(page);
-  const w = db.rows[db.rows.length - 1];
-  check('H5 語を選んでいれば、どのタブからでも語カード', w && w.kind === 'word_card' && w.lemma === i.lemma && i.rec === '記録しました 取り消す', JSON.stringify(w && [w.kind, w.lemma, w.sense_no]));
-  await page.reload(); await ready(page);
-  await tapWord(page, vid);
-  i = await info(page);
-  check('H5 前に記録した語は「記録済み」で、メモだけ足せる（#876）', i.rec === '記録済み・メモを足す' && await page.locator('#cmp-pn .cmp-pn-rec button').isEnabled(), i.rec);
+  check('H5 語を選んでいても「N節にメモ」は出る', (await page.textContent('.cmp-memofab')).trim() === `${i.verse}節にメモ`);
   await tapVerse(page, 8);
   db.fail = true;
-  await page.click('#cmp-pn [data-pnrec="add"]'); await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(500);
+  await page.click('.cmp-memofab'); await page.fill('#cmp-memo textarea', '8節のメモ'); await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(500);
   const err = await page.textContent('#cmp-memo .cmp-memo-msg');
   await page.click('#cmp-memo .cmp-memo-top [data-memo="close"]');
   i = await info(page);
-  check('H5 失敗したら知らせ、もう一度押せる', /保存できませんでした/.test(err) && i.rec === '＋ 記録する' && i.open, err);
+  check('H5 失敗したら知らせ、もう一度押せる', /保存できませんでした/.test(err) && i.open && await page.locator('.cmp-memofab').isEnabled(), err);
   db.fail = false;
 
   /* H6：重複 */
   await tapWord(page, vid);
   check('H6 語のカード・辞書のカードの「記録する」は無い', await page.locator('.cmp-wcard, #cmp-pn .cmp-card .cmp-coll-add').count() === 0);
-  check('H6 右上の「＋ 記録する」は画面に1つ', await page.locator('[data-pnrec]').count() === 1);
+  check('H6 スマホに「＋ 記録する」は無く、メモの入口は1つ（#947）', await page.locator('[data-pnrec]').count() === 0 && await page.locator('.cmp-memofab').count() === 1);
 
   /* H4：出す語の切り替えは無く（#918）、語義の印が無い語も本文で押せば出る */
   const noSense = await page.evaluate((BASE) => {
@@ -273,15 +263,15 @@ async function others(browser, base) {
     await tapVerse(page, 5);
     let i = await info(page);
     check('H2 360×640・最後の節でも見えている', i.on === 'xref' && i.seen, JSON.stringify(i.y));
-    await page.click('#cmp-pn [data-pnrec="add"]'); await saveSheet(page); await page.waitForTimeout(500);
+    await page.click('.cmp-memofab'); await saveSheet(page, '5節のメモ'); await page.waitForTimeout(500);
     i = await info(page);
-    const g = await page.evaluate(() => { const a = document.querySelector('.cmp-pn-grip').getBoundingClientRect(), b = document.querySelector('.cmp-pn-ok').getBoundingClientRect(), c = document.querySelector('.cmp-pn-rec').getBoundingClientRect(); return [Math.round(a.right), Math.round(b.left), Math.round(c.right)]; });
-    check('H5 360px 幅でも「記録しました・取り消す」がつまみと重ならない', g[0] <= g[1] && g[2] <= 360 && i.overX <= 0, g.join());
+    const g = await page.evaluate(() => { const r = document.querySelector('.cmp-memofab').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
+    check('H5 360px 幅でも「5節にメモ」が画面に収まる', g[0] >= 0 && g[1] <= 360 && i.overX <= 0, g.join());
     await shot(page, '09-small');
-    /* 記録の面：パネルから記録した節に「ハイライトから」は付かない */
+    /* 記録の面：書いたメモが出る */
     await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500);
     await page.click('#cmp-export [data-exp="coll"]'); await page.waitForTimeout(900);
-    check('H6 記録の面に出る（「ハイライトから」の札は付けない）', await page.locator('.cmp-coll-i.is-passage').count() === 1 && await page.locator('.cmp-coll-i.is-passage .cmp-badge').count() === 0);
+    check('H6 記録の面にメモが出る', (await page.locator('.cmp-coll-body').allTextContents()).join() === '5節のメモ');
     check('エラーなし（360px）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -291,9 +281,8 @@ async function others(browser, base) {
     await tapVerse(page, 6);
     let i = await info(page);
     check('H8 旧約：節番号で関連がその節で開き、見えている', i.on === 'xref' && i.verse === 6 && i.seen, JSON.stringify([i.on, i.verse, i.y]));
-    await page.click('#cmp-pn [data-pnrec="add"]'); await saveSheet(page); await page.waitForTimeout(500);
-    i = await info(page);
-    check('H8 旧約：節を記録できる', db.rows.length === 1 && db.rows[0].kind === 'passage' && db.rows[0].verse === 6 && i.rec === '記録しました 取り消す', i.rec);
+    await page.click('.cmp-memofab'); await saveSheet(page, '旧約6節のメモ'); await page.waitForTimeout(500);
+    check('H8 旧約：節にメモを書ける', db.rows.length === 1 && db.rows[0].kind === 'memo' && db.rows[0].verse === 6, JSON.stringify(db.rows));
     await shot(page, '10-ot');
     check('エラーなし（旧約）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
@@ -322,8 +311,8 @@ async function others(browser, base) {
   {
     const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14`, { vp: PC });
     await page.locator('.cmp-pane [data-token-id]').nth(4).click(); await page.waitForTimeout(1200);
-    const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, add: document.querySelectorAll('[data-pnrec]').length, card: document.querySelectorAll('.cmp-coll-add').length, sel: !!window.__compare.state.selVid }));
-    check('H9 PC：パネルは無く、「＋ 記録する」は右の面の見出しの1つだけ（#901）', p.pn === 0 && p.add === 1 && p.card === 0 && p.sel, JSON.stringify(p));
+    const p = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, add: document.querySelectorAll('[data-pnrec="memo"]').length, card: document.querySelectorAll('.cmp-coll-add').length, sel: !!window.__compare.state.selVid }));
+    check('H9 PC：パネルは無く、「メモ」は右の面の見出しの1つだけ（#901・#947）', p.pn === 0 && p.add === 1 && p.card === 0 && p.sel, JSON.stringify(p));
     check('エラーなし（PC）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
