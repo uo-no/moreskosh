@@ -121,16 +121,16 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
 
     /* ───── 普段の面（PC・390・375） ───── */
     for (const [name, vp] of [['PC', PC], ['390', SP], ['375', { width: 375, height: 667 }]]) {
-      const { ctx, page, reads } = await open(browser, vp, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: ITEMS, local });
+      const { ctx, page, reads } = await open(browser, vp, { last: '/prep/LUK/1/1-4', lastAt: Date.now(), items: ITEMS, local });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-regular.png`);
       const d = await read(page);
       check(`D1 ${name}：順は 続きから→以前のワークスペース→過去の記録を探す→${name === 'PC' ? '別の箇所を開く→' : ''}ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '以前のワークスペース,過去の記録を探す,別の箇所を開く' : '以前のワークスペース,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
       check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate：ホーム' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
-      check(`D3 ${name}：続きからに箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
+      check(`D3 ${name}：続きからに箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/LUK/1/1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|手元の訳：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
-      check(`D4 ${name}：続きからを重ねず、最近触った順に全部`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1', '/prep/rev/1-1', '/prep/gal/5']), JSON.stringify(d.rows));
+      check(`D4 ${name}：続きからを重ねず、最近触った順に全部`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/ROM/8/28', '/prep/JHN/3/16', '/prep/MAT/5/3', '/prep/EPH/2/8', '/prep/ACT/2/1', '/prep/REV/1/1', '/prep/GAL/5']), JSON.stringify(d.rows));
       if (name !== 'PC') check(`D4 ${name}：履歴の行は 箇所・記録の有無・最後に触れた日（#840）。viewed_items は読まない`, d.rows[0].m === `記録あり・最後に触れた日：${md(0)}` && /^記録なし・最後に触れた日：/.test(d.rows[1].m) && d.rows[6].m === '記録なし' && reads.viewed === 0 && reads.collected === 1, JSON.stringify({ rows: d.rows, reads }));
       else check(`D4 ${name}：行の要約は1行で、訳文のある箇所は「手元の訳あり」と置き場所。viewed_items は読まない`, /^記録なし・手元の訳：あり（アカウント）・最後に触れた日：\d+月\d+日$/.test(d.rows[1].m) && /^記録：メモ 1・最後に触れた日：/.test(d.rows[0].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(d.rows));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
@@ -152,14 +152,14 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       check(`D11 ${name}：下線リンクが無い（開いたメニューを含む）`, under.length === 0, JSON.stringify(under));
       await page.click('#dsh-menu-b');
       await page.evaluate(() => window.scrollTo(0, 0));
-      await Promise.all([page.waitForURL(/\/prep\/luk\/1-1-4$/, { timeout: 15000 }), page.click('#dsh-cont')]);
+      await Promise.all([page.waitForURL(/\/prep\/LUK\/1\/1-4$/, { timeout: 15000 }), page.click('#dsh-cont')]);
       await page.waitForFunction(() => window.__compare && window.__compare.state.ref, null, { timeout: 30000 });
-      check(`D3 ${name}：続きからのカードでワークスペースが開く`, /\/prep\/luk\/1-1-4$/.test(page.url()), page.url());
+      check(`D3 ${name}：続きからのカードでワークスペースが開く`, /\/prep\/LUK\/1\/1-4$/.test(page.url()), page.url());
       await ctx.close();
     }
     /* D8：過去の記録を探す → その箇所の記録の面 */
     for (const [name, vp] of [['PC', PC], ['390', SP]]) {
-      const { ctx, page } = await open(browser, vp, { last: '/prep/rom/8', items: ITEMS });
+      const { ctx, page } = await open(browser, vp, { last: '/prep/ROM/8', items: ITEMS });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       const find = async (q) => { await page.fill('#dsh-past-q', q); return page.$$eval('#dsh-past .dsh-item', (as) => as.map((a) => a.getAttribute('href'))); };
@@ -169,10 +169,10 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       const byCite = await find('ローマ 8:28');
       const none = await find('ぬぬぬ');
       const msg = await page.textContent('#dsh-past');
-      check(`D8 ${name}：メモの言葉・語（アクセント無しでも）・箇所・記録した参照先で探せる`, byBody.join() === '/prep/luk/1-3-4#m=collected' && byWord.join() === '/prep/luk/1-1#m=collected' && byPlace.length === 6 && byPlace.every((h) => h.startsWith('/prep/luk/1-')) && byCite.includes('/prep/rom/8-28#m=collected') && !none.length && /見つかりませんでした/.test(msg), JSON.stringify({ byBody, byWord, byPlace, byCite, none }));
+      check(`D8 ${name}：メモの言葉・語（アクセント無しでも）・箇所・記録した参照先で探せる`, byBody.join() === '/prep/LUK/1/3-4#m=collected' && byWord.join() === '/prep/LUK/1/1#m=collected' && byPlace.length === 6 && byPlace.every((h) => h.startsWith('/prep/LUK/1/')) && byCite.includes('/prep/ROM/8/28#m=collected') && !none.length && /見つかりませんでした/.test(msg), JSON.stringify({ byBody, byWord, byPlace, byCite, none }));
       await find('種まき');
       await shot(page, `home-${name.toLowerCase()}-search.png`);
-      await Promise.all([page.waitForURL(/\/prep\/luk\/1-3-4/, { timeout: 15000 }), page.click('#dsh-past .dsh-item')]);
+      await Promise.all([page.waitForURL(/\/prep\/LUK\/1\/3-4/, { timeout: 15000 }), page.click('#dsh-past .dsh-item')]);
       await page.waitForFunction(() => window.__compare && window.__compare.visibleUnits().includes('collected'), null, { timeout: 30000 }).catch(() => null);
       const u = await page.evaluate(() => window.__compare.visibleUnits().join());
       check(`D8 ${name}：開いた先は、その箇所の記録の面`, /collected/.test(u), u);
@@ -185,12 +185,12 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await page.goto(base + '/prep/home');
       await waitReady(page);
       const d = await read(page);
-      check('D3 続きが無く記録があるときは、最後に触れた箇所を続きからに出し、テーマは出さない', d.cont && d.cont.href === '/prep/rom/8-28' && d.rows.length === 6 && d.rows.every((r) => r.href !== '/prep/rom/8-28') && !d.hero && !d.themes.length, JSON.stringify(d));
+      check('D3 続きが無く記録があるときは、最後に触れた箇所を続きからに出し、テーマは出さない', d.cont && d.cont.href === '/prep/ROM/8/28' && d.rows.length === 6 && d.rows.every((r) => r.href !== '/prep/ROM/8/28') && !d.hero && !d.themes.length, JSON.stringify(d));
       await ctx.close();
     }
     /* 続きだけある（記録が無い）：履歴・過去の記録を探すは出さない */
     {
-      const { ctx, page } = await open(browser, SP, { last: '/prep/mat/5-3-12', items: [] });
+      const { ctx, page } = await open(browser, SP, { last: '/prep/MAT/5/3-12', items: [] });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, 'home-390-no-records.png');
@@ -225,7 +225,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     }
     /* D10：状態の1行、棚の注記、箇所の入口、検索の範囲の文言と照合の一致 */
     for (const [name, vp] of [['PC', PC], ['390', SP]]) {
-      const { ctx, page } = await open(browser, vp, { last: '/prep/rom/8', items: ITEMS, local: { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '御霊の実' } }] } } });
+      const { ctx, page } = await open(browser, vp, { last: '/prep/ROM/8', items: ITEMS, local: { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '御霊の実' } }] } } });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       const d = await read(page);
@@ -247,16 +247,16 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     }
     /* D2：箇所入力 */
     {
-      const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: [] });
+      const { ctx, page } = await open(browser, SP, { last: '/prep/ROM/8', items: [] });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       await page.fill('#dsh-q', 'ルカ1章1–2節');
-      await Promise.all([page.waitForURL(/\/prep\/luk\/1-1-2$/, { timeout: 15000 }), page.press('#dsh-q', 'Enter')]);
-      check('D2 「ルカ1章1–2節」で /prep/luk/1-1-2 が開く', /\/prep\/luk\/1-1-2$/.test(page.url()), page.url());
+      await Promise.all([page.waitForURL(/\/prep\/LUK\/1\/1-2$/, { timeout: 15000 }), page.press('#dsh-q', 'Enter')]);
+      check('D2 「ルカ1章1–2節」で /prep/LUK/1/1-2 が開く', /\/prep\/LUK\/1\/1-2$/.test(page.url()), page.url());
       await page.goto(base + '/prep/home');
       await waitReady(page);
       /* #773：章だけ・旧約の書名も、従来どおり開く */
-      for (const [input, path] of [['ルカ1章', '/prep/luk/1'], ['創世記 1:1', '/prep/gen/1-1']]) {
+      for (const [input, path] of [['ルカ1章', '/prep/LUK/1'], ['創世記 1:1', '/prep/GEN/1/1']]) {
         await page.goto(base + '/prep/home');
         await waitReady(page);
         await page.fill('#dsh-q', input);
@@ -283,7 +283,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     };
     for (const student of [true, false]) {
       const nm = student ? '学生の申告あり' : '学生の申告なし';
-      const { ctx, page } = await open(browser, { ...SP, touch: true }, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: LONG, sub: student ? [] : null });
+      const { ctx, page } = await open(browser, { ...SP, touch: true }, { last: '/prep/LUK/1/1-4', lastAt: Date.now(), items: LONG, sub: student ? [] : null });
       if (student) await ctx.route(SB + '/rest/v1/rpc/is_student**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'true' }));
       await page.addInitScript(kbMock);
       await page.goto(base + '/prep/home');
@@ -341,10 +341,10 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await ctx.route(SB + '/rest/v1/prep_place_history*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(HIST.map(([path, n]) => ({ path, opened_at: day(n), pinned_at: null }))) }));
       await page.goto(base + '/prep/home');
       await waitReady(page);
-      await page.waitForSelector('#dsh-recent .dsh-item[href="/prep/mrk/4-1-9"]');
+      await page.waitForSelector('#dsh-recent .dsh-item[href="/prep/MRK/4/1-9"]');
       const d = await read(page);
       const h = d.rows.map((r) => r.href);
-      check(`D14 ${name}：記録の無い開いた箇所も並び、続きからは重ねず、範囲に入る記録はその行に数える`, h.slice(0, 2).join() === '/prep/rom/8-18-30,/prep/mrk/4-1-9' && !h.includes('/prep/luk/1-1-4') && !h.includes('/prep/rom/8-28') && h.includes('/prep/psa/30') && /^記録(あり|：)/.test(d.rows[0].m), JSON.stringify(d.rows.slice(0, 4)));
+      check(`D14 ${name}：記録の無い開いた箇所も並び、続きからは重ねず、範囲に入る記録はその行に数える`, h.slice(0, 2).join() === '/prep/ROM/8/18-30,/prep/MRK/4/1-9' && !h.includes('/prep/LUK/1/1-4') && !h.includes('/prep/ROM/8/28') && h.includes('/prep/PSA/30') && /^記録(あり|：)/.test(d.rows[0].m), JSON.stringify(d.rows.slice(0, 4)));
       if (name === 'PC') {
         const s = await page.evaluate(() => { const r = document.getElementById('dsh-find').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight, y: scrollY }; });
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -357,7 +357,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     /* D9：使えない状態（ご利用プラン終了） */
     {
       const sub = { status: 'canceled', plan: 'monthly', current_period_end: new Date(Date.now() - 86400e3).toISOString(), cancel_at_period_end: false, updated_at: '2026-12-09T00:00:00Z' };
-      const { ctx, page } = await open(browser, SP, { last: '/prep/rom/8', items: ITEMS, sub });
+      const { ctx, page } = await open(browser, SP, { last: '/prep/ROM/8', items: ITEMS, sub });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       await shot(page, 'home-390-unusable.png');
@@ -367,11 +367,11 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     }
     /* D7：記録の読み込みに失敗 */
     {
-      const { ctx, page } = await open(browser, PC, { last: '/prep/mat/5-3-12', fail: true });
+      const { ctx, page } = await open(browser, PC, { last: '/prep/MAT/5/3-12', fail: true });
       await page.goto(base + '/prep/home');
       await waitReady(page);
       const d = await read(page);
-      check('D7 記録が読めないときも、続きからと失敗の文を出し、初めての面にしない', d.cont && d.cont.href === '/prep/mat/5-3-12' && d.cont.m.some((t) => /読み込めませんでした/.test(t)) && !d.hero && !d.past && page.errors.length === 0, JSON.stringify(d));
+      check('D7 記録が読めないときも、続きからと失敗の文を出し、初めての面にしない', d.cont && d.cont.href === '/prep/MAT/5/3-12' && d.cont.m.some((t) => /読み込めませんでした/.test(t)) && !d.hero && !d.past && page.errors.length === 0, JSON.stringify(d));
       await ctx.close();
     }
   } finally {

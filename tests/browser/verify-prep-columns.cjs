@@ -20,7 +20,7 @@ const { serve } = require('./lib/pdf-static-server.cjs');
 
 const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail !== undefined ? '  — ' + JSON.stringify(detail) : ''}`); };
-const NT = '/prep/mat/3-1-17';
+const NT = '/prep/MAT/3/1-17';
 
 (async () => {
   const srv = await serve();
@@ -181,7 +181,7 @@ const NT = '/prep/mat/3-1-17';
     await page.click('#cmp-pk-book button >> nth=0'); await page.waitForTimeout(300);
     await page.click('#cmp-pk-ch button >> nth=1'); await page.waitForTimeout(500);
     await page.locator('.cmp-pk-foot [data-act="pk-go"], .cmp-pk-go').first().click(); await settle(page);
-    check(`T7（${n}）：旧約の章まで開ける`, /gen\/2/.test(page.url()), page.url());
+    check(`T7（${n}）：旧約の章まで開ける`, /GEN\/2/.test(page.url()), page.url());
     await page.locator('[data-act="place"]:visible').first().click(); await page.waitForTimeout(300);
     check(`T7（${n}）：旧約の箇所では旧約の側で開く`, (await on()).part === 'ot');
     if (mobile) check('T8：スマホ幅に列・命題の欄の部品が出ない', await page.evaluate(() => !document.querySelector('[data-act^="col-"], .cmp-gutter, .cmp-bar-prop, .cmp-side')));
@@ -190,7 +190,7 @@ const NT = '/prep/mat/3-1-17';
   async function ot() {
     const { ctx, page } = await open(1440, NT);
     await page.evaluate(() => window.__compare.setLayout(['read', 'cmp', 'dict'])); await settle(page);
-    await page.goto(base + '/prep/gen/1'); await settle(page);
+    await page.goto(base + '/prep/GEN/1'); await settle(page);
     const s = await st(page);
     check('T8：旧約では辞書の列を出さず、並びは残す', s.cols.join() === 'read,cmp' && s.units[1] === 'otcmp' && (await page.evaluate(() => window.__compare.config.cols.join())) === 'read,cmp,dict', s);
     await page.goto(base + NT); await settle(page);

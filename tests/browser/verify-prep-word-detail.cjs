@@ -68,7 +68,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
   const areas = (page) => page.evaluate(() => [...document.querySelectorAll('#cmp-main > .cmp-side, #cmp-main > .cmp-pane')].map((x) => { const r = x.getBoundingClientRect(); return { u: x.dataset.unit || 'side', l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width) }; }));
 
   for (const [w, h] of [[390, 844], [1440, 900], [1280, 800], [1024, 768], [900, 700]]) {
-    const { ctx, page } = await open(w, h, '/prep/mat/25-13-15');
+    const { ctx, page } = await open(w, h, '/prep/MAT/25/13-15');
     const mobile = w <= 760, at = `${w}px`;
     const vid = await vidOf(page, 'ἄνθρωπος', 14);
     await press(page, vid);
@@ -130,7 +130,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
 
   /* ───── W5：検索が FishGate の中で完結する ───── */
   for (const [w, h] of [[390, 844], [1440, 900]]) {
-    const { ctx, page } = await open(w, h, '/prep/mat/25-14');
+    const { ctx, page } = await open(w, h, '/prep/MAT/25/14');
     const at = `${w}px`, vid = await vidOf(page, 'ἄνθρωπος');
     await press(page, vid);
     if (w > 760) { await page.click(OPEN); await page.waitForSelector(WD + ' .cmp-use'); }   /* #930：用例を開くと、同じ面の中身が替わる */
@@ -156,14 +156,14 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     if (w > 760) check(`W5 ${at}：結果の節を開いても、用例は4つ目の面に残る`, (await areas(page)).map((x) => x.u).join() === 'side,read,dict,lookup', await areas(page));
     await page.locator('.cmp-linkback').first().click(); await settle(page);
     const z = await page.evaluate(() => ({ path: location.pathname, sel: window.__compare.state.selVid }));
-    check(`W5 ${at}：「← 戻る」で元の箇所と語へ`, z.path === '/prep/mat/25-14' && z.sel === vid, z);
+    check(`W5 ${at}：「← 戻る」で元の箇所と語へ`, z.path === '/prep/MAT/25/14' && z.sel === vid, z);
     check(`W5 ${at}：スクリプトの失敗なし`, !page.errors.length, page.errors);
     await ctx.close();
   }
 
   /* ───── W6：箇所の移動・語義の無い語・旧約 ───── */
   {
-    const { ctx, page } = await open(1440, 900, '/prep/mat/3-1-6');
+    const { ctx, page } = await open(1440, 900, '/prep/MAT/3/1-6');
     const vid = await vidOf(page, 'κηρύσσω');
     await press(page, vid); await page.click(OPEN); await page.waitForSelector(WD + ' .cmp-use');
     await page.click('.cmp-itab[data-itab="xref"]'); await settle(page);
@@ -187,14 +187,14 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     check(`W6 どの語でも中身か断りが出る（${vids.length}語）`, !bad.length, bad);
     check('W6 スクリプトの失敗なし', !page.errors.length, page.errors);
     await ctx.close();
-    const o = await open(1440, 900, '/prep/deu/1-1-3');
+    const o = await open(1440, 900, '/prep/DEU/1/1-3');
     check('W6 旧約：入口も面も無い', await o.page.locator('[data-word], ' + WD).count() === 0 && !o.page.errors.length, o.page.errors);
     await o.ctx.close();
   }
 
   /* ───── W7：見出しの節は左に固定、開いた語はその右 ───── */
   for (const [w, h] of [[390, 844], [320, 640]]) {   /* #941：PC の見出しは節・語を出さない（下で別に確かめる） */
-    const { ctx, page } = await open(w, h, '/prep/mat/25-14');
+    const { ctx, page } = await open(w, h, '/prep/MAT/25/14');
     if (w <= 760) await openTab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]');
     await settle(page);
     /* 節の文字の場所（面の中での左・上）と、語の左端。PC で語の詳細を開くと右の面ごと幅が変わるので、面の左端から測る */
@@ -222,7 +222,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
   }
 
   for (const [w, h] of [[1440, 900], [1024, 768]]) {
-    const { ctx, page } = await open(w, h, '/prep/mat/25-14');
+    const { ctx, page } = await open(w, h, '/prep/MAT/25/14');
     await page.click('.cmp-itab[data-itab="dict"]'); await settle(page);
     await page.click('.cmp-card.is-sense > .cmp-card-h'); await settle(page);
     check(`W7 ${w}px：PC の右の見出しに節・語を出さない（#941）`, (await page.locator('.cmp-pn-tgt').count()) === 0 && /25:14/.test(await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')));

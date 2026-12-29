@@ -80,7 +80,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
   try {
     /* ───── P1：旧約の書 ───── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/rom/8-1-4');
+      const { ctx, page } = await open(browser, base + '/prep/ROM/8/1-4');
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       await page.click('#cmp-pk-steps [data-v="book"]');
@@ -103,14 +103,14 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       await page.waitForFunction(() => window.__compare.state.ref.book === 'DEU', null, { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(800);
       const st = await page.evaluate(() => ({ ref: window.__compare.state.ref, path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-      check('P1 旧約の範囲へ移れる（申命記 6:4–9）', st.ref.book === 'DEU' && st.ref.ch === 6 && st.ref.from === 4 && st.ref.to === 9 && st.path === '/prep/deu/6-4-9' && !st.open, JSON.stringify(st));
+      check('P1 旧約の範囲へ移れる（申命記 6:4–9）', st.ref.book === 'DEU' && st.ref.ch === 6 && st.ref.from === 4 && st.ref.to === 9 && st.path === '/prep/DEU/6/4-9' && !st.open, JSON.stringify(st));
       errors.push(...page.errors);
       await ctx.close();
     }
 
     /* ───── P2〜P4：スマホの「…」と材料のシート ───── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/jhn/1-1-5');
+      const { ctx, page } = await open(browser, base + '/prep/JHN/1/1-5');
       await page.click('#cmp-dockl [data-act="settings"]');
       await page.waitForTimeout(300);
       const m = await page.evaluate(() => { const r = document.querySelector('#cmp-settings .cmp-mfs'); return { has: !!r, label: r ? r.querySelector('b').textContent : '', opts: r ? [...r.querySelectorAll('label')].map((l) => l.textContent.trim()) : [], checked: r ? (r.querySelector('input:checked') || {}).value : null, h: r ? Math.min(...[...r.querySelectorAll('label span')].map((e) => e.getBoundingClientRect().height)) : 0 }; });
@@ -143,7 +143,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
     }
     /* P3：保存済みの構成で休眠の訳を選んでいるとき（比較）＝外せるように一覧に残る */
     {
-      const { ctx, page } = await open(browser, base + '/prep/jhn/1-1-5');
+      const { ctx, page } = await open(browser, base + '/prep/JHN/1/1-5');
       await page.evaluate(() => { const k = 'compare_config_v1'; const c = JSON.parse(localStorage.getItem(k) || 'null') || JSON.parse(JSON.stringify(window.__compare.config)); c.mats = ['greek', 'tr:JA1955', 'tr:RVR1909']; c.m = Object.assign({}, c.m, { lane: 'text' }); localStorage.setItem(k, JSON.stringify(c)); });
       await page.reload();
       await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
@@ -164,7 +164,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
 
     /* P1：章全体を開いているときは、節を選ばない形で開く（51節すべてを選んだ形にしない） */
     {
-      const { ctx, page } = await open(browser, base + '/prep/jhn/1');
+      const { ctx, page } = await open(browser, base + '/prep/JHN/1');
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       const w = await page.evaluate(() => ({ go: document.querySelector('#cmp-place [data-act="pk-go"]').textContent, on: document.querySelectorAll('#cmp-pk-v .cmp-pk-i.on').length, n: document.querySelectorAll('#cmp-pk-v .cmp-pk-i').length }));
@@ -190,7 +190,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
         await b.click();
       };
       for (const width of [390, 360, 320]) {
-        const { ctx, page } = await open(browser, base + '/prep/jhn/1', { vp: { width, height: 700 } });
+        const { ctx, page } = await open(browser, base + '/prep/JHN/1', { vp: { width, height: 700 } });
         const openSheet = async () => { await page.click('#cmp-pn [data-act="place"]'); await page.waitForTimeout(300); };
         const pick = async (book, ch, v) => {
           await openSheet();
@@ -245,7 +245,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
 
     /* ───── P5：PC も同じ箇所シート（#941） ───── */
     {
-      const { ctx, page } = await open(browser, base + '/prep/rom/3-21-26', { vp: PC });
+      const { ctx, page } = await open(browser, base + '/prep/ROM/3/21-26', { vp: PC });
       const pc = await page.evaluate(() => ({
         old: ['cmp-book', 'cmp-ch', 'cmp-vf', 'cmp-vt'].filter((id) => document.getElementById(id)).length,
         label: (document.querySelector('#cmp-bar .cmp-barplace') || {}).textContent, hidden: document.getElementById('cmp-place').hidden,
@@ -257,7 +257,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       check('P5 PC：左の面は全高、FishGate は面の一番上、ヘッダーは面の右側だけ（#941）', pc.side.top === 0 && pc.side.h === pc.side.vh && pc.side.barLeft === pc.side.w && pc.brand === 'FishGate', JSON.stringify(pc));
       await pickPlace(page, { ch: 5 });
       await page.waitForFunction(() => window.__compare.state.ref.ch === 5, null, { timeout: 15000 }).catch(() => {});
-      check('P5 PC：シートで章を移れる', await page.evaluate(() => window.__compare.state.ref.ch === 5 && location.pathname === '/prep/rom/5' && document.getElementById('cmp-place').hidden));
+      check('P5 PC：シートで章を移れる', await page.evaluate(() => window.__compare.state.ref.ch === 5 && location.pathname === '/prep/ROM/5' && document.getElementById('cmp-place').hidden));
       await page.click('#cmp-bar .cmp-barplace');
       await page.keyboard.press('Escape');
       check('P5 PC：Esc で閉じ、焦点は箇所名に戻る', await page.evaluate(() => document.getElementById('cmp-place').hidden && document.activeElement.classList.contains('cmp-barplace')));
@@ -275,7 +275,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
     /* ───── P7：#890 箇所の表示の重なりと、前後の範囲の置き場所 ───── */
     for (const vp of [SP, { width: 320, height: 568 }]) {
       const w = vp.width;
-      const { ctx, page } = await open(browser, base + '/prep/mat/25', { vp, store: { prep_place_chips_v1: ['/prep/mat/25', '/prep/jhn/1'] } });
+      const { ctx, page } = await open(browser, base + '/prep/MAT/25', { vp, store: { prep_place_chips_v1: ['/prep/MAT/25', '/prep/JHN/1'] } });
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       const d = await page.evaluate(() => {
@@ -293,7 +293,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       });
       check(`P7 ${w}px：見出しは「箇所」だけ、タブは「マタイ／25章／全体」で、今の箇所はタブ行の1か所だけ`, d.head === '箇所' && d.tabs === 'マタイ／25章／全体' && d.dup.book === 1 && d.dup.ch === 1, JSON.stringify(d));
       check(`P7 ${w}px：タブの読み上げ名は意味が分かる`, d.names === '書の選択：マタイ|章の選択：25章|節の選択：全体', d.names);
-      check(`P7 ${w}px：今の箇所は残した箇所に出ない。保存データには残る`, d.chips === '/prep/jhn/1' && d.stored === '["/prep/mat/25","/prep/jhn/1"]', JSON.stringify(d));
+      check(`P7 ${w}px：今の箇所は残した箇所に出ない。保存データには残る`, d.chips === '/prep/JHN/1' && d.stored === '["/prep/MAT/25","/prep/JHN/1"]', JSON.stringify(d));
       check(`P7 ${w}px：箇所シートに前／次の範囲は無い`, d.nav === 0, String(d.nav));
       await shot(page, `sp-890-sheet-${w}`);
       await page.keyboard.press('Escape');
@@ -317,11 +317,11 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
     }
     /* 残した箇所が今の箇所だけ：空の枠を残さない */
     {
-      const { ctx, page } = await open(browser, base + '/prep/mat/25', { store: { prep_place_chips_v1: ['/prep/mat/25'] } });
+      const { ctx, page } = await open(browser, base + '/prep/MAT/25', { store: { prep_place_chips_v1: ['/prep/MAT/25'] } });
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       const d = await page.evaluate(() => { const e = document.querySelector('#cmp-chips'); return { h: e.getBoundingClientRect().height, html: e.textContent, stored: localStorage.getItem('prep_place_chips_v1') }; });
-      check('P7 残した箇所が今の箇所だけ：「残した箇所」の枠ごと出さない（保存は残る）', d.h === 0 && d.html === '' && d.stored === '["/prep/mat/25"]', JSON.stringify(d));
+      check('P7 残した箇所が今の箇所だけ：「残した箇所」の枠ごと出さない（保存は残る）', d.h === 0 && d.html === '' && d.stored === '["/prep/MAT/25"]', JSON.stringify(d));
       errors.push(...page.errors);
       await ctx.close();
     }

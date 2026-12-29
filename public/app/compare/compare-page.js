@@ -682,7 +682,10 @@
     if (!Array.isArray(d)) return null;
     const books = bookList();
     const out = [];
-    for (const x of d) if (typeof x === 'string' && !out.includes(x) && CD.parsePlacePath(x, books)) out.push(x);
+    for (const x of d) {
+      const p = typeof x === 'string' ? CD.canonicalPlacePath(x, books) : '';   /* #952：旧形式で残した箇所は、今の形にそろえて読む */
+      if (p && !out.includes(p)) out.push(p);
+    }
     return out;
   }
   function chipsSave(list) {
@@ -2739,7 +2742,7 @@
     if (window.PrepPlaces) {
       window.PrepPlaces.markTranslation(key, all[key] && all[key].entries.length ? Date.now() : 0);
       const [b, c] = key.split('.');
-      savePlace(S.ref && key === mineChKey() ? placePathNow() : `/prep/${b.toLowerCase()}/${c}`, key, false);
+      savePlace(S.ref && key === mineChKey() ? placePathNow() : CD.placePath({ book: b, ch: Number(c) }, true), key, false);
     }
     /* #603：この章に新しく現れた訳名は本文の材料にも加える（今開いている章のときだけ） */
     if (S.ref && key === mineChKey()) mineMatsAdd([...ch.set, ...entries.map((e) => e.label)].filter((l, i, a) => !before.has(l) && a.indexOf(l) === i));
@@ -7125,7 +7128,7 @@
   async function navigateDone(prune) {
     if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
     /* 箇所URL（#643）：画面の中で箇所を移ると、URL もその箇所のパスに替える（履歴は積まない）。
-       章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/luk/1） */
+       章またぎで開いている間は、章またぎのパスのまま。章全体を開いているときは章のみの形（/prep/LUK/1） */
     const path = placePathNow();
     /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
     /* #739：調べた結果から開いている間は、元の箇所を履歴の項目に持たせる（再読み込みしても戻れる。URL には出さない） */
@@ -7167,8 +7170,11 @@
      ログインから戻ったときの URL の一時的な情報（#access_token=…）が読まれる前に消えてしまうため。
      未ログインなら本文・訳・辞書のデータは読み込まず、ログインの案内だけを出す。ログイン後は ?return= で同じ箇所へ戻る。
      リーダー（本文を読む）と検索はこの画面の外で、ログインなしのまま（ここでは何も変えない）
-     箇所は URL のパス（/prep/{書名コード}/{範囲}、#643）から読む。読めないもの・存在しない箇所は、ダッシュボードへ戻る案内にする */
+     箇所は URL のパス（/prep/{書名コード}/{章}/{範囲}、#643・#952）から読む。読めないもの・存在しない箇所は、ダッシュボードへ戻る案内にする */
   const place = CD.parsePlacePath(location.pathname, bookList());
+  /* #952：旧形式の URL は、起動してすぐ今の形に替える（履歴は積まない。?・# はそのまま。ログインの案内の間も今の形になる） */
+  const canonicalPath = CD.canonicalPlacePath(location.pathname, bookList());
+  if (canonicalPath && canonicalPath !== location.pathname) history.replaceState(history.state, '', canonicalPath + location.search + location.hash);
   /* #646：ダッシュボードの下部ナビから来たとき（#m=text|word|collected）は、スマホ幅ならその項目の面で開く。
      #719：ダッシュボードの下部ナビから「語」は降ろした。古いリンクの #m=word は本文で開く（語を選んでいないので語の詳細は開かない＝visibleUnits）。
      読むのは起動の1回だけ（箇所URLへの書き換えで消える）。起動時は構成を保存しない（アカウントとの設定同期の前後関係を変えないため）。
@@ -7237,7 +7243,7 @@
     hideChrome();
     main.innerHTML = `<section class="cmp-gate" aria-labelledby="cmp-gate-h">
       <h1 id="cmp-gate-h">この箇所は見つかりませんでした</h1>
-      <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/luk/1-1-2（ルカ 1:1–2）の形で指定します。</p>
+      <p>URL の書名か範囲が、聖書の箇所として読み取れませんでした。範囲は /prep/LUK/1/1-2（ルカ 1:1–2）の形で指定します。</p>
       <a class="cmp-gate-btn app-btn app-btn--primary app-btn--lg" href="/prep/home" data-gate-dashboard>ホームへ戻る</a>
       <p class="cmp-gate-sub">本文を読むことと検索は、ログインなしで使えます。</p>
     </section>`;

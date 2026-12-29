@@ -638,3 +638,11 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 - 見せ方の設定（画面の並び・訳文の並べ方・文字の大きさ・語義タブに出す語）は本文の見出しの「表示」（`#cmp-view`、`viewHtml`）。「訳文の並べ方」は「1節ずつ比較して読む」のときだけ、旧約は文字の大きさだけ。保存のキーと値（`textLayout`・`font`・`dictFilter`・`layout`）は変えていない。
 - 人型のアイコンはアカウントの項目だけ。保存先の選択は作業台に出さない。
 - `/prep/sw.js`：シェルの読み込みから `account-badge.js` を外し、`SHELL_VERSION` を 31 にした。
+
+## 箇所URLの形を `/prep/DEU/2/24-37` に（#952）
+
+- 形：`/prep/{書名コード大文字}/{章}[/{節の範囲}]`。章全体 `/prep/DEU/2`、単節 `/prep/DEU/2/24`、範囲 `/prep/DEU/2/24-37`、章またぎ `/prep/LUK/1/1-2-3`（1:1–2:3。始めの節-終わりの章-終わりの節）。
+- 旧形式（`/prep/deu/2-24-37`・`/prep/deu/2` 等）と、大文字・小文字の違いは読み替える。作業台は起動してすぐ `history.replaceState` で今の形に替える（`?`・`#` はそのまま）。サーバー側の転送はしない。
+- 読み書きの正本は `compare-data.js` の `parsePlacePath`・`placePath`・`canonicalPlacePath`。
+- アカウントの表（`prep_places`・`prep_place_history`）は DB の check 制約が旧形式だけを許すので、**保存は旧形式のまま**にし、`app/prep/place-sync.js` が出し入れで読み替える（SQL の変更なし）。JSON の控え（`/account`）には保存の形がそのまま出る。
+- 上の「箇所URL」の節の形は当時の記録。

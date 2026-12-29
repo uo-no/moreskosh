@@ -51,7 +51,7 @@ const clean = (page) => !page.errors.length && !page.csp.length;
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
-  const U = base + '/prep/rom/1-1-7';
+  const U = base + '/prep/ROM/1/1-7';
 
   const main = async () => {
     const page = watch(await newPage(browser, newDb({ records: ROWS() })));

@@ -66,7 +66,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
   const newTab = async (ctx, act) => { const [p] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), act()]); await p.waitForLoadState(); await p.waitForSelector('.cmp-root.is-solo', { timeout: 40000 }); const u = new URL(p.url()); await p.close(); return u.pathname + u.hash; };
 
   for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768]]) {
-    const { ctx, page } = await open(w, h, '/prep/mat/25-13-15');
+    const { ctx, page } = await open(w, h, '/prep/MAT/25/13-15');
     const at = `${w}px`, wide = w >= 1440;
     const a = await vidOf(page, 'ἄνθρωπος'), b = await vidOf(page, 'γρηγορέω');
     await press(page, a);
@@ -124,7 +124,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
   }
 
   {
-    const { ctx, page } = await open(1280, 800, '/prep/mat/25-14');
+    const { ctx, page } = await open(1280, 800, '/prep/MAT/25/14');
     const a = await vidOf(page, 'ἄνθρωπος');
     await press(page, a); await enter(page, 'use');
     await change(page, 'scope', 'nt');
@@ -135,7 +135,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     check('E5 用例の行を開くと本文が移り、用例は用例の列に残る', s.unit === 'lookup' && s.n === 1 && s.rail && !page.url().endsWith('/25-14'), s);
     await page.locator('.cmp-linkback').first().click(); await settle(page);
     s = await st(page);
-    check('E5 「← 戻る」で元の箇所と語。用例は残る', new URL(page.url()).pathname === '/prep/mat/25-14' && s.unit === 'lookup' && await page.evaluate(() => window.__compare.state.selVid) === a, s);
+    check('E5 「← 戻る」で元の箇所と語。用例は残る', new URL(page.url()).pathname === '/prep/MAT/25/14' && s.unit === 'lookup' && await page.evaluate(() => window.__compare.state.selVid) === a, s);
     await page.click('.cmp-pane[data-insp] [data-act="col-x"]'); await settle(page);
     s = await st(page);
     check('E5 タブの列を閉じても用例は残り（#944：列は1つずつ閉じる）、2列になるので左の面が戻る', s.n === 1 && !s.rail && !s.insp, s);
@@ -148,14 +148,14 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     const small = await st(page);
     check('E3 幅を 1440 以上に広げると左の面が出て、狭めると畳まれる', !big.rail && small.rail && small.unit === 'lookup', { big, small });
     /* 箇所を選んで移ると閉じる */
-    await page.goto(base + '/prep/rom/8-1'); await settle(page);
+    await page.goto(base + '/prep/ROM/8/1'); await settle(page);
     s = await st(page);
     check('E5 開き直しでも列は残り（#944：並びを保存）、中身は使い方だけ', s.n === 1 && s.rail && /用例を調べる/.test(await page.innerText('.cmp-pane[data-col="look"] .cmp-body')), s);
     check('E5 スクリプトの失敗なし', !page.errors.length, page.errors);
     await ctx.close();
   }
   {
-    const { ctx, page } = await open(390, 844, '/prep/mat/25-14');
+    const { ctx, page } = await open(390, 844, '/prep/MAT/25/14');
     await press(page, await vidOf(page, 'ἄνθρωπος'));
     const m = await page.evaluate((C) => [...document.querySelectorAll(C + '.cmp-card-a > *')].map((x) => `${x.tagName}|${x.target}|${x.textContent.trim()}`), CARD);
     check('E6 390px：入口は今までどおり（ボタン全体が新しいタブ）', m.join() === 'A|_blank|用例を調べる↗,A|_blank|もう少し見る↗' && !(await page.locator('[data-entry], [data-entry-tab]').count()), m);

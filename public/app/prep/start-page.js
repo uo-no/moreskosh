@@ -362,8 +362,9 @@
   /* ───────── 登録・開始 ───────── */
   /* #723：登録のあとはホームを通さず、ワークスペースの箇所へ直接。続き（この端末で最後に開いた箇所）があればそこ、無ければヨハネ1章（1:1 から） */
   const LAST_PLACE_KEY = 'prep_last_place_v1';
-  const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
-  const FIRST_PLACE = '/prep/jhn/1';
+  /* #952：今の形（/prep/DEU/2/24-37）と、前に残した旧形式（/prep/deu/2-24-37。開くと作業台が今の形に替える） */
+  const PLACE_RE = /^\/prep\/[1-3]?[A-Za-z]{2,3}\/(?:[0-9]+(?:-[0-9]+){0,3}|[0-9]+\/[0-9]+(?:-[0-9]+){0,2})$/;
+  const FIRST_PLACE = '/prep/JHN/1';
   function workspacePath() {
     let v = null;
     try { v = localStorage.getItem(LAST_PLACE_KEY); } catch (_) { v = null; }

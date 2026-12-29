@@ -69,7 +69,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── PC：作業台 ───── */
   {
-    const { ctx, page } = await open('/prep/luk/1-1-2', PC);
+    const { ctx, page } = await open('/prep/LUK/1/1-2', PC);
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
@@ -107,7 +107,7 @@ const SP = { width: 390, height: 844 };
     check('M2 ホーム（ダッシュボード）は左の面の一番上の FishGate にあり、メニューには重ねない（#660・#941）', m.open && m.home === null && await page.getAttribute('.cmp-side .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
     check('M2 「設定」に画面の並びは無い（#944：列は＋と×）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
     check('M2 「設定」の選ぶ項目は文字の大きさだけ（訳文の並べ方は無い。#944）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
-    check('M2 「設定」のアカウントの項目（#944。保存先の設定なし）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
+    check('M2 「設定」のアカウントの項目（#944。保存先の設定なし）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/LUK/1/1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
     check('M2 PC に別のアカウントのメニューは無い（#944）', await page.locator('#cmp-settings, #cmp-bar .cmp-avatar').count() === 0);
     await page.keyboard.press('Escape');
     await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]'); await settle(page);
@@ -152,17 +152,17 @@ const SP = { width: 390, height: 844 };
 
   /* ───── M7：分割の初期値 ───── */
   {
-    const { ctx, page } = await open('/prep/luk/1-1-2', PC);
+    const { ctx, page } = await open('/prep/LUK/1/1-2', PC);
     await settle(page);
     check('M7 初期は50:50', (await cols(page)) === '1fr 1fr', await cols(page));
     await ctx.close();
     const base647 = { uiv: 615, layout: '2h', panes: ['text', 'insp'], mats: ['greek', 'tr:JA1955', 'tr:WEB'] };
-    const o = await open('/prep/luk/1-1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.55, 0.45] } } })) });
+    const o = await open('/prep/LUK/1/1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.55, 0.45] } } })) });
     await settle(o.page);
     const saved = await o.page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).colw);
     check('M7 #646 までの既定値（0.55:0.45）が保存されていても50:50で開き、端末の構成から旧既定値を外す', (await cols(o.page)) === '1fr 1fr' && saved && !Object.keys(saved).length, JSON.stringify({ cols: await cols(o.page), saved }));
     await o.ctx.close();
-    const d = await open('/prep/luk/1-1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.62, 0.38] } } })) });
+    const d = await open('/prep/LUK/1/1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.62, 0.38] } } })) });
     await settle(d.page);
     check('M7 ドラッグで決めた比率（0.62:0.38）はそのまま', (await cols(d.page)) === '1.24fr 0.76fr', await cols(d.page));
     await d.ctx.close();
@@ -170,7 +170,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── スマホ：作業台 ───── */
   {
-    const { ctx, page } = await open('/prep/luk/1-1-2', SP);
+    const { ctx, page } = await open('/prep/LUK/1/1-2', SP);
     await settle(page);
     const b = await barVisible(page);
     /* #723：スマホの上部バーは外した。箇所名はナビの上のピル、書き出す・アカウントはナビの行の丸い「…」の中へ */

@@ -55,7 +55,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 
   /* ───── AC1：初期表示 ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-7');
+    const { ctx, page } = await open('/prep/ROM/1/1-7');
     const L = await layoutOf(page);
     const [a, b] = L.panes;
     check('AC1 初期表示：中央=本文（面0）／右=比較（面1）', L.panes.length === 2 && a.unit === 'read' && !a.insp && b.insp && b.unit === 'text' && b.left > a.left && L.insp.tab === 'cmp', JSON.stringify(L));
@@ -72,7 +72,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     ['旧4面（分布・集めたものが左）', { layout: '4', panes: ['author', 'collected', 'cooc', 'text'], font: 2 }],
     ['壊れた値', { layout: 'zzz', panes: 'x', insp: 7, font: 2, mats: 3 }],
   ]) {
-    const { ctx, page } = await open('/prep/rom/1-1-7', { compare_config_v1: JSON.stringify(conf) });
+    const { ctx, page } = await open('/prep/ROM/1/1-7', { compare_config_v1: JSON.stringify(conf) });
     const L = await layoutOf(page);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')));
     check(`AC1 保存済みの${name}：初回は標準レイアウト（中央=本文／右=比較）で開く`, L.units === 'read,text' && L.panes[1].insp && saved.layout === '2h' && saved.panes.join() === 'read,insp' && saved.uiv === 901, JSON.stringify(L) + ' saved=' + JSON.stringify({ layout: saved.layout, panes: saved.panes }));
@@ -87,7 +87,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 
   /* ───── AC2・AC4：用例の4つに「もう少し見る」1回で届く（#922）／ROM 1:1–7 の情報 ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-7');
+    const { ctx, page } = await open('/prep/ROM/1/1-7');
     const P = '.cmp-pane[data-insp="1"]';
     const textPane = await page.$('.cmp-pane[data-idx="0"]');
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"]').__keep = 1; });
@@ -119,7 +119,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 
   /* ───── AC3：「集めたもの」ボタン ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-7');
+    const { ctx, page } = await open('/prep/ROM/1/1-7');
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"]').__keep = 1; });
     await openRecord(page); await settle(page);
