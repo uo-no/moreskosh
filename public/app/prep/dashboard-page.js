@@ -5,18 +5,19 @@
  *   ① 続きから：最後の箇所（この端末の prep_last_place_v1 と、アカウントの prep_places の新しい方。#740）。箇所名・記録の内訳（種類ごと。ハイライトは数えない）・
  *      自分の訳文の有無と置き場所（アカウント／この端末）・最後に触れた日。カード全体でそのワークスペースを開く。
  *      最後の箇所が無く記録はあるとき（別の端末で備えた等）は、履歴の先頭をここに大きく出す。
- *   ② 別の箇所を開く：箇所専用の自由入力（表記解析は app/prep/place-input.js）。読めなければ書き方の例をその場に出す。語の検索とは混ぜない。
- *   ③ 履歴（備えの棚、#768）：記録・自分の訳文のある箇所を最近触った順に最大5件の、押せるカード。続きからの範囲の記録は重ねない。無ければ枠ごと出さない。
+ *   ② 以前のワークスペース（#950）：開いた箇所の履歴（表 prep_place_history）と、記録・自分の訳文のある箇所を、最近触った順に1つの一覧で全部出す。
+ *      履歴の範囲に入る記録はその行に数え、どの範囲にも入らない記録・訳文は章ごとの行にする。続きからと同じ箇所は出さない。
+ *      スマホ幅だけ、行の右端にピン留め（#938 の「…」→「履歴」にあった操作。ピン留めした行は上の「ピン留め済み」に出す）。
+ *   ③ 別の箇所を開く：箇所専用の自由入力（表記解析は app/prep/place-input.js）。新しく開く入口はここだけ。読めなければ書き方の例をその場に出す。語の検索とは混ぜない。
  *   ④ 状態の1行（記録・保存した探し方の件数）と、過去の記録を探す：箇所と記録の中身で探し、その箇所の記録の面を開く（#m=collected）。
  *      記録が1件も無ければ、状態の1行ごと出さない（#770）。
  *   ⑤ ご利用の状態：最下部に小さく1行。判定は Account.prepAccess() の1か所のまま。
- *   スマホ幅だけ、右上の「…」→「履歴」（#938）：PC の左の面（#930）と同じ「ピン留め済み」→「最近開いた箇所」を、同じ保存（prep_place_history）から出す。
- *   初めての面（続きも記録も無い）だけ、②を主役にし（見出し「今日は、どこを開きますか。」）、下に「テーマから開く」を置く。
- *   スマホ幅（#840）：①の下に履歴（③と同じ材料を件数で切らず、箇所・記録の有無・最後に触れた日の行で全部）→④。②の入力は画面下の固定の枠へ移し、
+ *   初めての面（続きも以前のワークスペースも無い）だけ、③を主役にし（見出し「今日は、どこを開きますか。」）、下に「テーマから開く」を置く。
+ *   PC 幅は①②④③の順で、③は一覧が長くても画面の下に残る。スマホ幅（#840）：①②④の順で、③の入力は画面下の固定の枠へ移し、
  *      学生の申告の1行だけをその下に置く（キーボードの表示中は入力の上：#882。ほかの状態の1行は、従来どおり並びの最後）。下部ナビは置かない。
  *   おすすめ・統計・お知らせ・最近見た箇所（viewed_items）・語のカードは置かない。
- * 材料は「最後の箇所」、既存の記録（アカウントの collected_items）、端末の自分の訳文、アカウントの prep_places（#740：最後の箇所と、
- *   自分の訳文のある章と直した時刻。app/prep/place-sync.js）。順序は記録と訳文の更新時刻で決まるので、端末をまたいでそろう。
+ * 材料は「最後の箇所」、開いた箇所の履歴（prep_place_history）、既存の記録（アカウントの collected_items）、端末の自分の訳文、アカウントの
+ *   prep_places（#740：最後の箇所と、自分の訳文のある章と直した時刻。app/prep/place-sync.js）。新しい保存は作らない。
  *   続きからと履歴を消す操作は、アカウント設定（/account）にある（#770）。
  * 未ログインではデータを読まず、ログインの案内だけを出す。
  */
@@ -50,7 +51,7 @@
   const emptyP = (t) => `<p class="dsh-empty">${esc(t)}</p>`;
   const failP = '<p class="dsh-empty">記録を読み込めませんでした。接続を確かめて、開き直してください。</p>';
 
-  /* ───────── ② 別の箇所を開く（自由入力） ───────── */
+  /* ───────── ③ 別の箇所を開く（自由入力） ───────── */
   function setupFind() {
     const form = $('dsh-find');
     const q = $('dsh-q');
@@ -140,8 +141,7 @@
       + `<span class="dsh-card-p">${esc(cardPlace(t))}</span><span class="dsh-card-l">${esc(t.line)}</span></a></li>`).join('');
   }
 
-  /* ───────── ①③ 続きから・履歴 ───────── */
-  const RECENT_MAX = 5;
+  /* ───────── ①② 続きから・以前のワークスペース ───────── */
   const KIND_LABEL = { word_card: '語カード', memo: 'メモ', passage: '記録した節', parallel: '並行箇所', xref: '相互参照', search: '検索から', pastel: 'PasteL の引用', lookup: '『調べる』から' };   /* #692：ハイライトから記録した節も記録として数える（ハイライト自体は数えない）。#709：記録タブに出る記録は kind で除外せず全部数える。translation は件数でなく「自分の訳文」として別に出す */
   const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
   /* この端末の「自分の訳文」（作業台の compare_texts_v2。形：{ "書.章": { entries: [{ label, verses: { 節: 本文 } }] } }）。
@@ -183,9 +183,10 @@
     g.last = Math.max(g.last, timeOf(x));
   }
   const blank = () => ({ n: {}, tr: { account: false, device: false, remote: false }, last: 0 });
-  /* 箇所（書・章）ごとに束ねる。skip（続きからの範囲）に入る分は数えない。
-     places（#740）：別の端末の自分の訳文のある章と、その時刻。cleared（「消す」を押した時刻）より後に触れた箇所だけを出す */
-  function recentGroups(items, local, skip, places) {
+  /* 記録・訳文のある章の行。skip（続きからと、履歴に出ている範囲）に入る分は数えない。
+     places（#740）：別の端末の自分の訳文のある章と、その時刻。cleared（「消す」を押した時刻）より後に触れた箇所だけを出す。
+     skip の2つ目以降（履歴の範囲）がある章は、訳文だけの行を作らない（同じ章の行が二重になるため） */
+  function recentGroups(items, local, skips, places) {
     const trAt = window.PrepPlaces ? window.PrepPlaces.trTimes() : {};
     const groups = new Map();
     const get = (book, ch) => {
@@ -194,15 +195,18 @@
       if (!g) { g = Object.assign({ book, ch: Number(ch), from: Infinity, to: 0 }, blank()); groups.set(k, g); }
       return g;
     };
+    const chapterIn = (p, book, ch) => p.book === book && (p.ch2 != null ? ch >= p.ch && ch <= p.ch2 : ch === p.ch);
+    const listed = (book, ch) => skips.slice(1).some((p) => p && chapterIn(p, book, ch));
     for (const x of items) {
-      if (!x || !bookOf(x.book) || itemIn(skip, x)) continue;
+      if (!x || !bookOf(x.book) || skips.some((p) => itemIn(p, x))) continue;
       const g = get(x.book, x.chapter);
       g.from = Math.min(g.from, Number(x.verse));
       g.to = Math.max(g.to, Number(x.verse_end || x.verse));
       tally(g, x);
     }
     for (const x of local) {
-      if (!x.verses.some((v) => !inPlace(skip, x.book, x.ch, v, v))) continue;
+      if (!groups.has(`${x.book}.${x.ch}`) && listed(x.book, x.ch)) continue;
+      if (!x.verses.some((v) => !skips.some((p) => inPlace(p, x.book, x.ch, v, v)))) continue;
       const g = get(x.book, x.ch);
       g.tr.device = true;
       g.last = Math.max(g.last, Number(trAt[`${x.book}.${x.ch}`]) || 0);
@@ -210,17 +214,41 @@
     for (const r of places.recent) {
       const p = CD.parsePlacePath(r.path, BOOKS);
       if (!p || !bookOf(p.book)) continue;
-      if (skip && skip.book === p.book && (skip.ch2 != null ? p.ch >= skip.ch && p.ch <= skip.ch2 : p.ch === skip.ch)) continue;
+      if (skips.some((s) => s && chapterIn(s, p.book, p.ch))) continue;
       const g = get(p.book, p.ch);
       if (!g.tr.device) g.tr.remote = true;
       g.last = Math.max(g.last, r.at);
     }
-    const order = (b) => BOOKS.findIndex((x) => x.key === b);
-    const out = [...groups.values()].filter((g) => !places.cleared || g.last > places.cleared).sort((a, b) => (b.last - a.last) || (order(a.book) - order(b.book)) || (a.ch - b.ch));
+    const out = [...groups.values()].filter((g) => !places.cleared || g.last > places.cleared).sort(byRecent);
     for (const g of out) {
       const all = g.from === Infinity;
       g.href = placeHref(g.book, g.ch, all ? null : g.from, g.to);
       g.text = all ? placeText(g.book, g.ch) : placeText(g.book, g.ch, g.from, g.to);
+    }
+    return out;
+  }
+  const bookOrder = (b) => BOOKS.findIndex((x) => x.key === b);
+  const byRecent = (a, b) => (b.last - a.last) || (bookOrder(a.book) - bookOrder(b.book)) || (a.ch - b.ch);
+  /* 範囲の中の自分の訳文：この端末にあるか、無ければ別の端末にあるか */
+  function markTr(g, place, local, places) {
+    g.tr.device = local.some((x) => x.verses.some((v) => inPlace(place, x.book, x.ch, v, v)));
+    if (!g.tr.device) g.tr.remote = places.recent.some((r) => { const p = CD.parsePlacePath(r.path, BOOKS); return !!p && inPlace(place, p.book, p.ch, p.from, p.to); });
+  }
+  /* 開いた箇所の履歴の行（#950）。記録の数と最後に触れた時刻は、その範囲に入る記録から。skip（続きから）と同じ箇所は出さない */
+  const histStore = window.PrepPlaces ? window.PrepPlaces.history : null;
+  function historyGroups(items, local, places, skip) {
+    const rows = histStore ? histStore.view(A) : null;
+    if (!rows) return [];
+    const same = skip ? refText(skip) : '';
+    const out = [];
+    for (const r of rows) {
+      const p = CD.parsePlacePath(r.path, BOOKS);
+      if (!p || !bookOf(p.book) || refText(p) === same) continue;
+      const g = Object.assign({ book: p.book, ch: p.ch, href: r.path, text: refText(p), place: p, pinned: r.pinned }, blank());
+      for (const x of items) if (x && itemIn(p, x)) tally(g, x);
+      markTr(g, p, local, places);
+      g.last = Math.max(g.last, r.opened);
+      out.push(g);
     }
     return out;
   }
@@ -232,23 +260,26 @@
     return `<li><a class="dsh-item" href="${esc(href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(text)}</span></span>`
       + (meta ? `<span class="dsh-item-m">${esc(meta)}</span>` : '') + '</a></li>';
   }
-  /* ③の棚のカード（#768）：箇所・記録の内訳・自分の訳文の有無と置き場所・最後に触れた日 */
-  /* #776：記録の一覧（その箇所の記録の面）は独立した項目にせず、棚のカードから開く。スマホ幅だけに出す（css の .dsh-rec-l） */
+  /* #776：記録の一覧（その箇所の記録の面）は独立した項目にせず、続きからのカードから開く。スマホ幅だけに出す（css の .dsh-rec-l） */
   const recLink = (g, state) => (state !== 'failed' && countsOf(g) ? `<a class="dsh-rec-l app-btn app-btn--sm" href="${esc(g.href + '#m=collected')}" aria-label="${esc(g.text)}の記録を開く">記録を開く</a>` : '');
-  function groupCard(g, state) {
-    const where = trWhere(g.tr);
-    const lines = [state === 'failed' ? '' : (countsOf(g) ? `記録：${countsOf(g)}` : '記録：なし'),
-      where ? `手元の訳：あり（${where}）` : '手元の訳：なし',
-      g.last ? `最後に触れた日：${md(g.last)}` : ''].filter(Boolean);
-    return `<li><a class="dsh-item dsh-book-card app-card" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
-      + lines.map((t) => `<span class="dsh-item-m">${esc(t)}</span>`).join('') + `</a>${recLink(g, state)}</li>`;
-  }
-  /* #840：スマホ幅の履歴の行。箇所・記録の有無・最後に触れた日だけ。年が違うときは年も付ける */
-  function historyRow(g, state) {
+  /* ②の行。行全体で箇所へ。要約は1行：記録（PC 幅は種類ごとの内訳）・自分の訳文の置き場所（PC 幅で、あるときだけ）・最後に触れた日（年が違うときは年も付ける）。
+     履歴にある行は、ピン留めのボタンを添える（出すのはスマホ幅だけ） */
+  function workRow(g, state) {
+    const mob = isMobile();
     const d = g.last ? new Date(g.last) : null;
     const day = d ? (d.getFullYear() === new Date().getFullYear() ? md(g.last) : ymd(g.last)) : '';
-    return rowHtml(g.href, g.text, [state === 'failed' ? '' : (countsOf(g) ? '記録あり' : '記録なし'), day ? `最後に触れた日：${day}` : ''].filter(Boolean).join('・'));
+    const counts = countsOf(g);
+    const where = mob ? '' : trWhere(g.tr);
+    const meta = [state === 'failed' ? '' : (!counts ? '記録なし' : mob ? '記録あり' : `記録：${counts}`),
+      where ? `手元の訳：あり（${where}）` : '',
+      day ? `最後に触れた日：${day}` : ''].filter(Boolean).join('・');
+    const link = `<a class="dsh-item" href="${esc(g.href)}"><span class="dsh-item-p"><span class="dsh-item-t">${esc(g.text)}</span></span>`
+      + (meta ? `<span class="dsh-item-m">${esc(meta)}</span>` : '') + '</a>';
+    if (g.pinned === undefined || !window.PrepIcons) return `<li class="dsh-row">${link}</li>`;
+    const l = esc(g.text), pin = g.pinned > 0;
+    return `<li class="dsh-row has-pin">${link}<button type="button" class="dsh-pin" data-path="${esc(g.href)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${window.PrepIcons.svg('pin', { size: 20, fill: pin })}</button></li>`;
   }
+  const rowList = (rows, state) => `<ul class="dsh-list">${rows.map((g) => workRow(g, state)).join('')}</ul>`;
   /* 棚の下の短い注記：別の端末の訳文があるときだけ、置き場所と保存先の設定への入口を添える（#770：常時の注記2文は本人の判断で削除） */
   function shelfNotes(all) {
     if (!all.length) return '';
@@ -285,15 +316,16 @@
     if (place) {
       cont = Object.assign({ href: lp, text: refText(place) }, blank());
       for (const x of list) if (x && itemIn(place, x)) tally(cont, x);
-      cont.tr.device = local.some((x) => x.verses.some((v) => inPlace(place, x.book, x.ch, v, v)));
-      if (!cont.tr.device) cont.tr.remote = places.recent.some((r) => { const p = CD.parsePlacePath(r.path, BOOKS); return !!p && inPlace(place, p.book, p.ch, p.from, p.to); });
+      markTr(cont, place, local, places);
       cont.last = Math.max(cont.last, places.last.at);
-      if (state !== 'loading') groups = recentGroups(list, local, place, places);
     } else if (state !== 'loading') {
-      groups = recentGroups(list, local, null, places);
-      cont = groups.shift() || null;
+      cont = recentGroups(list, local, [null], places)[0] || null;
     }
-    if (!mob) groups = groups.slice(0, RECENT_MAX);   /* #840：スマホ幅の履歴は全部出す */
+    if (state !== 'loading') {
+      const contPlace = place || (cont ? CD.parsePlacePath(cont.href, BOOKS) : null);
+      const hist = historyGroups(list, local, places, contPlace);
+      groups = hist.concat(recentGroups(list, local, [contPlace].concat(hist.map((g) => g.place)), places)).sort(byRecent);
+    }
 
     const contSec = $('dsh-cont-sec');
     contSec.innerHTML = cont ? contHtml(cont, state) : '';
@@ -301,14 +333,24 @@
 
     const recentSec = $('dsh-recent-sec');
     const failed = state === 'failed';
-    $('dsh-recent').innerHTML = (groups.length ? (mob ? `<ul class="dsh-list">${groups.map((g) => historyRow(g, state)).join('')}</ul>` : `<ul class="dsh-shelf">${groups.map((g) => groupCard(g, state)).join('')}</ul>`) : '') + (failed && !cont ? failP : '');
-    $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes((cont ? [cont] : []).concat(mob ? [] : groups));   /* スマホ幅の履歴の行には訳文の置き場所を書かないので、注記は続きからの分だけ */
-    recentSec.hidden = !groups.length && !(failed && !cont);
+    const histFailed = state !== 'loading' && !!histStore && histStore.state(A) === 'error';
+    /* スマホ幅だけ、ピン留めした箇所を上にまとめる（ピン留めの操作があるのはこの幅だけ） */
+    const pins = mob ? groups.filter((g) => g.pinned > 0) : [];
+    const rest = groups.filter((g) => !pins.includes(g));
+    const box = $('dsh-recent');
+    const f = box.contains(document.activeElement) ? document.activeElement.closest('.dsh-pin') : null, had = f && f.dataset.path;
+    box.innerHTML = (pins.length ? `<div class="dsh-pins"><h3>ピン留め済み</h3>${rowList(pins, state)}</div>` : '')
+      + (rest.length ? (pins.length ? '<h3>最近開いた箇所</h3>' : '') + rowList(rest, state) : '')
+      + (failed && !cont ? failP : '') + (histFailed ? emptyP('開いた箇所の履歴を読み込めませんでした。') : '');
+    if (had) { const btn = [...box.querySelectorAll('.dsh-pin')].find((x) => x.dataset.path === had); if (btn) btn.focus({ preventScroll: true }); }
+    $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes((cont ? [cont] : []).concat(mob ? [] : groups));   /* スマホ幅の行には訳文の置き場所を書かないので、注記は続きからの分だけ */
+    recentSec.hidden = !groups.length && !(failed && !cont) && !histFailed;
 
-    const first = !cont && state === 'ready';
+    const first = !cont && !groups.length && state === 'ready';
     renderPast(state === 'ready' && recordsOf(list).length ? list : null);   /* #770：記録が無ければ出さない */
     $('dsh-hero').hidden = !first;
     $('dsh-find-h').hidden = first;
+    $('dsh-find-sec').toggleAttribute('data-first', first);
     $('dsh-find-sec').hidden = mob && !first;   /* #840：スマホ幅の入力は画面下の枠にある。ここに残るのは初めての面の見出しだけ */
     $('dsh-find-sec').setAttribute('aria-labelledby', first ? 'dsh-hero-h' : 'dsh-find-h');
     $('dsh-find-go').classList.toggle('sub', !first);
@@ -418,84 +460,20 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
   }
 
-  /* ───────── 「…」→「履歴」（スマホ幅だけ、#938）─────────
-     PC の左の面（#930）と同じ一覧を、同じ保存（app/prep/place-sync.js の history → 表 prep_place_history）で読み書きする。端末には残さない。
-     行全体でその箇所へ移り、右端のボタンでピン留めを付け外しする。ホームは箇所を開いていない画面なので「現在」の行は無い */
-  const histStore = window.PrepPlaces ? window.PrepPlaces.history : null;
-  /* 箇所の名前は PC の左の面と同じ書き方（book-data.js の BOOK_SHORT） */
-  function histLabel(p) {
-    const n = (typeof BOOK_SHORT !== 'undefined' && BOOK_SHORT[p.book]) || bookName(p.book);
-    if (p.ch2 != null) return `${n} ${p.ch}:${p.from}–${p.ch2}:${p.to2}`;
-    if (p.to === Infinity) return `${n} ${p.ch}章`;
-    return `${n} ${p.ch}:${p.from}${p.to !== p.from ? '–' + p.to : ''}`;
-  }
-  function histRow(r) {
-    const l = esc(histLabel(CD.parsePlacePath(r.path, BOOKS))), pin = r.pinned > 0;
-    return `<li class="dsh-h-p"><a class="dsh-h-go app-menu-item" href="${esc(r.path)}"><span>${l}</span></a>`
-      + `<button type="button" class="dsh-h-pin" data-path="${esc(r.path)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${window.PrepIcons.svg('pin', { size: 20, fill: pin })}</button></li>`;
-  }
-  function renderHist() {
-    if ($('dsh-hist').hidden) return;
-    const body = $('dsh-hist-body');
-    const rows = histStore.view(A);
-    let h;
-    if (!rows) {
-      const state = histStore.state(A);
-      h = emptyP(state === 'error' || state === 'none' ? '読み込めませんでした。' : '読み込んでいます…');
-    } else {
-      const { pins, days } = histStore.sections(rows.filter((r) => CD.parsePlacePath(r.path, BOOKS)), Date.now());
-      const list = (rs) => `<ul class="dsh-h-l">${rs.map(histRow).join('')}</ul>`;
-      h = (pins.length ? `<h3 class="dsh-h-t">ピン留め済み</h3>${list(pins)}` : '')
-        + (days.length ? '<h3 class="dsh-h-t">最近開いた箇所</h3>' + days.map((d) => `<h4 class="dsh-h-d">${d.label}</h4>${list(d.rows)}`).join('') : '')
-        || emptyP('開いた箇所はまだありません。');
-    }
-    const f = body.contains(document.activeElement) ? document.activeElement.closest('.dsh-h-pin') : null, had = f && f.dataset.path;
-    body.innerHTML = h;
-    if (had) { const b = [...body.querySelectorAll('.dsh-h-pin')].find((x) => x.dataset.path === had); if (b) b.focus({ preventScroll: true }); }
-  }
-  function setupHistory() {
-    const box = $('dsh-more');
-    if (!box || !histStore || !A.prepHistory || !window.PrepIcons || box.dataset.ready) return;
+  /* ───────── ピン留め（スマホ幅だけ。#938・#950）─────────
+     PC の左の面（#930）と同じ保存（prep_place_history）を読み書きする。端末には残さない */
+  function setupPins() {
+    const box = $('dsh-recent');
+    if (!histStore || box.dataset.ready) return;
     box.dataset.ready = '1';
-    box.hidden = false;
-    const btn = $('dsh-more-b'), menu = $('dsh-more-menu'), sheet = $('dsh-hist');
-    btn.innerHTML = window.PrepIcons.svg('more', { size: 22 });
-    $('dsh-hist-x').innerHTML = window.PrepIcons.svg('close', { size: 22 });
-    const closeMenu = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-    const open = () => {
-      closeMenu();
-      sheet.hidden = false;
-      document.documentElement.classList.add('dsh-hist-open');
-      $('dsh-hist-msg').textContent = '';
-      renderHist();
-      $('dsh-hist-scroll').scrollTop = 0;
-      histStore.load(A, 0);
-      $('dsh-hist-x').focus({ preventScroll: true });
-    };
-    const close = () => {
-      if (sheet.hidden) return;
-      sheet.hidden = true;
-      document.documentElement.classList.remove('dsh-hist-open');
-      btn.focus({ preventScroll: true });
-    };
-    histStore.onChange(renderHist);
-    btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
-    document.addEventListener('click', (e) => { if (!box.contains(e.target)) closeMenu(); });
-    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!sheet.hidden) close(); else if (!menu.hidden) { closeMenu(); btn.focus(); } });
-    $('dsh-hist-go').addEventListener('click', open);
-    $('dsh-hist-x').addEventListener('click', close);
-    $('dsh-hist-body').addEventListener('click', (e) => {
-      const b = e.target.closest('.dsh-h-pin');
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('.dsh-pin');
       if (!b) return;
-      const msg = $('dsh-hist-msg');
+      const msg = $('dsh-pin-msg');
       msg.textContent = '';
       histStore.pin(A, b.dataset.path, b.getAttribute('aria-pressed') !== 'true')
         .catch(() => { msg.textContent = 'ピン留めを保存できませんでした。接続を確かめて、もう一度お試しください。'; });
     });
-    if (MOBILE_Q) {
-      const onQ = () => { if (!MOBILE_Q.matches) { closeMenu(); close(); } };
-      if (MOBILE_Q.addEventListener) MOBILE_Q.addEventListener('change', onQ); else if (MOBILE_Q.addListener) MOBILE_Q.addListener(onQ);
-    }
   }
 
   /* ───────── アイコンとアバター（#719：アイコンの全面統一・右上は円形のアバター。#951：アバターは PC 幅にも） ─────────
@@ -538,9 +516,6 @@
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
     if ($('dsh-acct')) $('dsh-acct').hidden = true;
-    $('dsh-more').hidden = true;
-    $('dsh-hist').hidden = true;
-    document.documentElement.classList.remove('dsh-hist-open');
     const m = $('dsh-gate-msg');
     m.textContent = notice ? notice.text : '';
     m.classList.toggle('err', !!(notice && notice.err));
@@ -558,7 +533,7 @@
     placeParts();
     setupFind();
     setupAccountMenu();
-    setupHistory();
+    setupPins();
     applyIcons();
     renderCards();
     const local = localTranslations();
@@ -566,11 +541,12 @@
     let places = viewNow();
     const draw = () => renderHome(items, local, places);
     redraw = draw;
+    if (histStore) histStore.onChange(() => { if (items !== undefined) draw(); });   /* ピン留めの付け外し */
     draw();   /* 端末の最後の箇所は、記録を待たずに先に出す */
     const loadPlaces = window.PrepPlaces ? window.PrepPlaces.load(A).then((v) => { places = v; }) : Promise.resolve();
     await Promise.all([
       /* 記録と保存した箇所の両方がそろってから並べる（順番が後で入れ替わらないように） */
-      Promise.all([A.collected.listAll().then((r) => (Array.isArray(r) ? r : []), () => null), loadPlaces]).then(([list]) => { items = list; draw(); }),
+      Promise.all([A.collected.listAll().then((r) => (Array.isArray(r) ? r : []), () => null), loadPlaces, histStore ? histStore.load(A) : null]).then(([list]) => { items = list; draw(); }),
       /* 保存した探し方の件数。表が無い・読めないときは、状態の1行に出さない */
       (A.savedLookups ? A.savedLookups.list() : Promise.resolve(null)).then((r) => { PAST.lookups = Array.isArray(r) ? r.length : null; if (!$('dsh-past-sec').hidden) renderState(recordsOf(items || [])); }, () => {}),
       renderPlan(),

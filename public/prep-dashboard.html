@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- FishGate のホーム（/prep/home、#643。#738 で「続きから」を主役に組み替えた）。ワークスペースの外にあり、どの箇所を開くかを選ぶ入口だけを置く。
-     上から 続きから → 別の箇所を開く → 履歴（備えの棚）→ 状態の1行＋過去の記録を探す（記録があるときだけ）→ ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
-     スマホ幅（#840）は 続きから → 履歴（過去のワークスペース全部）→ 過去の記録を探す。箇所の入力は画面下の固定の枠（#dsh-dock）だけ。下部ナビは置かない。
+     上から 続きから → 以前のワークスペース（#950）→ 状態の1行＋過去の記録を探す（記録があるときだけ）→ 別の箇所を開く（新しく開く入口はここだけ）→ ご利用の状態（1行）。初めての面だけ、箇所の入力の下に「テーマから開く」。
+     PC 幅の箇所の入力は、一覧が長くても画面の下に残る（sticky）。スマホ幅（#840）は画面下の固定の枠（#dsh-dock）。下部ナビは置かない。
      ログイン必須。sitemap に載せない。検索エンジンにも索引させない。統計や飾りは足さない。 -->
 <meta name="robots" content="noindex, nofollow">
 <title>FishGate：ホーム</title>
@@ -35,8 +35,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-top .in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 60px; padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
 .dsh-brand { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; white-space: nowrap; }
 .dsh-acct { position: relative; margin-left: auto; }
-/* #938：「…」と履歴の一覧はスマホ幅だけ（PC は作業台の左の面） */
-.dsh-more, .dsh-hist { display: none; }
 /* #647：アカウントは右上のアイコン1つ（作業台と同じ形）。押すとメニューが出る（#770：保存先の選択はアカウント設定だけ） */
 .dsh-menu-b svg { fill: currentColor; }
 .dsh-menu { position: absolute; right: 0; top: calc(100% + var(--space-xs)); z-index: 20; width: min(280px, calc(100vw - 2 * var(--space-md))); }
@@ -95,12 +93,16 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-item-m { font-size: var(--text-caption); color: var(--text-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-boot { padding-top: var(--space-lg); }
 .dsh-empty, .dsh-loading { font-size: var(--text-caption); color: var(--text-sub); margin: 0; line-height: 1.7; }
-/* #768：備えの棚。押せることが分かるように、枠と右の矢印を付ける */
-.dsh-shelf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
-.dsh-book-card { position: relative; padding-right: calc(var(--space-md) + 18px); }
-.dsh-book-card::after { content: '›'; position: absolute; right: var(--space-md); top: 50%; transform: translateY(-50%); font-size: var(--text-headline); color: var(--text-sub); }
-.dsh-book-card .dsh-item-m { white-space: normal; }
-.dsh-rec-l { display: none; }   /* #776：棚から記録を開く（スマホ幅だけ） */
+/* #950：以前のワークスペースの行。行全体が箇所へのリンク。スマホ幅は右端にピン留め（#938 の操作）を重ねた別のボタンで置く（押す範囲は重ならない） */
+#dsh-recent h3 { font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); margin: 0 0 var(--space-xs); }
+.dsh-row { position: relative; }
+.dsh-row .dsh-item { flex: 1 1 auto; }
+.dsh-row.has-pin { display: flex; }
+.dsh-pin { display: none; }
+.dsh-pins { margin-bottom: var(--space-md); }
+.dsh-pin-msg { margin: 0; font-size: var(--text-caption); color: var(--color-negative); }
+.dsh-pin-msg:empty { display: none; }
+.dsh-rec-l { display: none; }   /* #776：続きからの記録を開く（スマホ幅だけ） */
 .dsh-note { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .dsh-sec > .dsh-note.top { margin: 0 0 var(--space-sm); }
 /* #768：読み込み中。すぐ終わるときは文字を出さず（ちらつきを防ぐ）、長引いたときだけ出す。高さは先に取っておく */
@@ -123,28 +125,17 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 /* スマホ幅（#840）：箇所の入力を画面下に固定し、その上に履歴を並べる。下部ナビは置かない。
    --dsh-dock-h（枠の高さ）と --dsh-kb（キーボードに隠れる高さ）は dashboard-page.js が入れる */
 .dsh-dock { display: none; }
+/* #950：PC 幅の箇所の入力は、ページの下の位置に置きつつ、一覧が長いときは画面の下に残す（初めての面は入力が主役なので、そのまま） */
+@media (min-width: 761px) {
+  #dsh-find-sec:not([data-first]) { position: sticky; bottom: 0; z-index: 5; background: var(--bg); padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+}
 @media (max-width: 760px) {
   .dsh-wrap { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
   .dsh-rec-l { display: inline-flex; margin-top: var(--space-xs); }
-  /* #938 */
-  .dsh-more { display: block; position: relative; margin-left: auto; }
-  .dsh-more + .dsh-acct { margin-left: calc(-1 * var(--space-sm)); }
-  .dsh-hist { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 30; background: var(--bg); }
-  .dsh-hist-open { overflow: hidden; }
-  .dsh-hist-head { display: flex; flex: none; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--border); }
-  .dsh-hist-head h2 { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-  .dsh-hist-msg { width: 100%; margin: var(--space-xs) auto 0; font-size: var(--text-caption); color: var(--color-negative); }
-  .dsh-hist-msg:empty { margin: 0; }
-  .dsh-hist-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: max(var(--space-xl), env(safe-area-inset-bottom, 0px)); }
-  .dsh-h-t { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); }
-  .dsh-h-d { margin: 0; padding-top: var(--space-sm); font-size: var(--text-caption); font-weight: normal; color: var(--text-hint); }
-  .dsh-h-l { list-style: none; margin: 0; padding: 0; }
-  /* 行全体が箇所へのリンク。右端のピン留めは、その上に重ねた別のボタン（押す範囲は重ならない） */
-  .dsh-h-p { position: relative; display: flex; margin: 0 calc(-1 * var(--space-sm)); }
-  .dsh-h-go { padding: var(--space-xs) 52px var(--space-xs) var(--space-sm); }
-  .dsh-h-go > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dsh-h-pin { display: inline-flex; align-items: center; justify-content: center; position: absolute; right: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-m); color: var(--text-hint); background: transparent; cursor: pointer; }
-  .dsh-h-pin[aria-pressed="true"] { color: var(--fg-btn, var(--text-main)); }
+  /* #938・#950 */
+  .dsh-row.has-pin .dsh-item { padding-right: 52px; }
+  .dsh-pin { display: inline-flex; align-items: center; justify-content: center; position: absolute; right: calc(-1 * var(--space-sm)); top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-m); color: var(--text-hint); background: transparent; cursor: pointer; }
+  .dsh-pin[aria-pressed="true"] { color: var(--fg-btn, var(--text-main)); }
   /* #868：375px 幅でもプレースホルダが切れないように、右の余白を詰め、例の文字だけ一段小さく（入力する文字は 1rem のまま＝iOS が拡大しない） */
   .dsh-find input { padding-right: var(--space-sm); }
   .dsh-find input::placeholder { font-size: var(--text-body); }
@@ -170,13 +161,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 <body>
 <header class="dsh-top"><div class="in dsh-wrap">
     <h1 class="dsh-brand">FishGate</h1>
-    <!-- #938：スマホ幅だけの「…」。中身は「履歴」の1行 -->
-    <div class="dsh-more" id="dsh-more" hidden>
-        <button type="button" class="dsh-more-b app-btn app-btn--ghost app-btn--icon" id="dsh-more-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-more-menu" aria-label="メニュー（履歴）" title="メニュー"></button>
-        <div class="dsh-menu app-menu" id="dsh-more-menu" hidden>
-            <button type="button" class="app-menu-item" id="dsh-hist-go" aria-haspopup="dialog" aria-controls="dsh-hist">履歴</button>
-        </div>
-    </div>
     <div class="dsh-acct" id="dsh-acct" hidden>
         <button type="button" class="dsh-menu-b app-btn app-btn--sm" id="dsh-menu-b" aria-haspopup="true" aria-expanded="false" aria-controls="dsh-menu" aria-label="メニュー（アカウント）" title="アカウント"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.6"/><path d="M1.8 13c0-3 2.3-4.8 5.2-4.8s5.2 1.8 5.2 4.8z"/></svg></button>
         <nav class="dsh-menu app-menu" id="dsh-menu" aria-label="アカウント" hidden>
@@ -187,13 +171,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
         </nav>
     </div>
 </div></header>
-
-<!-- #938：「…」→「履歴」の全画面の一覧（スマホ幅だけ） -->
-<div class="dsh-hist" id="dsh-hist" role="dialog" aria-modal="true" aria-labelledby="dsh-hist-h" hidden>
-    <div class="dsh-hist-head dsh-wrap"><h2 id="dsh-hist-h">履歴</h2><button type="button" class="app-btn app-btn--ghost app-btn--icon" id="dsh-hist-x" aria-label="閉じる" title="閉じる"></button></div>
-    <p class="dsh-hist-msg dsh-wrap" id="dsh-hist-msg" role="alert"></p>
-    <div class="dsh-hist-body" id="dsh-hist-scroll"><div class="dsh-wrap" id="dsh-hist-body"></div></div>
-</div>
 
 <p class="dsh-loading dsh-wrap dsh-boot" id="dsh-loading">読み込んでいます…</p>
 
@@ -213,6 +190,24 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
     <main class="dsh-page dsh-wrap" id="dsh-main">
         <section class="dsh-sec" id="dsh-cont-sec" aria-label="続きから" hidden></section>
 
+        <section class="dsh-sec" id="dsh-recent-sec" aria-labelledby="dsh-recent-h" hidden>
+            <h2 id="dsh-recent-h">以前のワークスペース</h2>
+            <p class="dsh-pin-msg" id="dsh-pin-msg" role="alert"></p>
+            <div id="dsh-recent"></div>
+            <div id="dsh-shelf-notes"></div>
+        </section>
+
+        <section class="dsh-sec" id="dsh-past-sec" aria-labelledby="dsh-past-h" hidden>
+            <h2 id="dsh-past-h">過去の記録を探す</h2>
+            <p class="dsh-state" id="dsh-state"></p>
+            <div id="dsh-past-form">
+                <p class="dsh-scope">手元の訳の本文は対象外です。</p>
+                <div class="dsh-qbox"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 3.6 3.6"/></svg>
+                <input class="dsh-q app-input app-input--search" id="dsh-past-q" type="search" autocomplete="off" spellcheck="false" placeholder="記録の中の言葉（例：種まき）" aria-label="過去の記録を箇所と中身で探す"></div>
+                <div id="dsh-past" aria-live="polite"></div>
+            </div>
+        </section>
+
         <section class="dsh-sec" id="dsh-find-sec" aria-labelledby="dsh-find-h">
             <h2 id="dsh-find-h">別の箇所を開く</h2>
             <div class="dsh-hero" id="dsh-hero" hidden>
@@ -229,23 +224,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
         <section class="dsh-sec" id="dsh-theme-sec" aria-labelledby="dsh-theme-h" hidden>
             <h2 id="dsh-theme-h">テーマから開く</h2>
             <ul class="dsh-cards" id="dsh-themes"></ul>
-        </section>
-
-        <section class="dsh-sec" id="dsh-recent-sec" aria-labelledby="dsh-recent-h" hidden>
-            <h2 id="dsh-recent-h">履歴</h2>
-            <div id="dsh-recent"></div>
-            <div id="dsh-shelf-notes"></div>
-        </section>
-
-        <section class="dsh-sec" id="dsh-past-sec" aria-labelledby="dsh-past-h" hidden>
-            <h2 id="dsh-past-h">過去の記録を探す</h2>
-            <p class="dsh-state" id="dsh-state"></p>
-            <div id="dsh-past-form">
-                <p class="dsh-scope">手元の訳の本文は対象外です。</p>
-                <div class="dsh-qbox"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.8" cy="6.8" r="4.6"/><path d="m10.3 10.3 3.6 3.6"/></svg>
-                <input class="dsh-q app-input app-input--search" id="dsh-past-q" type="search" autocomplete="off" spellcheck="false" placeholder="記録の中の言葉（例：種まき）" aria-label="過去の記録を箇所と中身で探す"></div>
-                <div id="dsh-past" aria-live="polite"></div>
-            </div>
         </section>
 
         <p class="dsh-plan" id="dsh-plan-row"><span id="dsh-plan">確かめています…</span><a class="dsh-chip app-btn app-btn--sm" id="dsh-plan-go" href="/account" hidden>アカウント設定を開く</a></p>
