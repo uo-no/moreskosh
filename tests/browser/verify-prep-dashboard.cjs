@@ -3,12 +3,13 @@
  * verify-prep-dashboard.cjs — FishGate のホーム（キュー #671。#738 で「続きから」を主役に組み替え）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium（ログイン中）で確かめる。
- *   D1. 1カラム：FishGate とアカウント → 続きから → 別の箇所を開く → 履歴 → 過去の記録を探す → ご利用の状態1行。
+ *   D1. 1カラム：FishGate とアカウント → 続きから → 以前のワークスペース → 過去の記録を探す → 別の箇所を開く → ご利用の状態1行（#950）。
  *       見出しに「ダッシュボード」の文字が無い。左レール・メニュー・語のカードが無い。有彩色が無い
  *   D2. 箇所入力：「ルカ 1:1–2」等が箇所URLへ移る。読めない入力は書き方の例つきの知らせをその場に出して留まる
  *   D3. 続きからカード：箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日。カードを押すとワークスペースが開く
- *   D4. 履歴：続きからの範囲は重ねず、最近触った順に最大5件。最近見た箇所（viewed_items）は読まない
- *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。履歴・過去の記録を探すは出さない
+ *   D4. 以前のワークスペース：続きからの範囲は重ねず、最近触った順に全部。最近見た箇所（viewed_items）は読まない
+ *   D14（#950）. 開いた箇所の履歴（prep_place_history）の行も同じ一覧に出て、続きから・記録の章の行と二重にならない。PC は長い一覧でも箇所の入力が画面の下に残る
+ *   D5. 初めての面（続きも記録も無い）：箇所の入力が主役、下に「テーマから開く」。以前のワークスペース・過去の記録を探すは出さない
  *   D6（#840）. スマホ幅：続きから→履歴→過去の記録を探す。下部ナビ・「読む」「書き出す」なし。箇所の入力は画面下に固定した1つだけ。はみ出しなし、末尾が枠に隠れない
  *   D12（#840）. 履歴は件数で切らず最後まで見られ、行でワークスペースが開く。学生の申告の行は入力の下（あるときだけ）。キーボードの上に入力が残る。幅をまたいでも崩れない
  *   D7. 記録の読み込みに失敗しても、続きからと失敗の文を出して崩れない
@@ -114,7 +115,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         over: document.documentElement.scrollWidth - innerWidth, wMain: Math.round(document.getElementById('dsh-main').getBoundingClientRect().width),
       };
     });
-    const ORDER = 'dsh-cont-sec,dsh-find-sec,dsh-recent-sec,dsh-past-sec,dsh-plan-row';
+    const ORDER = 'dsh-cont-sec,dsh-recent-sec,dsh-past-sec,dsh-find-sec,dsh-plan-row';
     const ORDER_SP = 'dsh-cont-sec,dsh-recent-sec,dsh-past-sec,dsh-plan-row';   /* #840：入力は画面下の枠 */
     const local = { 'GAL.5': { entries: [{ label: '自分の訳文', verses: { 1: '試し' } }] }, 'LUK.1': { entries: [{ label: '自分の訳文', verses: { 2: '試し' } }] } };
 
@@ -125,13 +126,13 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await waitReady(page);
       await shot(page, `home-${name.toLowerCase()}-regular.png`);
       const d = await read(page);
-      check(`D1 ${name}：順は ${name === 'PC' ? '続きから→別の箇所→履歴' : '続きから→履歴'}→過去の記録を探す→ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '別の箇所を開く,履歴,過去の記録を探す' : '履歴,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
+      check(`D1 ${name}：順は 続きから→以前のワークスペース→過去の記録を探す→${name === 'PC' ? '別の箇所を開く→' : ''}ご利用の状態`, d.secs.join() === (name === 'PC' ? ORDER : ORDER_SP) && d.heads.join() === (name === 'PC' ? '以前のワークスペース,過去の記録を探す,別の箇所を開く' : '以前のワークスペース,過去の記録を探す'), JSON.stringify({ secs: d.secs, heads: d.heads }));
       check(`D1 ${name}：h1 は FishGate、「ダッシュボード」の文字なし、1カラム、左レール・語のカード・テーマなし、差し色（琥珀・黄土）以外の有彩色なし、はみ出しなし`, d.h1 === 'FishGate' && d.title === 'FishGate：ホーム' && !d.dash && d.rail === 0 && !d.words && !d.themes.length && !d.hero && !d.green.length && d.over <= 0 && d.wMain <= 672, JSON.stringify(d));
       check(`D3 ${name}：続きからに箇所名・記録の内訳・手元の訳の置き場所・最後に触れた日`, d.cont && d.cont.href === '/prep/luk/1-1-4' && d.cont.t === 'ルカ 1:1–4'
         && d.cont.m.join('|') === `記録：語カード 1・メモ 1・並行箇所 1・相互参照 1・検索から 1・『調べる』から 1|手元の訳：あり（この端末）|最後に触れた日：${md(0)}`, JSON.stringify(d.cont));
-      check(`D4 ${name}：続きからを重ねず、最近触った順に${name === 'PC' ? '5件' : '全部（#840）'}`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1'].concat(name === 'PC' ? [] : ['/prep/rev/1-1', '/prep/gal/5'])), JSON.stringify(d.rows));
+      check(`D4 ${name}：続きからを重ねず、最近触った順に全部`, JSON.stringify(d.rows.map((x) => x.href)) === JSON.stringify(['/prep/rom/8-28', '/prep/jhn/3-16', '/prep/mat/5-3', '/prep/eph/2-8', '/prep/act/2-1', '/prep/rev/1-1', '/prep/gal/5']), JSON.stringify(d.rows));
       if (name !== 'PC') check(`D4 ${name}：履歴の行は 箇所・記録の有無・最後に触れた日（#840）。viewed_items は読まない`, d.rows[0].m === `記録あり・最後に触れた日：${md(0)}` && /^記録なし・最後に触れた日：/.test(d.rows[1].m) && d.rows[6].m === '記録なし' && reads.viewed === 0 && reads.collected === 1, JSON.stringify({ rows: d.rows, reads }));
-      else check(`D4 ${name}：訳文のある箇所は「手元の訳あり」。viewed_items は読まない`, /^記録：なし\|手元の訳：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：[^|]*\|手元の訳：あり（アカウント）\|最後に触れた日：\d+月\d+日$|^記録：なし\|手元の訳：あり（この端末）/.test(d.rows[1].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(reads));
+      else check(`D4 ${name}：行の要約は1行で、訳文のある箇所は「手元の訳あり」と置き場所。viewed_items は読まない`, /^記録なし・手元の訳：あり（アカウント）・最後に触れた日：\d+月\d+日$/.test(d.rows[1].m) && /^記録：メモ 1・最後に触れた日：/.test(d.rows[0].m) && reads.viewed === 0 && reads.collected === 1, JSON.stringify(d.rows));
       check(`D9 ${name}：ご利用の状態は最下部の1行（使える状態ではボタンなし）`, /ご利用中です/.test(d.plan) && !d.planGo && d.planLines < 60, JSON.stringify({ plan: d.plan, h: d.planLines }));
       check(`D6 ${name}：箇所の入力は1つだけ。${name === 'PC' ? '画面下の枠は出さない' : '画面下に固定'}。下部ナビなし`, d.inputs === 1 && d.nav === 0 && (name === 'PC' ? d.dock.h === 0 : d.dock.in && d.dock.gap === 0), JSON.stringify(d.dock));
       if (name !== 'PC') check(`D6 ${name}：「読む」「書き出す」のボタンが無い（#840）`, d.rw.length === 0, JSON.stringify(d.rw));
@@ -326,11 +327,31 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
         const a = await read(page);
         await page.setViewportSize(SP); await page.waitForTimeout(200);
         const b = await read(page);
-        check('D12 幅をまたぐと並びが替わり、入力中の文字は残る', a.secs.join() === ORDER && a.rows.length === 5 && a.heads.includes('履歴') && b.secs.join() === ORDER_SP && b.rows.length === 15 && b.dock.in && (await page.inputValue('#dsh-q')) === 'ルカ', JSON.stringify({ a: a.secs, b: b.secs }));
+        check('D12 幅をまたぐと並びが替わり、入力中の文字は残る', a.secs.join() === ORDER && a.rows.length === 15 && a.heads.includes('以前のワークスペース') && b.secs.join() === ORDER_SP && b.rows.length === 15 && b.dock.in && (await page.inputValue('#dsh-q')) === 'ルカ', JSON.stringify({ a: a.secs, b: b.secs }));
       }
       const href = await page.$eval('#dsh-recent li:last-child .dsh-item', (e) => e.getAttribute('href'));
       await Promise.all([page.waitForURL((u) => u.pathname === href, { timeout: 15000 }), page.click('#dsh-recent li:last-child .dsh-item')]);
       check(`D12 ${nm}：いちばん古い行を押すと、そのワークスペースが開く`, new URL(page.url()).pathname === href && page.errors.length === 0, page.url());
+      await ctx.close();
+    }
+    /* D14（#950）：開いた箇所の履歴 */
+    for (const [name, vp] of [['PC', PC], ['390', SP]]) {
+      const { ctx, page } = await open(browser, vp, { last: '/prep/luk/1-1-4', lastAt: Date.now(), items: ITEMS });
+      const HIST = [['/prep/luk/1-1-4', 0], ['/prep/mrk/4-1-9', 0.5], ['/prep/rom/8-18-30', 3]].concat(Array.from({ length: 30 }, (_, i) => [`/prep/psa/${i + 1}`, 50 + i]));
+      await ctx.route(SB + '/rest/v1/prep_place_history*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(HIST.map(([path, n]) => ({ path, opened_at: day(n), pinned_at: null }))) }));
+      await page.goto(base + '/prep/home');
+      await waitReady(page);
+      await page.waitForSelector('#dsh-recent .dsh-item[href="/prep/mrk/4-1-9"]');
+      const d = await read(page);
+      const h = d.rows.map((r) => r.href);
+      check(`D14 ${name}：記録の無い開いた箇所も並び、続きからは重ねず、範囲に入る記録はその行に数える`, h.slice(0, 2).join() === '/prep/rom/8-18-30,/prep/mrk/4-1-9' && !h.includes('/prep/luk/1-1-4') && !h.includes('/prep/rom/8-28') && h.includes('/prep/psa/30') && /^記録(あり|：)/.test(d.rows[0].m), JSON.stringify(d.rows.slice(0, 4)));
+      if (name === 'PC') {
+        const s = await page.evaluate(() => { const r = document.getElementById('dsh-find').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight, y: scrollY }; });
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const e = await page.evaluate(() => { const items = document.querySelectorAll('#dsh-recent .dsh-item'); return { last: items[items.length - 1].getBoundingClientRect().bottom, find: document.getElementById('dsh-find').getBoundingClientRect().top }; });
+        check('D14 PC：長い一覧でも箇所の入力が画面の下に見え、いちばん下の行も隠れない', s.y === 0 && s.top > 0 && s.bottom <= s.vh && e.last <= e.find, JSON.stringify([s, e]));
+      }
+      await shot(page, `home-${name.toLowerCase()}-history.png`);
       await ctx.close();
     }
     /* D9：使えない状態（ご利用プラン終了） */
