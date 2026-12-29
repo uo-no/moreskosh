@@ -85,7 +85,7 @@ const CASES = [
         await ws(page, c[0]);
         if (c === CASES[0]) {
           const b = await page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => ({ tag: e.tagName, t: e.textContent, tools: !!e.closest('.cmp-bar-tools') })), BTN);
-          check(`B2 ${shelf}：上部バーの道具の並びに「本棚で開く」のボタンが1つだけ`, b.length === 1 && b[0].tag === 'BUTTON' && b[0].t === '本棚で開く' && b[0].tools, JSON.stringify(b));
+          check(`B2 ${shelf}：上部バーの道具の並びに開く先の名前のボタンが1つだけ`, b.length === 1 && b[0].tag === 'BUTTON' && b[0].t === (shelf === 'logos' ? 'Logosで開く' : 'Accordanceで開く') && b[0].tools, JSON.stringify(b));
           await shot(page, `workspace-pc-${shelf}`);
         }
         const before = await state(page);
@@ -148,7 +148,7 @@ const CASES = [
         if (c === CASES[0]) {
           const t = await mp.$eval(BTN + ' b', (e) => e.textContent);
           const box = await mp.locator(BTN).boundingBox();
-          check(`B5 スマホ ${shelf}：名前は「本棚で開く」、押せる高さ 44px 以上で画面内`, t === '本棚で開く' && box.height >= 44 && box.x >= 0 && box.x + box.width <= SP.width && box.y + box.height <= SP.height, JSON.stringify({ t, box }));
+          check(`B5 スマホ ${shelf}：名前は開く先の名前、押せる高さ 44px 以上で画面内`, t === (shelf === 'logos' ? 'Logosで開く' : 'Accordanceで開く') && box.height >= 44 && box.x >= 0 && box.x + box.width <= SP.width && box.y + box.height <= SP.height, JSON.stringify({ t, box }));
           await shot(mp, `workspace-sp-${shelf}`);
         }
         const u = await press(m, mp);

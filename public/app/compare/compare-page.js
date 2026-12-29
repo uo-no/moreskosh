@@ -513,13 +513,14 @@
         <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
         ${barPlaceHtml()}
         <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}>›</button>
+        ${chapterLinkHtml('cmp-chapter-bar app-btn app-btn--sm app-btn--ghost')}
         ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback app-btn app-btn--sm" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 戻る<span class="cmp-linkback-l">（検索結果）</span></span></a>` : ''}
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback app-btn app-btn--sm" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
       </div>
       <div class="cmp-bar-right">
       <div class="cmp-bar-prop">${PE.btnHtml('cmp-propb-bar app-input app-input--sm')}${PE.panelHtml(false)}</div>
       <div class="cmp-bar-tools">
-        ${shelfOn() ? '<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="shelf">本棚で開く</button>' : ''}
+        ${shelfOn() && !chapterLinkUrl() ? '<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="shelf">' + shelfLabel() + '</button>' : ''}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="この箇所の中心命題・翻訳・記録を選んで、テキスト・Word・コピーで持ち帰ります">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b app-btn app-btn--sm" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
       </div>
@@ -619,6 +620,7 @@
     /* 帯の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('#cmp-pn .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
     document.querySelectorAll('#cmp-pn .cmp-pn-prop').forEach((x) => { x.outerHTML = PE.btnHtml('cmp-pn-prop'); });
+    document.querySelectorAll('#cmp-pn .cmp-pn-ch').forEach((x) => { x.outerHTML = chapterLinkHtml('cmp-pn-ch'); });
     renderChips();   /* #880：箇所シートの中の「残した箇所」 */
   }
   /* ───────── #727・#880：残した箇所（スマホ幅だけ）─────────
@@ -889,7 +891,7 @@
     const mi = (act, ico, label, sub, extra) => `<button type="button" class="cmp-mi app-menu-item app-menu-item--2line" data-act="${act}"${extra || ''}>${ICO(ico, 22)}<span class="cmp-mi-t"><b>${esc(label)}</b><span class="cmp-mi-s">${esc(sub)}</span></span>${extra ? ICO('down', 18, { cls: 'cmp-mi-d' }) : ''}</button>`;
     return `<div class="cmp-sheet-h"><b id="cmp-menu-h">メニュー</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="settings-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>`
       + '<div class="cmp-mlist">'
-      + (shelfOn() ? mi('shelf', 'shelf', '本棚で開く', chipLabel(placePathNow())) : '')   /* #839：スマホの入口はここだけ（PC は上部バー） */
+      + (shelfOn() ? mi('shelf', 'shelf', shelfLabel(), chipLabel(placePathNow())) : '')   /* #839：スマホの入口はここだけ（PC は上部バー） */
       + fontChoicesHtml()
       + mi('m-acct', 'user', 'アカウント', '契約の状態・学生の申告・ログアウト', ' aria-expanded="false" aria-controls="cmp-macct"')
       + `<div class="cmp-msub" id="cmp-macct" hidden><div class="cmp-macct-who"><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span><p class="cmp-macct-st" data-acct-status>確かめています…</p></div>`
@@ -928,7 +930,9 @@
     if (isMobile()) return mobileMenuHtml();   /* #723：スマホは「…」のメニュー */
     const A1 = acct();
     const u = A1 && A1.user ? A1.user() : null;
-    return `<a class="cmp-ami app-menu-item" href="${esc(accountHref())}" data-acct-link>${u ? 'アカウント設定' : 'ログイン'}${u && u.email ? `<small>${esc(u.email)}</small>` : ''}</a>`
+    /* #945：箇所名の横に「章全体 ↗」がある間は、外へ開く入口を2つ並べないように、本棚で開く（PC）はこのメニューの中 */
+    return (shelfOn() && chapterLinkUrl() ? '<button type="button" class="cmp-ami app-menu-item" data-act="shelf">' + shelfLabel() + '</button>' : '')
+      + `<a class="cmp-ami app-menu-item" href="${esc(accountHref())}" data-acct-link>${u ? 'アカウント設定' : 'ログイン'}${u && u.email ? `<small>${esc(u.email)}</small>` : ''}</a>`
       + '<a class="cmp-ami app-menu-item" href="/terms">利用規約</a><a class="cmp-ami app-menu-item" href="/privacy">プライバシーポリシー</a>';
   }
   const accountHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
@@ -5409,7 +5413,7 @@
     const key = tabs.map((t) => t.id).join();
     if (band.dataset.key !== key) {
       band.dataset.key = key;
-      band.innerHTML = placeBtnHtml() + PE.btnHtml('cmp-pn-prop') + tabs.map((t) => `<button type="button" class="cmp-pn-b" data-pn="${t.id}" aria-controls="cmp-pn-c">${t.label}</button>`).join('');
+      band.innerHTML = placeBtnHtml() + chapterLinkHtml('cmp-pn-ch') + PE.btnHtml('cmp-pn-prop') + tabs.map((t) => `<button type="button" class="cmp-pn-b" data-pn="${t.id}" aria-controls="cmp-pn-c">${t.label}</button>`).join('');
     }
     band.querySelectorAll('.cmp-pn-b').forEach((b) => { const on = b.dataset.pn === S.panel; b.classList.toggle('on', on); b.classList.toggle('was', !open && b.dataset.pn === PN.last); b.setAttribute('aria-expanded', String(on)); });
     el.classList.toggle('is-open', open);
@@ -6284,7 +6288,7 @@
     else if (act === 'place') { closeExport(); setPlaceSheet(!S.placeOpen); }   /* #719：スマホの箇所シート */
     else if (act === 'place-close') setPlaceSheet(false);
     else if (act === 'pk-step' || act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725・#808：箇所シート */
-    else if (act === 'shelf') { if (isMobile()) setSettingsOpen(false); openShelf(); }   /* #839 */
+    else if (act === 'shelf') { setSettingsOpen(false); openShelf(); }   /* #839・#945（PC もメニューから開くことがある） */
     else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
@@ -7061,9 +7065,18 @@
   }
   /* #839：本棚で開く。同じ箇所を、選んだ本棚（Logos／Accordance）で新しいタブに開く。この画面の箇所・記録の対象は変えない */
   const shelfOn = () => !!window.ShelfLink && window.ShelfLink.get() !== 'none';
+  const shelfLabel = () => (window.ShelfLink ? window.ShelfLink.label(window.ShelfLink.get()) : '');
   function openShelf() {
     const u = window.ShelfLink.url(window.ShelfLink.get(), S.span || S.ref, !S.span && wholeChapterNow());
     if (u) window.open(u, '_blank', 'noopener');
+  }
+  /* #945：章全体 ↗。開いている書・章の章全体を、設定で選んだ外部サイトの新しいタブで開く（リンクだけ。この画面は変えない）。
+     「なし」・外部に無い箇所では隠す。章またぎで開いている間は、いま S.ref にある章 */
+  const chapterLinkUrl = () => (window.ChapterLink && S.ref ? window.ChapterLink.url(window.ChapterLink.get(), S.ref) : null);
+  function chapterLinkHtml(cls) {
+    const u = chapterLinkUrl();
+    const t = u ? `章全体を${window.ChapterLink.siteName(window.ChapterLink.get())}で開く（新しいタブ）` : '';
+    return `<a class="cmp-chapter ${cls}"${u ? ` href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(t)}" aria-label="${esc(t)}"` : ' hidden'}>章全体 ↗</a>`;
   }
   async function navigateDone(prune) {
     if (gated) return;  /* 読み込みの途中でログアウトした：案内のままにする（#588） */
@@ -7101,6 +7114,7 @@
   MOBILE_Q.addEventListener('change', () => { if (S.ref && !gated) { renderBar(); renderLayout(); } });
   /* #839：アカウント設定で本棚を選び直したら（別のタブ・別の端末）、入口（PC は上部バー、スマホは「…」のメニュー）の有無をそろえる */
   if (window.ShelfLink) window.ShelfLink.link(() => { if (S.ref && !gated) renderBar(); });
+  if (window.ChapterLink) window.ChapterLink.link(() => { if (S.ref && !gated) renderBar(); });
 
   /* 起動：/prep はログインが必要（アカウント基盤の仕様 §6、キュー #588）。#594 から、ログインに加えて
      「学生の申告が有効」か「サブスクが有効」が必要（#665 で「モニター付与が有効」、#667 で「無料トライアル中」を追加。判定は Account.prepAccess() の1か所）。使えないときは本文を読み込まず、

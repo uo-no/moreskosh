@@ -65,7 +65,10 @@
     root.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) onChange(); });
   }
 
-  const api = { KEY, ABBR, url, get, set, link };
+  /* ボタンの名前は開く先の名前（2026-12-30 本人決定。「本棚で開く」から変更） */
+  const label = (v) => (valid(v) === 'logos' ? 'Logosで開く' : valid(v) === 'accordance' ? 'Accordanceで開く' : '');
+
+  const api = { KEY, ABBR, url, get, set, link, label };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ShelfLink = api;
 })(typeof window !== 'undefined' ? window : globalThis);
