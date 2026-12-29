@@ -251,5 +251,5 @@
     return h + '</section>';
   }
 
-  root.CompareLxx = { LABEL, TEXT, expand, indexBook, filesFor, place, load, rowsFor, mainHtml, extraHtml, headHtml, creditHtml, tagName, verseText, MORPH_EXT, OPEN_PRON, morphText, findWord, describe, loadSenseIndex, detailHtml };
+  root.CompareLxx = { LABEL, TEXT, expand, indexBook, filesFor, place, load, rowsFor, mainHtml, extraHtml, headHtml, creditHtml, tagName, verseText, MORPH_EXT, OPEN_PRON, morphText, findWord, describe, loadSenseIndex, detailHtml, refText };
 })(typeof window !== 'undefined' ? window : globalThis);

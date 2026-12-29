@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ctx = { globalThis: {}, TextEncoder, Intl };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const rel of ['public/app/state/book-data.js', 'public/app/compare/compare-data.js', 'public/app/compare/record-memo.js', 'public/app/account/account-export.js', 'public/app/compare/compare-copy.js']) {
+for (const rel of ['public/app/state/book-data.js', 'public/app/compare/compare-data.js', 'public/app/compare/record-memo.js', 'public/app/account/account-export.js', 'public/app/compare/compare-links.js', 'public/app/compare/compare-viewed.js', 'public/app/compare/compare-copy.js']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8') + (rel.endsWith('book-data.js') ? '\nglobalThis.SB_BOOKS = SB_BOOKS; window.SB_BOOKS = SB_BOOKS;' : ''), ctx);
 }
 const CD = ctx.CompareData, RM = ctx.RecordMemo, AE = ctx.AccountExport, CC = ctx.CompareCopy;
@@ -58,7 +58,9 @@ check('R3 記録からメモが引ける', RM.textOf(items, saved) === '人が�
 const txt = AE.toText({ collected: items, exported_at: '2026-12-28T00:00:00Z' });
 check('R4 書き出しに用例の箇所・語・語義', /マタイの福音書 25:14 → マタイの福音書 21:28　調べる「ἄνθρωπος・この書」 ἄνθρωπος（G444） 語義 1/.test(txt), txt);
 check('R4 書き出しのメモに、どの用例か', txt.includes('自分のメモ（用例 マタイの福音書 21:28）') && txt.includes('人が主語の譬え'), txt);
-const doc = CC.build({ place: { label: 'マタイの福音書 25:14' }, items, linkLabel: () => 'マタイの福音書 21:28' });
+/* #935：コピーは「この箇所の書き出し」の一覧から。初期チェックの項目（記録）で組み立てる */
+const listed = CC.itemsOf({ lib: { CD, CL: ctx.CompareLinks, CV: ctx.CompareViewed }, ref: { book: 'MAT', ch: 25, from: 14, to: 14 }, records: items, viewed: [], senseLabel: () => '', linkLabel: (c) => (/^MAT 21:28/.test(c) ? 'マタイの福音書 21:28' : c) });
+const doc = CC.build({ place: { label: 'マタイの福音書 25:14' }, proposition: '', verses: [14], trs: [], items: listed.filter((x) => CC.picked(x, {})) });
 for (const k of ['html', 'text', 'markdown']) check(`R4 コピー（${k}）に語と用例のメモ`, doc[k].includes('ἄνθρωπος（G444） 語義 1') && doc[k].includes('（用例 マタイの福音書 21:28）'), doc[k]);
 
 console.log(fail ? `\n${fail} 件 FAIL` : '\nすべて PASS');

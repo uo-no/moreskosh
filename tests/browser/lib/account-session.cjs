@@ -35,8 +35,8 @@ const HIGHLIGHTS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1
 const LOOKUPS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/saved_lookups\?/;
 const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(viewed_items(\?|$)|rpc\/record_viewed_items$)/;
 
-/* 続きから・最近の備え（#740）と、開いた箇所の履歴・ピン留め（#930。prep_place_history）：自分の行の読み書き（箇所と時刻だけ）。読み込みは空、書き込みは成功で返す */
-const PLACES = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/prep_place(s|_history)(\?|$)/;
+/* 続きから・最近の備え（#740）と、開いた箇所の履歴・ピン留め（#930。prep_place_history）、中心命題と書き出しの選択（#935。place_drafts）：自分の行の読み書き（箇所と時刻だけ）。読み込みは空、書き込みは成功で返す */
+const PLACES = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(prep_places|prep_place_history|place_drafts)(\?|$)/;
 
 /* /prep を使える条件の確認（#594）：自分のサブスクの状態の読み込みと、学生の判定。何も送らない */
 const ACCESS_CHECK = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(subscriptions\?|rpc\/is_student$|rpc\/is_monitor$|rpc\/is_trial$)/;

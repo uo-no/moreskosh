@@ -177,16 +177,16 @@ const luk1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/bible_data/nt/LU
   const ctx = { globalThis: {}, TextEncoder, Intl };
   ctx.window = ctx;
   vm.createContext(ctx);
-  for (const rel of ['public/app/account/account-export.js', 'public/app/compare/compare-copy.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx);
-  const doc = ctx.CompareCopy.build({ place: { label: 'ルカの福音書 1:1–4', url: 'https://moreskosh.com/prep/luk/1-1-4' }, items: [
-    { kind: 'memo', book: 'LUK', chapter: 1, verse: 1, body: 'メモ' },
-    { kind: 'word_card', book: 'LUK', chapter: 1, verse: 1, lemma: 'πολύς', strong: 'G4183', sense_no: null },
-    { kind: 'passage', book: 'LUK', chapter: 1, verse: 2 },
-  ], origin: 'https://moreskosh.com' });
-  check('8a 記録した節がコピーに出る（3形）。並びは語カードの後', /<h3>記録した節<\/h3><ul><li>2節<\/li><\/ul>/.test(doc.html) && /【記録した節】\n・2節/.test(doc.text) && /### 記録した節\n\n- 2節/.test(doc.markdown) && doc.text.indexOf('【語カード】') < doc.text.indexOf('【記録した節】'), doc.text);
-  const only = ctx.CompareCopy.build({ place: { label: 'x' }, items: [{ kind: 'passage', book: 'LUK', chapter: 1, verse: 2 }] });
+  for (const rel of ['public/app/account/account-export.js', 'public/app/compare/compare-data.js', 'public/app/compare/compare-links.js', 'public/app/compare/compare-viewed.js', 'public/app/compare/compare-copy.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx);
+  /* #935：コピーは「この箇所の書き出し」の一覧から。節の順に、その節の項目として入る */
+  const CC = ctx.CompareCopy, lib = { CD: ctx.CompareData, CL: ctx.CompareLinks, CV: ctx.CompareViewed };
+  const build = (records) => CC.build({ place: { label: 'ルカの福音書 1:1–4', url: 'https://moreskosh.com/prep/luk/1-1-4' }, proposition: '', verses: [1, 2, 3, 4], trs: [], items: CC.itemsOf({ lib, ref: { book: 'LUK', ch: 1, from: 1, to: 4 }, records, viewed: [], senseLabel: () => '', linkLabel: (c) => c }).filter((x) => CC.picked(x, {})) });
+  const passage = { id: 'c', kind: 'passage', book: 'LUK', chapter: 1, verse: 2 };
+  const doc = build([{ id: 'a', kind: 'memo', book: 'LUK', chapter: 1, verse: 1, body: 'メモ' }, { id: 'b', kind: 'word_card', book: 'LUK', chapter: 1, verse: 1, lemma: 'πολύς', strong: 'G4183', sense_no: null }, passage]);
+  check('8a 記録した節がコピーに出る（3形）。その節の見出しの下', /<h3>2節<\/h3><ul><li>記録した節<\/li><\/ul>/.test(doc.html) && /2節[\s\S]*・記録した節/.test(doc.text) && /### 2節\n\n- 記録した節/.test(doc.markdown) && doc.text.indexOf('πολύς') < doc.text.indexOf('記録した節'), doc.html);
+  const only = build([passage]);
   check('8b 記録した節だけでもコピーできる', only && /記録した節/.test(only.text));
-  check('8c 記録の行が無ければ null（ハイライトそのものは記録ではないので入らない）', ctx.CompareCopy.build({ place: { label: 'x' }, items: [] }) === null);
+  check('8c 記録の行が無ければ null（ハイライトそのものは記録ではないので入らない）', build([]) === null);
 }
 
 let fail = 0;
