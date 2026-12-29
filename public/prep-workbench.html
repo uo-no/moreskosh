@@ -1315,6 +1315,10 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-mat-h:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cmp-mat-row.is-drag { position: relative; z-index: 2; box-shadow: var(--shadow-card); }
 .cmp-mat-row.is-drag .cmp-mat-h { cursor: grabbing; }
+/* #937：ドラッグ中は、ほかの行がなめらかに空きを作る。つかんだ行は指にそのまま付く（移り変わりなし） */
+.cmp-mat-list.is-sorting > .cmp-mat-row { will-change: transform; }
+.cmp-mat-list.is-sorting > .cmp-mat-row:not(.is-drag) { transition: transform 150ms ease; }
+@media (prefers-reduced-motion: reduce) { .cmp-mat-list.is-sorting > .cmp-mat-row:not(.is-drag) { transition-duration: 1ms; } }
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
 .cmp-otcmp-none { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); }
