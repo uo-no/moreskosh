@@ -101,7 +101,7 @@
   }
 
   /* ───────── 開いた箇所の履歴とピン留め（#930） ─────────
-     出すのは PC の左の面だけ。開いたことの保存は、どの幅でもする（別の端末でも同じ履歴になる）。端末には保存しない。
+     出すのは PC の左の面と、スマホのホーム（/prep/home）の「…」の「履歴」（#938）。開いたことの保存は、どの幅でもする（別の端末でも同じ履歴になる）。端末には保存しない。
      rows：アカウントから読んだ行（path → { path, opened, pinned }、時刻はミリ秒。pinned 0＝なし）。
      ops ：まだアカウントに届いていない変更。画面には rows に ops を重ねたものを出す（読み直しと行き違っても、押した結果が消えない）。
      state：''＝読んでいない｜'ready'｜'none'＝表が無い（以後この画面では何もしない）｜'error'＝読めなかった（次の機会に読み直す） */
@@ -135,7 +135,28 @@
     H.chain = p.catch(() => {});
     return p;
   }
+  /* 日付の区切り：今日・昨日・過去7日間・過去30日間、それより前は月ごと（この端末の暦日） */
+  function dayGroup(at, now) {
+    const day = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    const n = Math.round((day(now) - day(at)) / 86400000);
+    if (n <= 0) return '今日';
+    if (n === 1) return '昨日';
+    if (n <= 7) return '過去7日間';
+    if (n <= 30) return '過去30日間';
+    const d = new Date(at);
+    return `${d.getFullYear()}年${d.getMonth() + 1}月`;
+  }
   const history = {
+    /* 一覧の分け方（PC の左の面とスマホのホームで同じ。#938）：ピン留め済みと、日付の区切りごとの残り。rows は view() の並びのまま */
+    sections(rows, now) {
+      const days = [];
+      rows.filter((r) => !r.pinned).forEach((r) => {
+        const d = dayGroup(r.opened, now);
+        if (!days.length || days[days.length - 1].label !== d) days.push({ label: d, rows: [] });
+        days[days.length - 1].rows.push(r);
+      });
+      return { pins: rows.filter((r) => r.pinned), days };
+    },
     onChange(cb) { H.cb = cb; },
     /* 出す行（新しい順）。null＝出せない（読んでいない・表が無い） */
     view(A) {
