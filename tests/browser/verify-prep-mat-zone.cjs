@@ -222,7 +222,7 @@ async function ready(page) {
       check('Z8 PC：保存済みの構成で選んでいる休眠の訳（Karl XII）は外せるよう一覧に残り、RVR1909 は出ない', trs.includes('tr:KARLXII1873') && !trs.includes('tr:RVR1909'), trs.join());
       const opts = await page.evaluate(() => { const s = document.querySelector('.cmp-read-sel'); return s ? [...s.options].map((o) => o.value) : null; });
       check('Z8 PC：「○○を読む」のプルダウンにも休眠の訳は出ない', !opts || (!opts.includes('tr:RVR1909') && !opts.includes('tr:KARLXII1873')), JSON.stringify(opts));
-      await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
+      if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
       await page.waitForTimeout(300);
       await page.click('.cmp-pane .cmp-tmenu:not([hidden]) [data-act="mats-all-tr"]');
       await page.waitForTimeout(400);

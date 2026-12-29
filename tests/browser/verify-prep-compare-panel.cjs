@@ -193,7 +193,7 @@ const next = async (page, act = 'pg-next') => { await page.click(`#cmp-pn [data-
     /* PC と開始画面の文言 */
     {
       const { ctx, page } = await open(browser, base + '/prep/mat/25', { vp: PC, store: { compare_config_v1: cfg(['greek', 'tr:JA1955']) } });
-      await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
+      if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
       const r = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { legend: m.querySelector('legend').getBoundingClientRect().height > 2 && m.querySelector('legend').textContent, btn: document.querySelectorAll('.cmp-tmenu-b').length, vh: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-vh').length }; });
       check('P2 PC：見出し・ボタンが「比較する翻訳」・本文の節番号は従来どおり', r.legend === '比較する翻訳' && r.btn === 0 && r.vh > 0, JSON.stringify(r));
       const note = fs.readFileSync(path.join(__dirname, '../../public/prep-start.html'), 'utf8');

@@ -164,7 +164,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     check('C 1節ずつを開くと、対応表とその章だけを取得する', page.lxx.slice().sort().join() === 'GEN/1.json,versemap.json', page.lxx.join());
     const tags = () => page.$$eval('.cmp-verse[data-v="1"] .cmp-tr-tag', (x) => x.map((y) => y.textContent).join());
     check('C 行の順は口語訳・文語訳・七十人訳（Swete版）', (await tags()) === '口語訳,文語訳,七十人訳（Swete版）', await tags());
-    await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]'); await shot(page, 'pc-gen-1-menu');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]'); await shot(page, 'pc-gen-1-menu');
     await page.click('input[name="cmp-otmat"][value="lxx:swete"]'); await settle(page);
     check('C 外すと行・案内・出典が消える', !(await page.$('.cmp-lxx-row, .cmp-lxx-guide, .cmp-lxx-credit')));
     page.lxx.length = 0; await page.reload(); await settle(page); await toCmp(page);

@@ -240,7 +240,7 @@ async function still(page, at, max) {
     await pc.page.locator('[data-itab="dict"]').click();
     await settle(pc.page);
     await pc.page.waitForSelector('.cmp-pane[data-unit="dict"] .cmp-card');
-    const d = await pc.page.evaluate(() => ({ tabs: [...document.querySelectorAll('.cmp-itab')].map((x) => x.textContent.replace(/\d+$/, '')).join(), inter: !!document.querySelector('.cmp-pane[data-unit="dict"] .cmp-inter .cmp-card-ja') }));
+    const d = await pc.page.evaluate(() => ({ tabs: [...document.querySelectorAll('.cmp-pane[data-insp] .cmp-itab')].map((x) => x.textContent.replace(/\d+$/, '')).join(), inter: !!document.querySelector('.cmp-pane[data-unit="dict"] .cmp-inter .cmp-card-ja') }));
     check('P1 PC はタブ3つ。語の並びはスマホと同じ塊の流れ（#930。開き方は verify-prep-dict-row.cjs）', d.tabs === '比較,関連,辞書' && d.inter, JSON.stringify(d));
     await pc.ctx.close();
   } finally {

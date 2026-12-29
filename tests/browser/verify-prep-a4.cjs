@@ -87,7 +87,7 @@ const SP = { width: 390, height: 844 };
   /* ───── L1・K1・K2：語義面・語のキーボード ───── */
   {
     const { ctx, page } = await open('/prep/rom/1-1-3', PC);
-    const tabs = await page.$$eval('#cmp-main .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
+    const tabs = await page.$$eval('#cmp-main .cmp-pane[data-insp] .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
     const txt = await page.evaluate(() => document.querySelector('#cmp-main').textContent);
     check('L1 右の面のタブは［比較｜関連｜辞書］（#901）。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '比較|関連|辞書' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
 

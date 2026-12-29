@@ -551,7 +551,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const pc = await page.evaluate(() => ({
       brand: !!document.querySelector('.cmp-side .cmp-brand'), book: !!document.querySelector('#cmp-bar .cmp-bar-place .cmp-barplace') && !document.querySelector('#cmp-bar select'), search: document.querySelectorAll('#cmp-bar .cmp-look-b').length === 0 && !document.querySelector('#cmp-bar [data-act="search"]'),
       exp: !!document.querySelector('#cmp-bar .cmp-btn-primary[data-act="export"]'), placeB: !!document.querySelector('.cmp-place-b'), matB: !!document.querySelector('.cmp-mat-b'), sheet: !!document.querySelector('.cmp-sheet:not([hidden])'),
-      rtab: [...document.querySelectorAll('.cmp-itab')].map((b) => b.textContent.trim()).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
+      rtab: [...document.querySelectorAll('.cmp-pane[data-insp] .cmp-itab')].map((b) => b.textContent.trim()).join('|'), nav: document.getElementById('cmp-mnav').innerHTML === '', wd: document.getElementById('cmp-root').classList.contains('is-wd'),
     }));
     check('K12 PC 幅は上部バー（箇所名1つ・黒い書き出す）と左の面の FishGate（#941）と、右の面のタブ［比較｜関連｜辞書］（#901）。スマホの部品は無い', pc.brand && pc.book && pc.search && pc.exp && !pc.placeB && !pc.matB && !pc.sheet && pc.rtab === '比較|関連|辞書' && pc.nav && !pc.wd, JSON.stringify(pc));
     await tapWord(page, LOGOS);

@@ -344,7 +344,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const w = await open(browser, base + '/prep/luk/1-1-2', { token: 'token-a', vp });
       await opened(w.page);
       const wt = await w.page.evaluate(() => { const t = document.createElement('i'); document.body.appendChild(t); const out = {}; for (const k of ['--accent', '--accent-light', '--accent-mid', '--border', '--border-strong', '--bg', '--bg-panel', '--text', '--text-sub', '--text-hint', '--link', '--core', '--mod', '--adv', '--rule', '--structural-function-fill', '--structural-construction-fill']) { t.style.color = `var(${k})`; out[k] = getComputedStyle(t).color; } t.remove(); return out; });
-      const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('#cmp-bar .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), brand: (document.querySelector('#cmp-bar .cmp-brand-n') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
+      const h = await w.page.evaluate(() => ({ title: document.title, app: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content, dash: (document.querySelector('.cmp-side .cmp-brand') || { getAttribute: () => '' }).getAttribute('href'), brand: (document.querySelector('.cmp-side .cmp-brand-n') || {}).textContent, pane: getComputedStyle(document.querySelector('.cmp-pane-h')).backgroundColor, bar: getComputedStyle(document.querySelector('.cmp-pane-h')).borderTopColor }));
       check(`I ワークスペース（${nm}）：色トークンが中立色と差し色だけ（緑なし）`, Object.values(wt).every(gray), JSON.stringify(wt));
       /* #645：グレー階調。語リンクは紫紅でなく下線で示す。選択中タブは黒い塊でなく濃い灰。背景・文字・枠は階調の範囲 */
       /* #775：スマホ幅の選択中のタブは、切り替えの帯の「比較」を開いて見る */
@@ -370,7 +370,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       /* #646：スマホ幅は下部ナビの［ホーム］がダッシュボードへ。#660 から PC・スマホとも上部左の「FishGate」もダッシュボードへの導線 */
       const homeHref = await w.page.getAttribute('#cmp-mnav a[data-pnav="home"]', 'href').catch(() => null);
       /* #719：スマホの上部バーは1段（左＝箇所名）。FishGate のロゴは外し、ホームへの導線は下部ナビの［ホーム］だけ */
-      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名に FishGate。バーのヘッダーの FishGate は PC だけ（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? (!h.brand && homeHref === '/prep/home') : (h.brand === 'FishGate' && h.dash === '/prep/home')), JSON.stringify(h));
+      check(`I ワークスペース（${nm}）：タイトル・ホーム画面名に FishGate。左の面の上の FishGate（#941）は PC だけ（スマホは下部ナビのホームがダッシュボードへ）`, /^FishGate：/.test(h.title) && h.app === 'FishGate' && (vp === SP ? (!h.brand && homeHref === '/prep/home') : (h.brand === 'FishGate' && h.dash === '/prep/home')), JSON.stringify(h));
       check(`I ワークスペース（${nm}）：BibleGreen のリンクが無く、横にはみ出さない`, !(await w.page.$('a[href="/"]')) && (await noOverflow(w.page)));
       await shot(w.page, `644-workbench-${nm}.png`);
       await w.ctx.close();
