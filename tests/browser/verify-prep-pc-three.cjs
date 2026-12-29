@@ -3,7 +3,7 @@
  * verify-prep-pc-three.cjs — FishGate の PC ワークスペースの3面（左＝件数の行と最近開いた箇所｜中央＝本文｜右＝詳細。キュー #901・#930）のブラウザ検証
  *
  *   T1. 1440・1280：3面が同時に見える。左は件数と節番号だけ（本文・記録の中身・説明を出さない）、中央は1節ずつの行、
- *       右は［比較｜関連｜辞書］と固定の「＋ 記録する」（どのタブでも同じ位置・画面に1つ）。横はみ出しなし
+ *       右は［比較｜関連｜辞書］と固定の「メモ」（どのタブでも同じ位置・画面に1つ）。横はみ出しなし
  *   T2. 左の面の行・節番号・語を押すと右が連動する。中央の本文は描き直さず、位置も保つ
  *   T3. 1024 と、比較の列並びでは左が畳まれる。列並びでは右が広がる。手動でも開閉でき、広い幅で閉じたことは次に開いても残る
  *   T4. 右の面を閉じる・取り消す・開く
@@ -91,10 +91,10 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const rows = await page.evaluate(() => ({ n: document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse').length, rec: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh.has-rec')].map((b) => b.dataset.v).join(), star: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), link: document.querySelectorAll('.cmp-side a:not(.cmp-brand)').length }));
     check('T1 中央は1節ずつの行で、記録のある節（1〜5）と本文の違いのある節（16）に印', rows.n === 17 && rows.rec === '1,2,3,4,5' && rows.star === '16', rows);
     check('T1 左の面の押せるものは、上の「FishGate」（ホーム）のほかはすべてボタン', rows.link === 0);
-    /* どのタブでも「＋ 記録する」は同じ位置に1つ */
+    /* どのタブでも「メモ」は同じ位置に1つ */
     const at = [];
     for (const t of ['xref', 'dict', 'cmp']) { await act(page, `.cmp-itab[data-itab="${t}"]`); const s = await st(page); at.push([s.rec, s.recAt && s.recAt.r, s.recAt && s.recAt.y].join()); }
-    check('T1 「＋ 記録する」は画面に1つで、どのタブでも同じ位置', at.every((x) => x === at[0]) && at[0].startsWith('1,'), at);
+    check('T1 「メモ」は画面に1つで、どのタブでも同じ位置', at.every((x) => x === at[0]) && at[0].startsWith('1,'), at);
 
     /* T2 */
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"] .cmp-body').__same = 1; });
@@ -106,7 +106,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     check('T2 本文の違いの節番号 → その節を選び、中央で強調、右の「比較」のその節に「本文の違い」が見える', s.sel === '16' && s.tabs.startsWith('比較*') && (await seen(page, 0, 16)) && (await seen(page, 1, 16)) && (await page.locator('.cmp-pane[data-insp] .cmp-verse[data-v="16"] .cmp-vd-box').isVisible()), s.sel);
     await act(page, '.cmp-side [data-side-act="rec"]');
     s = await st(page);
-    check('T2 記録の行 → 右に記録の一覧（タブは増えず、どれも押下でない）。「＋ 記録する」は1つ', s.unit === 'collected' && s.tabs === '比較|関連|辞書' && s.rec === 1, s);
+    check('T2 記録の行 → 右に記録の一覧（タブは増えず、どれも押下でない）。「メモ」は出さない（一覧に入力欄がある。#947）', s.unit === 'collected' && s.tabs === '比較|関連|辞書' && s.rec === 0, s);
     await act(page, '[data-act="rec-back"]');
     check('T2 記録の一覧の「← 戻る」で前のタブへ', (await st(page)).tabs.startsWith('比較*'));
     await act(page, '.cmp-side [data-side-act="par"]');
