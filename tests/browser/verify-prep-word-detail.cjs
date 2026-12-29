@@ -19,7 +19,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { sameTabEntries, openTab, openFold, openCond, lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { sameTabEntries, openTab, openFold, openCond, runSel, inAsk, askStep, change } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -140,16 +140,15 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     await runSel(page);
     await page.waitForSelector('#cmp-lookup .cmp-lk-r', { timeout: 60000 });
     await openCond(page);
-    check(`W5 ${at}：結果・組み立てへの入口が画面の中にある`, await page.locator('#cmp-lookup .cmp-lk-r').count() > 0 && await page.locator('#cmp-lookup [data-lk="build"]').count() === 1);
+    check(`W5 ${at}：結果と「条件を変える」が画面の中にある`, await page.locator('#cmp-lookup .cmp-lk-r').count() > 0 && await page.locator('#cmp-lookup [data-lk="ask"]:not([data-c])').count() === 1);
     if (w > 760) check(`W5 ${at}：用例は語の詳細と入れ替わり、面は4つのまま（#930）`, (await areas(page)).map((x) => x.u).join() === 'side,read,dict,lookup');
     await shot(page, `w5-${w}`);
     check(`W5 ${at}：「最近」が開く`, await openFold(page, 'hist'));
-    await lkClick(page, '[data-lk="build"]');
-    check(`W5 ${at}：条件の組み立てが開く`, await page.locator('#cmp-lookup [data-lk="run-build"]').isVisible());
+    await askStep(page, 'word');
+    check(`W5 ${at}：条件の質問が開く`, await inAsk(page));
     const links = await page.evaluate(() => [...document.querySelectorAll('#cmp-root a[href]')].map((x) => x.getAttribute('href')).filter((x) => /\/search|\/word\//.test(x)));
     check(`W5 ${at}：Greekn・語ページへの送りが無い`, !links.length && !/Greekn/.test(await page.$eval('#cmp-lookup', (x) => x.textContent)), links);
-    await page.click('#cmp-lookup [data-lk="build-off"]');
-    await lkClick(page, '[data-lk="scope"][data-c="nt"]');   /* この箇所だけだと1節なので、別の節が出る範囲に広げる */
+    await change(page, 'scope', 'nt');   /* この箇所だけだと1節なので、別の節が出る範囲に広げる */
     await page.waitForFunction(() => document.querySelectorAll('#cmp-lookup [data-lk="peek"], #cmp-lookup [data-lk="open"]').length > 1, null, { timeout: 60000 }); await settle(page);
     if (w <= 760) {
       await page.locator('#cmp-lookup [data-lk="peek"]').nth(1).click();

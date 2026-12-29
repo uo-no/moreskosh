@@ -17,7 +17,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { openTab, pcTab } = require('./lib/prep-mobile-nav.cjs');
+const { openTab, pcTab, stepOf, answer, askRun, change, drop } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -33,6 +33,9 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
     await page.waitForTimeout(500);
   };
   const ready = async (tab, kind) => { await tab.waitForSelector(READY[kind], { timeout: 90000 }); await tab.waitForTimeout(500); };
+  /* #946：用例の新しいタブは、最初の質問から。この箇所での読みで答えて、結果にする */
+  const ask1 = async (tab) => { await tab.waitForSelector('#cmp-lookup [data-lk="run-ask"]', { timeout: 90000 }); await tab.waitForTimeout(500); };
+  const toRows = async (tab) => { await answer(tab, 'sense', 'here'); await answer(tab, 'rel', 'here'); await answer(tab, 'scope', 'here'); await askRun(tab); await ready(tab, 'use'); };
   /* いま画面に見えているもの */
   const look = (tab) => tab.evaluate(() => {
     const vis = (sel) => [...document.querySelectorAll(sel)].filter((x) => x.checkVisibility() && x.getClientRects().length && x.getBoundingClientRect().height > 0).length;
@@ -49,7 +52,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
   /* 端末の保存（探し方の「最近」と、最後に開いた箇所・時刻は、これまでどおり更新されるので除く） */
   const stored = (page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => !/lookup|last|place/i.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
 
-  for (const [w, h] of [[390, 844], [1440, 900]]) {
+  for (const [w, h] of [[390, 844], [1440, 900]].filter(([x]) => !process.env.SOLO_W || String(x) === process.env.SOLO_W)) {   /* SOLO_W=390 / 1440：幅ごとに分けて同時に走らせるとき */
     const mobile = w <= 760, at = `${w}px`;
     const ctx = await browser.newContext(Object.assign({ viewport: { width: w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1 }, mobile ? { isMobile: true, hasTouch: true } : {}));
     const page = await ctx.newPage();
@@ -70,6 +73,13 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
       const store0 = await stored(page);
       const [tab] = await Promise.all([ctx.waitForEvent('page'), page.click(`.cmp-card.is-open a[target="_blank"][href$="open=${kind}"]`)]);
       await tab.setViewportSize({ width: w, height: h });
+      if (kind === 'use') {
+        await ask1(tab);
+        const q = await look(tab);
+        check(`T1 ${at}：用例のタブは、最初の質問も中身だけ`, only(q, 'use') && await stepOf(tab) === 'word', q);
+        if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `solo-ask-${w}.png`) });
+        await toRows(tab);
+      }
       await ready(tab, kind);
       const z = await look(tab), nm = kind === 'use' ? '用例の結果' : '語の詳細';
       check(`T1 ${at}：${nm}は中身だけ（帯・本文・面・パネル・下部ナビ・戻る・閉じるが無い）`, only(z, kind), z);
@@ -80,7 +90,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
       const store1 = await stored(tab);
       check(`T2 ${at}：開いただけでは保存した構成は変わらない（${nm}）`, store1 === store0 && store0.length > 2, { store0, store1 });
 
-      await tab.reload(); await ready(tab, kind);
+      await tab.reload(); if (kind === 'use') { await ask1(tab); await toRows(tab); } await ready(tab, kind);
       check(`T3 ${at}：再読み込みしても同じ（${nm}）`, only(await look(tab), kind), await look(tab));
       const text = (await look(tab)).text;
       for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowRight', 'Escape']) await tab.keyboard.press(k);
@@ -99,10 +109,9 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
         if (mobile) await tab.click('#cmp-memo button[data-memo="close"]'); else await tab.keyboard.press('Escape');
         await tab.waitForSelector('#cmp-memo', { state: 'hidden' });
         /* 範囲を替えてから、節を本文で開いて戻る */
-        await tab.click('#cmp-lookup .cmp-lk-cond > summary');   /* #928：PC も条件を1行に畳んである */
         const count = () => tab.$eval('#cmp-lookup .cmp-lk-count', (x) => x.textContent);
         const c0 = await count();
-        await tab.locator('#cmp-lookup [data-lk="scope"]:not(.on):not([aria-pressed="true"])').last().click();
+        await change(tab, 'scope', 'nt');
         await ready(tab, kind);
         const c1 = await count();
         const go = async () => {
@@ -133,7 +142,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
     /* ───── T6（#928）：φρόνιμος（マタイ 25:2、語義が1つ）と μωρός（候補が複数） ───── */
     {
       const p = await ctx.newPage();
-      const open = async (k, kind) => { await p.goto('about:blank'); await p.goto(`${base}/prep/mat/25-2#t=${k}&open=${kind}`); await ready(p, kind); await p.waitForTimeout(300); };
+      const open = async (k, kind) => { await p.goto('about:blank'); await p.goto(`${base}/prep/mat/25-2#t=${k}&open=${kind}`); if (kind === 'use') { await ask1(p); await toRows(p); } await ready(p, kind); await p.waitForTimeout(300); };
       const head = () => p.evaluate(() => {
         const s = document.querySelector('.cmp-root .cmp-subj'), y = (q) => Math.round(s.querySelector(q).getBoundingClientRect().top), c = document.querySelector('#cmp-lookup .cmp-lk-count');
         const rgb = (e) => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).map(Number);
@@ -156,10 +165,9 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
       await p.click('#cmp-lookup .cmp-lk-fx > summary');
       const fx = await p.$$eval('#cmp-lookup [data-lk-fxform] button', (bs) => bs.map((b) => [b.textContent, b.matches('.app-btn--primary')]));
       check(`T6 ${at}：主要ボタンは「式を反映する」だけ`, JSON.stringify(fx) === JSON.stringify([['式を反映する', true], ['元に戻す', false], ['式をコピー', false]]), fx);
-      await p.click('#cmp-lookup .cmp-lk-cond > summary');
-      await p.click('#cmp-lookup [data-lk="toggle"][data-c="sense"]'); await ready(p, 'use');
+      await drop(p, 'sense'); await ready(p, 'use');
       check(`T6 ${at}：語義の条件を外すと、見出しの語義も消える（絞っていないものを出さない）`, (await head()).sense === '', await head());
-      await p.click('#cmp-lookup [data-lk="toggle"][data-c="word"]'); await ready(p, 'use');
+      await drop(p, 'word'); await ready(p, 'use');
       const nw = await head();
       check(`T6 ${at}：語の条件を外すと、条件の文が見出しになる`, /を探します。$/.test(nw.gk) && !/φρόνιμος/.test(nw.gk), nw);
 
@@ -212,7 +220,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
       await p.click('#cmp-lookup .cmp-lk-cond > summary'); await p.click('#cmp-lookup .cmp-lk-fx > summary'); await p.waitForTimeout(300);
       const s2 = await stray();
       const chips = await p.$$eval('#cmp-lookup .cmp-lk-chip', (xs) => [xs.filter((x) => x.matches('.on')).length, xs.filter((x) => !x.matches('.on')).length]);
-      check(`T7 ${at}：用例の結果で、茶色は当たった語と主要ボタンだけ、丸い枠は保存・主要ボタン・選んでいる条件だけ`, !s1.length && !s2.length && chips.every((x) => x > 0), { s1, s2, chips });
+      check(`T7 ${at}：用例の結果で、茶色は当たった語と主要ボタンだけ、丸い枠は保存・主要ボタン・選んでいる条件だけ`, !s1.length && !s2.length && chips[0] > 0 && !chips[1], { s1, s2, chips });
       const text0 = await p.inputValue('#cmp-lookup [data-lk-fxt]');
       await p.fill('#cmp-lookup [data-lk-fxt]', 'case = genitive AND ' + text0);
       await p.click('#cmp-lookup [data-lk-fxform] [type="submit"]');

@@ -312,8 +312,7 @@
     return (b, c, v) => b === o.book && (c > o.ch || (c === o.ch && v >= o.from)) && (c < ch2 || (c === ch2 && v <= to));
   }
   /* 使える探し方か。使えないときは理由（画面にそのまま出す文） */
-  function usable(ix, q, o) {
-    if (!activeConds(q).length) return { ok: false, reason: '条件がありません。条件を1つ以上選んでください。' };
+  function usable(ix, q, o) {   /* 条件が1つも無いときは、範囲のすべての節（#946） */
     const no = q.expr || relUsed(q) ? impossible(toExpr(q), ix) : '';
     if (no) return { ok: false, reason: no };
     if (q.expr && tooManyRoles(q.expr)) return { ok: false, reason: MANY };
@@ -1181,7 +1180,7 @@
     return list;
   }
 
-  const api = { centerOf, reapply, acctId, mergeSaved, markSaved, SLOTS, POL_LABEL, POL_WORD, attachNeg, negBook, polAt, polUsed, polText, pairable, partners, relsOf, slotOf, putRel, addRel, coverage, REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
+  const api = { centerOf, classesOf, reapply, acctId, mergeSaved, markSaved, SLOTS, POL_LABEL, POL_WORD, attachNeg, negBook, polAt, polUsed, polText, pairable, partners, relsOf, slotOf, putRel, addRel, coverage, REL, REL_CASE_JA, SRCS, SRC_LABEL, ORDER_LABEL, canDist, cleanRel, relBook, attachRel, relUsed, relPlaces, relCands, setRel, relText, relChip, relFormula, suggestLemma, CONDS, SCOPES, FORM_KEYS, COND_LABEL, SCOPE_LABEL, SHOWS, SHOW_LABEL, showOf, needsPlace, scopeText, setScope, setWord, dist, blank, sentence, pins, setPin, movePin, prepare, vidOf, authorOf, scopeTest, usable, hasValue, activeConds, toggle, run, ladder, fromToken, fromWord, condText, summary, formula, FIELD_NAME, toExpr, withExpr, flatAtoms, normalize, atomsOf, nodeAt, editExpr, atomText, exprFormula, parse, suggest, cleanQuery, cleanList, keyOf, remember, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LookupCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -19,7 +19,7 @@ const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2�
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { openLookup, closeLookup } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { lkClick, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { runSel, change } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -105,7 +105,7 @@ async function mobile(browser, base) {
   await tab(page, 'dict');
   await runSel(page);   /* #903：開いた語の「用例を調べる」 */
   await rowsReady(page);
-  await lkClick(page, '[data-lk="scope"][data-c="nt"]');
+  await change(page, 'scope', 'nt');
   await page.waitForFunction(() => document.querySelectorAll('#cmp-lookup .cmp-lk-r').length > 8, null, { timeout: 20000 });
   await rowsReady(page);
   await page.locator('#cmp-pn .cmp-pn-grip').press('ArrowUp');
