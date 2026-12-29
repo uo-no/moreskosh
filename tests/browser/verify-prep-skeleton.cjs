@@ -259,6 +259,39 @@ const bodyBox = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
+  /* #951：PC（ホームは右上、ワークスペースは #944 から「設定」の中のアカウントの行）と、スマホのメニューの「アカウント」の行もアバター */
+  {
+    const faceOf = (page, sel) => page.evaluate((q) => {
+      const b = document.querySelector(q); if (!b) return null;
+      const r = b.getBoundingClientRect(); const img = b.querySelector('img');
+      return { w: Math.round(r.width), h: Math.round(r.height), av: b.classList.contains('fg-av') || b.classList.contains('cmp-avatar-row'), text: b.textContent.trim(), img: !!img && img.naturalWidth > 0, icon: (b.querySelector('svg') || { getAttribute: () => '' }).getAttribute('class') || '' };
+    }, sel);
+    for (const [where, url, sel] of [['ワークスペース', '/prep/jhn/1-1-5', '#cmp-view .cmp-avatar'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
+      for (const mode of ['ok', 'fail']) {
+        const { ctx, page } = await newPage(browser, PC, { avatar: mode });
+        await page.goto(base + url);
+        if (where === 'ホーム') await page.waitForSelector('#dsh-acct:not([hidden])', { timeout: 30000 }); else await wsReady(page);
+        if (where !== 'ホーム') await page.click('.cmp-side [data-act="view"]');
+        await page.waitForTimeout(600);
+        const f = await faceOf(page, sel), size = where === 'ホーム' ? 32 : 24;
+        check(`#951 PC ${where}：アカウントの入口が${mode === 'ok' ? 'プロフィール画像' : '名前の頭文字（画像が読めない）'}`, f && f.av && f.w === size && f.h === size && (mode === 'ok' ? f.img : f.text === 'P' && !f.img), JSON.stringify(f));
+        await shot(page, `pc-avatar-${where === 'ホーム' ? 'home' : 'ws'}-${mode}`);
+        allErrors.push(...page.errors, ...page.csp.filter((t) => !/lh3/.test(t)));
+        await ctx.close();
+      }
+    }
+    const { ctx, page } = await newPage(browser, MOB, { avatar: 'ok' });
+    await page.goto(base + '/prep/jhn/1-1-5');
+    await wsReady(page);
+    await page.click('#cmp-dockl [data-act="settings"]');
+    await page.waitForTimeout(500);
+    const row = await faceOf(page, '#cmp-settings [data-act="m-acct"] > .cmp-avatar-row');
+    check('#951 スマホ：メニューの「アカウント」の行のアイコンがプロフィール画像', row && row.img && row.w === 22 && row.h === 22, JSON.stringify(row));
+    await shot(page, 'm-avatar-menu');
+    allErrors.push(...page.errors, ...page.csp);
+    await ctx.close();
+  }
+
   /* ───── K3：箇所シート ───── */
   {
     const { ctx, page } = await newPage(browser, MOB);

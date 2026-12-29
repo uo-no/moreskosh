@@ -597,9 +597,18 @@
     return `${short} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
   }
   /* #719：アバター（共通部品 PrepIcons.avatar。ダッシュボードと同じ）。#723：スマホでは「…」のメニューの「アカウント」の中に出す */
+  const acctUser = () => (window.Account && window.Account.user ? window.Account.user() : null);
   function avatarHtml() {
-    const u = window.Account && window.Account.user ? window.Account.user() : null;
-    return window.PrepIcons ? window.PrepIcons.avatar(u) : '';
+    return window.PrepIcons ? window.PrepIcons.avatar(acctUser()) : '';
+  }
+  /* #951：アカウントの入口の人の形を、画像か頭文字が出せるときだけアバターに替える（出せなければ今のアイコンのまま）。
+     el はアイコンを入れる span（fallback はそのアイコンの HTML）。PC は「設定」の中の行がアバターを出す（#944。accountHtml） */
+  function paintFace(el, fallback) {
+    const PI = window.PrepIcons, u = acctUser();
+    if (!el || !PI || !PI.hasFace(u)) return;
+    el.innerHTML = PI.avatar(u, fallback);
+    el.classList.add('fg-av');
+    PI.bindAvatar(el, u, fallback);
   }
   /* 帯の箇所の名前。書の名前が4字以内（申命記・創世記など）ならそのまま、長ければ短い名前。まだ入らない分は書の名前を「…」で省き（頭の3字は残す）、
      それでも入らないときだけ節の終わり側を省く（CSS） */
@@ -639,7 +648,17 @@
       if (had) dl.firstElementChild.focus({ preventScroll: true });   /* #880：戻るを押した後、焦点は替わった「…」へ */
     }
     /* 「…」のアカウントの円形のアバター：画像が読めなければ頭文字に戻す（#719 の上部バーのアバターと同じ） */
-    if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), window.Account && window.Account.user ? window.Account.user() : null);
+    if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), acctUser());
+    /* #951：メニューの「アカウント」の行（スマホの入口）のアイコンも */
+    const row = $('#cmp-settings [data-act="m-acct"] > svg');
+    if (row && window.PrepIcons && window.PrepIcons.hasFace(acctUser())) {
+      const face = document.createElement('span');
+      face.className = 'cmp-avatar cmp-avatar-row';
+      face.setAttribute('aria-hidden', 'true');
+      const icon = row.outerHTML;
+      row.replaceWith(face);
+      paintFace(face, icon);
+    }
     /* 帯の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('#cmp-pn .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
     document.querySelectorAll('#cmp-pn .cmp-pn-prop').forEach((x) => { x.outerHTML = PE.btnHtml('cmp-pn-prop'); });
@@ -1165,7 +1184,7 @@
   const viewOpen = () => { const p = $('#cmp-view'); return !!p && !p.hidden; };
   function viewFill(p) {
     p.innerHTML = viewHtml();
-    if (window.PrepIcons) window.PrepIcons.bindAvatar($('.cmp-avatar', p), window.Account && window.Account.user ? window.Account.user() : null);
+    if (window.PrepIcons) window.PrepIcons.bindAvatar($('.cmp-avatar', p), acctUser());
   }
   function setViewOpen(open, focus) {
     const p = $('#cmp-view');

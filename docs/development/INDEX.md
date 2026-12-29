@@ -333,6 +333,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-pc-side-930.md](fishgate-pc-side-930.md)（FishGate PC、#930：左の面を件数の行・ピン留め済み・最近開いた箇所に。アカウント保存の表と SQL の適用手順、「用例を調べる」「もう少し見る」を4つ目の面か新しいタブで開く、辞書の語をスマホと同じ流れに並べて行の下に開く、中央・右の面の見た目の強弱、検査・未確認）
 - [fishgate-pc-columns-944.md](fishgate-pc-columns-944.md)（FishGate PC、#944：列を1〜4つにして、中身を本文・比較・関連・辞書・用例から選ぶ。＋と×、幅と並びの保存、旧構成の読み替え、ヘッダーのメモ・命題の欄、「設定」のアカウント、箇所シートの旧約・新約、比較のシートの整理）
 - [fishgate-home-history-938.md](fishgate-home-history-938.md)（FishGate スマホ、#938：ホーム右上の「…」→「履歴」。PC の左の面と同じ保存のピン留め・最近開いた箇所）
+- [fishgate-home-workspaces-950.md](fishgate-home-workspaces-950.md)（FishGate ホーム、#950：続きから・以前のワークスペース・新しく開く入力を分ける。#938 の「…」→「履歴」は一覧へ統合）
 - [fishgate-mat-order-936.md](fishgate-mat-order-936.md)（FishGate、#936：「比較する翻訳」の選択と並び替えを1つの一覧に。三本線のドラッグ、保存の形は不変、検査・未確認）
 - [fishgate-viewed-934.md](fishgate-viewed-934.md)（FishGate 閲覧履歴を全期間の「見たもの」に、#934：データの形・見たとするとき／しないとき・消し方・本番 SQL の適用と確認・戻し方）
 - [fishgate-place-export-935.md](fishgate-place-export-935.md)（FishGate 中心命題と、この箇所の書き出し一覧、#935：入口・項目と初期チェック・選択の残り方・データと権限・本番 SQL の適用と確認・戻し方）

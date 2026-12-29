@@ -1,7 +1,7 @@
 # script-src・style-src・connect-src・frame-src の https://accounts.google.com/gsi/… は、ログイン画面の Google のボタン（キュー #878。Google Identity Services。公式の案内にある範囲だけ）。
 # Cross-Origin-Opener-Policy は付けていない（既定のまま）。付けるなら same-origin-allow-popups にする（same-origin だと Google のポップアップから結果が戻らない）
 # connect-src の https://qtybsbykpkdkpbfvxnwa.supabase.co はアカウント基盤（キュー #580。Supabase の Auth・DB・Storage への通信）
-# img-src の https://lh3.googleusercontent.com は、FishGate のスマホの右上の円形アバター（キュー #719。ワークスペースとダッシュボード。Google ログインのプロフィール画像。読めなければ頭文字）
+# img-src の https://lh3.googleusercontent.com は、FishGate のアカウントの円形アバター（キュー #719・#951。ワークスペースとダッシュボード。Google ログインのプロフィール画像。読めなければ頭文字）
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
