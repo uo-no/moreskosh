@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
@@ -225,12 +226,12 @@ function scriptureSamples() {
     check('E 「手元の訳」レーン（端末内）に貼った本文は送らない（移行しない）', !db.log.some((r) => (r.raw || '').includes(MINE_MARK) || r.search.includes(encodeURIComponent(MINE_MARK))));
 
     /* F：範囲の外・別の章 */
-    await page.selectOption('#cmp-vf', '5');
+    await pickPlace(page, { from: 5, to: 7 });
     await settle(page);
     const n5 = await chipCount(page);
     const lane5 = await page.$$eval(`${lane} .cmp-coll-i`, (l) => l.length).catch(() => -1);
     check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節の記録：2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
-    await page.selectOption('#cmp-ch', '2');
+    await pickPlace(page, { ch: 2 });
     await settle(page);
     await page.waitForTimeout(400);
     const n2 = await chipCount(page);

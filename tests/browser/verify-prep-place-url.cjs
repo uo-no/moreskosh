@@ -33,6 +33,7 @@ const path = require('path');
 const { openTab, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const http = require('http');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { serve, PUB } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { STORAGE_KEY, USER, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -148,17 +149,17 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
       const r = ok ? await refOf(page) : '';
       check(`A ${u} は ${want} でワークスペースを開く（URL は ${wantPath}）`, ok && r === want && pathOf(page) === wantPath, `${r} ${pathOf(page)}`);
       if (u === '/prep/luk/1-1-2') {
-        await page.selectOption('#cmp-vt', '4');
+        await pickPlace(page, { from: 1, to: 4 });
         await page.waitForFunction(() => window.__compare.state.ref.to === 4, null, { timeout: 15000 }).catch(() => {});
         check('A 箇所バーで終わりの節を 4 にすると、URL が /prep/luk/1-1-4 に追随する', pathOf(page) === '/prep/luk/1-1-4', pathOf(page));
         const h0 = await page.evaluate(() => history.length);
         await page.click('[data-act="next"]');
         await page.waitForFunction(() => window.__compare.state.ref.from === 5, null, { timeout: 15000 }).catch(() => {});
         check('A 次の範囲へ移ると URL も /prep/luk/1-5-8 に追随する（履歴は積まない）', pathOf(page) === '/prep/luk/1-5-8' && (await page.evaluate(() => history.length)) === h0, pathOf(page));
-        await page.selectOption('#cmp-ch', '2');
+        await pickPlace(page, { ch: 2 });
         await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
         check('A 章を替えると章のみの形 /prep/luk/2 になる', pathOf(page) === '/prep/luk/2', pathOf(page));
-        check('A 箇所バーにダッシュボードへの導線（#660：上部左の FishGate）', (await page.getAttribute('#cmp-bar .cmp-brand', 'href')) === '/prep/home');
+        check('A 左の面の一番上の FishGate がホームへの導線（#660・#941）', (await page.getAttribute('.cmp-side .cmp-brand', 'href')) === '/prep/home');
         check('A タイトルは FishGate（compare の名が無い）', /^FishGate：/.test(await page.title()) && !/compare|比較/.test(await page.title()), await page.title());
         check('A ワークスペースに noindex', /noindex/.test(await robots(page)), await robots(page));
         check('A 画面のエラーなし・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));
@@ -196,7 +197,7 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
     const body = await page.textContent('body');
     check('D ワークスペースに、その箇所の手元の訳（2:1–2）が出る', /MARK643T/.test(body), '');
     check('D 範囲外（2:10）のメモは出ない', !/範囲外のメモ/.test(body), '');
-    await page.selectOption('#cmp-vt', '2');
+    await pickPlace(page, { from: 1, to: 2 });
     await page.waitForFunction(() => window.__compare.state.ref.to === 2, null, { timeout: 15000 }).catch(() => {});
     check('B 箇所バーで別の範囲を開くと章またぎを解き、URL は /prep/luk/2-1-2', pathOf(page) === '/prep/luk/2-1-2' && (await page.$eval('#cmp-span', (e) => e.hidden)), pathOf(page));
     check('B・D 画面のエラーなし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).join(' / '));

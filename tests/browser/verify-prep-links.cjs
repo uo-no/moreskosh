@@ -32,6 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -222,7 +223,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await openXref(page);
     const st6 = await relState(page);
     check('K6 並行箇所の無い範囲では「並行箇所 0件」が押せず、相互参照の一覧を出す', !(await page.$('.cmp-xr-pl')) && /^並行箇所 0件｜/.test(st6.text) && st6.off === 'par' && st6.on === 'xr' && st6.xr > 0, JSON.stringify(st6));
-    await page.selectOption('#cmp-vt', '8');
+    await pickPlace(page, { from: await page.evaluate(() => window.__compare.state.ref.from), to: 8 });
     await settle(page);
     await page.waitForTimeout(500);
     const r2 = await relState(page);

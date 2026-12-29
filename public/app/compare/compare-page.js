@@ -503,25 +503,15 @@
   }
   function renderBar() {
     if (S.solo) return;   /* #927 */
-    const books = bookList();
-    const r = S.ref;
-    const b = books.find((x) => x.key === r.book);
-    const bookOpts = (list) => list.map((x) => `<option value="${x.key}"${x.key === r.book ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
-    const vOpts = (sel) => S.chapterVerses.map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
-    const mob = isMobile();
-    if (mob) { renderMobileBar(books, b, bookOpts, vOpts); syncLook(); return; }
+    if (isMobile()) { renderMobileBar(); syncLook(); return; }
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
-    /* #660：上部は3つの区画。左＝FishGate（ホーム＝ダッシュボードへの導線）、中央＝箇所指定、右＝書き出す・アカウント。
-       主作業の出口「書き出す」だけを黒いピルにする */
+    /* #941：PC のヘッダーは左の面の右側だけ。中央＝箇所名（押すと箇所シート）、右＝書き出す・アカウント。
+       FishGate（ホームへの戻り）は左の面の一番上（paintSide）。主作業の出口「書き出す」だけを黒いピルにする */
     $('#cmp-bar').innerHTML = `
-      <a class="cmp-brand" href="/prep/home" title="ホーム：続きの箇所・記録のある箇所"><b class="cmp-brand-n">FishGate</b><span class="cmp-brand-h">ホーム</span></a>
       <div class="cmp-bar-place">
         <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="prev" aria-label="${navTitle(-1)}" title="${navTitle(-1)}"${navDest(-1) ? '' : ' disabled'}>‹</button>
-        <select class="app-input app-input--sm" id="cmp-book" aria-label="書">${bookOpts(books.filter((x) => !x.ot))}${books.some((x) => x.ot) ? `<optgroup label="旧約（手元の訳だけ）">${bookOpts(books.filter((x) => x.ot))}</optgroup>` : ''}</select>
-        <select class="app-input app-input--sm" id="cmp-ch" aria-label="章">${Array.from({ length: b ? b.chapters : 1 }, (_, i) => `<option value="${i + 1}"${i + 1 === r.ch ? ' selected' : ''}>${i + 1}章</option>`).join('')}</select>
-        <select class="app-input app-input--sm" id="cmp-vf" aria-label="開始節">${vOpts(r.from)}</select><span class="cmp-dash">–</span>
-        <select class="app-input app-input--sm" id="cmp-vt" aria-label="終了節">${vOpts(r.to)}</select><span class="cmp-unit-s">節</span>
+        ${barPlaceHtml()}
         <button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="next" aria-label="${navTitle(1)}" title="${navTitle(1)}"${navDest(1) ? '' : ' disabled'}>›</button>
         ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback app-btn app-btn--sm" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 戻る<span class="cmp-linkback-l">（検索結果）</span></span></a>` : ''}
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback app-btn app-btn--sm" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
@@ -532,15 +522,47 @@
         <button type="button" class="cmp-btn cmp-menu-b app-btn app-btn--sm" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
       </div>
       <div class="cmp-settings" id="cmp-settings" role="group" aria-label="アカウント" hidden>${menuHtml()}</div>
-      <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>`;
+      <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
+      ${placeSheetHtml()}`;
+    if (S.placeOpen && S.pk) pkRender();
   }
+  /* #941：ヘッダーの箇所名（「ヨハネの福音書 3:16–18」）。PC で箇所を開く入口はこれ1つ */
+  function barPlaceHtml() {
+    const r = S.ref;
+    const name = (bookList().find((x) => x.key === r.book) || {}).name || r.book;
+    const label = `${name} ${r.ch}:${r.from}${r.to !== r.from ? '–' + r.to : ''}`;
+    return `<button type="button" class="cmp-barplace app-btn app-btn--ghost" data-act="place" aria-haspopup="dialog" aria-expanded="${!!S.placeOpen}" aria-controls="cmp-place" title="箇所を選ぶ（書・章・節）"><span>${esc(label)}</span>${ICO('down', 16)}</button>`;
+  }
+  /* #725・#808・#941：箇所シート（PC とスマホで同じ中身）。上の［書｜章｜節］で面を切り替える。書は一覧、章と節は5列の数字の格子。
+     節は範囲で選び、「開く」で移る。面の中身は pkRender（選んでいる途中の状態 S.pk から描く。シートを開いたまま描き直しても選んでいる途中を失わない）。
+     「残した箇所」（#880）はスマホだけ（PC は左の面のピン留めがある） */
+  function placeSheetHtml() {
+    return `<div class="cmp-sheet cmp-pk" id="cmp-place" role="dialog" aria-modal="true" aria-labelledby="cmp-place-h"${S.placeOpen ? '' : ' hidden'}>
+        <div class="cmp-sheet-bg" data-act="place-close"></div>
+        <div class="cmp-sheet-p cmp-pk-p">
+          <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
+          ${isMobile() ? '<div class="cmp-chips" id="cmp-chips" role="region" aria-label="残した箇所"></div>' : ''}
+          <div class="cmp-pk-steps" id="cmp-pk-steps" role="group" aria-label="選ぶもの">${['book', 'ch', 'v'].map((k) => `<button type="button" class="cmp-pk-step app-menu-item" data-act="pk-step" data-v="${k}" aria-controls="cmp-pk-${k}"></button>`).join('')}</div>
+          <p class="cmp-pk-hint" id="cmp-pk-hint" hidden>始めの節、続けて終わりの節を押すと範囲になります。</p>
+          <div class="cmp-pk-cols">
+            <div class="cmp-pk-col cmp-pk-cb" id="cmp-pk-book" role="group" aria-label="書" hidden></div>
+            <div class="cmp-pk-col cmp-pk-grid" id="cmp-pk-ch" role="group" aria-label="章" hidden></div>
+            <div class="cmp-pk-col cmp-pk-grid" id="cmp-pk-v" role="group" aria-label="節" hidden></div>
+          </div>
+          <div class="cmp-pk-foot">
+            <button type="button" class="cmp-pk-go app-btn app-btn--primary app-btn--lg app-btn--raised" data-act="pk-go"></button>
+          </div>
+        </div>
+      </div>`;
+  }
+
   /* ───────── スマホの操作の置き場（#719 段階1 の1段の上部バーを、#723 段階2 で画面下へ移した）─────────
      上部バーは無い（本文が画面の上端から始まる）。操作は画面下に浮くピルの重なり（Apple Music のナビの上下の形）：
        ナビの上＝切り替えの帯（読む画面だけ。#775：renderPanel。閉じているあいだは左端に箇所のボタン）、
        ナビの行＝左に丸ボタン「…」（頻度の低い操作のメニュー）、右に下部ナビのピル（#cmp-mnav）。
        戻る（検索結果・並行箇所などから開く前の箇所へ）は、戻れるあいだだけ「…」がその場で「←」に替わる（dockLeftHtml。#880 で画面の上の行から移した）。
      #cmp-bar は見えない入れ物として、シート（箇所・メニュー・書き出す）だけを持つ（シートは画面に固定して出す）。
-     #725・#808：箇所シートは書 → 章 → 節の順に1面ずつ（章と節は5列の数字の格子。PC の select とは別の部品。移る処理は同じ navigate） */
+     #725・#808：箇所シートは書 → 章 → 節の順に1面ずつ（章と節は5列の数字の格子。#941 から PC も同じシート） */
   const ICO = (name, size, extra) => (window.PrepIcons ? window.PrepIcons.svg(name, Object.assign({ size: size || 20 }, extra || {})) : '');
   function placeShortName() {
     const r = S.ref;
@@ -576,31 +598,12 @@
     }
     return `<button type="button" class="cmp-cbtn cmp-more-b" data-act="settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-settings" aria-label="メニュー（アカウント・使い方・FishGateについて）" title="メニュー">${ICO('more', 24)}</button>`;
   }
-  function renderMobileBar(books, b, bookOpts, vOpts) {
-    const open = !!S.placeOpen;
-    /* #725・#808：箇所シートは上の［書｜章｜節］で面を切り替える。書は一覧、章と節は5列の数字の格子。節は範囲で選び、「開く」で移る。
-       面の中身は pkRender（選んでいる途中の状態 S.pk から描く。シートを開いたまま描き直しても選んでいる途中を失わない） */
+  function renderMobileBar() {
     $('#cmp-bar').innerHTML = `
       <div class="cmp-settings cmp-sheet cmp-msheet" id="cmp-settings" role="dialog" aria-modal="true" aria-labelledby="cmp-menu-h" hidden><div class="cmp-sheet-bg" data-act="settings-close"></div><div class="cmp-sheet-p">${menuHtml()}</div></div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
-      <div class="cmp-sheet cmp-pk" id="cmp-place" role="dialog" aria-modal="true" aria-labelledby="cmp-place-h"${open ? '' : ' hidden'}>
-        <div class="cmp-sheet-bg" data-act="place-close"></div>
-        <div class="cmp-sheet-p cmp-pk-p">
-          <div class="cmp-sheet-h"><b id="cmp-place-h">箇所</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-act="place-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button></div>
-          <div class="cmp-chips" id="cmp-chips" role="region" aria-label="残した箇所"></div>
-          <div class="cmp-pk-steps" id="cmp-pk-steps" role="group" aria-label="選ぶもの">${['book', 'ch', 'v'].map((k) => `<button type="button" class="cmp-pk-step app-menu-item" data-act="pk-step" data-v="${k}" aria-controls="cmp-pk-${k}"></button>`).join('')}</div>
-          <p class="cmp-pk-hint" id="cmp-pk-hint" hidden>始めの節、続けて終わりの節を押すと範囲になります。</p>
-          <div class="cmp-pk-cols">
-            <div class="cmp-pk-col cmp-pk-cb" id="cmp-pk-book" role="group" aria-label="書" hidden></div>
-            <div class="cmp-pk-col cmp-pk-grid" id="cmp-pk-ch" role="group" aria-label="章" hidden></div>
-            <div class="cmp-pk-col cmp-pk-grid" id="cmp-pk-v" role="group" aria-label="節" hidden></div>
-          </div>
-          <div class="cmp-pk-foot">
-            <button type="button" class="cmp-pk-go app-btn app-btn--primary app-btn--lg app-btn--raised" data-act="pk-go"></button>
-          </div>
-        </div>
-      </div>`;
-    if (open && S.pk) pkRender();
+      ${placeSheetHtml()}`;
+    if (S.placeOpen && S.pk) pkRender();
     const dl = $('#cmp-dockl');
     if (dl) {
       const had = dl.contains(document.activeElement);
@@ -852,7 +855,7 @@
   function setPlaceSheet(open) {
     S.placeOpen = !!open;
     const sh = $('#cmp-place');
-    const b = root.querySelector('#cmp-pn [data-act="place"]');
+    const b = root.querySelector('#cmp-pn [data-act="place"], #cmp-bar .cmp-barplace');
     if (S.placeOpen) { pkInit(); pkRender(['#cmp-pk-ch']); }
     else S.pk = null;
     if (sh) sh.hidden = !S.placeOpen;
@@ -1209,6 +1212,7 @@
   const sideOpen = () => (S.side != null ? S.side : sideAuto() && !cfg.sideClosed);
   const sideW = () => (sideOpen() ? SIDE_W : RAIL_W);
   function setCols(f) {
+    root.style.setProperty('--cmp-side-w', sideW() + 'px');   /* #941：全高の左の面と、その右のヘッダーの位置 */
     main.style.gridTemplateColumns = `${sideW()}px minmax(0, ${f ? f[0] : 1}fr)${f ? ` ${GUTTER_W}px minmax(0, ${f[1]}fr)` : ''}${fourShown() && !WORD_OVER_Q.matches ? ` ${GUTTER_W}px ${WORD_W}` : ''}`;
   }
   let sideWas = null;   /* 前に枠を合わせたときの sideAuto。替わったら一時的な開閉は終わり */
@@ -1328,7 +1332,9 @@
       + `<span class="cmp-side-i" aria-hidden="true">${ico}</span><span class="cmp-side-n">${esc(name)}</span><b class="cmp-side-c">${esc(val)}</b>${more}</button>`;
     const kindTxt = kinds.map(([l, n]) => `${l} ${n}`).join('・');
     const tg = `左の面を${open ? '畳む' : '開く'}`;
-    let h = `<div class="cmp-side-h"><button type="button" class="cmp-side-b" data-side-act="toggle" aria-expanded="${open}" aria-label="${tg}" title="${tg}">${SIDE_ICO}</button></div>`;
+    /* #941：一番上は「FishGate」（ホームへの戻り）。畳んだ帯では文字が入らないので、家のアイコンにする */
+    let h = `<div class="cmp-side-h"><a class="cmp-brand" href="/prep/home" title="ホーム：続きの箇所・記録のある箇所" aria-label="FishGate：ホーム">${open ? '<b class="cmp-brand-n">FishGate</b>' : ICO('home', 20)}</a>`
+      + `<button type="button" class="cmp-side-b" data-side-act="toggle" aria-expanded="${open}" aria-label="${tg}" title="${tg}">${SIDE_ICO}</button></div>`;
     h += row('rec', ICO('record', 20), '記録', ready ? `${recs.length}件` : COLL.state === 'error' ? '読み込めません' : '…',
       kinds.length ? `<span class="cmp-side-k">${kinds.map(([l, n]) => `<span>${esc(l)}<b>${n}</b></span>`).join('')}</span>` : '', `記録 ${ready ? `${recs.length}件` : ''}${kindTxt ? `（${kindTxt}）` : ''}`.trim());
     if (diff !== null) {
@@ -1562,6 +1568,10 @@
     const pill = mob && !layerOn && (TEXT_UNITS.includes(unit) || (S.ot && unit !== 'collected'));
     pane.innerHTML = `<header class="cmp-pane-h${layerOn ? ' cmp-layer-h' : ''}${isText || (S.ot && !isInsp && unit !== 'collected') ? ' cmp-text-h' : ' cmp-insp-h'}${pill ? ' cmp-pill-h' : ''}">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
     const body = $('.cmp-body', pane);
+    /* #941（PC）：右の面の帯はタブの1行だけ。タブの操作（比較する翻訳・記録の一覧の「戻る」）は、帯の下＝そのタブの中身の先頭に置く。
+       本文の面（.cmp-body）の外に置くので、訳を選び直して本文を描き直しても、開いているメニューは残る */
+    const tabCtl = isInsp && !mob ? $('.cmp-pane-h > .cmp-insp-2', pane) : null;
+    if (tabCtl) body.before(tabCtl);
     renderUnit(unit, body, gen);
     return pane;
   }
@@ -1788,8 +1798,8 @@
     delete A.map[unit];
   }
 
-  /* 右の面の見出し（#901）。1段目＝タブ［比較｜関連｜辞書］と「＋ 記録する」（どのタブでも同じ場所。中身は syncPanelRec）と閉じるアイコン。
-     2段目＝そのタブの操作：比較＝比較する翻訳のメニュー、記録の一覧＝戻る（関連・辞書には無い） */
+  /* 右の面の見出し（#901）。帯＝タブ［比較｜関連｜辞書］と「＋ 記録する」（どのタブでも同じ場所。中身は syncPanelRec）と閉じるアイコン。
+     そのタブの操作（.cmp-insp-2）：比較＝比較する翻訳のメニュー、記録の一覧＝戻る（関連・辞書には無い）。PC では buildPane が帯の下へ移す（#941） */
   function inspHeadHtml(unit) {
     const on = S.recView ? '' : inspTab();
     const tabs = nowTabs(INSP_TABS).map((t) => `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}">${t.label}</button>`).join('');
@@ -5331,14 +5341,13 @@
 
   /* ───────── 続きから・最近の備えのアカウント保存（#740。app/prep/place-sync.js） ─────────
      開くたびに上書き。自分の訳文は本文を上げず、訳文のある章と直した時刻だけ */
-  /* #930：開いた箇所の履歴。箇所バーで書・章・節を1つずつ選んでいる途中（S.picking）の箇所は、少し置いてから残す */
+  /* #930：開いた箇所の履歴 */
   function savePlace(path, key, opened) {
     const P = window.PrepPlaces;
     const A1 = acct();
     if (!P || !A1 || !A1.user()) return;
     const has = mineChapter(key).entries.some((e) => Object.keys(e.verses).length);
-    if (opened) P.history.open(A1, path, S.picking);
-    S.picking = false;
+    if (opened) P.history.open(A1, path);
     P.save(A1, { last: opened ? { path, at: Date.now() } : null, tr: { path, has, at: P.trTimes()[key] || 0 } });
   }
 
@@ -5739,7 +5748,7 @@
     if (e.target.closest('[data-red="close"]') && S.heb) { e.preventDefault(); selectHebWord(null); return; }
     const rn = e.target.closest('.cmp-range [data-act]');   /* #890：本文の末尾の前後の範囲 */
     if (rn) { e.preventDefault(); e.stopPropagation(); shift(rn.dataset.act === 'next' ? 1 : -1); return; }
-    if (e.target.closest('a, select, .cmp-pane-h')) {
+    if (e.target.closest('a, select, .cmp-pane-h, .cmp-insp-2')) {
       /* #723：比較の前・次の節 */
       const pg = e.target.closest('[data-act="pg-prev"], [data-act="pg-next"]');
       if (pg) { e.preventDefault(); const b2 = $('.cmp-body.cmp-paged', pane); if (b2) pageStep(b2, pg.dataset.act === 'pg-next' ? 1 : -1); return; }
@@ -6243,15 +6252,7 @@
   bar.addEventListener('click', barAct);
   /* #723：ナビの行の左の丸ボタン（戻る・「…」）も同じ処理 */
   if ($('#cmp-dockl')) $('#cmp-dockl').addEventListener('click', barAct);
-  bar.addEventListener('change', (e) => {
-    const t = e.target;
-    if (viewChange(t)) return;
-    S.picking = /^cmp-(book|ch|vf|vt)$/.test(t.id);
-    if (t.id === 'cmp-book') navigate({ book: t.value, ch: 1, from: 1, to: Infinity });
-    else if (t.id === 'cmp-ch') navigate({ book: S.ref.book, ch: Number(t.value), from: 1, to: Infinity });
-    else if (t.id === 'cmp-vf') { const f = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: f, to: Math.max(f, S.ref.to) }); }
-    else if (t.id === 'cmp-vt') { const to = Number(t.value); navigate({ book: S.ref.book, ch: S.ref.ch, from: Math.min(S.ref.from, to), to }); }
-  });
+  bar.addEventListener('change', (e) => { viewChange(e.target); });
   /* 見せ方の設定（PC は本文の「表示」、スマホの文字の大きさは「…」のメニュー） */
   function viewChange(t) {
     if (t.name === 'cmp-tl') setConfig({ textLayout: t.value }, { rerender: 'cmp' });
@@ -6504,6 +6505,7 @@
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (S.look && isMobile()) return;
+    if (S.placeOpen) return;   /* #941：箇所シートを開いている間は、後ろの本文の語を動かさない */
     if (e.target.closest('input, select, textarea, [data-token-id], [data-lxx-w]') || !S.selVid) return;   /* 語の上のときは下の「語の面のキーボード操作」が扱う */
     const i = S.range.findIndex((t) => t.verseId === S.selVid);
     const j = i + (e.key === 'ArrowRight' ? 1 : -1);

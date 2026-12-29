@@ -487,8 +487,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await sv.ctx.close();
     /* PC は現行の分割のまま。下部ナビは出さない */
     const pc = await open(PC, '/prep/rom/1-1-7');
-    const pcu = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: document.querySelectorAll('.cmp-pane').length, nav: getComputedStyle(document.querySelector('#cmp-mnav')).display, navItems: document.querySelectorAll('#cmp-mnav .pnav-i').length, dash: document.querySelectorAll('#cmp-bar .cmp-brand[href="/prep/home"]').length }));
-    check('5 （#646）PC 幅は中央と右の面（#901）、下部ナビは出さない（ホームは上部左の FishGate。#660）', JSON.stringify(pcu.u) === '["read","text"]' && pcu.panes === 2 && pcu.nav === 'none' && pcu.navItems === 0 && pcu.dash === 1, JSON.stringify(pcu));
+    const pcu = await pc.page.evaluate(() => ({ u: window.__compare.visibleUnits(), panes: document.querySelectorAll('.cmp-pane').length, nav: getComputedStyle(document.querySelector('#cmp-mnav')).display, navItems: document.querySelectorAll('#cmp-mnav .pnav-i').length, dash: document.querySelectorAll('.cmp-side .cmp-brand[href="/prep/home"]').length }));
+    check('5 （#646）PC 幅は中央と右の面（#901）、下部ナビは出さない（ホームは左の面の一番上の FishGate。#660・#941）', JSON.stringify(pcu.u) === '["read","text"]' && pcu.panes === 2 && pcu.nav === 'none' && pcu.navItems === 0 && pcu.dash === 1, JSON.stringify(pcu));
     await pc.ctx.close();
   }
 

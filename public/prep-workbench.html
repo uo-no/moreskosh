@@ -39,23 +39,20 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-root { height: 100%; display: flex; flex-direction: column; }
 .cmp-boot { margin: 0; padding: var(--space-lg); text-align: center; }
 
-/* 箇所バー */
-/* #660：3つの区画［FishGate（ホーム）｜箇所指定｜集めたもの・書き出す・アカウント］。箇所指定は中央に置く。
-   見た目は入口ページ（/prep）の上部の帯にそろえる（白・薄い罫。影は付けない） */
-.cmp-bar { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); grid-template-areas: "brand place tools"; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; box-sizing: border-box; border-bottom: 1px solid var(--border); background: var(--bg); }
+/* 箇所バー（PC。#941 から左の面の右側だけ） */
+/* #660：区画は中央の箇所指定と右の書き出す・アカウント。見た目は入口ページ（/prep）の上部の帯にそろえる（白・薄い罫。影は付けない） */
+.cmp-bar { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); grid-template-areas: ". place tools"; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; box-sizing: border-box; border-bottom: 1px solid var(--border); background: var(--bg); }
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
 .cmp-bar-place { grid-area: place; justify-content: center; }
 .cmp-bar-tools { grid-area: tools; justify-content: flex-end; }
-.cmp-brand { grid-area: brand; justify-self: start; display: inline-flex; align-items: baseline; gap: var(--space-sm); color: var(--text-main); text-decoration: none; padding: 2px 0; border-radius: var(--radius-s); white-space: nowrap; }
+.cmp-barplace { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.cmp-brand { display: inline-flex; align-items: center; color: var(--text-main); text-decoration: none; padding: 2px 0; border-radius: var(--radius-s); white-space: nowrap; }
 .cmp-brand-n { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
-.cmp-brand-h { font-size: var(--text-caption); color: var(--text-sub); padding-left: var(--space-sm); border-left: 1px solid var(--border); }
-.cmp-brand:hover .cmp-brand-h { color: var(--text-main); text-decoration: underline; text-underline-offset: 2px; }
+.cmp-brand:hover .cmp-brand-n { text-decoration: underline; text-underline-offset: 2px; }
 .cmp-brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* #647：上部に常に出すのは、左＝箇所指定、右＝集めたもの（件数）とアイコンのメニューだけ。
    #771：右は調べる・書き出す・アカウントだけ。記録は右の欄のタブ、画面の並び・文字の大きさは本文の「表示」 */
 .cmp-bar-tools { gap: var(--space-sm); }
-/* #839：「本棚で開く」があるとき、狭い PC 幅では箇所指定を2段目に置く（1段のままだと箇所の欄が縦に積み重なる） */
-@media (max-width: 900px) { .cmp-bar:has(.cmp-bar-tools [data-act="shelf"]) { grid-template-columns: auto 1fr; grid-template-areas: "brand tools" "place place"; } }
 .cmp-menu-ico { fill: currentColor; stroke: none; }
 .cmp-btn svg.cmp-menu-ico { fill: currentColor; stroke: none; }
 /* #771：アカウントのメニュー（行全体が押せる項目。ホームの .dsh-mi と同じ形） */
@@ -67,7 +64,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-view-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp-view-b ~ .cmp-panel-b, .cmp-view-b ~ .cmp-x { margin-left: 0; }
 .cmp-settings.cmp-view { width: min(280px, calc(100vw - 2 * var(--space-md))); box-sizing: border-box; }
-.cmp-dash, .cmp-unit-s { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); font-size: var(--text-caption); color: var(--text-main); }
 .cmp-hint[hidden], .cmp-bar[hidden], .cmp-mnav[hidden] { display: none; }
 
@@ -998,9 +994,49 @@ a.cmp-btn { text-decoration: none; }
   .cmp-cols > .cmp-vd-box { grid-column: 2 / -1; padding: var(--space-xs) 0 var(--space-sm); }
   .cmp-vd-box .app-card { padding: var(--space-xs) var(--space-sm); }
 }
+/* ───── #941：PC の左の面は画面の上端から下端まで。ヘッダーと案内の行は、その右側だけ ─────
+   左の面は #cmp-main の子のまま（列の幅は grid が持つ）。位置だけを画面の列（.cmp-root）に対して固定する。幅は syncFrame が --cmp-side-w に書く */
+@media (min-width: 761px) {
+  .cmp-root { position: relative; }
+  .cmp-root:not(.is-solo):has(> .cmp-main > .cmp-side) > :is(.cmp-bar, .cmp-hint) { margin-left: var(--cmp-side-w, 208px); }
+  .cmp-root:not(.is-solo) > .cmp-main > .cmp-side { position: absolute; top: 0; bottom: 0; left: 0; width: var(--cmp-side-w, 208px); }
+  /* #941：箇所シート。中身はスマホと同じ、出し方は画面中央の面 */
+  .cmp-pk { position: fixed; inset: 0; z-index: 45; }
+  .cmp-pk > .cmp-sheet-bg { display: block; position: absolute; inset: 0; background: color-mix(in srgb, var(--text-main) 32%, transparent); }
+  .cmp-pk .cmp-pk-p { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; box-sizing: border-box; width: min(420px, calc(100% - 2 * var(--space-lg))); height: min(640px, calc(100% - 2 * var(--space-lg))); overflow: hidden; padding: 0 var(--space-md) var(--space-md); border-radius: var(--radius-l); background: var(--bg); box-shadow: 0 16px 48px -16px rgba(0, 0, 0, 0.45); font-size: var(--text-body); }
+  .cmp-pk .cmp-sheet-h { flex: none; display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border-soft); }
+  .cmp-pk .cmp-sheet-h b { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
+  .cmp-pk .cmp-sheet-h .cmp-ibtn { margin-left: auto; }
+  .cmp-pk-steps { flex: none; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-xs); padding-top: var(--space-xs); }
+  .cmp-pk-step { justify-content: center; padding-inline: var(--space-xs); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  .cmp-pk-hint { flex: none; margin: 0; padding: var(--space-xs) 0; color: var(--text-sub); font-size: var(--text-caption); line-height: 1.5; }
+  .cmp-pk-hint[hidden] { display: none; }
+  .cmp-pk-cols { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); margin: var(--space-xs) calc(-1 * var(--space-md)) 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+  .cmp-pk-col { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-xs) 0 var(--space-md); }
+  .cmp-pk-col[hidden] { display: none; }
+  .cmp-pk-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 6px; padding: var(--space-sm) var(--space-md) var(--space-md); }
+  .cmp-pk-grid > .cmp-pk-g { grid-column: 1 / -1; margin: 0; }
+  .cmp-pk-g { margin: var(--space-sm) var(--space-md) var(--space-xs); color: var(--text-sub); font-size: var(--text-caption); line-height: 1.5; }
+  .cmp-pk-foot { flex: none; display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
+  .cmp-pk-go { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* ───── #941：中央と右の面の帯は、同じ高さ・同じ形の1行。中央＝読み方（左）と「表示」（右端）、右＝タブと「＋ 記録する」。
+   読み方はタブと同じ形（下線が今の読み方）。「比較する翻訳」は比較タブの中身の先頭 ───── */
+@media (min-width: 761px) {
+  .cmp-root:not(.is-solo) .cmp-main > .cmp-pane:is([data-idx="0"], [data-insp]) > .cmp-pane-h { min-height: 44px; padding-block: 2px; }
+  .cmp-root:not(.is-solo) .cmp-main > .cmp-pane > .cmp-text-h { flex-wrap: nowrap; }
+  .cmp-text-h .cmp-rctl { gap: 2px; }
+  .cmp-text-h .cmp-rctl :is(.cmp-read-sel, .cmp-otread-sel, .cmp-role-open) { min-height: 30px; margin: 0; padding: 2px var(--space-sm); font-size: var(--text-caption); background-color: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+  .cmp-text-h .cmp-rctl :is(.cmp-read-sel, .cmp-otread-sel) { min-width: 0; color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: var(--weight-semibold); }
+  .cmp-text-h .cmp-rctl .cmp-role-open { flex: none; color: var(--text-sub); }
+  .cmp-text-h .cmp-rctl .cmp-role-open:hover { color: var(--text-main); }
+  .cmp-text-h .cmp-view-b { font-size: var(--text-caption); color: var(--text-sub); }
+  .cmp-pane > .cmp-insp-2 { position: relative; flex: none; padding: var(--space-xs) var(--space-xs) 0; }
+}
 /* ───── #901：PC の3面。左の面は BibleGreen のメニューの形（#930。行は .app-menu-item--side） ───── */
 .cmp-side { grid-area: s; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 0 var(--space-xs) var(--space-lg); border-right: 1px solid var(--border); background: var(--bg-inset); }
-.cmp-side-h { display: flex; align-items: center; justify-content: flex-end; min-height: 40px; }
+.cmp-side-h { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.cmp-side-h .cmp-brand { padding-left: var(--space-sm); }
 .cmp-side-b, .cmp-side-pin { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-m); color: var(--text-sub); background: transparent; cursor: pointer; }
 .cmp-side-b:hover, .cmp-side-pin:hover { background: var(--border); color: var(--text-main); }
 .cmp-side-r { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 2px var(--space-sm); padding: var(--space-xs) var(--space-sm); }
@@ -1024,7 +1060,8 @@ a.cmp-btn { text-decoration: none; }
 .cmp-side-pin[aria-pressed="true"] { color: var(--fg-btn); }
 .cmp-side :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cmp-side.is-rail { padding-left: 0; padding-right: 0; }
-.cmp-side.is-rail .cmp-side-h { justify-content: center; }
+.cmp-side.is-rail .cmp-side-h { flex-direction: column; justify-content: center; padding-top: var(--space-xs); }
+.cmp-side.is-rail .cmp-side-h .cmp-brand { justify-content: center; width: 32px; height: 32px; padding: 0; }
 .cmp-side.is-rail :is(.cmp-side-n, .cmp-side-k) { display: none; }
 .cmp-side.is-rail .cmp-side-r { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: var(--space-xs) 0; text-align: center; }
 /* #930：中央と右の面をスマホの基準にそろえる（PC だけ）。見出しは黒に近い色、罫と副ボタンの枠は灰色。

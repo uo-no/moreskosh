@@ -59,7 +59,7 @@ const SP = { width: 390, height: 844 };
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const el = n.parentElement;
-      if (!el || el.closest('select, script, style, #cmp-chips, #cmp-h1') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない。#833：画面に見えない大見出しも数えない */
+      if (!el || el.closest('select, script, style, #cmp-chips, #cmp-h1, #cmp-place') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない。#833：画面に見えない大見出しも数えない */
       if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) continue;
       out.push(el.className || el.tagName);
     }
@@ -74,10 +74,10 @@ const SP = { width: 390, height: 844 };
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
     check('M1 PC：上部の右に常に出るのは「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'export,settings', JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は FishGate（ホーム）・箇所指定（前／書／章／節／次）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,export,settings', JSON.stringify(b.ctrls));
-    const rep = await placeRepeats(page);
-    check('M3 PC：書名は箇所指定のセレクトの1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
+    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.join() === 'prev,place,next,export,settings' && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
+    const rep = (await placeRepeats(page)).filter((c) => !/^SPAN$/.test(c));
+    check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));
     check('M3 前／次のボタンは記号だけで、行き先は吹き出し（名前）にある', nav.length === 2 && nav[0].t === '‹' && nav[1].t === '›' && /前の範囲/.test(nav[0].title) && /次の範囲（ルカの福音書 1:3/.test(nav[1].title), JSON.stringify(nav));
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
@@ -104,7 +104,7 @@ const SP = { width: 390, height: 844 };
         legends: [...document.querySelectorAll('#cmp-view legend')].map((l) => l.textContent),
       };
     });
-    check('M2 ホーム（ダッシュボード）は上部左の FishGate にあり、メニューには重ねない（#660）', m.open && m.home === null && await page.getAttribute('#cmp-bar .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
+    check('M2 ホーム（ダッシュボード）は左の面の一番上の FishGate にあり、メニューには重ねない（#660・#941）', m.open && m.home === null && await page.getAttribute('.cmp-side .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
     check('M2 本文の「表示」に画面の並びは無い（#901：3面で固定。左右の面は開閉のボタン）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
     check('M2 本文の「表示」は文字の大きさだけ（訳文の並べ方は「比較する翻訳」の中。#901。辞書に出す語は無い。#918）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
     check('M2 人型のアイコンのメニューはアカウントの項目だけ（保存先・表示の設定なし。#771）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));

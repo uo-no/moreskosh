@@ -16,6 +16,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { signInBrowser, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -194,8 +195,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
 
     /* 箇所バーで選んでいる途中 */
     await go(page, '/prep/rom/8-1-11');
-    const nav = async (sel, v, p) => { await page.selectOption(sel, v); await page.waitForFunction((x) => location.pathname === x, p); };
-    await nav('#cmp-book', 'GAL', '/prep/gal/1'); await nav('#cmp-ch', '5', '/prep/gal/5'); await nav('#cmp-vf', '16', '/prep/gal/5-16-26');
+    await pickPlace(page, { book: 'GAL', ch: 5, from: 16, to: 26 }); await page.waitForFunction(() => location.pathname === '/prep/gal/5-16-26');
     await settle(page);
     s = await side(page);
     check('C 書・章・節を選んだ箇所は、最後の1つだけが履歴に入る（途中の1章・章全体は入らない）', s.hist.filter((x) => /^ガラテヤ/.test(x)).join() === 'ガラテヤ 5:16–26' && s.cur.join() === 'ガラテヤ 5:16–26', s.hist);

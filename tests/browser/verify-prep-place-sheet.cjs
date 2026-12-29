@@ -22,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openTab } = require('./lib/prep-mobile-nav.cjs');
@@ -238,17 +239,24 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       }
     }
 
-    /* ───── P5：PC は従来どおり ───── */
+    /* ───── P5：PC も同じ箇所シート（#941） ───── */
     {
       const { ctx, page } = await open(browser, base + '/prep/rom/3-21-26', { vp: PC });
       const pc = await page.evaluate(() => ({
-        sel: ['cmp-book', 'cmp-ch', 'cmp-vf', 'cmp-vt'].map((id) => { const e = document.getElementById(id); return !!e && e.tagName === 'SELECT' && !!e.offsetParent; }),
-        pk: !!document.querySelector('.cmp-pk, #cmp-pk-book'), dock: getComputedStyle(document.getElementById('cmp-dockl')).display,
+        old: ['cmp-book', 'cmp-ch', 'cmp-vf', 'cmp-vt'].filter((id) => document.getElementById(id)).length,
+        label: (document.querySelector('#cmp-bar .cmp-barplace') || {}).textContent, hidden: document.getElementById('cmp-place').hidden,
+        chips: !!document.querySelector('#cmp-place #cmp-chips'), dock: getComputedStyle(document.getElementById('cmp-dockl')).display,
+        side: (() => { const r = document.querySelector('.cmp-side').getBoundingClientRect(), b = document.getElementById('cmp-bar').getBoundingClientRect(); return { top: r.top, h: r.height, vh: innerHeight, barLeft: b.left, w: r.width }; })(),
+        brand: document.querySelector('.cmp-side-h').firstElementChild.textContent,
       }));
-      check('P5 PC：箇所はバーのドロップダウン（書・章・開始節・終了節）、3列のシートは無い', pc.sel.every(Boolean) && !pc.pk && pc.dock === 'none', JSON.stringify(pc));
-      await page.selectOption('#cmp-ch', '5');
+      check('P5 PC：箇所はヘッダーの箇所名1つ（旧プルダウンなし。「残した箇所」はスマホだけ）', pc.old === 0 && pc.label === 'ローマ人への手紙 3:21–26' && pc.hidden && !pc.chips && pc.dock === 'none', JSON.stringify(pc));
+      check('P5 PC：左の面は全高、FishGate は面の一番上、ヘッダーは面の右側だけ（#941）', pc.side.top === 0 && pc.side.h === pc.side.vh && pc.side.barLeft === pc.side.w && pc.brand === 'FishGate', JSON.stringify(pc));
+      await pickPlace(page, { ch: 5 });
       await page.waitForFunction(() => window.__compare.state.ref.ch === 5, null, { timeout: 15000 }).catch(() => {});
-      check('P5 PC：ドロップダウンで章を移れる（従来どおり）', await page.evaluate(() => window.__compare.state.ref.ch === 5 && location.pathname === '/prep/rom/5'));
+      check('P5 PC：シートで章を移れる', await page.evaluate(() => window.__compare.state.ref.ch === 5 && location.pathname === '/prep/rom/5' && document.getElementById('cmp-place').hidden));
+      await page.click('#cmp-bar .cmp-barplace');
+      await page.keyboard.press('Escape');
+      check('P5 PC：Esc で閉じ、焦点は箇所名に戻る', await page.evaluate(() => document.getElementById('cmp-place').hidden && document.activeElement.classList.contains('cmp-barplace')));
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       /* #726：PC の材料の一覧からも休眠の訳（Karl XII・RVR1909）を外した（スマホと同じ扱い） */
       check('P5 PC：材料の一覧は休眠の訳を除く3訳（#726）', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());

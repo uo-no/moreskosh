@@ -95,7 +95,7 @@ const SP = { width: 390, height: 844 };
     check('K1 語の面ごとに Tab の止まり場は1つだけ（語の数だけ Tab を押さない）', stops.length >= 1 && stops.every((s) => s.startsWith('1/') && Number(s.split('/')[1]) > 3), stops.join());
 
     /* Tab で語に届くまで（上の操作を抜けて面に入る） */
-    await page.focus('#cmp-bar .cmp-brand');
+    await page.focus('.cmp-side .cmp-brand');
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }
     check('K1 Tab だけでギリシャ語の語に届く', reached);
