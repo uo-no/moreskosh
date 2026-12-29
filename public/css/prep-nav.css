@@ -17,15 +17,13 @@
 .pnav-l { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pnav-n { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 1.4em; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--fg-strong, var(--text-main)); color: var(--bg); font-size: 10px; font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
 
-/* #719：右上のアカウント＝円形のアバター（app/prep/prep-icons.js の avatar()。ワークスペースとダッシュボードで共通、スマホ幅だけ）。
-   button.〜 と要素名を付けるのは、後に読むページ側の .dsh-menu-b（PC の形）より強くするため */
-@media (max-width: 760px) {
-  button.fg-av { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1; cursor: pointer; }
-  button.fg-av:hover, button.fg-av[aria-expanded="true"] { background: var(--fg-btn); border-color: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg-strong); }
-  button.fg-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .fg-av-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  button.fg-av svg.fg-ico { fill: none; }   /* 頭文字も画像も無いときの人の形（線画）。ダッシュボードの .dsh-menu-b svg の塗りに負けないように */
-}
+/* #719：右上のアカウント＝円形のアバター（app/prep/prep-icons.js の avatar()。ワークスペースとダッシュボードで共通。#951 から PC 幅も）。
+   button.〜 と要素名を付けるのは、後に読むページ側の .dsh-menu-b より強くするため */
+button.fg-av { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font: inherit; font-size: var(--text-body); font-weight: var(--weight-semibold); line-height: 1; cursor: pointer; }
+button.fg-av:hover, button.fg-av[aria-expanded="true"] { background: var(--fg-btn); border-color: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg-strong); }
+button.fg-av:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.fg-av-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+button.fg-av svg.fg-ico { fill: none; }   /* 頭文字も画像も無いときの人の形（線画）。ダッシュボードの .dsh-menu-b svg の塗りに負けないように */
 
 /* #719：アイコン（app/prep/prep-icons.js）。24px のグリッド・線幅 1.75・丸い端と角。色は文字色。
    ボタンの中の svg に別の線幅を付ける既存の規則（.cmp-btn svg など）より強くする */
