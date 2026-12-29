@@ -180,7 +180,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           errors.push(...page.errors); await ctx.close();
         }
       });
-      /* #947：メモの入口（PC＝右の面の見出し・スマホ＝下端の「N節にメモ」）。空では何も作らない */
+      /* #947：メモの入口（PC＝右の面の見出し・スマホ＝下端の「この語にメモ」／「N節にメモ」）。空では何も作らない */
       jobs.push(async () => {
         const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
         await ready(page);
@@ -196,7 +196,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
         await page.click('.cmp-toast button'); await page.waitForTimeout(600);
         check(`M2 ${W}：「取り消す」で消える`, db.rows.length === 0, JSON.stringify(db.rows));
         if (mob) {
-          /* 語を選んでいてもメモの入口は消えない（パネルを開いている間も、閉じた後も） */
+          /* 語を選んでいる間のボタンは「この語にメモ」（語のメモ。パネルを開いている間も、閉じた後も） */
           await word(page, 12, 2); await tab(page, 'dict'); await page.waitForTimeout(900);
           const openLab = (await page.textContent('.cmp-memofab')).trim();
           /* #947 追加指示：開いたパネルのタブは、帯の幅いっぱいの等分割（命題の入口がある帯で左に寄らない） */
@@ -205,9 +205,20 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           const inPn = await page.$$eval('#cmp-pn .cmp-pn-rec button', (l) => l.length);
           await page.click('#cmp-pn .cmp-pn-b.on'); await page.waitForTimeout(600);
           const closedLab = (await page.textContent('.cmp-memofab')).trim();
-          await openIt(); await saveSheet(page, '下端から'); await page.waitForTimeout(400);
+          check(`M3 ${W}：語を選んでいる間は「この語にメモ」1つ（パネルを開いていても閉じても）`, openLab === 'この語にメモ' && closedLab === 'この語にメモ' && !inPn && await page.locator('.cmp-memofab').count() === 1, JSON.stringify([openLab, closedLab, inPn]));
+          await openIt();
+          const h = await page.textContent(`${SHEET} h2`), info = await page.textContent(`${SHEET} .cmp-memo-w`);
+          check(`M3 ${W}：語のメモのシート。空・空白では保存できない`, /1:12 の語のメモ$/.test(h) && info.length > 3 && await empty(), JSON.stringify([h, info, db.writes]));
+          await saveSheet(page, '語のメモ'); await page.waitForTimeout(500);
           const x = db.rows[0] || {};
-          check(`M3 ${W}：語を選んでも「N節にメモ」が出て、節のメモになる`, openLab === '12節にメモ' && closedLab === '12節にメモ' && !inPn && db.rows.length === 1 && x.kind === 'memo' && Number(x.verse) === 12, JSON.stringify([openLab, closedLab, inPn, db.rows]));
+          check(`M3 ${W}：語のメモは語カード1行の body`, db.rows.length === 1 && x.kind === 'word_card' && x.body === '語のメモ' && Number(x.verse) === 12, JSON.stringify(db.rows));
+          await openIt();
+          const had = await page.inputValue(`${SHEET} textarea`);
+          await saveSheet(page, '直した'); await page.waitForTimeout(500);
+          check(`M3 ${W}：開き直すといまのメモが入っていて、直せる（行は増えない）`, had === '語のメモ' && db.rows.length === 1 && db.rows[0].body === '直した', JSON.stringify([had, db.rows]));
+          await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(500);
+          const verseLab = (await page.textContent('.cmp-memofab')).trim();
+          check(`M3 ${W}：節を選び直す（語を選んでいない）と「7節にメモ」`, verseLab === '7節にメモ', verseLab);
         } else {
           const show = async () => { await word(page, 1, 1); await page.waitForTimeout(900); };
           await show();

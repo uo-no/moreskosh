@@ -178,11 +178,11 @@ async function mobile(browser, base) {
       JSON.stringify([lab, added, saved && saved.kind, a.toast, db.rows.length]));
   }
 
-  /* H5：語を選んでいても「N節にメモ」は出る・失敗 */
+  /* H5：語を選んでいる間は「この語にメモ」・失敗 */
   await tapWord(page, vid);
   await tab(page, 'xref');
   i = await info(page);
-  check('H5 語を選んでいても「N節にメモ」は出る', (await page.textContent('.cmp-memofab')).trim() === `${i.verse}節にメモ`);
+  check('H5 語を選んでいる間は「この語にメモ」', (await page.textContent('.cmp-memofab')).trim() === 'この語にメモ');
   await tapVerse(page, 8);
   db.fail = true;
   await page.click('.cmp-memofab'); await page.fill('#cmp-memo textarea', '8節のメモ'); await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(500);

@@ -4462,7 +4462,7 @@
     main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => renderCollected(body, S.gen, msg));
     if (S.span) renderSpan();
     syncPanelRec();   /* #776：右の面の「メモ」 */
-    syncMemoFab();    /* #876：下端の「N節にメモ」 */
+    syncMemoFab();    /* #876：下端のメモのボタン */
   }
   /* #720：旧約の「記録」の面への切り替え（スマホ幅。保存しない状態） */
   function setOtColl(on) {
@@ -5102,13 +5102,13 @@
        メモの持ち方と保存は record-memo.js（語カードは記録の行の body、ほかは起点の節のメモを別の行に）。
        #947：語・節を「記録する」だけの入口は無い（見たもの #934 に自動で残る）。メモの入口は画面ごとに1つ：
          PC は右の面の右上の「メモ」（語を選んでいれば語のメモ、なければ節のメモ。記録の一覧を出している間は一覧の入力欄だけ）、
-         スマホは本文の下端の「N節にメモ」。どちらも空では保存できない。 */
+         スマホは本文の下端の1つのボタン（語を選んでいれば「この語にメモ」、なければ「N節にメモ」）。どちらも空では保存できない。 */
   const MEMO = { open: false, book: null, ch: null, verse: null, rec: null, saving: false, drafts: new Map() };
   const memoEl = () => $('#cmp-memo');
   const memoKey = () => `${MEMO.book}.${MEMO.ch}.${MEMO.verse}${MEMO.rec ? `|${MEMO.rec.id}` : ''}`;
   const memoCanUse = () => !gated && !!S.ref && !!(acct() && acct().user());
   const memoPlace = () => { const bk = bookList().find((b) => b.key === MEMO.book); return `${bk ? bk.name : MEMO.book} ${MEMO.ch}:${MEMO.verse}`; };
-  /* 節（語）を選んでいるときのメモの入口「N節にメモ」。本文の面（旧約は記録でない面）の下端の1行に置く（スマホ幅だけ。#883 から本文に重ね、本文の面は短くしない。最後の行まで送れる余白は CSS で取る）。
+  /* 節か語を選んでいるときのメモの入口（語なら「この語にメモ」＝語のメモ、節なら「N節にメモ」＝節のメモ。ボタンは1つ。#947）。本文の面（旧約は記録でない面）の下端の1行に置く（スマホ幅だけ。#883 から本文に重ね、本文の面は短くしない。最後の行まで送れる余白は CSS で取る）。
      #947：語を選んでいても同じボタン（節のメモ） */
   function syncMemoFab() {
     const show = isMobile() && memoCanUse() && S.selMade && S.verses.includes(S.selVerse) && (S.ot || TEXT_UNITS.includes(visibleUnits()[0]));
@@ -5121,12 +5121,14 @@
       b = document.createElement('button');
       b.type = 'button';
       b.className = 'cmp-memofab';
-      b.addEventListener('click', (e) => { e.stopPropagation(); openMemo(S.selVerse); });
+      b.addEventListener('click', (e) => { e.stopPropagation(); const g = panelRecTarget(); if (g && g.vid) openWordRec(g.vid); else openMemo(S.selVerse); });
       pane.appendChild(b);
     }
     pane.classList.add('has-memofab');
-    const label = `${S.selVerse}節にメモ`;
+    const g = panelRecTarget(), word = !!(g && g.vid);
+    const label = word ? 'この語にメモ' : `${S.selVerse}節にメモ`;
     if (b.dataset.v !== label) { b.dataset.v = label; b.innerHTML = `${ICO('plus', 18)}<span>${esc(label)}</span>`; }
+    if (word) b.setAttribute('aria-label', `この語にメモ（${g.name}）`); else b.removeAttribute('aria-label');
   }
   function openMemo(verse) {
     const v = Number(verse);
@@ -5189,7 +5191,7 @@
       id: vid, row, same: (x) => CD.sameWordCard(x, row), name: `語カード（${row.lemma}）`, memoOnly: true,
       title: `${placeText({ book: ref.book, ch: ref.ch, from: t.verse, to: t.verse })} の語`,
       info: `<div class="cmp-memo-w"><p class="cmp-card-gk" lang="grc">${esc(c.text)}</p>${cardInfoHtml(c)}</div>`,
-      place: RM.PLACE_DONE, made: () => '語のメモを保存しました。', back: '[data-pnrec]',
+      place: RM.PLACE_DONE, made: () => '語のメモを保存しました。', back: '.cmp-memofab, [data-pnrec]',
     });
   }
   function closeMemo({ focus = true } = {}) {
@@ -5301,7 +5303,7 @@
      #776：本文との受け渡しと記録。
        ・本文の語を押すと「辞書」、節番号を押すと「関連」が、その語・節で開く。対象がパネルに隠れるときだけ本文を寄せる（revealTarget）。
        ・閉じても、選んだ語・節、最後のタブ（閉じた帯の印。帯を上へ払うとそのタブで開く）、各タブの読んでいた位置を保つ。箇所を移ると語・節の選択だけ外れる。
-       ・#947：パネルの見出しに記録の入口は置かない。スマホのメモの入口は、本文の下端の「N節にメモ」1つ。 */
+       ・#947：パネルの見出しに記録の入口は置かない。スマホのメモの入口は、本文の下端のボタン1つ（この語にメモ／N節にメモ）。 */
   const PN_TABS = [{ id: 'cmp', label: '比較' }, { id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }];   /* #886：左の2つは節の分析、右は語の分析 */
   const PN_DEF = 0.6, PN_MAX = 0.94, PN_MIN = 0.35;   /* 画面の高さに対する比。PN_MIN より低い所で離すと閉じる */
   const PN_FLICK = 0.4;   /* 払ったとみなす速さ（px/ms） */
@@ -5329,7 +5331,7 @@
   function pnDef() {
     const body = main.querySelector(':scope > .cmp-pane > .cmp-body'), fab = main.querySelector(':scope > .cmp-pane > .cmp-memofab');
     if (!body) return PN_DEF;
-    /* #947：下端の「N節にメモ」は語を選んでいても出る。まだ出ていないうちから同じ高さ（44px＋余白 8px）を見込み、開いたパネルの高さが途中で変わらないようにする */
+    /* #947：下端のメモのボタンは語を選んでいても出る。まだ出ていないうちから同じ高さ（44px＋余白 8px）を見込み、開いたパネルの高さが途中で変わらないようにする */
     const room = window.innerHeight - body.getBoundingClientRect().top - (fab ? fab.offsetHeight : 44) - 8 - PN_KEEP;
     return Math.max(PN_MIN, Math.min(PN_DEF, room / window.innerHeight));
   }
@@ -5364,7 +5366,7 @@
     if (!S.look) LKUI.hide();   /* 隠れるとスクロールの位置が読めなくなるので、閉じる・替える前に結果の位置を控える */
     const open = !!S.panel;
     if (open) PN.last = S.panel;
-    syncMemoFab();   /* 下端の「N節にメモ」（高さを決める前に） */
+    syncMemoFab();   /* 下端のメモのボタン（高さを決める前に） */
     const band = el.querySelector('.cmp-pn-band');
     const key = tabs.map((t) => t.id).join();
     if (band.dataset.key !== key) {
@@ -5467,7 +5469,7 @@
     /* #941：PC の見出しには出さない（選んだ語は辞書の語の下線、節は本文で分かる。メモの対象はボタンの aria-label） */
     const lab = !g || !isMobile() ? '' : paged && Number(paged.dataset.pgv) === g.verse ? g.short : g.label;
     if (tgt.innerHTML !== lab) tgt.innerHTML = lab;
-    /* #947：スマホは下端の「N節にメモ」だけ。PC も記録の一覧を出している間は、一覧の先頭の入力欄だけ */
+    /* #947：スマホは下端のメモのボタンだけ。PC も記録の一覧を出している間は、一覧の先頭の入力欄だけ */
     const off = !g || (!collReady() && COLL.state !== 'error');
     const h = isMobile() || S.recView ? ''
       : `<button type="button" class="app-btn app-btn--sm" data-pnrec="memo"${g ? ` aria-label="メモ（${esc(g.name)}）"` : ''}${off ? ' disabled' : ''}>メモ</button>`;
@@ -5477,7 +5479,7 @@
     box.innerHTML = h;
     if (had) { const b = box.querySelector('button:not([disabled])'); if (b) b.focus({ preventScroll: true }); }
   }
-  /* 右の面の「メモ」：語を選んでいれば語のメモ、なければ節のメモ（「N節にメモ」と同じ記録） */
+  /* 右の面の「メモ」：語を選んでいれば語のメモ、なければ節のメモ（スマホの下端のボタンと同じ記録） */
   function openPnMemo() {
     const g = panelRecTarget();
     if (!g || !recReady()) return;
@@ -7265,7 +7267,7 @@
 
   /* #660：初回だけの順路の案内（1行）。閉じたらこの端末では再表示しない。旧約の箇所（語を押せない）では出さない */
   const FLOW_HINT_KEY = 'prep_hint_flow_done_v1';
-  const FLOW_HINT_TEXT = '語を押すと、意味と次の操作が出ます。気になるものは記録して、最後に書き出せます。';   /* #776：スマホはパネルの辞書、PC は右の面の語義。#947：「＋ 記録する」は外し、メモの入口は PC の「メモ」とスマホの「N節にメモ」。「記録して」は調べた結果・ハイライトの記録が残るので文は変えない */
+  const FLOW_HINT_TEXT = '語を押すと、意味と次の操作が出ます。気になるものは記録して、最後に書き出せます。';   /* #776：スマホはパネルの辞書、PC は右の面の語義。#947：「＋ 記録する」は外し、メモの入口は PC の「メモ」とスマホの下端のボタン。「記録して」は調べた結果・ハイライトの記録が残るので文は変えない */
   function flowHintDone() { try { return localStorage.getItem(FLOW_HINT_KEY) === '1'; } catch (_) { return false; } }
   /* #719 段階1：スマホ幅では、本文の上の説明文は初回だけ（出した時点で「出した」をこの端末に残し、次からは出さない。閉じればその場で消える）。
      PC 幅は従来どおり（閉じるまで出す） */
