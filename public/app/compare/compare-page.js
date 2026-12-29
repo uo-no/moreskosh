@@ -4230,9 +4230,9 @@
   const lookPane = () => main.querySelector(':scope > .cmp-pane[data-unit="lookup"]');
   const lookFour = () => !isMobile() && !S.solo && !gated && !!S.ref && !S.ot && cfg.layout !== '1' && LKUI.isOpen();
   const fourShown = () => !isMobile() && (wordShown() || lookFour());
+  /* #941：見出しは面の名前だけ（語と節は、結果の説明文・条件のチップと本文にある） */
   function lookHeadHtml() {
-    const t = LKUI.state.word, o = LKUI.state.origin;
-    return `<h2 class="cmp-word-t">用例${t && o ? ` <span class="cmp-word-p"><span lang="grc">${esc(t.lemma || t.text)}</span> ${o.ch}:${Number(t.verse)}</span>` : ''}</h2>`
+    return '<h2 class="cmp-word-t">用例</h2>'
       + `<button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon cmp-x" data-word="close" aria-label="用例を閉じる" title="用例を閉じる">${ICO('close', 18)}</button>`;
   }
   function buildLookPane() {
@@ -4285,7 +4285,7 @@
     if (S.solo) return `<header class="cmp-pane-h cmp-word-h">${subjectHtml({ lemma: t.lemma || t.text, place: placeText({ book: S.ref.book, ch: S.ref.ch, from: Number(t.verse), to: Number(t.verse) }) })}</header>`;   /* #927・#928。語義は renderWord が入れる */
     return `<header class="cmp-pane-h cmp-word-h">${isMobile()
       ? `<button type="button" class="app-btn app-btn--sm" data-word="close" title="辞書に戻る">← 戻る</button>${name}`
-      : `${name}<button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon cmp-x" data-word="close" aria-label="語の詳細を閉じる" title="語の詳細を閉じる">${ICO('close', 18)}</button>`}</header>`;
+      : `<h2 class="cmp-word-t">語の詳細</h2><button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon cmp-x" data-word="close" aria-label="語の詳細を閉じる" title="語の詳細を閉じる">${ICO('close', 18)}</button>`}</header>`;   /* #941：PC は語と節を見出しに重ねない */
   }
   function buildWordPane(gen = S.gen) {
     const pane = document.createElement('section');
@@ -5541,7 +5541,8 @@
     const tgt = box.parentElement.querySelector('.cmp-pn-tgt');
     /* #887：比較のタブで、送りの行に同じ節が出ているときは節を重ねて出さない（語を選んでいるときは語だけ） */
     const paged = isMobile() && S.panel === 'cmp' ? PN.el.querySelector('.cmp-pn-c .cmp-body.cmp-paged') : null;
-    const lab = !g ? '' : paged && Number(paged.dataset.pgv) === g.verse ? g.short : g.label;
+    /* #941：PC の見出しには出さない（選んだ語は辞書の語の下線、節は本文で分かる。記録の対象はボタンの aria-label） */
+    const lab = !g || !isMobile() ? '' : paged && Number(paged.dataset.pgv) === g.verse ? g.short : g.label;
     if (tgt.innerHTML !== lab) tgt.innerHTML = lab;
     if (g && g.vid && !g.row) needRecCard(g.vid);
     if (g && PN.rec && PN.rec.key !== g.key) PN.rec = null;   /* 対象が替わったら「取り消す」は終わり（戻ると「記録済み」） */
@@ -6343,8 +6344,6 @@
     lookEl.hidden = !on;
     if (on) {
       LKUI.render();
-      const h = lookPane() && $('.cmp-word-h', lookPane());
-      if (h) $('.cmp-word-t', h).outerHTML = lookHeadHtml().replace(/<button[^]*$/, '');   /* 別の語から開き直したとき */
     }
     syncMemoFab();   /* #740 */
   }

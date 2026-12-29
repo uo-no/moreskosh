@@ -1032,6 +1032,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-text-h .cmp-rctl .cmp-role-open:hover { color: var(--text-main); }
   .cmp-text-h .cmp-view-b { font-size: var(--text-caption); color: var(--text-sub); }
   .cmp-pane > .cmp-insp-2 { position: relative; flex: none; padding: var(--space-xs) var(--space-xs) 0; }
+  .cmp-root:not(.is-solo) .cmp-verse { border-bottom: 0; }   /* #941：本文の節の区切りは節番号と余白だけ（区切り線は引かない） */
 }
 /* ───── #901：PC の3面。左の面は BibleGreen のメニューの形（#930。行は .app-menu-item--side） ───── */
 .cmp-side { grid-area: s; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 0 var(--space-xs) var(--space-lg); border-right: 1px solid var(--border); background: var(--bg-inset); }

@@ -174,7 +174,7 @@ async function record(browser, base, vp, name) {
   await toRead(page);
   await page.locator(`${B} .cmp-vh[data-v="2"], ${B} .cmp-run-v[data-v="2"]`).first().click(); await page.waitForTimeout(600);
   let s = await st(page);
-  check(`R1 ${name}：語を選んでいなければ${vp === PC ? '、右の見出しの「記録する」が2節を指す（#901）' : '「2節にメモ」'}`, vp === PC ? s.rec.join() === '記録する' && (await page.textContent('.cmp-pn-tgt')).trim() === '25:2' : s.rec.includes('2節にメモ'), s.rec.join('|'));
+  check(`R1 ${name}：語を選んでいなければ${vp === PC ? '、右の見出しの「記録する」が2節を指す（#901）' : '「2節にメモ」'}`, vp === PC ? s.rec.join() === '記録する' && (await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')) === '25:2を記録する' : s.rec.includes('2節にメモ'), s.rec.join('|'));
   await tapSeg(page, B, { v: 1 });
   s = await st(page);
   /* 閉じると何も保存しない */

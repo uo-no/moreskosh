@@ -84,7 +84,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     await page.waitForSelector(WD + ' .cmp-use'); await settle(page);
     const d = await detail(page);
     check(`W2 ${at}：6項目が見える`, SIX.every((x) => d.heads.includes(x)), d.heads);
-    check(`W2 ${at}：見出しは語と箇所。URL・画面は変わらず、無料の語ページへの送りは無い`, d.title === 'ἄνθρωπος 25:14' && page.url() === url && !d.links.some((x) => /\/word\/|\/search/.test(x)) && !page.navs.some((x) => x.startsWith('new:')), { d, navs: page.navs });
+    check(`W2 ${at}：見出しは、スマホは語と箇所・PC は面の名前だけ（#941）。URL・画面は変わらず、無料の語ページへの送りは無い`, d.title === (mobile ? 'ἄνθρωπος 25:14' : '語の詳細') && d.v === vid && page.url() === url && !d.links.some((x) => /\/word\/|\/search/.test(x)) && !page.navs.some((x) => x.startsWith('new:')), { d, navs: page.navs });
     check(`W2 ${at}：横にはみ出さない`, !d.over && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), d);
     await shot(page, `w2-${w}`);
     if (mobile) {
@@ -111,7 +111,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
         const other = await vidOf(page, 'γρηγορέω', 13);
         await press(page, other);
         await page.waitForFunction(([s, v]) => { const b = document.querySelector(s + ' .cmp-body'); return b && b.dataset.v === v; }, [WD, other]);
-        check(`W3 ${at}：別の語を選ぶと、その語に替わる`, (await detail(page)).title === 'γρηγορέω 25:13');
+        check(`W3 ${at}：別の語を選ぶと、その語に替わる`, (await detail(page)).v === other);
         await press(page, vid);
       }
       await page.click(WD + ' [data-word="close"]'); await settle(page);
@@ -197,7 +197,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
   }
 
   /* ───── W7：見出しの節は左に固定、開いた語はその右 ───── */
-  for (const [w, h] of [[390, 844], [320, 640], [1440, 900], [1024, 768]]) {
+  for (const [w, h] of [[390, 844], [320, 640]]) {   /* #941：PC の見出しは節・語を出さない（下で別に確かめる） */
     const { ctx, page } = await open(w, h, '/prep/mat/25-14');
     if (w <= 760) await openTab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]');
     await settle(page);
@@ -222,6 +222,14 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     check(`W7 ${w}px：開いた語は節の右に出る`, none.t === '25:14' && none.g === null && [a, b, c].every((s) => /^25:14 \S+$/.test(s.t) && s.g >= s.r) && a.t !== b.t, { none, a, b, c });
     check(`W7 ${w}px：節の場所は、語を開く・替える・詳細を見る・閉じるのどれでも動かない`, z.t === '25:14' && [a, b, c, z].every((s) => same(s, none)), { none, a, b, c, z });
     await shot(page, `w7-${w}-closed`); await page.click('.cmp-card.is-sense > .cmp-card-h'); await settle(page); await shot(page, `w7-${w}-open`);
+    await ctx.close();
+  }
+
+  for (const [w, h] of [[1440, 900], [1024, 768]]) {
+    const { ctx, page } = await open(w, h, '/prep/mat/25-14');
+    await page.click('.cmp-itab[data-itab="dict"]'); await settle(page);
+    await page.click('.cmp-card.is-sense > .cmp-card-h'); await settle(page);
+    check(`W7 ${w}px：PC の右の見出しに節・語を出さない（#941）`, (await page.textContent('.cmp-pn-tgt')).trim() === '' && /25:14/.test(await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')));
     await ctx.close();
   }
 
