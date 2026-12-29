@@ -200,8 +200,8 @@ function expected(vid) {
 
   /* ───── B（複数の点に当たる語） ───── */
   for (const [url, vid, keys, label] of [
-    ['/prep/act/1-8', 'n44001008004', ['participle', 'genitive'], 'ACT 1:8 ἐπελθόντος（属格絶対分詞＋主語的・目的語的属格）'],
-    ['/prep/mat/11-17', 'n40011017001', ['dative', 'tense'], 'MAT 11:17 λέγουσιν（間接目的語与格＋歴史的現在）'],
+    ['/prep/ACT/1/8', 'n44001008004', ['participle', 'genitive'], 'ACT 1:8 ἐπελθόντος（属格絶対分詞＋主語的・目的語的属格）'],
+    ['/prep/MAT/11/17', 'n40011017001', ['dative', 'tense'], 'MAT 11:17 λέγουσιν（間接目的語与格＋歴史的現在）'],
   ]) {
     const { ctx, page } = await open({ width: 1400, height: 900 }, url);
     const e = expected(vid); const r = await tapAndRead(page, vid);

@@ -9,7 +9,7 @@
  *   O1. （#924）語を押すと、語義と2つの入口が並びに重なって出る。語義がいちばん大きく、見出し語・番号・語形は小さい。選んだ語は隠れない
  *   O2. もう一度押すか「×」で閉じる。別の語を押すと切り替わる（開くのは1語）
  *   M1. （#924）開く・閉じる・切り替えるのどれでも、節のどの語でも、並びは動かない（390×844 は 0px。狭い画面は1行分 48px まで）。選んだ語は見えていて、情報に隠れない
- *   R1. 開いた状態の「＋ 記録する」で語の記録のポップアップが開く
+ *   R1. 開いた状態でも下端の「この語にメモ」でメモのシートが開く（#947）
  *   N1. 320px 幅で横にはみ出さない
  *   P1. PC の語の並びもスマホと同じ塊の流れ（#930。タブ［比較｜関連｜辞書］）。開き方は verify-prep-dict-row.cjs
  *
@@ -215,9 +215,9 @@ async function still(page, at, max) {
     await still(page, '390×844', 0);
     if (!(await openState(page)).length) await tap(page, last);
 
-    await page.locator('[data-pnrec="word"]:visible').click();
+    await page.locator('.cmp-memofab').click();
     await page.waitForSelector('#cmp-memo:not([hidden])');
-    check('R1 「＋ 記録する」で語の記録のポップアップ', /φρόνιμος/.test(await page.textContent('#cmp-memo')));
+    check('R1 「この語にメモ」で語のメモのシート', /25:\d+ の語のメモ/.test(await page.textContent('#cmp-memo')));
     check('エラーなし（スマホ）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
 

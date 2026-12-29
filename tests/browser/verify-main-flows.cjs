@@ -2,7 +2,7 @@
 /**
  * verify-main-flows.cjs — 主要動線の受け入れテスト（キュー #782）。利用者と同じ操作（入力して開く・押す・戻る）で通す。
  *
- *   A. 箇所を開く → 語を押す → 記録する → 書き出す（テキストと、語カードが入る「全部の控え」）
+ *   A. 箇所を開く → 語を押す → メモを書く → 書き出す（テキストと「全部の控え」）
  *   B. 検索 → 「本文で読む」で箇所へ → 戻る
  *   C. 比較の節送り（スマホ幅：1節ずつのページ送り／PC 幅：前の範囲・次の範囲）
  *
@@ -25,7 +25,7 @@ const download = async (page, selector) => {
   return fs.readFileSync(await dl.path(), 'utf8');
 };
 
-/* A. 箇所を開く → 語を押す → 記録する → 書き出す */
+/* A. 箇所を開く → 語を押す → メモを書く → 書き出す */
 async function recordAndExport(browser, base, vp) {
   const { ctx, page, db } = await openPage(browser, base, vp, { login: true });
   const n = (s) => `A ${vp} ${s}`;
@@ -41,18 +41,21 @@ async function recordAndExport(browser, base, vp) {
     await page.locator('#cmp-main > .cmp-pane [data-token-id]', { hasText: 'ἠγάπησεν' }).first().click(T);
     await settle(page);
     const before = db.rows.length;
-    if (vp === 'sp') await page.click('#cmp-pn [data-pnrec="word"]', T);   /* 辞書のパネルの右上 */
-    else await page.locator('.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec="word"]').click(T);   /* #901：右の面の見出し */
-    await page.click('#cmp-memo [data-memo="save"]', T);   /* #876：語とメモのポップアップ。メモは空のまま */
+    /* #947：メモは PC＝右の面の「メモ」（語を選んでいれば語のメモ）、スマホ＝下端の「この語にメモ」（どちらも語のメモ）。語は見たもの（#934）に自動で残る */
+    if (vp === 'sp') await page.click('.cmp-memofab', T);
+    else await page.locator('.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec="memo"]').click(T);   /* #901：右の面の見出し */
+    await page.fill('#cmp-memo textarea', 'この語の気づき', T);
+    await page.click('#cmp-memo [data-memo="save"]', T);
     await settle(page);
     const saved = db.rows[before];
-    check(n('語を押して「記録する」と、その語の語カードが1件できる'), db.rows.length === before + 1 && saved.kind === 'word_card' && saved.lemma === 'ἀγαπάω' && saved.book === 'JHN' && saved.verse === 16, JSON.stringify(saved && [saved.kind, saved.lemma, saved.book, saved.chapter, saved.verse]));
+    const want = 'word_card';
+    check(n('語を押してメモを書くと、メモが1件できる'), db.rows.length === before + 1 && saved.kind === want && saved.body === 'この語の気づき' && saved.book === 'JHN' && saved.verse === 16 && saved.lemma === 'ἀγαπάω', JSON.stringify(saved && [saved.kind, saved.lemma, saved.book, saved.chapter, saved.verse]));
 
     await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]', T);
     /* #935：書き出しは「この箇所」から始まる。いま記録した語とメモが一覧に入っている */
     await page.waitForSelector('#cmp-pex [data-pex="txt"]:not([disabled])', T);
     const here = await download(page, '#cmp-pex [data-pex="txt"]');
-    check(n('この箇所の書き出しに、翻訳・自分のメモ・いま記録した語が入る'), /^\uFEFF?ヨハネの福音書 3:16/.test(here) && here.includes('口語訳') && here.includes(ROWS[0].body) && here.includes('ἀγαπάω'), `${here.length} 字`);
+    check(n('この箇所の書き出しに、翻訳・自分のメモ・いま書いたメモ（語も）が入る'), here.includes('この語の気づき') && /^\uFEFF?ヨハネの福音書 3:16/.test(here) && here.includes('口語訳') && here.includes(ROWS[0].body) && here.includes('ἀγαπάω'), `${here.length} 字`);
     await page.click('#cmp-export [data-exp-tab="all"]', T);
     await page.waitForSelector('#cmp-export [data-exp="txt"]:not([disabled])', T);
     const txt = await download(page, '#cmp-export [data-exp="txt"]');
@@ -61,7 +64,7 @@ async function recordAndExport(browser, base, vp) {
     await page.click('#cmp-export .cmp-exp-all', T);
     await page.waitForURL(/\/account/, T);
     const data = JSON.parse(await download(page, '[data-export="json"] >> visible=true'));
-    check(n('「全部の控え」に、いま記録した語カードが入る'), data.collected.some((r) => r.kind === 'word_card' && r.lemma === 'ἀγαπάω' && r.book === 'JHN'), `${data.collected.length} 件`);
+    check(n('「全部の控え」に、いま書いたメモが入る'), data.collected.some((r) => r.kind === want && r.body === 'この語の気づき' && r.book === 'JHN'), `${data.collected.length} 件`);
     check(n('ページのエラーなし'), page.errors.length === 0, page.errors.join(' | '));
   } finally { await ctx.close(); }
 }
