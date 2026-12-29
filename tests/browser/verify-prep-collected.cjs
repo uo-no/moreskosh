@@ -73,7 +73,7 @@ function mockSupabase(ctx, db) {
       if (req.method() === 'POST') {
         const now = new Date(Date.UTC(2026, 11, 8, 0, 0, seq)).toISOString();
         const row = Object.assign({ id: 'c' + (++seq), verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: null, created_at: now, updated_at: now }, body);
-        if (row.kind === 'word_card' && row.body != null) return json(400, { message: 'collected_items_shape' });   /* DB の check 制約と同じ */
+        if (['parallel', 'xref', 'passage'].includes(row.kind) && row.body != null) return json(400, { message: 'collected_items_shape' });   /* DB の check 制約と同じ */
         db.rows.push(row);
         return json(201, single ? row : [row]);
       }
@@ -108,7 +108,7 @@ async function newPage(browser, db, { vp, extra } = {}) {
   return { ctx, page };
 }
 const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }).then(() => page.waitForTimeout(300), () => false);
-const REC = '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';   /* #901：「＋記録する」は右の面の見出しの1か所 */
+const REC = '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';   /* #901・#947：右の面の見出しの「メモ」1か所 */
 const collReads = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'GET');
 const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method !== 'GET');
 const chipCount = (page) => page.$eval('.cmp-side [data-side-act="rec"] .cmp-side-c', (b) => Number(b.textContent.replace(/\D/g, '') || 0)).catch(() => -1);   /* #901：件数は左の面「この箇所の備え」 */
@@ -153,16 +153,16 @@ function scriptureSamples() {
       return el ? { lemma: el.querySelector('.cmp-card-m .cmp-gk-l').textContent, sense: (el.querySelector('.cmp-sense .cmp-badge') || {}).textContent, label: (el.querySelector('.cmp-sense-l') || {}).textContent, def: (el.querySelector('.cmp-sense-d') || {}).textContent, text: el.querySelector('.cmp-card-gk').textContent } : null;
     }, vid);
     await page.click(`${REC}:not([disabled])`);
-    await page.click('#cmp-memo [data-memo="save"]');   /* #876：ポップアップで保存（メモは空のまま） */
-    await page.waitForFunction(() => /記録しました|記録済み/.test((document.querySelector('.cmp-pane[data-insp="1"] .cmp-pn-rec') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    await page.fill('#cmp-memo textarea', '語への気づき');   /* #947：語のメモ（空では保存できない） */
+    await page.click('#cmp-memo [data-memo="save"]');
+    await page.waitForFunction(() => !document.querySelector('.cmp-memo:not([hidden])'), null, { timeout: 5000 }).catch(() => {});
     const post = collWrites(db).find((r) => r.method === 'POST');
     const keys = post && post.body ? Object.keys(post.body).sort() : [];
-    check('B 「集める」で語カードを保存。送る中身はポインタだけ（種類・書・章・節・見出し語・Strong・語義番号・引用ポインタ）',
-      !!post && keys.every((k) => POINTER_KEYS.includes(k)) && post.body.kind === 'word_card' && post.body.book === 'ROM' && post.body.chapter === 1 && post.body.lemma === card.lemma
-        && /^G\d+/.test(post.body.strong) && card.sense === '語義 ' + post.body.sense_no && post.body.citation === null && !('body' in post.body),
+    check('B 「集める」で語カードを保存。送る中身はポインタと自分のメモだけ（種類・書・章・節・見出し語・Strong・語義番号・引用ポインタ）',
+      !!post && keys.every((k) => k === 'body' || POINTER_KEYS.includes(k)) && post.body.kind === 'word_card' && post.body.book === 'ROM' && post.body.chapter === 1 && post.body.lemma === card.lemma
+        && /^G\d+/.test(post.body.strong) && card.sense === '語義 ' + post.body.sense_no && post.body.citation === null && post.body.body === '語への気づき',
       post ? JSON.stringify(post.body) : 'POST なし');
-    check('B 押した後は「記録しました・取り消す」に替わり（同じ語カードを二重に保存しない）、左の面の件数が 1',
-      /記録しました|記録済み/.test(await page.textContent('.cmp-pane[data-insp="1"] .cmp-pn-rec').catch(() => '')) && (await chipCount(page)) === 1);
+    check('B 保存した後もボタンは「メモ」、左の面の件数が 1', (await page.textContent(REC).catch(() => '')) === 'メモ' && (await chipCount(page)) === 1, JSON.stringify([await page.textContent(REC).catch(() => ''), await chipCount(page), await page.evaluate(() => (document.querySelector('.cmp-memo') || {}).textContent)]));
 
     /* 「集めたもの」の面を出す（箇所バーのボタン）。2面のときは1面足して辞書の面を残す */
     await openRecord(page);
@@ -211,8 +211,8 @@ function scriptureSamples() {
     /* #615：辞書は語タブ。#661：右の面に「集めたもの」タブ（件数つき）があり、箇所バーと同じ件数 */
     const tabN = await page.$$eval('.cmp-pane[data-unit="collected"] .cmp-coll-i', (l) => l.length);
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-    check('D 左の面の件数が 2（記録の一覧も 2件）、右の見出しの記録は「記録済み」のまま',
-      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(REC, (b) => /記録済み/.test(b.textContent)).catch(() => false)));
+    check('D 左の面の件数が 2（記録の一覧も 2件）、右の見出しは「メモ」',
+      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(REC, (b) => b.textContent === 'メモ').catch(() => false)));
 
     await openRecord(page); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
 
@@ -222,7 +222,7 @@ function scriptureSamples() {
     const leakTrs = trs.filter((t) => sent.includes(t));
     check('E 送った要求に範囲のギリシャ語本文（語形）・訳文（口語訳・WEB）が無い', !leakForms.length && !leakTrs.length, `語形=${leakForms.join(',')} 訳=${leakTrs.join(',')}`);
     check('E 語義の定義の文・カードの語形（本文の語）も保存していない', (!card.def || !sent.includes(card.def)) && (card.text === card.lemma || !sent.includes(card.text)), card.text);
-    check('E 保存した語カードの行に本文の欄（body）が無い', db.rows.filter((r) => r.kind === 'word_card').every((r) => r.body == null));
+    check('E 保存した語カードの body は自分のメモだけ', db.rows.filter((r) => r.kind === 'word_card').every((r) => r.body === '語への気づき'));
     check('E 「手元の訳」レーン（端末内）に貼った本文は送らない（移行しない）', !db.log.some((r) => (r.raw || '').includes(MINE_MARK) || r.search.includes(encodeURIComponent(MINE_MARK))));
 
     /* F：範囲の外・別の章 */

@@ -2,7 +2,11 @@
 /**
  * verify-prep-rec-popup.cjs — 「＋ 記録する」はどの入口でもポップアップを通る／本文の下端に白い帯を残さない（キュー #883）のブラウザ検証
  *
- *   P. 入口ごと（関連の並行箇所・相互参照、調べた結果、ハイライトの節・語、語、スマホのパネルの右上〔節〕、Greekn のヒット・語のページ）に、スマホ幅・PC 幅で
+ *   M. #947：語・節の「＋ 記録する」（PC の右の面の見出し・スマホのパネルの右上と本文の下端の「記録する」・関連の行）はどこにも出ない。
+ *      PC の「メモ」（語を選んでいれば語のメモ、なければ節のメモ）とスマホの「N節にメモ」は、空では保存できない。記録の一覧を出している間、PC の「メモ」は出ない。
+ *      外した入口で作られていた記録（語カード・節・並行箇所・相互参照）は、記録の一覧に出続ける。旧約も同じ
+ *   T. #947：スマホの開いたパネルのタブ帯［比較｜関連｜辞書］は、帯の幅の等分割
+ *   P. 残した入口ごと（調べた結果、ハイライトの節・語、Greekn のヒット・語のページ）に、スマホ幅・PC 幅で
  *      P1 押すとポップアップが出て、対象の名前・メモ欄・「保存」1つ。保存を押すまで書き込みの通信が無い
  *      P2 背景・閉じる・Esc で閉じると何も保存されない（書きかけは残る）
  *      P3 空のまま保存すると、対象だけ（今までと同じ形の1行）
@@ -150,53 +154,102 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
     const jobs = [];   /* 場面。互いに独立（それぞれの context と模擬の DB）なので並べて流す */
     for (const vp of [SP, PC]) {
       const mob = vp === SP, W = mob ? 'スマホ' : 'PC';
-      /* 関連：並行箇所・相互参照 */
-      for (const [kind, sec, ref] of [['parallel', '.cmp-xr-pl', 'MRK 15:47'], ['xref', '.cmp-xr-ref', null]]) jobs.push(async () => {
-        const { ctx, page, db } = await open(browser, `${base}/prep/mat/27-57-61`, vp);
-        await ready(page);
-        const show = async () => { await page.evaluate((v) => window.__compare.selectVerse(v), kind === 'parallel' ? 61 : 60); if (mob) await tab(page, 'xref'); else await page.click('.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(900); if (kind === 'xref') { await page.click('.cmp-relsw-b[data-side="xr"]'); await page.waitForTimeout(200); } };
-        await show();
-        const at = ref ? `${sec} [data-link="rec"][data-ref="${ref}"]` : `${sec} .cmp-link-i:not(.is-dup) [data-link="rec"]`;
-        await page.waitForSelector(at, { timeout: 15000 });
-        const tag = await page.$eval(at, (b) => b.dataset.ref), v = Number(await page.$eval(at, (b) => b.dataset.v));
-        await entry(`${W}：${kind === 'parallel' ? '並行箇所' : '相互参照'}`, { page, db, btn: `${sec} [data-link="rec"][data-ref="${tag}"]`, kind, title: /\d+:\d+/, verse: v, tag, undo: show });
-        errors.push(...page.errors); await ctx.close();
+      /* #947：外した入口はどこにも出ない（新約・旧約。語を選んだとき・選んでいないとき・関連の行） */
+      jobs.push(async () => {
+        const gone = (page) => page.evaluate(() => ({
+          add: [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.closest('#cmp-lookup, .cmp-coll, [data-unit="collected"]') && /記録する|^記録済み/.test(b.textContent.trim())).map((b) => b.textContent.trim()),
+          link: document.querySelectorAll('[data-link="rec"]').length,
+          pn: [...document.querySelectorAll('#cmp-pn .cmp-pn-rec button')].length,
+          memo: [...document.querySelectorAll('[data-pnrec], .cmp-memofab')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()),
+        }));
+        for (const [path, ot] of [['/prep/mat/27-57-61', false], ['/prep/psa/23', true]]) {
+          const { ctx, page } = await open(browser, base + path, vp);
+          await page.waitForFunction(() => window.__compare && window.__compare.state.ref && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }); await page.waitForTimeout(800);
+          const seen = [];
+          const look = async (where) => { const g = await gone(page); seen.push([where, g]); };
+          await look('開いた直後');
+          await page.evaluate((v) => window.__compare.selectVerse(v), ot ? 2 : 61); await page.waitForTimeout(500);
+          await look('節');
+          if (mob) await tab(page, 'xref'); else await page.click('.cmp-itab[data-itab="xref"]');
+          await page.waitForTimeout(1500);
+          await look('関連');
+          const cards = await page.$$eval('.cmp-link-i', (l) => l.length);
+          if (!ot) { await word(page, 61, 0); await page.waitForTimeout(800); if (mob) await tab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]'); await page.waitForTimeout(1500); await look('語'); if (mob) { await page.click('#cmp-pn .cmp-pn-b.on'); await page.waitForTimeout(600); await look('語・パネルを閉じた'); } }
+          const bad = seen.filter(([w, g]) => g.add.length || g.link || g.pn || g.memo.length > 1 || (w !== '開いた直後' && g.memo.join() !== (mob ? (w.startsWith('語') ? 'この語にメモ' : `${ot ? 2 : 61}節にメモ`) : 'メモ')));
+          check(`M1 ${W}${ot ? '（旧約）' : ''}：「＋ 記録する」が出ず、メモの入口は1つ（関連のカード ${cards} 件）`, !bad.length && cards > 0, JSON.stringify(bad.length ? bad : seen));
+          errors.push(...page.errors); await ctx.close();
+        }
       });
-      /* 語（スマホ＝パネルの右上・PC＝右の面の見出し。#901） */
+      /* #947：メモの入口（PC＝右の面の見出し・スマホ＝下端の「この語にメモ」／「N節にメモ」）。空では何も作らない */
       jobs.push(async () => {
         const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
         await ready(page);
-        const show = async () => { await word(page, 1, 1); if (mob) await tab(page, 'dict'); await page.waitForTimeout(1200); };
-        await show();
-        await entry(`${W}：語`, { page, db, btn: mob ? '#cmp-pn [data-pnrec]' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]', kind: 'word_card', title: /1:1 の語/, verse: 1, undo: show, reopen: async () => { await page.evaluate(() => window.__compare.selectVerse(5)); await page.waitForTimeout(200); await show(); } });
+        const btn = mob ? '.cmp-memofab' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';
+        const openIt = async () => { await page.waitForFunction((q) => { const b = document.querySelector(q); return b && !b.disabled; }, btn, { timeout: 15000 }); await page.click(btn); await page.waitForSelector(SHEET, { timeout: 15000 }); await page.waitForTimeout(300); };
+        const empty = async () => { const n = db.writes.length; await page.click(`${SHEET} [data-memo="save"]`); await page.fill(`${SHEET} textarea`, '　\n '); await page.click(`${SHEET} [data-memo="save"]`); await page.waitForTimeout(400); const m = await page.textContent(`${SHEET} .cmp-memo-msg`); return /本文を書いてから/.test(m) && db.writes.length === n; };
+        await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(400);
+        await openIt();
+        check(`M2 ${W}：節のメモは空・空白では保存できない`, await empty(), JSON.stringify(db.writes));
+        await saveSheet(page, '節のメモ'); await page.waitForTimeout(500);
+        const r = db.rows[0] || {};
+        check(`M2 ${W}：節のメモは自分のメモ1行だけ（対象の行を作らない）`, db.rows.length === 1 && r.kind === 'memo' && r.body === '節のメモ' && Number(r.verse) === 7 && r.citation == null, JSON.stringify(db.rows));
+        await page.click('.cmp-toast button'); await page.waitForTimeout(600);
+        check(`M2 ${W}：「取り消す」で消える`, db.rows.length === 0, JSON.stringify(db.rows));
+        if (mob) {
+          /* 語を選んでいる間のボタンは「この語にメモ」（語のメモ。パネルを開いている間も、閉じた後も） */
+          await word(page, 12, 2); await tab(page, 'dict'); await page.waitForTimeout(900);
+          const openLab = (await page.textContent('.cmp-memofab')).trim();
+          /* #947 追加指示：開いたパネルのタブは、帯の幅いっぱいの等分割（命題の入口がある帯で左に寄らない） */
+          const tabs = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pn-band').getBoundingClientRect(), l = [...document.querySelectorAll('#cmp-pn .cmp-pn-b')].map((e) => e.getBoundingClientRect()); return { w: l.map((r) => Math.round(r.width)), left: Math.round(l[0].left - b.left), right: Math.round(b.right - l[l.length - 1].right) }; });
+          check(`T ${W}：開いたパネルのタブは帯を三等分する`, tabs.w.length === 3 && Math.max(...tabs.w) - Math.min(...tabs.w) <= 1 && tabs.left <= 5 && tabs.right <= 5, JSON.stringify(tabs));
+          const inPn = await page.$$eval('#cmp-pn .cmp-pn-rec button', (l) => l.length);
+          await page.click('#cmp-pn .cmp-pn-b.on'); await page.waitForTimeout(600);
+          const closedLab = (await page.textContent('.cmp-memofab')).trim();
+          check(`M3 ${W}：語を選んでいる間は「この語にメモ」1つ（パネルを開いていても閉じても）`, openLab === 'この語にメモ' && closedLab === 'この語にメモ' && !inPn && await page.locator('.cmp-memofab').count() === 1, JSON.stringify([openLab, closedLab, inPn]));
+          await openIt();
+          const h = await page.textContent(`${SHEET} h2`), info = await page.textContent(`${SHEET} .cmp-memo-w`);
+          check(`M3 ${W}：語のメモのシート。空・空白では保存できない`, /1:12 の語のメモ$/.test(h) && info.length > 3 && await empty(), JSON.stringify([h, info, db.writes]));
+          await saveSheet(page, '語のメモ'); await page.waitForTimeout(500);
+          const x = db.rows[0] || {};
+          check(`M3 ${W}：語のメモは語カード1行の body`, db.rows.length === 1 && x.kind === 'word_card' && x.body === '語のメモ' && Number(x.verse) === 12, JSON.stringify(db.rows));
+          await openIt();
+          const had = await page.inputValue(`${SHEET} textarea`);
+          await saveSheet(page, '直した'); await page.waitForTimeout(500);
+          check(`M3 ${W}：開き直すといまのメモが入っていて、直せる（行は増えない）`, had === '語のメモ' && db.rows.length === 1 && db.rows[0].body === '直した', JSON.stringify([had, db.rows]));
+          await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(500);
+          const verseLab = (await page.textContent('.cmp-memofab')).trim();
+          check(`M3 ${W}：節を選び直す（語を選んでいない）と「7節にメモ」`, verseLab === '7節にメモ', verseLab);
+        } else {
+          const show = async () => { await word(page, 1, 1); await page.waitForTimeout(900); };
+          await show();
+          await openIt();
+          const h = await page.textContent(`${SHEET} h2`), info = await page.textContent(`${SHEET} .cmp-memo-w`);
+          check(`M3 ${W}：語を選んでいると語のメモのシート。空では保存できない`, /1:1 の語のメモ$/.test(h) && info.length > 3 && await empty(), JSON.stringify([h, info, db.writes]));
+          await saveSheet(page, '語のメモ'); await page.waitForTimeout(500);
+          const x = db.rows[0] || {};
+          check(`M3 ${W}：語のメモは語カード1行の body`, db.rows.length === 1 && x.kind === 'word_card' && x.body === '語のメモ' && Number(x.verse) === 1, JSON.stringify(db.rows));
+          await openIt();
+          const had = await page.inputValue(`${SHEET} textarea`);
+          await saveSheet(page, '直した'); await page.waitForTimeout(500);
+          check(`M3 ${W}：開き直すといまのメモが入っていて、直せる（行は増えない）。ボタンは「メモ」のまま`, had === '語のメモ' && db.rows.length === 1 && db.rows[0].body === '直した' && (await page.textContent(btn)) === 'メモ', JSON.stringify([had, db.rows]));
+          await page.click('.cmp-side [data-side-act="rec"]'); await page.waitForTimeout(800);
+          const off = await page.evaluate(() => ({ btn: document.querySelectorAll('[data-pnrec]').length, form: [...document.querySelectorAll('.cmp-coll-in')].filter((e) => e.offsetParent).length, back: !!document.querySelector('[data-act="rec-back"]') }));
+          check(`M4 ${W}：記録の一覧の間は見出しの「メモ」が出ず、入力欄1つ`, off.btn === 0 && off.form === 1 && off.back, JSON.stringify(off));
+          await page.click('[data-act="rec-back"]'); await page.waitForTimeout(600);
+          check(`M4 ${W}：一覧を閉じると「メモ」が戻る`, !!(await page.$(btn)));
+        }
         errors.push(...page.errors); await ctx.close();
       });
-      /* パネルの右上（語を選んでいないとき＝節）・本文の下端 */
-      if (mob) jobs.push(async () => {
-        const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
-        await ready(page);
-        const show = async () => { await page.evaluate(() => window.__compare.selectVerse(7)); await tab(page, 'xref'); };
-        await show();
-        await entry(`${W}：パネルの右上（節）`, { page, db, btn: '#cmp-pn [data-pnrec]', kind: 'passage', title: /1:7/, verse: 7, tag: 'JHN 1:7', undo: show, reopen: async () => { await page.evaluate(() => window.__compare.selectVerse(5)); await page.waitForTimeout(300); await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(500); } });
-        const n = db.writes.length;
-        await word(page, 12, 2); await page.waitForTimeout(900);
-        await page.click('#cmp-pn .cmp-pn-b.on'); await page.waitForTimeout(500);
-        await page.waitForFunction(() => { const b = document.querySelector('.cmp-memofab'); return b && !b.disabled; });
-        const t = (await page.textContent('.cmp-memofab')).trim();
-        await page.click('.cmp-memofab'); await page.waitForSelector(SHEET);
-        const quiet = db.writes.length === n;
-        await saveSheet(page, '下端から'); await page.waitForTimeout(400);
-        const last = db.rows[db.rows.length - 1] || {};
-        check(`P1 ${W}：本文の下端の「記録する」もポップアップを通る`, t === '記録する' && quiet && last.kind === 'word_card' && last.body === '下端から', JSON.stringify([t, quiet, last]));
-        errors.push(...page.errors); await ctx.close();
-      });
-      /* #901：PC の節（語を選んでいないとき）も、右の面の見出しから同じポップアップ */
-      if (!mob) jobs.push(async () => {
-        const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
-        await ready(page);
-        const show = async () => { await page.evaluate(() => window.__compare.selectVerse(5)); await page.waitForTimeout(200); await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(300); };
-        await show();
-        await entry(`${W}：右の面の見出し（節）`, { page, db, btn: '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]', kind: 'passage', title: /1:7/, verse: 7, tag: 'JHN 1:7', undo: show, reopen: show });
+      /* #947：外した入口で作られていた記録は、記録の一覧に出続ける */
+      jobs.push(async () => {
+        const { ctx, page, db } = await open(browser, `${base}/prep/mat/27-57-61`, vp);
+        const row = (id, kind, verse, extra) => Object.assign({ id, kind, book: 'MAT', chapter: 27, verse, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: null, created_at: new Date().toISOString() }, extra);
+        db.rows.push(row('o1', 'word_card', 57, { lemma: 'ὀψία', strong: 'G3798', body: '以前の語のメモ' }), row('o2', 'passage', 58), row('o3', 'parallel', 61, { citation: 'MRK 15:47' }), row('o4', 'xref', 60, { citation: 'ISA 53:9' }));
+        await page.reload(); await ready(page);
+        if (mob) { await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]'); } else await page.click('.cmp-side [data-side-act="rec"]');
+        await page.waitForSelector('.cmp-coll-i', { timeout: 15000 }); await page.waitForTimeout(800);
+        const t = await page.evaluate(() => [...document.querySelectorAll('.cmp-coll-i')].map((e) => e.textContent).join('|'));
+        check(`M5 ${W}：以前の語カード・節・並行箇所・相互参照が一覧に出る`, ['ὀψία', '以前の語のメモ', '15:47', '53:9'].every((x) => t.includes(x)) && (await page.$$eval('.cmp-coll-i', (l) => l.length)) >= 4, t);
         errors.push(...page.errors); await ctx.close();
       });
       /* 調べた結果 */
@@ -273,10 +326,10 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
 
     /* F：ワークスペースの失敗 */
     jobs.push(async () => {
-      const { ctx, page, db } = await open(browser, `${base}/prep/mat/27-57-61`, SP);
+      const { ctx, page, db } = await open(browser, `${base}/prep/luk/1-1-4`, SP, [{ id: 'h1', book: 'LUK', chapter: 1, verse: 3, token_start: null, token_end: null, color: 'blue', surface: null, promoted_item_id: null }]);
       await ready(page);
-      await page.evaluate(() => window.__compare.selectVerse(61)); await tab(page, 'xref');
-      const btn = '.cmp-xr-pl [data-link="rec"][data-ref="MRK 15:47"]';
+      await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]');
+      const btn = '.cmp-hl-here [data-hl="rec"]';
       await page.waitForFunction((q) => { const b = document.querySelector(q); return b && !b.disabled; }, btn);
       db.fail = 'all';
       await page.click(btn); await page.fill(`${SHEET} textarea`, 'メモ'); await page.click(`${SHEET} [data-memo="save"]`); await page.waitForTimeout(500);
@@ -286,7 +339,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       const m2 = await page.textContent(`${SHEET} .cmp-memo-msg`), r2 = db.rows.map((r) => r.kind).join();
       db.fail = '';
       await saveSheet(page); await page.waitForTimeout(400);
-      check('F 対象が保存できない → 何も作らない。メモだけ失敗 → やり直すとメモだけ送る', /保存できませんでした/.test(m1) && r1 === 0 && /記録しました。メモは保存できませんでした/.test(m2) && r2 === 'parallel' && db.rows.map((r) => r.kind).join() === 'parallel,memo', JSON.stringify([m1, r1, m2, r2, db.rows.map((r) => r.kind)]));
+      check('F 対象が保存できない → 何も作らない。メモだけ失敗 → やり直すとメモだけ送る', /保存できませんでした/.test(m1) && r1 === 0 && /記録しました。メモは保存できませんでした/.test(m2) && r2 === 'passage' && db.rows.map((r) => r.kind).join() === 'passage,memo', JSON.stringify([m1, r1, m2, r2, db.rows.map((r) => r.kind)]));
       errors.push(...page.errors); await ctx.close();
     });
 
@@ -338,10 +391,9 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       const name = `${vp.width}×${vp.height}（盤 ${kb[0]}・${kb[1]}）`;
       const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
       await ready(page);
-      await word(page, 1, 1); await page.waitForTimeout(300);
-      if (vp.width <= 760) await tab(page, 'dict');
+      if (vp.width <= 760) await page.evaluate(() => window.__compare.selectVerse(1)); else await word(page, 1, 1);
       await page.waitForTimeout(1200);
-      const btn = vp.width <= 760 ? '#cmp-pn [data-pnrec]' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';
+      const btn = vp.width <= 760 ? '.cmp-memofab' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';
       await page.waitForFunction((s) => { const b = document.querySelector(s); return b && !b.disabled; }, btn, { timeout: 15000 });
       await page.click(btn); await page.waitForSelector(SHEET); await page.waitForTimeout(400);
       const s = await shape(page);
