@@ -10,6 +10,9 @@
  *   A6. 答えた条件が検索式になり、その式を貼っても同じ結果。保存した探し方は、答えの入った形で質問に戻る
  *   A7. 同じ条件を変える旧い操作（オン・オフのチップ、範囲・並べ方のボタン、値の欄、組み立ての画面）が残っていない
  *
+ *   B1. 始まりの条件は「この語」と「この箇所での語義」（#949）。語義の質問で選ばれていて、外せる・替えられる。結果の × でも外せて、件数が広がる
+ *   B2. 語義の記載がない語は、語だけで始まる
+ *
  * 390×844・320×568・1280×900 の3幅を同時に見る。
  * 実行：node tests/browser/verify-prep-lookup-ask.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -30,6 +33,9 @@ const ROOT = path.join(__dirname, '../../public/bible_data/nt'), toks = [];
 for (const b of fs.readdirSync(ROOT)) { if (!fs.statSync(path.join(ROOT, b)).isDirectory()) continue; for (let c = 1; fs.existsSync(path.join(ROOT, b, c + '.json')); c++) toks.push(...JSON.parse(fs.readFileSync(path.join(ROOT, b, c + '.json'), 'utf8'))); }
 const verses = (fn) => new Set(toks.filter(fn).map((t) => t.verseId.slice(0, 9))).size;
 const num = (s) => Number((String(s).replace(/,/g, '').match(/(\d+)節/) || [])[1]);
+/* #949：語義の割り当て（候補が複数の語は、どれかが当たれば数える） */
+const SM = JSON.parse(fs.readFileSync(path.join(__dirname, '../../public/assets/data/igsd/sense-map.json'), 'utf8'));
+const senseOf = (vid) => { const m = String(SM[vid] || '').match(/^(.+):([^:]+)$/); return m ? { strong: m[1], ids: m[2].split('|') } : null; };
 
 const AGA = nfc('ἀγαπάω'), KOS = nfc('κόσμος');
 
@@ -55,9 +61,32 @@ async function flow(browser, base, w, h) {
     await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
     await openLookup(page); await wordAt(AGA); await openAsk(page); await askReady(page);
 
-    /* A1 何も答えずに検索 */
-    ok('A1 最初の質問は「語」で、「この語」・新約全体・ほかは問わない', await stepOf(page) === 'word' && await page.isChecked(LK + '[data-ask="word"][value="this"]') && await say() === `新約全体から、「${AGA}」を含む節を探します。`, await say());
-    const all = verses((t) => nfc(t.lemma) === AGA), b1 = await onBtn();
+    /* B1 始まりの条件は、この語と、この箇所での語義（#949） */
+    const here = senseOf(await page.evaluate((l) => window.__compare.state.range.find((t) => t.lemma.normalize('NFC') === l).verseId, AGA));
+    const inSense = (t) => { const x = senseOf(t.verseId); return nfc(t.lemma) === AGA && !!x && x.strong === here.strong && x.ids.some((i) => here.ids.includes(i)); };
+    const all = verses((t) => nfc(t.lemma) === AGA), narrowed = verses(inSense), b0 = await onBtn();
+    ok('B1 開いた直後の件数は、この箇所の語義で絞った数', b0 === narrowed && narrowed < all && new RegExp(`語義 ${here.ids.join('か')}`).test(await say()), [b0, narrowed, all, await say()]);
+    await askStep(page, 'sense');
+    const checked = () => page.$$eval(LK + '[data-ask="sense"]:checked', (a) => a.map((x) => x.value));
+    ok('B1 語義の質問で、この箇所の語義が選ばれている', (await checked()).join() === here.ids.join(), await checked());
+    await shot('00-sense-here');
+    const other = (await page.$$eval(LK + '[data-ask="sense"]', (a) => a.map((x) => x.value))).find((v) => v && !here.ids.includes(v));
+    await answer(page, 'sense', [other]);
+    ok('B1 別の語義に替えられる', (await checked()).join() === other && await say() !== '', await checked());
+    await answer(page, 'sense', []);
+    ok('B1 外すと、件数が広がる', await onBtn() === all && (await checked()).join() === '', await onBtn());
+    await askStep(page, 'word'); await page.click(LK + '[data-lk="ask-clear"]'); await askReady(page);
+    await askRun(page);
+    ok('B1 結果にも語義のチップが出る', await chips() === 'word,sense,scope,show' && await result() === narrowed, [await chips(), await result()]);
+    await drop(page, 'sense'); await page.waitForTimeout(300);
+    ok('B1 結果の × で語義を外すと、件数が広がる', await result() === all && await chips() === 'word,scope,show', [await result(), await chips()]);
+    await askStep(page, 'sense');
+    ok('B1 外した語義は、質問に戻っても外れている', (await checked()).join() === '', await checked());
+
+    /* A1 何も答えずに検索（語義は外した状態から） */
+    await askStep(page, 'word');
+    ok('A1 語の質問は「この語」・新約全体', await stepOf(page) === 'word' && await page.isChecked(LK + '[data-ask="word"][value="this"]') && await say() === `新約全体から、「${AGA}」を含む節を探します。`, await say());
+    const b1 = await onBtn();
     await shot('01-word');
     await askRun(page);
     ok('A1 答えなくても検索でき、件数はボタン・結果・数え直しで同じ', b1 === all && await result() === all, [b1, await result(), all]);
@@ -121,7 +150,7 @@ async function flow(browser, base, w, h) {
     ok('A3 条件の無い探し方は、最近に入らず、保存のボタンも出ない', await page.locator(DT + '[data-lk="run-item"]').count() === hist0 && await page.locator(LK + '.cmp-lk-subj [data-lk="pin"], ' + LK + '[data-lk="pin"]:not(.cmp-dt *)').count() === 0, [hist0, await page.locator(DT + '[data-lk="run-item"]').count()]);
     await shot('04-none');
 
-    /* A6 検索式と保存 */
+    /* A6 検索式と保存（語義は始まりの条件に入ったまま） */
     await askStep(page, 'word'); await page.click(LK + '[data-lk="ask-clear"]'); await page.waitForTimeout(200);
     await answer(page, 'rel', '相手の語'); await answer(page, 'pol', 'aff'); await answer(page, 'scope', 'author'); await askRun(page);
     const n6 = await result(), fx = await page.$eval(LK + '[data-lk-fxt]', (e) => e.value), said = await say();
@@ -137,6 +166,13 @@ async function flow(browser, base, w, h) {
     await askStep(page, 'rel');
     ok('A6 質問に戻ると、保存した答えが入っている', pol && await page.locator(LK + '[data-lk="rel-cand"][aria-pressed="true"]').count() === 1);
     ok('A7 質問の画面に入口が重ならない（検索のボタンは1つ）', await inAsk(page) && await page.locator(LK + '[data-lk="run-ask"]').count() === 1);
+    /* B2 語義の記載がない語 */
+    const AUT = nfc('αὐτός');
+    await page.goto(base + '/prep/jhn/3-16-18');
+    await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+    await openLookup(page); await wordAt(AUT); await openAsk(page); await askReady(page);
+    const b4 = await onBtn();
+    ok('B2 語義の記載がない語は、語だけで始まる', b4 === verses((t) => nfc(t.lemma) === AUT) && await say() === `新約全体から、「${AUT}」を含む節を探します。`, [b4, await say()]);
     ok('ページのエラーなし', !errors.length, errors);
   } catch (e) { ok('流れの途中で止まった', false, String(e.stack || e).slice(0, 700)); await shot('error'); }
   await ctx.close();

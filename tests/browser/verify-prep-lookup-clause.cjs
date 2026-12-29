@@ -146,10 +146,10 @@ async function flow(browser, base, w, h) {
     await page.waitForFunction(([e, b]) => !!document.querySelector(`${e} ${b}`), [entry, runBtn], { timeout: 20000 });
     await page.waitForTimeout(700);   /* 語義などが入ってカードが描き直されるのを待つ */
     ok('カードに条件のチップの列は無く、調べるボタンが1つ', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await page.$$(`${entry} ${runBtn}`)).length === 1 && (await text(page, `${entry} ${runBtn}`)).replace(/\s*↗$/, '').trim() === '用例を調べる');
-    /* #946：押すと最初の質問。この検証の数え直しに合わせて、範囲を「この書」にしてから関係の質問を開く */
+    /* #946：押すと最初の質問。この検証の数え直しに合わせて、始まりに入る語義（#949）を外し、範囲を「この書」にしてから関係の質問を開く */
     await openAsk(page);
     ok('最初の質問は「語」で、範囲は新約全体から始まる', (await stepOf(page)) === 'word' && /^新約全体/.test(await say(page)), await say(page));
-    await answer(page, 'scope', 'book'); await askStep(page, 'rel');
+    await answer(page, 'sense', []); await answer(page, 'scope', 'book'); await askStep(page, 'rel');
   };
   const runEntry = () => count(page);
   const is = async (n, fn, books) => { await page.waitForTimeout(250); const g = await count(page), e = countBy(books || ['JHN'], fn).replace(/^0節（0語）$/, '0節'); ok(n, g === e, `画面 ${g}／数え直し ${e}`); };
