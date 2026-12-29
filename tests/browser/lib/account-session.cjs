@@ -54,6 +54,7 @@ async function signInContext(ctx) {
     if (req.method() === 'GET' && COLLECTED_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (req.method() === 'GET' && (HIGHLIGHTS_READ.test(req.url()) || LOOKUPS_READ.test(req.url()))) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (PLACES.test(req.url())) return req.method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' }) : route.fulfill({ status: 201, headers: cors });
+    if (req.method() === 'GET' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });   /* #935：書き出しの一覧が、その範囲の「見たもの」を読む */
     if (req.method() === 'POST' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 201, headers: cors });
     if (ACCESS_CHECK.test(req.url())) {
       if (/is_(student|monitor|trial)$/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'false' });

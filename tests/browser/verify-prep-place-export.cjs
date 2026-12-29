@@ -12,6 +12,7 @@
  *   K. 範囲を変えると、その範囲の命題と選択に替わる（別の範囲のものを使わない）。空の命題は書き出しに節を出さない
  *   D. 「記録を全部消す」で命題と選択も消え、消す前の JSON には入っている
  *   N. SQL の実行前（表が無い）・通信の失敗でも、既存の記録と書き出しが使える。読めないときに上書きしない
+ *   X. 利用者の文を画面で HTML として扱わない
  *   E. 入口は「書き出す」1か所。記録の一覧にコピーのボタンは無い。すべての箇所の書き出しと、全部の控えへの行はその中にある
  *
  * 実行：node tests/browser/verify-prep-place-export.cjs（SHOTS=<dir> で画面のスクリーンショットを保存）
@@ -317,7 +318,19 @@ const DEU = [
     await page.context().close();
   };
 
-  const flows = { P1: () => deuFlow(false), P2: () => deuFlow(true), R: romFlow, V: variantFlow, T: trFlow, N1: () => noTable(false), N2: () => noTable(true), N3: netFail, D: removeFlow };
+  /* ───── X：利用者の文を画面で HTML として扱わない ───── */
+  const escFlow = async () => {
+    const BAD = '<img src=x onerror="window.__xss=1"><b>太字</b>&amp;"';
+    const db = newDb({ records: [{ id: 'x"><img src=x onerror=window.__xss=1>', kind: 'memo', book: 'ROM', chapter: 1, verse: 16, body: BAD, created_at: '2026-12-01T00:00:00Z' }] });
+    db.drafts.set('ROM.1.16.17', { book: 'ROM', chapter: 1, verse_from: 16, verse_to: 17, proposition: '</textarea>' + BAD, choice: { tr: ['mine:' + BAD] } });
+    const page = await newPage(browser, db, { storage: { compare_texts_v2: JSON.stringify({ 'ROM.1': { entries: [{ label: BAD, verses: { 16: BAD } }], set: [BAD] } }) } });
+    await goto(page, base + '/prep/rom/1-16-17'); await openExp(page);
+    const s = await state(page), t = await text(page);
+    check('X 命題・メモ・訳の名前と本文は、文字のまま出る（要素にならない）', s.prop === '</textarea>' + BAD && s.text.includes(BAD) && t.includes(BAD) && !(await page.$('#cmp-pex img')) && !(await page.evaluate(() => window.__xss)), s.text.slice(0, 300));
+    await page.context().close();
+  };
+
+  const flows = { X: escFlow, P1: () => deuFlow(false), P2: () => deuFlow(true), R: romFlow, V: variantFlow, T: trFlow, N1: () => noTable(false), N2: () => noTable(true), N3: netFail, D: removeFlow };
   const names = (process.env.ONLY || Object.keys(flows).join()).split(',');
   /* 3つずつ */
   await Promise.all([0, 1, 2].map(async () => { while (names.length) { const k = names.shift(); try { await flows[k](); } catch (e) { check(`${k} 途中で止まらない`, false, e.stack); } } }));

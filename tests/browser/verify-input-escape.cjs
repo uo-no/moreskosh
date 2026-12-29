@@ -340,7 +340,10 @@ async function partH(browser, base) {
   await page.goto(base + '/prep/rom/1-1-5');
   await page.waitForFunction(() => window.CompareCopy && window.__compare, null, { timeout: 40000 });
   const cp = await page.evaluate(({ items, all, plain, attr }) => {
-    const doc = window.CompareCopy.build({ place: { label: all, url: location.origin + '/prep/rom/1' + attr }, items, mine: [{ label: all, verses: [{ v: 1, text: all }, { v: 2, text: plain }] }], origin: location.origin, senseLabel: () => all, linkLabel: (c) => c });
+    /* #935：コピーは「この箇所の書き出し」の一覧から組み立てる。命題・手元の訳・記録・語義の名前のすべてに同じ文を入れる */
+    const CC = window.CompareCopy;
+    const listed = CC.itemsOf({ lib: { CD: window.CompareData, CL: window.CompareLinks, CV: window.CompareViewed }, ref: { book: 'ROM', ch: 1, from: 1, to: 200 }, records: items.map((r) => Object.assign({}, r, { book: 'ROM', chapter: 1, verse: 1, verse_end: null })), viewed: [], senseLabel: () => all, linkLabel: (c) => c });
+    const doc = CC.build({ place: { label: all, url: location.origin + '/prep/rom/1' + attr }, proposition: all, verses: [1, 2], trs: [{ id: 'mine:x', name: all, mine: true, verses: { 1: all, 2: plain } }], items: listed });
     const d = new DOMParser().parseFromString(doc.html, 'text/html');
     const tags = [...new Set([...d.body.querySelectorAll('*')].map((e) => e.localName))];
     return { tags, attrs: [...d.body.querySelectorAll('*')].flatMap((e) => [...e.attributes].map((a) => a.name)).filter((n) => n !== 'href').length,
