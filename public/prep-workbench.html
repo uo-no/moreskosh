@@ -658,6 +658,18 @@ span.cmp-link-t { display: block; }
 .cmp-link-i.app-card--mark { --rule: var(--accent); }
 .cmp-link-more-p { margin: var(--space-sm) 0 0; }
 .cmp-xr-h { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
+/* #948：背景と証言。一覧の1件は並行箇所のカードと同じ形で、下に節・区分・下訳の表示を添える */
+.cmp-wit-lane + .cmp-wit-lane { margin-top: var(--space-lg); }
+.cmp-wit-row { display: flex; align-items: flex-start; gap: var(--space-xs); }
+.cmp-wit-row > .cmp-link-go { flex: 1 1 auto; min-width: 0; text-decoration: none; }
+.cmp-wit-row > [data-wit-tab] { flex: none; }
+.cmp-wit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-wit-kind, .cmp-wit-era { margin: 0; color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-wit-who { margin: var(--space-xs) 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-wit-era { margin-top: var(--space-xs); }
+.cmp-wit-text { margin: var(--space-md) 0; white-space: pre-wrap; font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.9; }
+.cmp-wit-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.cmp-wit-msg { font-size: var(--text-caption); color: var(--text-sub); }
 /* #714：スマホ幅では見出し＋件数の1行に畳む（並行箇所の注釈と同じ折りたたみの形） */
 .cmp-body > .cmp-xr { font-size: var(--text-caption); }
 .cmp-xr .cmp-link-go { font-size: var(--text-body); }
@@ -1593,6 +1605,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 <script src="/app/prep/chapter-link.js"></script>
 <script src="/app/compare/compare-data.js"></script>
 <script src="/app/compare/compare-links.js"></script>
+<script src="/app/pastel/pastel-index.js"></script>
+<script src="/app/pastel/pastel-collection.js"></script>
+<script src="/app/compare/compare-witness.js"></script>
 <script src="/app/compare/compare-viewed.js"></script>
 <script src="/app/compare/compare-copy.js"></script>
 <script src="/app/compare/compare-export.js"></script>
