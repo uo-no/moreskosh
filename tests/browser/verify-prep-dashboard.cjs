@@ -341,10 +341,10 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
       await ctx.route(SB + '/rest/v1/prep_place_history*', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(HIST.map(([path, n]) => ({ path, opened_at: day(n), pinned_at: null }))) }));
       await page.goto(base + '/prep/home');
       await waitReady(page);
-      await page.waitForSelector('#dsh-recent .dsh-item[href="/prep/mrk/4-1-9"]');
+      await page.waitForSelector('#dsh-recent .dsh-item[href="/prep/MRK/4/1-9"]');
       const d = await read(page);
       const h = d.rows.map((r) => r.href);
-      check(`D14 ${name}：記録の無い開いた箇所も並び、続きからは重ねず、範囲に入る記録はその行に数える`, h.slice(0, 2).join() === '/prep/rom/8-18-30,/prep/mrk/4-1-9' && !h.includes('/prep/luk/1-1-4') && !h.includes('/prep/rom/8-28') && h.includes('/prep/psa/30') && /^記録(あり|：)/.test(d.rows[0].m), JSON.stringify(d.rows.slice(0, 4)));
+      check(`D14 ${name}：記録の無い開いた箇所も並び、続きからは重ねず、範囲に入る記録はその行に数える`, h.slice(0, 2).join() === '/prep/ROM/8/18-30,/prep/MRK/4/1-9' && !h.includes('/prep/LUK/1/1-4') && !h.includes('/prep/ROM/8/28') && h.includes('/prep/PSA/30') && /^記録(あり|：)/.test(d.rows[0].m), JSON.stringify(d.rows.slice(0, 4)));
       if (name === 'PC') {
         const s = await page.evaluate(() => { const r = document.getElementById('dsh-find').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight, y: scrollY }; });
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
