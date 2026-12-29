@@ -640,6 +640,8 @@ a.cmp-btn { text-decoration: none; }
 .cmp-vh.cmp-vh-in { display: inline; min-width: 0; padding: 0 2px; vertical-align: super; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1; text-align: left; }
 .cmp-vh.cmp-vh-in::after { content: ""; position: absolute; inset: -6px 0 -6px auto; width: max(26px, 100% + 8px); }   /* キュー #784・#833：番号の字の大きさは変えず、押せる範囲だけ広げる（実測で幅 24px 以上。短い冠詞などが続くので後ろの語には重ねず、前の節の終わりの側へ広げる） */
 .cmp-run-wo .cmp-run-v { align-self: flex-start; }
+.cmp-nw { white-space: nowrap; }   /* #939：節番号とその節の最初の語を切り離さない */
+.cmp-nw-wo { display: inline-flex; align-items: baseline; gap: var(--rhythm-micro); }
 /* 著者プロファイル（#548）：語義ごとの著者別の用例数。横棒は語義内の最大件数を基準にした長さ。今の書の著者を強調 */
 .cmp-acards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-acard { padding: 0 0 var(--space-xs); }
@@ -1304,6 +1306,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-text { font-family: var(--font-hebrew); font-size: calc(var(--cmp-gk, var(--text-body-lg)) * 1.35); line-height: 2.1; }
 .red-v { margin: 0 0 var(--space-sm); }
 .red-vn { display: inline-block; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); vertical-align: super; line-height: 1; margin-inline-end: 2px; }
+.red-nw { white-space: nowrap; }   /* #939：節番号と最初の語を切り離さない */
 .red-vj { font-weight: var(--weight-semibold); color: var(--text-main); }
 .red-vh { margin-inline-start: var(--space-xs); color: var(--text-sub); font-family: var(--font-ui); font-size: var(--text-caption); white-space: nowrap; }
 .red-w { font: inherit; color: var(--text-main); background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 0 2px; margin: 0; cursor: pointer; line-height: inherit; }

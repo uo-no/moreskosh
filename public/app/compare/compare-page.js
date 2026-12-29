@@ -1302,17 +1302,6 @@
     /* 別の端末で開いた箇所・ピン留め：この画面に戻ってきたときに読み直す（30秒に1回まで） */
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !gated && !isMobile() && S.ref) placeHist.load(acct(), 30000); });
   }
-  /* 日付の区切り：今日・昨日・過去7日間・過去30日間、それより前は月ごと（この端末の暦日） */
-  function dayGroup(at, now) {
-    const day = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
-    const n = Math.round((day(now) - day(at)) / 86400000);
-    if (n <= 0) return '今日';
-    if (n === 1) return '昨日';
-    if (n <= 7) return '過去7日間';
-    if (n <= 30) return '過去30日間';
-    const d = new Date(at);
-    return `${d.getFullYear()}年${d.getMonth() + 1}月`;
-  }
   function histHtml() {
     const rows = placeHist && placeHist.view(acct());
     if (!rows) return placeHist && placeHist.state(acct()) === 'error' ? '<h2 class="cmp-side-t">最近開いた箇所</h2><p class="cmp-side-e">読み込めませんでした。</p>' : '';
@@ -1322,19 +1311,9 @@
       return `<li class="cmp-side-p"><button type="button" class="cmp-side-g app-menu-item app-menu-item--side" data-side-act="go" data-path="${esc(r.path)}"${cur ? ' aria-current="page"' : ''} title="${l}"><span>${l}</span></button>`
         + `<button type="button" class="cmp-side-pin" data-side-act="pin" data-path="${esc(r.path)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${ICO('pin', 16, { fill: pin })}</button></li>`;
     };
-    const ok = rows.filter((r) => CD.parsePlacePath(r.path, books));
-    const pins = ok.filter((r) => r.pinned), rest = ok.filter((r) => !r.pinned);
+    const { pins, days } = placeHist.sections(rows.filter((r) => CD.parsePlacePath(r.path, books)), at);
     let h = pins.length ? `<h2 class="cmp-side-t">ピン留め済み</h2><ul class="cmp-side-l">${pins.map(item).join('')}</ul>` : '';
-    if (rest.length) {
-      h += '<h2 class="cmp-side-t">最近開いた箇所</h2>';
-      let g = '';
-      for (const r of rest) {
-        const d = dayGroup(r.opened, at);
-        if (d !== g) { h += `${g ? '</ul>' : ''}<h3 class="cmp-side-d">${d}</h3><ul class="cmp-side-l">`; g = d; }
-        h += item(r);
-      }
-      h += '</ul>';
-    }
+    if (days.length) h += '<h2 class="cmp-side-t">最近開いた箇所</h2>' + days.map((d) => `<h3 class="cmp-side-d">${d.label}</h3><ul class="cmp-side-l">${d.rows.map(item).join('')}</ul>`).join('');
     return h;
   }
   function paintSide(el, diff, par) {
@@ -2035,6 +2014,58 @@
     }
     if (gen !== S.gen) return;
     body.innerHTML = h;
+    if (mob) keepVerseNumbers(body);
+  }
+
+  /* #939：続けて読む形の節番号（button）は、直後で折り返せてしまう（ボタンは前後に改行の余地を持つ）。番号と、その節の最初の語
+     （日本語は最初の1字と後ろに付く句読点）を折り返さない1つの箱に入れる。語順は番号と最初の語チップを1つの箱に入れる。
+     文字の並びは変えない。訳文の区間（.cmp-seg）の途中で切るときは、区間を同じ data-seg の2つに分ける（押す・選ぶは従来どおり） */
+  const HEAD_UNIT = /^\s*(?:[「『（〔【〈《]*[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff][、。，．」』）〕】〉》々ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]*|\S+)/u;
+  function keepVerseNumbers(body) {
+    body.querySelectorAll('.cmp-vh-in').forEach((num) => {
+      const run = num.closest('.cmp-run-v');
+      if (!run || num.parentElement.classList.contains('cmp-nw')) return;
+      const box = document.createElement('span');
+      box.className = 'cmp-nw';
+      if (run.parentElement.classList.contains('cmp-run-wo')) {
+        let chip = run.nextElementSibling;
+        while (chip && chip.classList.contains('wlv-phrase-sep')) chip = chip.nextElementSibling;
+        if (!chip || !chip.classList.contains('wlv-chip')) return;
+        box.classList.add('cmp-nw-wo');
+        run.before(box);
+        box.append(run, chip);
+        return;
+      }
+      const walker = document.createTreeWalker(run, NodeFilter.SHOW_TEXT);
+      let text = null;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!(num.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) || !n.data.trim() || num.contains(n) || n.parentElement.closest('.cmp-mine-span, .cmp-vd')) continue;
+        text = n;
+        break;
+      }
+      const head = text && HEAD_UNIT.exec(text.data);
+      if (!head) return;
+      let host = text;
+      while (host.parentNode !== run) host = host.parentNode;
+      num.before(box);
+      while (box.nextSibling !== host) box.append(box.nextSibling);
+      const len = head[0].length;
+      if (host === text) {
+        if (len < text.length) text.splitText(len);
+        box.append(text);
+      } else if (len < text.length && text.parentNode === host) {
+        const first = host.cloneNode(false);
+        const rest = text.splitText(len);
+        for (let n = host.firstChild; n && n !== rest;) { const nx = n.nextSibling; first.append(n); n = nx; }
+        box.append(first);
+      } else {
+        box.append(host);
+        /* 語のあとに続く句読点（ギリシャ語の after）も同じ箱へ */
+        const tail = box.nextSibling;
+        const m = tail && tail.nodeType === 3 && /^[^\s]+/.exec(tail.data);
+        if (m) { if (m[0].length < tail.length) tail.splitText(m[0].length); box.append(tail); }
+      }
+    });
   }
 
   /* 語順の行：リーダーの語順チップ（WordOrderRenderer._wlvChipsHTML）を1節分 */
@@ -3845,16 +3876,16 @@
     const items = pd ? CL.parallelsForRange(pd, S.ref) : [];
     const names = bookNames();
     /* #776：スマホ幅で節（語）を選んでいるときは、その節の並行箇所を先に出し、箇所のほかの節の分はその下に分ける
-       （#916：折りたたまず、件数つきの見出しの下に同じカードの一覧で出す。相互参照の前は #888 のまま） */
+       （#916：折りたたまず同じカードの一覧で出す。#940：こちらの一覧には見出しを付けない。件数は切り替えの行、節はカードで分かる。相互参照の前は #888 のまま） */
     const one = isMobile() && S.selMade;
     body.dataset.made = one ? '1' : '';
     const here = one ? items.filter((it) => Number(it.v) === v) : items;
     const rest = one ? items.filter((it) => Number(it.v) !== v) : [];
     const listHtml = (a) => `<ol class="cmp-link-list">${a.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol>`;
     let h = '';
-    /* #896：件数は切り替えの行にある。見出しは、選んだ節の分とほかの節の分が両方あるときの、選んだ節の分にだけ付ける */
+    /* #896：件数は切り替えの行にある。見出しは、選んだ節の分とほかの節の分が両方あるときの、選んだ節の分にだけ付ける（#940） */
     if (here.length) h += `<section class="cmp-xr cmp-xr-pl" data-rel="par">${rest.length ? `<h3 class="cmp-xr-t">${esc(v)}節の並行箇所（${here.length}件）</h3>` : ''}${listHtml(here)}</section>`;
-    if (rest.length) h += `<section class="cmp-xr cmp-xr-rest" data-rel="par"><h3 class="cmp-xr-t">この箇所のほかの節の並行箇所（${rest.length}件）</h3>${listHtml(rest)}</section>`;
+    if (rest.length) h += `<section class="cmp-xr cmp-xr-rest" data-rel="par">${listHtml(rest)}</section>`;
     if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref" data-rel="xr">${r.h}</section>`;
     if (h) h = relSwitchHtml(items.length, r ? r.n : 0, v) + h;
     const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '');

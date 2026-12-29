@@ -10,6 +10,7 @@
  *   ④ 状態の1行（記録・保存した探し方の件数）と、過去の記録を探す：箇所と記録の中身で探し、その箇所の記録の面を開く（#m=collected）。
  *      記録が1件も無ければ、状態の1行ごと出さない（#770）。
  *   ⑤ ご利用の状態：最下部に小さく1行。判定は Account.prepAccess() の1か所のまま。
+ *   スマホ幅だけ、右上の「…」→「履歴」（#938）：PC の左の面（#930）と同じ「ピン留め済み」→「最近開いた箇所」を、同じ保存（prep_place_history）から出す。
  *   初めての面（続きも記録も無い）だけ、②を主役にし（見出し「今日は、どこを開きますか。」）、下に「テーマから開く」を置く。
  *   スマホ幅（#840）：①の下に履歴（③と同じ材料を件数で切らず、箇所・記録の有無・最後に触れた日の行で全部）→④。②の入力は画面下の固定の枠へ移し、
  *      学生の申告の1行だけをその下に置く（キーボードの表示中は入力の上：#882。ほかの状態の1行は、従来どおり並びの最後）。下部ナビは置かない。
@@ -417,6 +418,86 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
   }
 
+  /* ───────── 「…」→「履歴」（スマホ幅だけ、#938）─────────
+     PC の左の面（#930）と同じ一覧を、同じ保存（app/prep/place-sync.js の history → 表 prep_place_history）で読み書きする。端末には残さない。
+     行全体でその箇所へ移り、右端のボタンでピン留めを付け外しする。ホームは箇所を開いていない画面なので「現在」の行は無い */
+  const histStore = window.PrepPlaces ? window.PrepPlaces.history : null;
+  /* 箇所の名前は PC の左の面と同じ書き方（book-data.js の BOOK_SHORT） */
+  function histLabel(p) {
+    const n = (typeof BOOK_SHORT !== 'undefined' && BOOK_SHORT[p.book]) || bookName(p.book);
+    if (p.ch2 != null) return `${n} ${p.ch}:${p.from}–${p.ch2}:${p.to2}`;
+    if (p.to === Infinity) return `${n} ${p.ch}章`;
+    return `${n} ${p.ch}:${p.from}${p.to !== p.from ? '–' + p.to : ''}`;
+  }
+  function histRow(r) {
+    const l = esc(histLabel(CD.parsePlacePath(r.path, BOOKS))), pin = r.pinned > 0;
+    return `<li class="dsh-h-p"><a class="dsh-h-go app-menu-item" href="${esc(r.path)}"><span>${l}</span></a>`
+      + `<button type="button" class="dsh-h-pin" data-path="${esc(r.path)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${window.PrepIcons.svg('pin', { size: 20, fill: pin })}</button></li>`;
+  }
+  function renderHist() {
+    if ($('dsh-hist').hidden) return;
+    const body = $('dsh-hist-body');
+    const rows = histStore.view(A);
+    let h;
+    if (!rows) {
+      const state = histStore.state(A);
+      h = emptyP(state === 'error' || state === 'none' ? '読み込めませんでした。' : '読み込んでいます…');
+    } else {
+      const { pins, days } = histStore.sections(rows.filter((r) => CD.parsePlacePath(r.path, BOOKS)), Date.now());
+      const list = (rs) => `<ul class="dsh-h-l">${rs.map(histRow).join('')}</ul>`;
+      h = (pins.length ? `<h3 class="dsh-h-t">ピン留め済み</h3>${list(pins)}` : '')
+        + (days.length ? '<h3 class="dsh-h-t">最近開いた箇所</h3>' + days.map((d) => `<h4 class="dsh-h-d">${d.label}</h4>${list(d.rows)}`).join('') : '')
+        || emptyP('開いた箇所はまだありません。');
+    }
+    const f = body.contains(document.activeElement) ? document.activeElement.closest('.dsh-h-pin') : null, had = f && f.dataset.path;
+    body.innerHTML = h;
+    if (had) { const b = [...body.querySelectorAll('.dsh-h-pin')].find((x) => x.dataset.path === had); if (b) b.focus({ preventScroll: true }); }
+  }
+  function setupHistory() {
+    const box = $('dsh-more');
+    if (!box || !histStore || !A.prepHistory || !window.PrepIcons || box.dataset.ready) return;
+    box.dataset.ready = '1';
+    box.hidden = false;
+    const btn = $('dsh-more-b'), menu = $('dsh-more-menu'), sheet = $('dsh-hist');
+    btn.innerHTML = window.PrepIcons.svg('more', { size: 22 });
+    $('dsh-hist-x').innerHTML = window.PrepIcons.svg('close', { size: 22 });
+    const closeMenu = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    const open = () => {
+      closeMenu();
+      sheet.hidden = false;
+      document.documentElement.classList.add('dsh-hist-open');
+      $('dsh-hist-msg').textContent = '';
+      renderHist();
+      $('dsh-hist-scroll').scrollTop = 0;
+      histStore.load(A, 0);
+      $('dsh-hist-x').focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (sheet.hidden) return;
+      sheet.hidden = true;
+      document.documentElement.classList.remove('dsh-hist-open');
+      btn.focus({ preventScroll: true });
+    };
+    histStore.onChange(renderHist);
+    btn.addEventListener('click', () => { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); });
+    document.addEventListener('click', (e) => { if (!box.contains(e.target)) closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!sheet.hidden) close(); else if (!menu.hidden) { closeMenu(); btn.focus(); } });
+    $('dsh-hist-go').addEventListener('click', open);
+    $('dsh-hist-x').addEventListener('click', close);
+    $('dsh-hist-body').addEventListener('click', (e) => {
+      const b = e.target.closest('.dsh-h-pin');
+      if (!b) return;
+      const msg = $('dsh-hist-msg');
+      msg.textContent = '';
+      histStore.pin(A, b.dataset.path, b.getAttribute('aria-pressed') !== 'true')
+        .catch(() => { msg.textContent = 'ピン留めを保存できませんでした。接続を確かめて、もう一度お試しください。'; });
+    });
+    if (MOBILE_Q) {
+      const onQ = () => { if (!MOBILE_Q.matches) { closeMenu(); close(); } };
+      if (MOBILE_Q.addEventListener) MOBILE_Q.addEventListener('change', onQ); else if (MOBILE_Q.addListener) MOBILE_Q.addListener(onQ);
+    }
+  }
+
   /* ───────── スマホ幅のアイコンとアバター（#719：アイコンの全面統一・右上は円形のアバター） ─────────
    * スマホ幅だけ、入力欄の本のアイコン（#768：記録の検索と取り違えないよう、虫眼鏡でなく本）を共通のアイコン（app/prep/prep-icons.js）に、右上のアカウントのボタンをアバター
    *（プロフィール画像、無ければ名前の頭文字）に替える。PC 幅では HTML に書いたもの（従来の形）に戻す。 */
@@ -456,6 +537,9 @@
     $('dsh-in').hidden = true;
     $('dsh-gate').hidden = false;
     if ($('dsh-acct')) $('dsh-acct').hidden = true;
+    $('dsh-more').hidden = true;
+    $('dsh-hist').hidden = true;
+    document.documentElement.classList.remove('dsh-hist-open');
     const m = $('dsh-gate-msg');
     m.textContent = notice ? notice.text : '';
     m.classList.toggle('err', !!(notice && notice.err));
@@ -473,6 +557,7 @@
     placeParts();
     setupFind();
     setupAccountMenu();
+    setupHistory();
     applyMobileIcons();
     renderCards();
     const local = localTranslations();

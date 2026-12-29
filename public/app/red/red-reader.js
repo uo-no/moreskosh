@@ -61,18 +61,22 @@
   const hebRef = (data, v) => (v.hc ? `${v.hc}:${v.hv}` : `${data.chapter}:${v.v}`);
 
   /* 1節の語チップ（と語の後ろの文字）。selId：選んでいる語の wordId */
-  function chipsHtml(v, selId) {
+  /* head：節番号の HTML。最初の語（と後ろに付く記号）と1つの箱に入れ、番号だけが行末に残らないようにする（#939） */
+  function chipsHtml(v, selId, head) {
     let h = '';
+    let open = false;
     for (const w of v.words) {
       const tx = wordText(w);
       if (!tx) continue;
       const on = w.id === selId;
+      if (head) { h += `<span class="red-nw">${head} `; head = ''; open = true; }
       h += `<button type="button" class="red-w${on ? ' on' : ''}" data-red-w="${esc(w.id)}" aria-pressed="${on}">${esc(tx)}</button>`;
       const tr = trailing(w);
       if (tr) h += `<span class="red-p" aria-hidden="true">${esc(tr)}</span>`;
+      if (open) { h += '</span>'; open = false; }
       if (!/־$/.test(tr)) h += ' ';   /* マケフ（־）で結ばれた語は詰める（語のチップは別のまま） */
     }
-    return h;
+    return head ? `${head} ${h}` : h;
   }
   const hebMark = (v) => (v.hc ? `<span class="red-vh" title="ヘブライ語本文の節番号">［ヘブライ語 ${esc(v.hc)}:${esc(v.hv)}］</span>` : '');
   /* 本文の上の1行（節番号の決まりと、語を押すと出るもの） */
@@ -88,8 +92,8 @@
     let h = noteHtml(vs);
     h += '<div class="red-text" dir="rtl" lang="hbo">';
     for (const v of vs) {
-      h += `<p class="red-v" data-v="${v.v}"><span class="red-vn" dir="ltr" lang="ja"><span class="red-vj">${esc(v.v)}</span>${hebMark(v)}</span> `;
-      h += chipsHtml(v, selId);
+      h += `<p class="red-v" data-v="${v.v}">`;
+      h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja"><span class="red-vj">${esc(v.v)}</span>${hebMark(v)}</span>`);
       h += '</p>';
     }
     h += '</div>';
@@ -101,8 +105,8 @@
   function verseRowHtml(data, vNum, selId) {
     const v = versesIn(data, vNum, vNum)[0];
     if (!v) return null;
-    const he = v.hc ? `<span class="red-vn" dir="ltr" lang="ja">${hebMark(v)}</span> ` : '';
-    return `<div class="red-text" dir="rtl" lang="hbo"><p class="red-v" data-v="${v.v}">${he}${chipsHtml(v, selId)}</p></div>`;
+    const he = v.hc ? `<span class="red-vn" dir="ltr" lang="ja">${hebMark(v)}</span>` : '';
+    return `<div class="red-text" dir="rtl" lang="hbo"><p class="red-v" data-v="${v.v}">${chipsHtml(v, selId, he)}</p></div>`;
   }
 
   function findWord(data, id) {
