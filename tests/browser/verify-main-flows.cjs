@@ -49,6 +49,11 @@ async function recordAndExport(browser, base, vp) {
     check(n('語を押して「記録する」と、その語の語カードが1件できる'), db.rows.length === before + 1 && saved.kind === 'word_card' && saved.lemma === 'ἀγαπάω' && saved.book === 'JHN' && saved.verse === 16, JSON.stringify(saved && [saved.kind, saved.lemma, saved.book, saved.chapter, saved.verse]));
 
     await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]', T);
+    /* #935：書き出しは「この箇所」から始まる。いま記録した語とメモが一覧に入っている */
+    await page.waitForSelector('#cmp-pex [data-pex="txt"]:not([disabled])', T);
+    const here = await download(page, '#cmp-pex [data-pex="txt"]');
+    check(n('この箇所の書き出しに、翻訳・自分のメモ・いま記録した語が入る'), /^\uFEFF?ヨハネの福音書 3:16/.test(here) && here.includes('口語訳') && here.includes(ROWS[0].body) && here.includes('ἀγαπάω'), `${here.length} 字`);
+    await page.click('#cmp-export [data-exp-tab="all"]', T);
     await page.waitForSelector('#cmp-export [data-exp="txt"]:not([disabled])', T);
     const txt = await download(page, '#cmp-export [data-exp="txt"]');
     check(n('テキストで書き出すと、自分のメモが入る'), txt.includes('ヨハネの福音書 3:16') && txt.includes(ROWS[0].body), `${txt.length} 字`);

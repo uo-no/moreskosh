@@ -843,7 +843,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
         heads: [...b.querySelectorAll('.cmp-verse[data-v="1"] .cmp-mine-t .cmp-tr-tag')].map((el) => el.textContent),
         rows: [1, 2, 3, 4, 5].map((v) => [...b.querySelectorAll(`.cmp-mine-t[data-v="${v}"]`)].map((el) => `${el.dataset.label}:${body(el)}`)),
         hsc: b.scrollWidth <= b.clientWidth + 1,
-        st: [...document.querySelectorAll(`${M} .cmp-mine-set li`)].map((li) => li.textContent.replace(/(貼り直す|貼る|訳文を削除|削除|↑|セットから外す|外す|記録のコピーに入れる)/g, '').trim()),
+        st: [...document.querySelectorAll(`${M} .cmp-mine-set li`)].map((li) => li.textContent.replace(/(貼り直す|貼る|訳文を削除|削除|↑|セットから外す|外す|自分の訳として書き出す)/g, '').trim()),
         store: JSON.parse(localStorage.getItem('compare_texts_v2')),
       };
     }, [MINE, TXT]);

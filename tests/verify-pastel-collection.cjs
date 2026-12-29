@@ -109,8 +109,11 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('訳文が読めないときも、貼った文と、引用の番号・状態は落とさない', rows.every((r) => t2.includes(r.body)) && [...ids].every((i) => t2.includes(`${i}・draft_unconfirmed`)));
   check('PasteL を使っていない人の書き出しは変わらない', !AE.toText({ collected: [], exported_at: data.exported_at }).includes('PasteL'));
   globalThis.AccountExport = AE;
-  const cp = mod('app/compare/compare-copy.js').build({ place: { label: 'イザヤ書 53章', url: 'https://example.com/' }, items: [rec] });
-  check('FishGate のコピー（3つの形）にも、下訳の状態と CC BY-SA の注記つきで入る', [cp.html, cp.text, cp.markdown].every((s) => s.includes('PasteL の引用') && s.includes('【未確認の下訳】') && s.includes('この節だけ')));
+  /* #935：コピーは「この箇所の書き出し」の一覧から */
+  const CC = mod('app/compare/compare-copy.js'), lib = { CD: mod('app/compare/compare-data.js'), CL: mod('app/compare/compare-links.js'), CV: mod('app/compare/compare-viewed.js') };
+  const its = CC.itemsOf({ lib, ref: { book: rec.book, ch: rec.chapter, from: 1, to: 60 }, records: [rec], viewed: [], senseLabel: () => '', linkLabel: (c) => c });
+  const cp = CC.build({ place: { label: 'イザヤ書 53章', url: 'https://example.com/' }, proposition: '', verses: Array.from({ length: 60 }, (_, i) => i + 1), trs: [], items: its });
+  check('FishGate のコピー（3つの形）にも、下訳の状態と CC BY-SA の注記つきで入る', [cp.html, cp.text, cp.markdown].every((s) => s.includes('PasteL の引用') && s.includes('【未確認の下訳】') && s.includes('「PasteL の引用」の項目だけ')));
   const isRef = (l) => /^ヨハネの福音書 1章$|^イザヤ書 53:1-12$/.test(l);
   check('#873 表示では末尾の箇所の行・©の行・空行を除く。本文の途中は残し、全部が除かれる時は元のまま',
     C.trimTail('本文一\n\n本文二\nイザヤ書 53:1-12\n聖書 新改訳2017©2017新日本聖書刊行会\n', isRef) === '本文一\n\n本文二' && C.trimTail('ヨハネの福音書 1章\n本文', isRef) === 'ヨハネの福音書 1章\n本文' && C.trimTail('ヨハネの福音書 1章', isRef) === 'ヨハネの福音書 1章');

@@ -34,7 +34,7 @@ const SCREENS = [
   { id: 'workspace', url: '/prep/jhn/3-16-18', login: true, ready: workspaceReady },
   { id: 'export', url: '/prep/jhn/3-16-18', login: true, ready: workspaceReady, act: async (page, vp) => {
     await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]');
-    await page.waitForFunction(() => { const e = document.getElementById('cmp-export'); return !e.hidden && !/数えています/.test(e.textContent); }, null, { timeout: 20000 });
+    await page.waitForFunction(() => { const e = document.getElementById('cmp-export'); return !e.hidden && !!e.querySelector('[data-pex-foot] [data-pex="txt"]'); }, null, { timeout: 20000 });
   } },
   { id: 'pdf', url: '/pdf', ready: (p) => p.waitForSelector('body', { timeout: 60000 }) },
 ];

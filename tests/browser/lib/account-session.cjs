@@ -35,8 +35,8 @@ const HIGHLIGHTS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1
 const LOOKUPS_READ = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/saved_lookups\?/;
 const VIEWED_WRITE = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(viewed_items(\?|$)|rpc\/record_viewed_items$)/;
 
-/* 続きから・最近の備え（#740）と、開いた箇所の履歴・ピン留め（#930。prep_place_history）：自分の行の読み書き（箇所と時刻だけ）。読み込みは空、書き込みは成功で返す */
-const PLACES = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/prep_place(s|_history)(\?|$)/;
+/* 続きから・最近の備え（#740）と、開いた箇所の履歴・ピン留め（#930。prep_place_history）、中心命題と書き出しの選択（#935。place_drafts）：自分の行の読み書き（箇所と時刻だけ）。読み込みは空、書き込みは成功で返す */
+const PLACES = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(prep_places|prep_place_history|place_drafts)(\?|$)/;
 
 /* /prep を使える条件の確認（#594）：自分のサブスクの状態の読み込みと、学生の判定。何も送らない */
 const ACCESS_CHECK = /^https:\/\/qtybsbykpkdkpbfvxnwa\.supabase\.co\/rest\/v1\/(subscriptions\?|rpc\/is_student$|rpc\/is_monitor$|rpc\/is_trial$)/;
@@ -54,6 +54,7 @@ async function signInContext(ctx) {
     if (req.method() === 'GET' && COLLECTED_READ.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (req.method() === 'GET' && (HIGHLIGHTS_READ.test(req.url()) || LOOKUPS_READ.test(req.url()))) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
     if (PLACES.test(req.url())) return req.method() === 'GET' ? route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' }) : route.fulfill({ status: 201, headers: cors });
+    if (req.method() === 'GET' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });   /* #935：書き出しの一覧が、その範囲の「見たもの」を読む */
     if (req.method() === 'POST' && VIEWED_WRITE.test(req.url())) return route.fulfill({ status: 201, headers: cors });
     if (ACCESS_CHECK.test(req.url())) {
       if (/is_(student|monitor|trial)$/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: 'false' });

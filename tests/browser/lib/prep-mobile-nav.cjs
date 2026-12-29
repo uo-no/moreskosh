@@ -88,7 +88,10 @@ async function runSel(page) {
 /* 記録の面（スマホ幅）：書き出す → 記録を開く */
 async function openCollected(page) {
   await page.click('#cmp-mnav [data-pnav="export"]');
-  await page.locator('#cmp-export [data-exp="coll"]').first().click();
+  /* #935：記録の面をもう開いているときは「記録を開く」が無い（書き出しの一覧だけ）。パネルを閉じれば記録の面 */
+  await page.waitForSelector('#cmp-export h2');
+  if (await page.evaluate(() => !!document.querySelector('#cmp-main > .cmp-pane[data-unit="collected"]') && !document.querySelector('#cmp-export [data-exp="coll"]'))) await page.click('#cmp-export [data-act="export-close"]');
+  else await page.locator('#cmp-export [data-exp="coll"]').first().click();
   await page.waitForTimeout(300);
 }
 /* #923：スマホ幅の「用例を調べる」「もう少し見る」は新しいタブで開く（#930：PC は本体を押すとこの画面の4つ目の面なので、そのまま押せる）。結果・語の詳細の中身を確かめる検査は、

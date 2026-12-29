@@ -130,7 +130,7 @@
     return {
       title: 'moreskosh 書き出し：自分のメモと手元の訳',
       meta,
-      intro: '箇所ごとに、自分のメモと手元の訳を並べたものです。聖書本文は含みません。語カード・節の記録・ハイライト・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。' + (pasted ? 'PasteL で貼った文は、貼ったときのまま入っています。' : ''),
+      intro: '箇所ごとに、自分のメモと手元の訳を並べたものです。聖書本文は含みません。語カード・節の記録・中心命題と書き出しの選択・ハイライト・見たもの・設定・PDF の生成履歴・学生の申告は、「全部の控え」に入っています。' + (pasted ? 'PasteL で貼った文は、貼ったときのまま入っています。' : ''),
       empty: '自分のメモ・手元の訳は、まだありません。',
       places,
       links,
@@ -182,6 +182,9 @@
       for (const n of sec.notice) ps.push(para(n));
       for (const line of sec.lines) ps.push(para(line));
     }
+    return wrapDocument(ps);
+  }
+  function wrapDocument(ps) {
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + ps.join('') +
       '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>' +
@@ -251,18 +254,21 @@
     return out;
   }
 
-  function toDocx(data) {
+  const toDocx = (data) => packDocx(documentXml(buildDoc(data)));
+  /* #935：行の並び [[文字, 見出しスタイル（Title・Heading1・Heading2。無ければ本文）]] から Word にする（FishGate の「この箇所の書き出し」） */
+  const parasToDocx = (rows) => packDocx(wrapDocument(rows.map(([text, style]) => para(text, style))));
+  function packDocx(xml) {
     const enc = new TextEncoder();
     return zipStore([
       { name: '[Content_Types].xml', data: enc.encode(CONTENT_TYPES) },
       { name: '_rels/.rels', data: enc.encode(ROOT_RELS) },
-      { name: 'word/document.xml', data: enc.encode(documentXml(buildDoc(data))) },
+      { name: 'word/document.xml', data: enc.encode(xml) },
       { name: 'word/_rels/document.xml.rels', data: enc.encode(DOC_RELS) },
       { name: 'word/styles.xml', data: enc.encode(STYLES) },
     ]);
   }
 
-  const api = { toText, toDocx, pastelText, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE, lookupNote, lookupOfMemo };   /* #686：FishGate のコピー（compare-copy.js）が同じ注記を使う */
+  const api = { toText, toDocx, parasToDocx, pastelText, _buildDoc: buildDoc, LINK_SECTIONS, PASTEL_NOTICE, PASTEL_SOURCE, lookupNote, lookupOfMemo };   /* #686・#935：FishGate の「この箇所の書き出し」（compare-copy.js）が同じ注記を使う */
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AccountExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);

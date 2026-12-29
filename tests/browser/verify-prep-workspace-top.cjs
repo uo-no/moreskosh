@@ -69,10 +69,12 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     return { ctx, page };
   }
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+  /* #935：書き出しは「この箇所」から始まる。ここで見るのは「すべての箇所」（この箇所は verify-prep-place-export.cjs） */
   const openExport = async (page) => {
     /* #775：スマホでは書き出すは下部ナビ（#723 の「…」のメニューから移した） */
     if (await page.isVisible('#cmp-mnav [data-pnav="export"]')) await page.click('#cmp-mnav [data-pnav="export"]');
     else await page.click('#cmp-bar [data-act="export"]');
+    await page.click('#cmp-export [data-exp-tab="all"]');
     await page.waitForFunction(() => !document.getElementById('cmp-export').hidden && !/数えています/.test(document.getElementById('cmp-export').textContent), null, { timeout: 10000 });
   };
   const exp = (page) => page.evaluate(() => {

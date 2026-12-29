@@ -277,9 +277,11 @@
       if (error) throw error;
     },
     /* #768：「記録を全部消す」。自分の訳文（kind = translation）は残す。本人の行だけになるのは RLS（collected_own）が守る。
-       ハイライト・保存した探し方は別の表なので触れない。戻り値＝消した件数。利用資格が無いと RLS で1件も見えず 0 になる */
+       #935：中心命題と書き出しの選択（place_drafts）も一緒に消す。
+       ハイライト・保存した探し方は別の表なので触れない。戻り値＝消した記録の件数。利用資格が無いと RLS で1件も見えず 0 になる */
     async removeAllRecords() {
       const u = requireUser();
+      await placeDrafts.removeAll();
       const { error, count } = await getClient().from('collected_items').delete({ count: 'exact' }).eq('user_id', u.id).neq('kind', 'translation');
       if (error) throw error;
       return Number(count) || 0;
@@ -526,6 +528,49 @@
     async clearUnpinned() {
       const u = requireUser();
       const { error, status } = await getClient().from('prep_place_history').delete().eq('user_id', u.id).is('pinned_at', null);
+      if (error) { if (notDeployed(error, status)) return false; throw error; }
+      return true;
+    },
+  };
+
+  /* ───────── 中心命題と、この箇所の書き出しの選択（#935。表 place_drafts。箇所＝書・章・開始節・終了節ごとに1行） ─────────
+     place：{ book, chapter, verse_from, verse_to }。行：place ＋ { proposition, choice: { tr?, on?, off? } }。形は app/compare/compare-copy.js。
+     表がまだ無い環境（SQL の実行前）では get()・list() が null、書き込みは false を返す（画面は命題の欄を出さず、選択は開いている間だけになる） */
+  const DRAFT_KEYS = ['book', 'chapter', 'verse_from', 'verse_to'];
+  const DRAFT_COLS = 'book,chapter,verse_from,verse_to,proposition,choice,created_at,updated_at';
+  const placeDrafts = {
+    /* まだ何も書いていない箇所は {} */
+    async get(place) {
+      requireUser();
+      let q = getClient().from('place_drafts').select(DRAFT_COLS);
+      for (const k of DRAFT_KEYS) q = q.eq(k, place[k]);
+      const { data, error, status } = await q.maybeSingle();
+      if (error) { if (notDeployed(error, status)) return null; throw error; }
+      return data || {};
+    },
+    /* patch：{ proposition } か { choice }。送った列だけを上書きする（命題の保存で選択は変わらない。逆も同じ） */
+    async put(place, patch) {
+      const u = requireUser();
+      const row = Object.assign({ user_id: u.id }, pick(place, DRAFT_KEYS), pick(patch, ['proposition', 'choice']));
+      const { error, status } = await getClient().from('place_drafts').upsert(row, { onConflict: 'user_id,' + DRAFT_KEYS.join(',') });
+      if (error) { if (notDeployed(error, status)) return false; throw error; }
+      return true;
+    },
+    async list() {
+      requireUser();
+      const out = [];
+      for (let from = 0; ; from += HISTORY_PAGE) {
+        let q = getClient().from('place_drafts').select(DRAFT_COLS);
+        for (const k of DRAFT_KEYS) q = q.order(k);
+        const { data, error, status } = await q.range(from, from + HISTORY_PAGE - 1);
+        if (error) { if (notDeployed(error, status)) return null; throw error; }
+        out.push(...(data || []));
+        if (!data || data.length < HISTORY_PAGE) return out;
+      }
+    },
+    async removeAll() {
+      const u = requireUser();
+      const { error, status } = await getClient().from('place_drafts').delete().eq('user_id', u.id);
       if (error) { if (notDeployed(error, status)) return false; throw error; }
       return true;
     },
@@ -951,7 +996,7 @@
      を添える（画面の「2週間無料ではじめる」と「無料トライアルは終了しました。」の出し分け）。
      オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり・
      トライアルの期限日）まで使う。
-     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places・prep_place_history・saved_lookups）は DB の has_fishgate_access() が同じ条件で守る（#745）。
+     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places・prep_place_history・saved_lookups・place_drafts）は DB の has_fishgate_access() が同じ条件で守る（#745）。
      条件を足す・外すときは両方を直す */
   const ACCESS_KEY = 'acct_prep_access_v1';
   async function prepAccess() {
@@ -1007,21 +1052,21 @@
     return out;
   }
 
-  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方, 開いた箇所の履歴]（#745・#752・#930）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
+  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方, 開いた箇所の履歴, 中心命題と書き出しの選択]（#745・#752・#930・#935）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
      約束なので、書き出し専用の関数から読む。関数がまだ無い（SQL の実行前）ときは、従来どおり表から読む。
-     関数が保存した探し方・履歴を返さないとき（#752・#930 の SQL の実行前）は、表もまだ無いので読みに行かない */
+     関数が保存した探し方・履歴・中心命題を返さないとき（#752・#930・#935 の SQL の実行前）は、表もまだ無いので読みに行かない */
   async function fishgateRecords() {
     const { data, error, status } = await getClient().rpc('export_my_fishgate_records');
-    if (!error && data) return [data.collected, data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null];
+    if (!error && data) return [data.collected, data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null, data.place_drafts || null];
     if (error && !notDeployed(error, status)) throw error;
-    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get(), savedLookups.list(), prepHistory.list()]);
+    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get(), savedLookups.list(), prepHistory.list(), placeDrafts.list()]);
   }
 
   /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。#692 からハイライトも。機械用の控え（JSON）の中身）
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [[items, seen, places, lookups, history], sets, pdfs, stu, hls, pastes] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), pastel.listFull()]);
+    const [[items, seen, places, lookups, history, drafts], sets, pdfs, stu, hls, pastes] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), pastel.listFull()]);
     const out = {
       format: 'moreskosh-account-export',
       version: 3,
@@ -1037,6 +1082,7 @@
     /* #740：続きから・最近の備え（箇所と時刻だけ）。保存したものがある利用者だけに入る */
     if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
     if (history && history.length) out.prep_place_history = history;   /* #930：開いた箇所とピン留め（箇所と時刻だけ） */
+    if (drafts && drafts.length) out.place_drafts = drafts;   /* #935：中心命題（本人の文）と書き出しの選択（項目の識別子と翻訳の名前だけ）。あるときだけ */
     if (lookups && lookups.length) out.saved_lookups = lookups;   /* #752：保存した探し方（名前と条件）。保存したものがある利用者だけに入る */
     if (pastes && pastes.length) out.pastel = pastes;   /* #831：PasteL で貼った文・箇所・日時・出会った引用。引用の訳文は画面側（app/pastel/pastel-collection.js の expand）が足す */
     return out;
@@ -1066,7 +1112,7 @@
     signInWithGoogle, signInWithGoogleToken, signInWithEmail, signOut, returnUrl,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, prepPlaces, prepHistory, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用
