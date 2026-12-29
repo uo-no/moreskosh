@@ -172,9 +172,9 @@ async function flow(browser, base, w, h) {
     ok('L1 カードには条件のチップを並べず、調べるボタン1つ（#771・#903）', (await page.$$(`${entry} .cmp-lk-chip`)).length === 0 && (await text(page, `${entry} [data-lk="run-token"]`)).replace(/\s*↗$/, '').trim() === '用例を調べる');
     await sh('01-entry');
 
-    /* #946：押すと、条件を1問ずつ答える画面。最初の質問は「語」で、「この語」が選んである。範囲は新約全体 */
+    /* #946：押すと、条件を1問ずつ答える画面。最初の質問は「語」で、「この語」が選んである。この箇所の語義が入り（#949）、範囲は新約全体 */
     await openAsk(page);
-    ok('L1 最初の質問は「語」で、「この語」が選んである', (await stepOf(page)) === 'word' && await page.isChecked('#cmp-lookup [data-ask="word"][value="this"]') && (await text(page, '[data-lk-say]')).normalize('NFC') === `新約全体から、「${WORD}」を含む節を探します。`, await text(page, '[data-lk-say]'));
+    ok('L1 最初の質問は「語」で、「この語」が選んである', (await stepOf(page)) === 'word' && await page.isChecked('#cmp-lookup [data-ask="word"][value="this"]') && (await text(page, '[data-lk-say]')).normalize('NFC') .startsWith(`新約全体から、「${WORD}」（語義 1：`), await text(page, '[data-lk-say]'));
     await answer(page, 'sense', 'here'); await answer(page, 'rel', 'here'); await answer(page, 'scope', 'book');
     await sh('01b-ask');
     await count(page);

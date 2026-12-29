@@ -6,7 +6,7 @@
  *
  * PC（右の面の「辞書」タブ、#901）もスマホ幅のパネルの「辞書」も同じ作り（違いは結果の並べ方と、結果の行を押したときの動き）。
  * 入口は、開いた語の中の「用例を調べる」（entryHtml）1つだけ（#918）。押すと、条件を1問ずつ答える画面（LK.view＝'ask'、#946）が辞書タブの中身と入れ替わって出る。
- *   ・質問は ASKS の9問。答えていない質問は「問わない／すべて」。いつでも画面の下の「この条件で検索」で結果（LK.view＝'result'）へ進める
+ *   ・質問は ASKS の9問。始まりの条件は「この語」と「この箇所での語義」（#949）。ほかの質問は「問わない／すべて」。いつでも画面の下の「この条件で検索」で結果（LK.view＝'result'）へ進める
  *   ・選んだ条件（LK.build）は、検索したときに LK.q になる。結果のチップからは、その条件の質問を開く・外すだけで、条件を変える欄は質問の画面にしかない
  * 同じ箇所の同じ語でもう一度押したときは、最初の質問に戻さず、直前の条件と結果を開く（reopen）。
  * ほかの探し方は、すべて結果の画面の中から始める：緩め方の階段、検索式、「または」「ではない」、保存した探し方・最近（toolsHtml。中心の語を、開いた語に当て直して調べる）
@@ -371,7 +371,11 @@
     const askOf = (c) => (c === 'role' || c === 'rel2' ? 'rel' : c);
     const thisLemma = () => LK.word.lemma.normalize('NFC');
     const isThis = (q) => q.on.word && q.lemma === thisLemma();
-    const firstDraft = () => LC.setWord(LC.blank('nt'), { lemma: thisLemma(), strong: LK.word.strong || '' });
+    /* 始まりの条件（#949）：この語と、この箇所での語義（記載がない語は語だけ）。候補が複数の語義は全部入れる（1つに決めない）。関係と範囲「この箇所」は入れない */
+    const firstDraft = () => {
+      const d = drafts.get(LK.word.verseId);
+      return LC.setWord(LC.blank('nt'), { lemma: thisLemma(), strong: LK.word.strong || '', sense: d && d.sense ? LC.clone(d.sense) : null });
+    };
     /* 中心の語の品詞（決まらないときは null）。関係と節の肯定・否定は、品詞が合うときだけ選べる */
     function classesNow(q) {
       if (q.on.form && q.form && q.form.class) return [q.form.class];

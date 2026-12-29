@@ -237,7 +237,7 @@ async function mobile(browser, base, vp) {
   await page.waitForSelector(`#cmp-pn .cmp-card.is-open[data-vid="${other}"] [data-lk="run-token"]`); await page.waitForTimeout(500);
   await openAsk(page); await askReady(page);
   const ol = await page.evaluate((v) => window.__compare.state.byVid.get(v).lemma.normalize('NFC'), other);
-  ok('T10 別の語で押すと、その語の最初の質問（前の条件は引き継がない）', await stepOf(page) === 'word' && (await page.innerText(LK + '[data-lk-say]')).normalize('NFC') === `新約全体から、「${ol}」を含む節を探します。`, await page.innerText(LK + '[data-lk-say]'));
+  ok('T10 別の語で押すと、その語の最初の質問（前の条件は引き継がない）', await stepOf(page) === 'word' && new RegExp(`^新約全体から、「${ol}」(（語義 .+）)?を含む節を探します。$`).test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')), await page.innerText(LK + '[data-lk-say]'));
   ok('画面のエラーなし', !page.errors.length, page.errors.join(' / '));
   await ctx.close();
 }
@@ -294,7 +294,7 @@ async function desktop(browser, base) {
   await word('φῶς');
   check('T12 PC：結果を出していても、本文の語を押すと辞書はその語の行。結果は残る（#930）', await vis(page, LK) > 0 && /φῶς/.test((await page.locator(P + '.cmp-card.is-open').innerText()).normalize('NFC')));
   await openAsk(page); await askReady(page);
-  check('T12 PC：別の語は、その語の最初の質問。質問も4つ目の面の中（#930・#946）', await stepOf(page) === 'word' && (await page.innerText(LK + '[data-lk-say]')).normalize('NFC') === '新約全体から、「φῶς」を含む節を探します。' && await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-ask"]') > 0);
+  check('T12 PC：別の語は、その語の最初の質問。質問も4つ目の面の中（#930・#946）', await stepOf(page) === 'word' && /^新約全体から、「φῶς」（語義 .+）を含む節を探します。$/.test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')) && await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-ask"]') > 0);
   await askRun(page); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
   await page.click(P + '.cmp-card.is-open [data-word="open"]'); await page.waitForSelector('.cmp-pane[data-unit="word"] .cmp-use-s[data-use="cooc"]');
   check('T12 PC：「もう少し見る」で、4つ目の面が語の詳細に替わる（#930）', await n(page, '.cmp-pane[data-four]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
