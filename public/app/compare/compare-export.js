@@ -1,8 +1,9 @@
 /**
- * compare-export.js — FishGate の「この箇所の書き出し」の一覧と、中心命題の欄（キュー #935）
+ * compare-export.js — FishGate の「この箇所の書き出し」の一覧と、中心命題の欄（キュー #935・#942）
  *
  * 「書き出す」のパネルの［この箇所］の面（compare-page.js の exportHtml が枠を作り、中身はここが描く）と、
- * 中心命題の欄（書き出しの一覧の先頭と、記録の一覧の先頭。どちらも同じ propHtml）を受け持つ。
+ * 中心命題の欄を受け持つ。欄は2か所：箇所名の横の入口（#942。PC はヘッダー、スマホは下の帯。押すと PC は欄が広がり、スマホはシート）と、
+ * 書き出しの一覧の先頭（最後の確認の場）。記録の一覧には置かない。
  * 項目の並べ方・初期チェック・4つの形の組み立ては compare-copy.js（DOM なし）。保存は Account.placeDrafts（表 place_drafts）。
  *
  * 保存の扱い：
@@ -97,18 +98,86 @@
         + `<textarea class="cmp-prop-in app-input" data-prop="in" rows="2" maxlength="${PROP_MAX}" aria-label="${esc(d.label())} の中心命題" placeholder="この箇所の中心を、自分の言葉で">${esc(propText())}</textarea>`
         + `<span class="cmp-prop-act"><button type="button" class="app-btn app-btn--sm app-btn--primary" data-prop="save"${propDirty() ? '' : ' disabled'}>保存する</button><span class="cmp-prop-msg${m && m.bad ? ' is-bad' : ''}" role="status">${esc(m ? m.text : '')}</span></span>`;
     }
-    /* 記録の一覧の先頭に置く（読み込みが済むまで場所だけ取り、済んだら中身を入れる） */
-    function propHtml() {
-      loadDraft();
-      return `<section class="cmp-prop" data-prop-box aria-label="中心命題">${propInner()}</section>`;
+    /* ───────── 箇所名の横の入口と、その欄（#942）───────── */
+    let openKey = '';    /* 欄・シートを開いている箇所（閉じていれば ''） */
+    const isOpen = () => !!openKey && openKey === keyNow();
+    const nowLabel = () => (keyNow() ? d.label() : '');
+    /* 入口の1行。長い文は CSS で省略する（全文は開いた欄で見る）。改行は空白にする */
+    function btnState() {
+      if (D.key !== keyNow() || D.state === 'idle' || D.state === 'loading') return { text: '', label: '中心命題を読み込み中' };
+      if (D.state === 'none') return { hidden: true, text: '', label: '' };
+      if (D.state === 'error') return { text: '命題を読み込めません', label: '中心命題を読み込めませんでした。開いて読み込み直す', empty: true };
+      const t = propText().replace(/\s+/g, ' ').trim(), dirty = propDirty();
+      return { text: t || '命題を書く', empty: !t, dirty, label: (t ? `中心命題：${t}` : '中心命題を書く') + (dirty ? '（未保存）' : '') };
     }
-    /* 出ている欄（書き出し・記録）をそろえる。入力中の欄は描き直さない */
+    const btnInner = (st) => `<span class="cmp-propb-t">${esc(st.text)}</span>${st.dirty ? '<span class="cmp-propb-d">未保存</span>' : ''}`;
+    function btnHtml(cls) {
+      if (!keyNow()) return '';
+      loadDraft();
+      const st = btnState();
+      return `<button type="button" class="cmp-propb ${cls}${st.empty ? ' is-empty' : ''}" data-prop="open" aria-haspopup="dialog" aria-expanded="${isOpen()}" aria-controls="cmp-prop" aria-label="${esc(st.label)}"${st.hidden ? ' hidden' : ''}>${btnInner(st)}</button>`;
+    }
+    function paintBtns() {
+      const st = btnState();
+      document.querySelectorAll('button[data-prop="open"]').forEach((b) => {
+        b.innerHTML = btnInner(st);
+        b.hidden = !!st.hidden;
+        b.classList.toggle('is-empty', !!st.empty);
+        b.setAttribute('aria-label', st.label);
+        b.setAttribute('aria-expanded', String(isOpen()));
+      });
+    }
+    /* sheet：スマホのシート。それ以外は PC の、入口の下に広がる欄。描き直しても、開いていれば開いたまま（箇所が替わっていれば閉じる） */
+    function panelHtml(sheet) {
+      if (!keyNow()) return '';
+      loadDraft();
+      if (openKey && !isOpen()) openKey = '';
+      const hidden = openKey ? '' : ' hidden';
+      const x = `<button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-prop="close" aria-label="閉じる" title="閉じる">${d.closeIcon()}</button>`;
+      const head = `<div class="cmp-propx-h"><b id="cmp-prop-h">${esc(nowLabel())}</b>${x}</div>`;
+      const body = `<section class="cmp-prop" data-prop-box aria-label="中心命題">${propInner()}</section>`;
+      return sheet
+        ? `<div class="cmp-sheet cmp-propx" id="cmp-prop" role="dialog" aria-modal="true" aria-labelledby="cmp-prop-h"${hidden}><div class="cmp-sheet-bg" data-prop="close"></div><div class="cmp-sheet-p cmp-propx-p">${head}${body}</div></div>`
+        : `<div class="cmp-propx cmp-propx-pop" id="cmp-prop" role="dialog" aria-labelledby="cmp-prop-h"${hidden}>${head}${body}</div>`;
+    }
+    /* 欄の高さを文に合わせる（上限は CSS） */
+    function grow() {
+      const ta = document.querySelector('#cmp-prop:not([hidden]) [data-prop="in"]');
+      if (!ta) return;
+      ta.style.height = 'auto';
+      ta.style.height = `${ta.scrollHeight + 2}px`;
+    }
+    function setOpen(on, focusBack) {
+      const el = document.getElementById('cmp-prop');
+      openKey = on && el ? keyNow() : '';
+      if (!el) return;
+      const had = el.contains(document.activeElement);
+      el.hidden = !openKey;
+      paintBtns();
+      if (openKey) {
+        if (D.state === 'error') loadDraft(true);
+        paintProps();
+        const ta = el.querySelector('[data-prop="in"]');
+        /* スマホは全文が見えるように盤を出さない。PC はすぐ書ける */
+        const f = ta && !el.classList.contains('cmp-sheet') ? ta : el.querySelector('button[data-prop="close"]');
+        if (f) f.focus({ preventScroll: true });
+        if (f === ta && ta) ta.setSelectionRange(ta.value.length, ta.value.length);
+        grow();
+        fit();
+      } else if (had || focusBack) {
+        const b = [...document.querySelectorAll('button[data-prop="open"]')].find((x) => x.offsetParent);
+        if (b) b.focus({ preventScroll: true });
+      }
+    }
+    /* 出ている欄（書き出し・箇所名の横）と入口をそろえる。入力中の欄は描き直さない */
     function paintProps() {
       document.querySelectorAll('[data-prop-box]').forEach((box) => {
         const ta = box.querySelector('textarea');
         if (ta && ta === document.activeElement && D.state === 'ready') { syncProp(box); return; }
         box.innerHTML = propInner();
       });
+      paintBtns();
+      grow();
     }
     function syncProp(box) {
       const ta = box.querySelector('textarea'), b = box.querySelector('[data-prop="save"]'), m = box.querySelector('.cmp-prop-msg');
@@ -118,7 +187,7 @@
       const x = msgProp && msgProp.key === D.key ? msgProp : null;
       m.textContent = x ? x.text : ''; m.classList.toggle('is-bad', !!(x && x.bad));
     }
-    const syncProps = () => document.querySelectorAll('[data-prop-box]').forEach(syncProp);
+    const syncProps = () => { document.querySelectorAll('[data-prop-box]').forEach(syncProp); paintBtns(); };
     async function saveProp() {
       if (D.state !== 'ready' || !propDirty()) return true;
       const key = D.key, place = D.place, text = typed.get(key);
@@ -139,13 +208,25 @@
       if (ta.value === D.prop) typed.delete(D.key); else typed.set(D.key, ta.value);
       msgProp = null;
       syncProps(); paintFoot();
+      grow();
     });
     document.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('button[data-prop]');
       if (!b) return;
       if (b.dataset.prop === 'save') saveProp();
+      else if (b.dataset.prop === 'open') setOpen(!isOpen());
+      else if (b.dataset.prop === 'close') setOpen(false, true);
       else if (b.dataset.prop === 'reload') { loadDraft(true); paintProps(); }
     }, true);   /* 先に受け取る：スマホ幅の本文の側では、クリックが document まで上がってこない */
+    /* PC の欄は、外を押すと閉じる（書きかけは残り、入口に「未保存」と出る）。スマホは幕を押して閉じる */
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !(e.target.closest && e.target.closest('#cmp-prop, button[data-prop="open"]'))) setOpen(false);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.isComposing || !isOpen()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      setOpen(false, true);
+    }, true);
 
     /* スマホ：盤が出ている間は、パネルを見えている範囲に収め、命題の欄と「保存する」が隠れないところまで送る（#933 と同じ測り方。
        iOS Safari は盤のすぐ上にアドレス表示を重ね、その分は visualViewport から引かれないので、下を BAR_GAP だけ空ける） */
@@ -153,9 +234,9 @@
     const BAR_GAP = 72;
     function fit() {
       if (!vv) return;
-      const p = document.getElementById('cmp-export');
       const kb = vv.height * (vv.scale || 1) < Math.max(root.innerHeight, document.documentElement.clientHeight) - 120;
-      if (p) {
+      for (const p of [document.getElementById('cmp-export'), document.getElementById('cmp-prop')]) {
+        if (!p) continue;
         p.classList.toggle('is-kb', kb);
         p.style.setProperty('--exp-top', `${Math.max(0, Math.round(vv.offsetTop))}px`);
         p.style.setProperty('--exp-vh', `${Math.round(vv.height)}px`);
@@ -192,6 +273,7 @@
 
     /* パネルを開いた・切り替えた・読み直した。命題と選択も毎回読み直す（別の端末やアカウント設定で変わっていることがある） */
     async function open() {
+      setOpen(false);
       const g = ++E.gen, key = keyNow();
       Object.assign(E, { key, state: 'loading', items: [], fails: [], viewedFail: false, msg: '', busy: '', undo: null, manual: null });
       trData.clear();
@@ -352,7 +434,7 @@
       if (!ul.children.length) ul.innerHTML = restOf(Number(det.dataset.v)).map(rowHtml).join('');
     }, true);
 
-    return { propHtml, open, close };
+    return { btnHtml, panelHtml, open, close };
   }
 
   root.CompareExport = { create };

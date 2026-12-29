@@ -516,10 +516,13 @@
         ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback app-btn app-btn--sm" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 戻る<span class="cmp-linkback-l">（検索結果）</span></span></a>` : ''}
         ${S.linkBack ? `<button type="button" class="cmp-btn cmp-linkback app-btn app-btn--sm" data-act="link-back" title="${esc(S.linkBack.label)}へ戻る" aria-label="${esc(S.linkBack.label)}へ戻る">← 戻る<span class="cmp-linkback-l">（${esc(S.linkBack.label)}）</span></button>` : ''}
       </div>
+      <div class="cmp-bar-right">
+      <div class="cmp-bar-prop">${PE.btnHtml('cmp-propb-bar app-input app-input--sm')}${PE.panelHtml(false)}</div>
       <div class="cmp-bar-tools">
         ${shelfOn() ? '<button type="button" class="cmp-btn app-btn app-btn--sm" data-act="shelf">本棚で開く</button>' : ''}
         <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="この箇所の中心命題・翻訳・記録を選んで、テキスト・Word・コピーで持ち帰ります">書き出す</button>
         <button type="button" class="cmp-btn cmp-menu-b app-btn app-btn--sm" data-act="settings" aria-haspopup="true" aria-expanded="false" aria-label="アカウント" title="アカウント">${MENU_ICON}</button>
+      </div>
       </div>
       <div class="cmp-settings" id="cmp-settings" role="group" aria-label="アカウント" hidden>${menuHtml()}</div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
@@ -602,7 +605,8 @@
     $('#cmp-bar').innerHTML = `
       <div class="cmp-settings cmp-sheet cmp-msheet" id="cmp-settings" role="dialog" aria-modal="true" aria-labelledby="cmp-menu-h" hidden><div class="cmp-sheet-bg" data-act="settings-close"></div><div class="cmp-sheet-p">${menuHtml()}</div></div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
-      ${placeSheetHtml()}`;
+      ${placeSheetHtml()}
+      ${PE.panelHtml(true)}`;
     if (S.placeOpen && S.pk) pkRender();
     const dl = $('#cmp-dockl');
     if (dl) {
@@ -614,6 +618,7 @@
     if (window.PrepIcons) window.PrepIcons.bindAvatar($('#cmp-macct .cmp-avatar'), window.Account && window.Account.user ? window.Account.user() : null);
     /* 帯の箇所名も写し直す（箇所を移ったとき・シートの開閉） */
     document.querySelectorAll('#cmp-pn .cmp-place-b').forEach((x) => { x.outerHTML = placeBtnHtml(); });
+    document.querySelectorAll('#cmp-pn .cmp-pn-prop').forEach((x) => { x.outerHTML = PE.btnHtml('cmp-pn-prop'); });
     renderChips();   /* #880：箇所シートの中の「残した箇所」 */
   }
   /* ───────── #727・#880：残した箇所（スマホ幅だけ）─────────
@@ -4577,9 +4582,7 @@
     };
     /* #771：メモの入力欄を先頭に置く。対象は見出し1つ（collTargetHtml）、保存先は保存ボタンの横の1行だけ */
     const tgt = collTarget();
-    /* #935：この箇所の中心命題（書き出しの一覧の先頭と同じ欄）。SQL の実行前は空になる */
-    let h = PE.propHtml()
-      + `<div class="cmp-coll-form"><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
+    let h = `<div class="cmp-coll-form"><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
       + `<textarea class="cmp-mine-in cmp-coll-in app-input" rows="3" maxlength="${CD.COLLECT_BODY_MAX}" aria-labelledby="cmp-coll-tgt-h">${esc(COLL.draft.text)}</textarea>`
       + (S.verses.length > 1 ? '<details class="cmp-coll-widen"><summary>節の範囲を選ぶ</summary><div class="cmp-coll-frow">'
         + `<select class="cmp-coll-f app-input app-input--sm" aria-label="開始節">${collVerseOpts(tgt.from)}</select><span>–</span><select class="cmp-coll-t app-input app-input--sm" aria-label="終了節">${collVerseOpts(tgt.to)}</select><span>節</span></div></details>` : '')
@@ -5405,7 +5408,7 @@
     const key = tabs.map((t) => t.id).join();
     if (band.dataset.key !== key) {
       band.dataset.key = key;
-      band.innerHTML = placeBtnHtml() + tabs.map((t) => `<button type="button" class="cmp-pn-b" data-pn="${t.id}" aria-controls="cmp-pn-c">${t.label}</button>`).join('');
+      band.innerHTML = placeBtnHtml() + PE.btnHtml('cmp-pn-prop') + tabs.map((t) => `<button type="button" class="cmp-pn-b" data-pn="${t.id}" aria-controls="cmp-pn-c">${t.label}</button>`).join('');
     }
     band.querySelectorAll('.cmp-pn-b').forEach((b) => { const on = b.dataset.pn === S.panel; b.classList.toggle('on', on); b.classList.toggle('was', !open && b.dataset.pn === PN.last); b.setAttribute('aria-expanded', String(on)); });
     el.classList.toggle('is-open', open);
@@ -6253,6 +6256,7 @@
     copy: collCopyWrite, download: exportDownload, toDocx: (rows) => window.AccountExport.parasToDocx(rows),
     fileName: () => `moreskosh-${S.ref.book}-${S.ref.ch}-${S.ref.from}${S.ref.to > S.ref.from ? '-' + S.ref.to : ''}-${exportStamp()}`,
     /* #775：スマホ幅では、記録の面への入口はここだけ（下部ナビの「記録する」を外した） */
+    closeIcon: () => ICO('close', 22),
     collButton: () => (isMobile() && visibleUnits()[0] !== 'collected' ? '<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="coll">記録を開く</button></p>' : ''),
   });
   $('#cmp-bar').addEventListener('click', async (e) => {

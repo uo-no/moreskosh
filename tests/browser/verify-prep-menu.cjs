@@ -74,8 +74,8 @@ const SP = { width: 390, height: 844 };
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
     check('M1 PC：上部の右に常に出るのは「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'export,settings', JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.join() === 'prev,place,next,export,settings' && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
+    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・中心命題（#942）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.map((c) => (/^cmp-propb /.test(c) ? 'prop' : c)).join() === 'prev,place,next,prop,export,settings' && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
     const rep = (await placeRepeats(page)).filter((c) => !/^SPAN$/.test(c));
     check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));

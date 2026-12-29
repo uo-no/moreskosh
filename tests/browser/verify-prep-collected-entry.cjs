@@ -160,9 +160,9 @@ const tokOf = (page, verse) => page.evaluate((v) => { const t = window.__compare
     /* T3（#771）：メモの欄が先頭、保存先は保存ボタンの横の1行、手元の訳の取り込みは1つのボタン */
     const form = await page.evaluate((sel) => {
       const b = document.querySelector(`${sel} .cmp-body`), f = b.querySelector('.cmp-coll-form'), ta = f.querySelector('.cmp-coll-in');
-      return { first: b.firstElementChild.matches('[data-prop-box]') && b.children[1] === f, dest: [...b.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent), label: document.getElementById(ta.getAttribute('aria-labelledby')).textContent, ph: ta.placeholder, mine: [...b.querySelectorAll('[data-coll="mine"]')].map((x) => x.textContent) };
+      return { first: b.firstElementChild === f && !b.querySelector('[data-prop-box]'), dest: [...b.querySelectorAll('.cmp-coll-dest')].map((p) => p.textContent), label: document.getElementById(ta.getAttribute('aria-labelledby')).textContent, ph: ta.placeholder, mine: [...b.querySelectorAll('[data-coll="mine"]')].map((x) => x.textContent) };
     }, INSP);
-    check('T3 （#771）メモの欄が記録タブの先頭（#935 の中心命題のすぐ下）にあり、見出しが対象（この箇所か○節）を示す', form.first && /^(この箇所全体|\d+節)にメモ$/.test(form.label) && !/訳/.test(form.label + form.ph), JSON.stringify(form));
+    check('T3 （#771）メモの欄が記録タブの先頭にあり（#942：中心命題の欄は置かない）、見出しが対象（この箇所か○節）を示す', form.first && /^(この箇所全体|\d+節)にメモ$/.test(form.label) && !/訳/.test(form.label + form.ph), JSON.stringify(form));
     check('T3 （#771）保存先は1行だけ（手元の訳＝この端末だけ／メモ＝アカウント、の区別は残す）', JSON.stringify(form.dest) === JSON.stringify([DEST]), JSON.stringify(form.dest));
     check('T3 （#771）手元の訳の入口は「手元の訳を持ち込む」1つ', form.mine.join('|') === '手元の訳を持ち込む', form.mine.join('|'));
     await page.fill(`${lane} .cmp-coll-form .cmp-coll-in`, '書きかけ661');

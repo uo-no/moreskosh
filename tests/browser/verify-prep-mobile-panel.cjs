@@ -117,7 +117,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await shot(page, '01-closed');
       check('P1 下部ナビは ホーム／読む／書き出す', a.navs.join('|') === 'ホーム|読む|書き出す' && a.cur === 'text', a.navs.join('|') + ' / ' + a.cur);
       check('P1 帯は3項目（#903）・閉じた状態でナビのすぐ上', a.tabs.join('|') === '比較|関連|辞書' && !a.open && a.pn.bottom <= a.nav.top && a.nav.top - a.pn.bottom <= 12, JSON.stringify([a.tabs, a.pn, a.nav]));
-      const order = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-pn-band > *')].filter((x) => x.getClientRects().length).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).map((x) => x.dataset.act || x.dataset.pn).join('|'));
+      const order = () => page.evaluate(() => [...document.querySelectorAll('#cmp-pn .cmp-pn-band > *')].filter((x) => x.getClientRects().length).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).map((x) => x.dataset.act || x.dataset.pn).filter(Boolean).join('|'));   /* #942 の命題の入口は別（verify-prep-place-export） */
       const closedOrder = await order();
       check('#886 閉じた帯は左から 箇所｜比較｜関連｜辞書', closedOrder === 'place|cmp|xref|dict', closedOrder);
       check('P1 土台は本文（read）', a.base === 'read' && a.scroll > 0, `${a.base} ${a.scroll}`);
