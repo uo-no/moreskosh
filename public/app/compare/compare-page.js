@@ -1099,11 +1099,26 @@
     document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(); });
     document.querySelectorAll('.cmp-pane .cmp-otread-sel').forEach((x) => { x.outerHTML = otReadSelectHtml(); });
   }
+  /* メニューを開くもの：スマホは材料のボタン、PC の比較は「比較」のタブ（#941） */
+  function menuOpener(m) {
+    const pane = m.closest('.cmp-pane');
+    return m.parentElement.querySelector('.cmp-tmenu-b') || (pane && pane.querySelector('.cmp-itab[data-itab="cmp"]'));
+  }
+  /* #941（PC）：「比較」のタブを押すと、比較の表示にして、翻訳の選択・並び・訳文の並べ方のシートを出し入れする */
+  function toggleCmpSheet() {
+    const pane = inspPane(), menu = pane && pane.querySelector('.cmp-tmenu');
+    if (!menu) return;
+    closeTextMenus(menu);
+    setViewOpen(false);
+    menu.hidden = !menu.hidden;
+    const tab = menuOpener(menu);
+    if (tab) { tab.setAttribute('aria-expanded', String(!menu.hidden)); tab.focus({ preventScroll: true }); }
+  }
   function closeTextMenus(except) {
     document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
       if (m === except || m.hidden) return;
       m.hidden = true;
-      const b = m.parentElement.querySelector('.cmp-tmenu-b');
+      const b = menuOpener(m);
       if (b) b.setAttribute('aria-expanded', 'false');
     });
   }
@@ -1816,10 +1831,13 @@
      そのタブの操作（.cmp-insp-2）：比較＝比較する翻訳のメニュー、記録の一覧＝戻る（関連・辞書には無い）。PC では buildPane が帯の下へ移す（#941） */
   function inspHeadHtml(unit) {
     const on = S.recView ? '' : inspTab();
-    const tabs = nowTabs(INSP_TABS).map((t) => `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}">${t.label}</button>`).join('');
+    const tabs = nowTabs(INSP_TABS).map((t) => `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}"${t.id === 'cmp' && !isMobile() ? ' aria-haspopup="true" aria-expanded="false"' : ''}>${t.label}</button>`).join('');
     let ctl = '';
     if (S.recView) ctl = '<button type="button" class="cmp-rec-back app-btn app-btn--sm" data-act="rec-back" title="一覧を閉じて、前のタブに戻る">← 戻る</button><span class="cmp-pane-t">記録</span>';
-    else if (on === 'cmp') {
+    else if (on === 'cmp' && !isMobile()) {
+      /* #941（PC）：開くボタンは置かない。「比較」のタブがシートの入口（toggleCmpSheet） */
+      ctl = `<div class="cmp-rctl"><div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${tmenuInnerHtml(unit, 1)}</div></div>`;
+    } else if (on === 'cmp') {
       ctl = `<div class="cmp-rctl"><button type="button" class="cmp-tmenu-b" aria-haspopup="true" aria-expanded="false" title="比較する翻訳を選ぶ">${S.ot ? otMenuLabelHtml() : tmenuLabelHtml()}</button>`
         + `<div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${tmenuInnerHtml(unit, 1)}</div></div>`;
     }
@@ -5790,8 +5808,11 @@
       const it = e.target.closest('[data-itab]');
       if (it) {
         e.preventDefault();
-        if (it.classList.contains('on')) return;
+        const sheet = it.dataset.itab === 'cmp' && !isMobile();
+        if (sheet) e.stopPropagation();   /* 「外を押したら閉じる」に届かせない */
+        if (it.classList.contains('on')) { if (sheet) toggleCmpSheet(); return; }
         openInspector({ tab: it.dataset.itab });
+        if (sheet) { toggleCmpSheet(); return; }
         const p = inspPane(), nb = p && p.querySelector(`.cmp-itab[data-itab="${it.dataset.itab}"]`);
         if (nb) nb.focus({ preventScroll: true });
         return;
@@ -5959,7 +5980,7 @@
   function openMineMgr(trigger) {
     let back = trigger || document.activeElement;
     const menu = back && back.closest && back.closest('.cmp-tmenu');
-    if (menu) back = menu.parentElement.querySelector('.cmp-tmenu-b') || back;
+    if (menu) back = menuOpener(menu) || back;
     const sp = $('#cmp-settings');
     if (sp && !sp.hidden && back && sp.contains(back)) back = settingsBtn() || back;
     closeTextMenus();
@@ -6511,7 +6532,7 @@
       const open = e.target.closest && e.target.closest('.cmp-tmenu:not([hidden])');
       const menuOpen = !!main.querySelector('.cmp-tmenu:not([hidden])');
       closeTextMenus();
-      if (open) { const b = open.parentElement.querySelector('.cmp-tmenu-b'); if (b) b.focus(); }
+      if (open) { const b = menuOpener(open); if (b) b.focus(); }
       else if (S.panel && isMobile() && !menuOpen && !(ep && epOpen) && !(sp && spOpen)) closePanel();   /* #775：シートが開いていれば、先にシートだけを閉じる */
       return;
     }

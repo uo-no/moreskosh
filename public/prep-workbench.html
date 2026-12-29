@@ -1031,6 +1031,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-rctl .cmp-readtab > select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
   .cmp-readtab:has(> select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .cmp-pane > .cmp-insp-2 { position: relative; flex: none; padding: var(--space-xs) var(--space-xs) 0; }
+  .cmp-pane > .cmp-insp-2:has(.cmp-tmenu) { min-height: 0; padding: 0; }   /* 比較のシートは「比較」のタブの下に重ねる（帯の下に行は作らない） */
   .cmp-root:not(.is-solo) .cmp-verse { border-bottom: 0; }   /* #941：本文の節の区切りは節番号と余白だけ（区切り線は引かない） */
 }
 /* ───── #901：PC の3面。左の面は BibleGreen のメニューの形（#930。行は .app-menu-item--side） ───── */

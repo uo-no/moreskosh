@@ -116,7 +116,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     }
     if (w !== 1024) {   /* 列モード */
       await page.click('.cmp-itab[data-itab="cmp"]');
-      await page.click('.cmp-pane[data-insp] .cmp-tmenu-b'); await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
+      await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]'); await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
       await page.keyboard.press('Escape');
       const c0 = await st(page);
       await page.click('.cmp-itab[data-itab="dict"]'); await settle(page);

@@ -134,7 +134,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     await act(page, '.cmp-side [data-side-act="toggle"]');
     /* 列並び */
     const before = await st(page);
-    await page.click('.cmp-pane[data-insp] .cmp-tmenu-b');
+    await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
     await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
     await page.keyboard.press('Escape');
     s = await st(page);

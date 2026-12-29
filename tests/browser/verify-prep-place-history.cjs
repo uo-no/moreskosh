@@ -114,7 +114,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
         check('A 1024：手で開くと履歴まで見られ、横はみ出しなし', !o.rail && o.hist.length === 8 && o.over <= 0 && o.sideOver <= 0, o);
       }
       if (w === 1280) {
-        await page.click('.cmp-pane[data-insp] .cmp-tmenu-b');
+        await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
         await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
         const c = await rows(), cs = await side(page);
         check('A 比較の列並び：左は畳まれ、アイコンの行は同じ', cs.rail && c.ids === 'rec,diff,par,mine' && c.svg && cs.over <= 0, c);

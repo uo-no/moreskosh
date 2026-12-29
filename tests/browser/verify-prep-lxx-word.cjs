@@ -145,9 +145,9 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     check('D ヘブライ語の語を押すと入れ替わる', !(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('[data-lxx-w].on')));
     await tap(page, id); check('D 七十人訳の語へ戻すとヘブライ語の詳細は閉じる', !!(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('.red-w.on')));
     await shot(page, 'pc-deu-13-compare');
-    await page.click('.cmp-pane .cmp-tmenu-b'); await page.click('input[name="cmp-otmat"][value="tr:BUN"]'); await settle(page);
+    await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]'); await page.click('input[name="cmp-otmat"][value="tr:BUN"]'); await settle(page);
     check('D 材料を変えて描き直しても、開いている語はそのまま', (await see(page)).on === id);
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="lxx:swete"]'); await settle(page);
     check('D 七十人訳を外すと詳細も消える', !(await see(page)) && !page.errors.length, page.errors.join('|')); await ctx.close();
   };

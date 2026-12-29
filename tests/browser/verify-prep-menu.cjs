@@ -123,17 +123,17 @@ const SP = { width: 390, height: 844 };
     check('M2 Esc で「表示」が閉じ、ボタンへ戻る', await page.evaluate(() => document.querySelector('#cmp-view').hidden && document.activeElement.dataset.act === 'view'));
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="cmp"]'); await settle(page);
     /* M5：比べるもののメニュー（#666：訳文の出し方の切り替えは外し、「訳文をすべて選ぶ」を置いた） */
-    const tb = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
+    const tb = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     const visDens = await page.$$eval('.cmp-dens-b, [data-dens]', (bs) => bs.length);
-    check('M5 比較のタブのボタンは1つ（「比較する翻訳（3）」）。訳文の出し方の切り替えは無い（#666）', tb === '比較する翻訳（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
-    await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
+    check('M5 比較のシートで選んでいるのは3つ（#941：開くボタンは無く、「比較」のタブから開く）。訳文の出し方の切り替えは無い（#666）', tb === '比較する翻訳（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
+    await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
     const tm = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { open: !m.hidden, dens: m.querySelectorAll('.cmp-dens-b, [data-dens]').length, all: m.querySelectorAll('[data-act="mats-all-tr"]').length, mats: m.querySelectorAll('input[name="cmp-mat"]').length, mgr: m.querySelectorAll('[data-act="mine-mgr"]').length }; });
     check('M5 比べるもののメニューに「訳文をすべて選ぶ」・比較する翻訳（出し方の切り替えも、取り込みの入口も無い。#771）', tm.open && tm.dens === 0 && tm.all === 1 && tm.mats >= 6 && tm.mgr === 0, JSON.stringify(tm));
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);
-    const tb2 = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
+    const tb2 = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (a) => a.length);
     /* #726：休眠の訳（Karl XII・RVR1909）は PC の一覧にも出さず、「訳文をすべて選ぶ」でも足さない（3訳＋原語＝4） */
-    check('M5 「訳文をすべて選ぶ」でボタンの数と本文も替わる', tb2 === '比較する翻訳（4）' && trs === 3, JSON.stringify({ tb2, trs }));
+    check('M5 「訳文をすべて選ぶ」で選んでいる数と本文も替わる', tb2 === '比較する翻訳（4）' && trs === 3, JSON.stringify({ tb2, trs }));
     for (const c of ['BUN']) { await page.uncheck(`.cmp-pane[data-unit="text"] .cmp-tmenu input[name="cmp-mat"][value="tr:${c}"]`); await settle(page); }
     await page.keyboard.press('Escape');
     /* M4：記録は右の欄のタブから（#771） */
