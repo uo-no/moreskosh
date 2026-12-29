@@ -16,6 +16,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
+const { inAsk, answer, change, askRun } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -57,6 +58,8 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
   });
   const enter = async (page, k) => {
     await page.click(`${CARD}[data-entry="${k}"]`);
+    /* #946：用例は、条件の質問から。この箇所での読みで答えて結果にする（もう調べた語なら、結果がそのまま出る） */
+    if (k === 'use') { await page.waitForTimeout(600); await page.waitForSelector('#cmp-lookup :is([data-lk="run-ask"], .cmp-lk-r)', { timeout: 60000 }); if (await inAsk(page)) { await answer(page, 'sense', 'here'); await answer(page, 'rel', 'here'); await answer(page, 'scope', 'here'); await askRun(page); } }
     await page.waitForSelector(FOUR[k] + (k === 'use' ? ' .cmp-lk-r' : ' .cmp-use'), { timeout: 60000 });
     await settle(page);
   };
@@ -101,7 +104,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     s = await st(page);
     check(`E2 ${at}：別の語から開き直すと、その語の用例に替わる`, s.n === 1 && s.title === '用例' && /γρηγορέω/.test((await page.textContent('#cmp-lookup')).normalize('NFC')), s);
     await page.locator('#cmp-lookup').focus().catch(() => {});
-    await page.click('#cmp-lookup [data-lk="scope"][data-c="nt"]'); await settle(page);
+    await change(page, 'scope', 'nt'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     s = await st(page);
     check(`E2 ${at}：Esc で閉じる`, s.n === 0 && s.rail === s0.rail, s);
@@ -135,7 +138,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     const { ctx, page } = await open(1280, 800, '/prep/mat/25-14');
     const a = await vidOf(page, 'ἄνθρωπος');
     await press(page, a); await enter(page, 'use');
-    await page.click('#cmp-lookup [data-lk="scope"][data-c="nt"]');
+    await change(page, 'scope', 'nt');
     await page.waitForFunction(() => document.querySelectorAll('#cmp-lookup [data-lk="open"]').length > 1, null, { timeout: 60000 }); await settle(page);
     await page.locator('#cmp-lookup [data-lk="open"]').nth(1).click();
     await page.waitForSelector('.cmp-linkback'); await settle(page);

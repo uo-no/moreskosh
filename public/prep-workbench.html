@@ -100,24 +100,19 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-root.is-solo .cmp-pane { border: 0; background: var(--bg); }
 .cmp-root.is-solo .cmp-word-h, .cmp-root.is-solo .cmp-pane > .cmp-body { padding-left: max(var(--space-md), calc((100% - 34rem) / 2)); padding-right: max(var(--space-md), calc((100% - 34rem) / 2)); }
 .cmp-root.is-solo .cmp-word-h { flex: none; border: 0; background: none; padding-top: var(--space-lg); padding-bottom: 0; }
-.cmp-root.is-solo .cmp-pane > .cmp-body, .cmp-root.is-solo .cmp-lookup-in { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); }
-.cmp-lookup-h { margin: 0 0 var(--space-md); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-/* #739：調べる（語から組み立てた条件のチップ・緩め方・節の行・保存した探し方）。描画は app/compare/compare-lookup.js */
+.cmp-root.is-solo .cmp-pane > .cmp-body, .cmp-root.is-solo .cmp-lookup-in:not(.is-ask) { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)); }
+/* #739：調べる（選んだ条件のチップ・緩め方・節の行・保存した探し方）。描画は app/compare/compare-lookup.js */
 .cmp-lk-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); min-width: 0; }
 .cmp-lk-chips + .cmp-lk-link, .cmp-lk-link + .cmp-lk-chips { margin-top: var(--space-sm); }
 .cmp-lk-chip { display: inline-flex; align-items: stretch; max-width: 100%; min-width: 0; box-sizing: border-box; min-height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--bg); color: var(--text-sub); font: inherit; font-size: var(--text-caption); overflow: hidden; }
 .cmp-lk-chip.on { background: var(--accent-light); border-color: var(--accent-mid); color: var(--text-main); }
-.cmp-lk-chip.is-none { align-items: center; padding: 0 var(--space-md); border-style: dashed; cursor: pointer; }
-.cmp-lk-chip.is-scope { align-items: center; padding: 0 var(--space-md); border-color: var(--border); }
 .cmp-lk-chip button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .cmp-lk-t { min-width: 0; padding: var(--space-xs) var(--space-md); text-align: left; line-height: 1.5; overflow-wrap: anywhere; }
 .cmp-lk-e { display: inline-flex; align-items: center; flex: none; min-width: 36px; justify-content: center; padding: 0 var(--space-xs); border-left: 1px solid var(--border) !important; }
 .cmp-lk-e svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
-.cmp-lk-chip button:focus-visible, button.cmp-lk-chip:focus-visible, .cmp-lk-run:focus-visible, .cmp-lk-step:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.cmp-lk-chip button:focus-visible, .cmp-lk-run:focus-visible, .cmp-lk-step:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cmp-lk-chips [lang="grc"], .cmp-lk-items [lang="grc"], .cmp-lk-gk { font-family: var(--font-greek); }
 .cmp-lk-top { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin: 0 0 var(--space-sm); padding: var(--space-sm) 0; background: var(--bg); }
-.cmp-lk-scopes { display: flex; align-items: flex-start; gap: var(--space-sm); margin: var(--space-sm) 0 0; }
-.cmp-lk-sl { flex: none; line-height: 36px; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lk-edit { margin: var(--space-xs) 0 0; font-size: var(--text-caption); }
 .cmp-lk-edit:empty { display: none; }
 .cmp-lk-o { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 32px; line-height: 1.6; padding: 4px 0; box-sizing: border-box; }
@@ -126,7 +121,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-err { margin: var(--space-md) 0; line-height: 1.7; }
 .cmp-lk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin: var(--space-md) 0 0; }
 .cmp-lk-count { margin: 0; font-size: var(--text-body-lg); }
-.cmp-lookup .cmp-lk-go { margin: var(--space-md) 0 0; }
 .cmp-lk-ladder { margin: var(--space-md) 0 0; }
 .cmp-lk-ladder h3, .cmp-lk-sec h3 { margin: 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }
 .cmp-lk-ladder ol, .cmp-lk-rows, .cmp-lk-items { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
@@ -182,16 +176,11 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-sub { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lk-name, .cmp-lk-find { display: flex; gap: var(--space-sm); margin: var(--space-xs) 0; }
 .cmp-lk-name input, .cmp-lk-find input { flex: 1 1 auto; min-width: 0; }
-/* #742：自由な組み立て・並べ方・分布・並べ替え。分布は件数の列の幅を固定する（行ごとに変わると、棒の長さを比べられない） */
+/* #742：日本語の文・並べ方・分布・並べ替え。分布は件数の列の幅を固定する（行ごとに変わると、棒の長さを比べられない） */
 .cmp-lk-say { margin: 0 0 var(--space-sm); font-size: var(--text-body); line-height: 1.8; overflow-wrap: anywhere; }
-.cmp-lk-part { margin: var(--space-lg) 0 0; }
-.cmp-lk-part h3 { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
-.cmp-lk-part .cmp-lk-sl { display: none; }   /* 見出しと重なるので、組み立ての画面では出さない */
-.cmp-lk-part .cmp-lk-scopes { margin-top: 0; }
-/* #918：結果の画面の中の「条件を組み立てる」と、畳んだ保存した探し方・最近（compare-lookup.js の toolsHtml） */
+/* #918：結果の画面の中の、畳んだ保存した探し方・最近（compare-lookup.js の toolsHtml） */
 .cmp-dt { margin: var(--space-sm) 0 0; }
 .cmp-dt-folds { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-lg); border-bottom: 1px solid var(--border-soft); }
-.cmp-dt-build { margin: var(--space-xs) 0 var(--space-xs) auto; }
 .cmp-dt-fold { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0; font: inherit; font-size: var(--text-caption); color: var(--text-main); background: none; border: 0; cursor: pointer; }
 .cmp-dt-fold[aria-expanded="true"] { font-weight: var(--weight-semibold); box-shadow: inset 0 -2px 0 var(--accent); }
 .cmp-dt-fold svg, .cmp-lk-cond-b svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -217,13 +206,48 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-lk-cond[open] .cmp-lk-say { padding: var(--space-xs) 0; white-space: normal; }
 .cmp-lk-cond-b { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lk-cond-in { padding: var(--space-xs) var(--space-sm) var(--space-sm); border-top: 1px solid var(--border-soft); }
-.cmp-lk-cond .cmp-lk-chip.on > .cmp-lk-t::before { content: '✓ ' / ''; }
-.cmp-lk-cond .cmp-lk-chip.is-relcand { border-radius: var(--radius-s); border-left-width: 4px; }
 .cmp-lk-pg, .cmp-lk-pa { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmp-lk-pa { flex: 1 1 100%; justify-content: space-between; }
 .cmp-lk-pa .cmp-coll-add { margin: 0; }
+/* #946：条件を1問ずつ答える画面。形ははじめの3問（prep-start.html の .st-*）にそろえる。「この条件で検索」は、欄が短いときも長いときも下端に見えている */
+.cmp-lookup-in.is-ask { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 0; }
+.cmp-ask-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.cmp-ask-top > :only-child { margin-left: auto; }
+.cmp-ask-n { margin: var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.cmp-ask-bar { display: flex; gap: 6px; height: 6px; margin: 0 0 var(--space-md); }
+.cmp-ask-bar i { flex: 1 1 0; border-radius: 3px; background: var(--border-strong); }
+.cmp-ask-bar i.on { background: var(--accent); }
+.cmp-ask-h { margin: 0 0 var(--space-md); font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.5; }
+.cmp-ask-h:focus { outline: none; }
+.cmp-ask-b { min-width: 0; font-size: var(--text-body); }
+.cmp-ask-b h3 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-ask-b h3:first-child { margin-top: 0; }
+.cmp-ask-b > .cmp-lk-chips { margin: var(--space-xs) 0 var(--space-md); }
+.cmp-ask-opts { list-style: none; margin: 0 0 var(--space-sm); padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.cmp-ask-o { display: flex; align-items: center; gap: var(--space-md); line-height: 1.5; }
+.cmp-ask-o > span { min-width: 0; overflow-wrap: anywhere; }
+.cmp-ask-o input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
+.cmp-ask-o [lang="grc"], .cmp-ask-pick [lang="grc"] { font-family: var(--font-greek); }
+.cmp-ask-pick { margin: var(--space-sm) 0; }
+.cmp-ask-sel { margin: var(--space-sm) 0 0; }
+.cmp-ask-b > [data-lk="ask-form"] { height: auto; padding-block: var(--space-xs); white-space: normal; text-align: left; }
+.cmp-ask-b .cmp-lk-f { display: flex; margin: 0 0 var(--space-xs); min-height: 44px; }
+.cmp-ask-b .cmp-lk-f > span { flex: 0 0 4em; }
+.cmp-ask-b .cmp-lk-f > select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.cmp-ask-b [data-rl="prep"] { font-family: var(--font-greek); }
+.cmp-ask-b .cmp-lk-o { align-items: center; min-height: 44px; }
+.cmp-ask-now { margin: var(--space-lg) 0 var(--space-md); }
+.cmp-ask-now .cmp-lk-say { margin: 0; }
+.cmp-ask-foot { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: var(--space-sm) 0 calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); background: var(--bg); }
+.cmp-ask-foot > .app-btn { width: 100%; min-height: 48px; margin: 0; }
+.cmp-ask-foot [data-ask-why]:empty { display: none; }
+.cmp-ask-foot [data-ask-why] { margin: 0 0 var(--space-xs); }
+.cmp-ask-nav { display: flex; gap: var(--space-sm); margin: 0 0 var(--space-sm); }
+.cmp-ask-nav > .app-btn { min-height: 44px; margin: 0; }
+.cmp-ask-nav > [data-lk="ask-next"] { margin-left: auto; }
 .cmp-lk-dom .cmp-lk-f { display: flex; margin-right: 0; }
 .cmp-lk-dom .cmp-lk-f > span { flex: none; }
+.cmp-ask-b .cmp-lk-dom .cmp-lk-f > span { min-width: 4em; }
 .cmp-lk-dom select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
 .cmp-lk-dist { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
 .cmp-lk-dr { display: grid; grid-template-columns: 9em minmax(0, 1fr) 8.5em; align-items: center; gap: var(--space-sm); width: 100%; min-height: 40px; font: inherit; font-size: var(--text-caption); color: var(--text-main); text-align: left; background: none; border: 0; border-top: 1px solid var(--border); padding: var(--space-xs) 0; cursor: pointer; }
@@ -1046,7 +1070,7 @@ a.cmp-btn { text-decoration: none; }
   /* #868：ナビの分の余白はパネルの下端で取り、中のスクロール領域はナビの手前で終える（中身がナビの下に潜らない。最後の行・「＋ 記録する」まで見えて押せる）。
      土台の本文は、最後の行をパネルの上まで送れるだけの余白を取る（読んでいる位置は動かない） */
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn.is-open { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page, .cmp-pn-c > .cmp-lookup > .cmp-lookup-in { padding-bottom: var(--space-lg); }
+  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c > .cmp-pane > .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged > .cmp-page, .cmp-pn-c > .cmp-lookup > .cmp-lookup-in:not(.is-ask) { padding-bottom: var(--space-lg); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:not(.has-memofab) .cmp-body, body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn.is-pn-full .cmp-main > .cmp-pane.has-memofab > .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--space-lg)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn:not(.is-pn-full) .cmp-main > .cmp-pane.has-memofab .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--memofab-h) + var(--space-lg)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); }
@@ -1303,8 +1327,7 @@ a.cmp-btn { text-decoration: none; }
 .is-solo [data-use="author"] .is-cur .cmp-adist-bar > span { background: var(--fg-y-heading); }
 /* #929：丸い枠は「保存」・主要ボタンと、選んでいる条件だけ。選んでいない条件は下線の文字（枠の太さは残し、入り切りで位置をずらさない） */
 .is-solo .cmp-lk-chip:not(.on) { border-color: transparent; border-radius: var(--radius-s); background: none; }
-.is-solo .cmp-lk-chip:not(.on, .is-none) .cmp-lk-t, .is-solo .cmp-lk-chip.is-none { padding-left: var(--space-sm); padding-right: var(--space-sm); text-decoration: underline; text-decoration-color: var(--text-hint); text-underline-offset: 4px; }
-.is-solo .cmp-lk-chip:not(.on) .cmp-lk-e { border-left-color: transparent !important; }
+.is-solo .cmp-lk-chip:not(.on) .cmp-lk-t { padding-left: var(--space-sm); padding-right: var(--space-sm); text-decoration: underline; text-decoration-color: var(--text-hint); text-underline-offset: 4px; }
 
 /* ───── リーダーの読書モード部品の見た目（index.html の <style> の該当規則の写し。作業台の中だけに効く） ─────
    語順チップ（.wlv-chip）・ギリシャ語の語（.gk-word）・動詞の視覚文法（.dp-*）・文の構造（.da-*）・語の役割（.role-*／.sd-*）。

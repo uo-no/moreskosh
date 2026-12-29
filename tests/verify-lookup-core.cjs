@@ -66,7 +66,9 @@ check('階段の順：条件を外す → 範囲を広げる。語は外さな�
 /* 使える範囲 */
 const ot = { book: 'GEN', ch: 1, from: 1, to: 3 };
 check('旧約の箇所：この書は理由つきで使えない／新約全体は使える', !LC.usable(ix, w, ot).ok && /旧約/.test(LC.usable(ix, w, ot).reason) && LC.run(ix, w, ot) === null && LC.usable(ix, { ...w, scope: 'nt' }, ot).ok);
-check('条件が無いときは実行しない', LC.run(ix, LC.toggle(w, 'word', false), o) === null);
+/* #946：条件が1つも無い探し方は、範囲のすべての節（質問に1つも答えずに検索したとき） */
+const versesIn = (fn) => naive(fn).count, bare = LC.toggle(w, 'word', false);
+check('条件が無いときは、範囲のすべての節（この書・この箇所）', LC.run(ix, bare, o).count === versesIn((x) => x.book === 'JHN') && LC.run(ix, { ...bare, scope: 'here' }, o).count === 5, LC.run(ix, bare, o).count);
 check('語を外すと語義も外れる・語義を入れると語も入る', !LC.toggle(q, 'word', false).on.sense && LC.toggle(LC.toggle(q, 'word', false), 'sense', true).on.word);
 
 /* 自由検索 */
@@ -91,7 +93,7 @@ check('要約と式', /^λόγος／語義/.test(LC.summary(q, LB)) && /^lemma 
 
 /* #742：自由な組み立て（空から）・著者を選ぶ・意味領域の全体・分布・文・並べ替え */
 const b0 = LC.blank('nt');
-check('空の探し方は実行しない・文も出さない', LC.run(ix, b0, o) === null && LC.sentence(b0, LB) === '' && !LC.activeConds(b0).length);
+check('空の探し方は新約のすべての節（最近・保存には入れない）', LC.run(ix, b0, o).count === versesIn(() => true) && LC.sentence(b0, LB) === '' && !LC.activeConds(b0).length);
 const on = (x, c, v) => LC.toggle({ ...LC.clone(x), ...v }, c, true);
 const PAUL = ix.data.meta.authors.find((a) => a.id === 'paul');
 const verb = on(on(b0, 'form', { form: { class: 'verb', mood: 'imperative' } }), 'role', { role: 'v' });

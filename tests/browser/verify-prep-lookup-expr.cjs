@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
-const { openLookup, openCond, enterLookup, lkClick } = require('./lib/prep-mobile-nav.cjs');
+const { openLookup, openCond, enterLookup, lkClick, inAsk, stepOf, askStep, askRun } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 
@@ -124,7 +124,8 @@ const WORD = 'ζωή'.normalize('NFC');
 const vis = async (page, sel) => { for (const h of await page.$$(sel)) if (await h.isVisible()) return h; return null; };
 const tap = async (page, sel) => { const h = await vis(page, sel); if (!h) throw new Error('見えない：' + sel); await h.click(); };
 /* 件数。スマホ幅では、条件（1行の要約）も開いておく（#903） */
-const count = async (page) => { const c = await page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent()); await openCond(page); return c; };
+/* #946：質問の途中なら「この条件で検索」を押してから読む */
+const count = async (page) => { if (await inAsk(page)) await askRun(page); const c = await page.waitForSelector('#cmp-lookup .cmp-lk-count b', { timeout: 20000 }).then((h) => h.textContent()); await openCond(page); return c; };
 const text = (page, sel) => page.$eval(sel, (e) => e.innerText).catch(() => '');
 const st = (page) => page.evaluate(() => { const s = window.__compare.state; return { ref: `${s.ref.book} ${s.ref.ch}:${s.ref.from}-${s.ref.to}`, sel: s.selVid, look: s.look, back: s.linkBack && s.linkBack.label, units: window.__compare.visibleUnits() }; });
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('#cmp-lookup')].some((e) => !e.hidden && e.scrollWidth > e.clientWidth + 1));
@@ -152,16 +153,22 @@ async function flow(browser, base, w, h) {
   try {
     await page.goto(base + '/prep/jhn/1-1-5'); await wsReady(page);
     await openLookup(page);
-    await click('[data-lk="build"]');
-    ok('E1 条件が無くても、式の欄は閉じて置いてある', !(await page.$eval(LK + '.cmp-lk-fx', (e) => e.open)) && (await fxv(page)) === '');
+    /* #946：何も選ばずに検索しても、式の欄はある */
+    await enterLookup(page, LOG); await askStep(page, 'word'); await click('[data-lk="ask-clear"]'); await page.waitForTimeout(200); await page.check(LK + '[data-ask="word"][value="any"]'); await count(page);
+    ok('E1 条件が無くても、式の欄は閉じて置いてある', !(await page.$eval(LK + '.cmp-lk-fx', (e) => e.open)) && (await fxv(page)) === '', await fxv(page));
 
-    /* 組み立ての画面で、式から作る */
+    /* 式から作る */
     await write(`lemma = "${PIS}" AND (mood = participle OR mood = indicative) AND NOT tense = aorist\nIN NT`);
     ok('E1 式から、入れ子のチップができる', (await page.$$(LK + '.cmp-lk-g')).length === 2 && (await page.$$(LK + '.cmp-lk-chip.is-not')).length === 1, await text(page, LK + '.cmp-lk-tree'));
     ok('E1 日本語の文にも出る', /次の条件に当たる語を含む節/.test(await say(page)) && /または/.test(await say(page)) && /ではない/.test(await say(page)), await say(page));
     ok('E1 反映した後も、欄は開いたまま', await page.$eval(LK + '.cmp-lk-fx', (e) => e.open));
     await see('[data-lk-say]'); await sh('01-tree');
-    await click('[data-lk="run-build"]');
+    /* #946：「または」「ではない」の形のときの質問は、範囲と並べ方だけ。木の中の条件を変えるのは木の上だけ（入口は1つ） */
+    const tr0 = await text(page, LK + '.cmp-lk-tree');
+    await askStep(page, 'scope');
+    ok('E1 質問は範囲と並べ方だけ', /1 \/ 2/.test(await text(page, LK + '[data-ask-prog]')) && !(await page.$(LK + '[data-lk="ask-prev"]')));
+    await askStep(page, 'show'); await askRun(page);
+    ok('E1 質問を通っても、木はそのまま', (await count(page)) && (await text(page, LK + '.cmp-lk-tree')) === tr0);
     const f0 = (t) => L(t) === PIS && (t.mood === 'participle' || t.mood === 'indicative') && t.tense !== 'aorist';
     const c1 = await count(page);
     ok('E1 件数は実測どおり', c1 === countBy(NT, f0), `${c1}／${countBy(NT, f0)}`);

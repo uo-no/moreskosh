@@ -91,9 +91,9 @@ const CASES = [
     /* C3 */
     await pick(page, '#acct-shelf', 'logos');
     await ws(page, '/prep/jhn/3-16');
-    check('C3 上部バーに「本棚で開く」は並ばない', (await page.locator('.cmp-bar-tools [data-act="shelf"]:visible').count()) === 0);
+    check('C3 上部バーに「Logosで開く」は並ばない', (await page.locator('.cmp-bar-tools [data-act="shelf"]:visible').count()) === 0);
     await page.click('.cmp-bar-tools [data-act="settings"]');
-    check('C3 アカウントのメニューに「本棚で開く」がある', await page.isVisible('#cmp-settings [data-act="shelf"]'));
+    check('C3 アカウントのメニューに「Logosで開く」がある', await page.isVisible('#cmp-settings [data-act="shelf"]') && (await page.textContent('#cmp-settings [data-act="shelf"]')).trim() === 'Logosで開く');
     await shot(page, 'pc-menu');
     const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }), page.click('#cmp-settings [data-act="shelf"]')]);
     await pop.close();
@@ -113,7 +113,7 @@ const CASES = [
     await page.setViewportSize(PC);
     await pick(page, '#acct-chapter', 'none');
     await ws(page, '/prep/jhn/3-16');
-    check('C3 「なし」に戻すと章全体は消え、本棚は上部バーに戻る', (await page.locator(BTN).count()) === 0 && (await page.locator('.cmp-bar-tools [data-act="shelf"]').count()) === 1);
+    check('C3 「なし」に戻すと章全体は消え、「Logosで開く」は上部バーに戻る', (await page.locator(BTN).count()) === 0 && (await page.locator('.cmp-bar-tools [data-act="shelf"]').count()) === 1);
     check('PC：ページのエラーなし', page.errs.length === 0, page.errs.join(' / '));
     await ctx.close();
 

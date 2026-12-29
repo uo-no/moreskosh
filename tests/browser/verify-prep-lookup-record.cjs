@@ -72,7 +72,7 @@ async function open(browser, url, vp, hls = []) {
 }
 const ready = (page) => page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }).then(() => page.waitForTimeout(800));
 
-const { enterLookup, openCollected, pcTab, lkClick } = require('./lib/prep-mobile-nav.cjs');
+const { enterLookup, openCollected, pcTab, change } = require('./lib/prep-mobile-nav.cjs');
 const MEMO = '人が主語の譬えの語り出しとして近い';
 
 (async () => {
@@ -88,7 +88,7 @@ const MEMO = '人が主語の譬えの語り出しとして近い';
       await enterLookup(page, 'ἄνθρωπος');
       await page.waitForSelector('.cmp-lk-r [data-lk="rec"]:not([disabled])', { timeout: 40000 });
       /* 既定の範囲（この箇所）は元の節だけなので、この書に広げて、元の節（25:14）ではない用例を選ぶ */
-      await lkClick(page, '[data-lk="scope"][data-c="book"]');
+      await change(page, 'scope', 'book');
       await page.waitForFunction(() => [...document.querySelectorAll('.cmp-lk-r')].some((li) => !/元の節/.test(li.textContent)) && document.querySelector('.cmp-lk-r [data-lk="rec"]:not([disabled])'), null, { timeout: 40000 });
       const k = await page.$$eval('.cmp-lk-r', (a) => Number(a.find((li) => !/元の節/.test(li.textContent)).dataset.k));
       const btn = `.cmp-lk-r[data-k="${k}"] [data-lk="rec"]`;

@@ -317,6 +317,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-panel-3.md](fishgate-mobile-panel-3.md)（FishGate スマホ表示3、#777：検索結果はパネル内でプレビュー→「この箇所を読む」、戻ると元の箇所とパネルの状態に復帰）
 - [fishgate-dict-search-903.md](fishgate-dict-search-903.md)（FishGate スマホ、#903：検索タブを辞書タブに統合してタブを3つに。入口の置き場所・戻り先・結果の並び・共通部品とスマホ専用部品の分かれ方・残る「検索」の文言）
 - [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)（FishGate、#918：検索の入口を開いた語の「この語の用例を調べる」1つに。保存・最近・組み立ては結果の画面の中、同じ語の押し直しは条件を保つ、旧約は入口なし、辞書タブの節の表示と出す語の切り替えを外した）
+- [fishgate-lookup-ask-946.md](fishgate-lookup-ask-946.md)（FishGate、#946：「用例を調べる」の条件を1問ずつ答える形に。質問の順・飛ばす質問・結果で外すチップ・取り除いた旧い操作）
 - [fishgate-word-detail-922.md](fishgate-word-detail-922.md)（FishGate、#922：開いた語の「もう少し見る」の先に、構文の候補・著者ごと・一緒に出る語・役割ごと・意味の分類を置く。PC は4つ目の面、スマホは辞書と入れ替わり。辞書は語義と2つの入口だけ（#920 を含む）、検索は `/prep` の中で完結）
 - [fishgate-solo-page-927.md](fishgate-solo-page-927.md)（FishGate、#927：「用例を調べる」「もう少し見る」を新しいタブで開いた先は、箇所の帯・本文・パネルの無い、中身だけのページ）
 - [fishgate-solo-look-928.md](fishgate-solo-look-928.md)（FishGate、#928：新しいタブで開いた2ページは、語・語義・箇所を先頭に置き、説明・枠・ボタンを減らす）
