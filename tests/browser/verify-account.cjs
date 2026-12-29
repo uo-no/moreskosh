@@ -343,7 +343,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
       await page.click('#acct-rec-go'); await settle(page, 600);
       const d = deletes();
       check('G2 本人の行・手元の訳以外だけを消し、件数を知らせる。退会はしない', d.length === 1 && JSON.stringify(state.collected.map((r) => r.id)) === '["3"]' && /記録を3件消しました/.test(await page.textContent('#acct-rec-msg'))
-        && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account') && !state.log.some((r) => r.method === 'DELETE' && r.path !== '/rest/v1/collected_items') && (await visible(page, '#acct-in')), JSON.stringify({ d: d.length, left: state.collected }));
+        && !state.log.some((r) => r.path === '/rest/v1/rpc/delete_my_account') && !state.log.some((r) => r.method === 'DELETE' && !['/rest/v1/collected_items', '/rest/v1/place_drafts'].includes(r.path)) && (await visible(page, '#acct-in')), JSON.stringify({ d: d.length, left: state.collected }));
     } else {
       check('G2 利用が終わった後は「0件」と言わず、消せないことを伝えてボタンを押せなくする', /ご利用中でないため/.test(t) && await page.isDisabled('#acct-rec-go') && !deletes().length, t.replace(/\s+/g, ' '));
     }

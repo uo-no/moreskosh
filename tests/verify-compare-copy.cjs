@@ -1,134 +1,164 @@
 #!/usr/bin/env node
 /**
- * verify-compare-copy.cjs — FishGate の記録のコピー（キュー #686・A5）の組み立て（public/app/compare/compare-copy.js）
+ * verify-compare-copy.cjs — FishGate の「この箇所の書き出し」の中身（キュー #686 → #935。public/app/compare/compare-copy.js）
  *
- * 確かめること：
- *   1. 並び：箇所名（リンク）→ 手元の訳 → 自分のメモ → 語カード → 記録した相互参照 → 記録した並行箇所（3形とも）
- *   2. 無い項目は節ごと出さない。コピーできる中身が無ければ null
- *   3. 語カード：見出し語・Strong・語義（候補は候補のまま全部）・出典「NTSJA（2026年版）」・語ページへのリンク。用例・定義は入れない。
- *      ページ番号は記録の行に入っているときだけ（推測で付けない）。語義の無いカードに出典は付けない
- *   4. HTML は最小限の要素だけ（h2・h3・p・br・ul・li・a・strong）。style・class・font・color は無い
- *   5. Markdown：箇所名は「## [..](..)」、語カード・記録した箇所は「- 」、リンクは [表示](URL)
- *   6. 記録した箇所は出典ごとの節。CC BY-SA の注記は並行箇所の節にだけ（書き出しと同じ文）
- *   7. 利用者の本文は変えない（記号もそのまま。HTML では逃がすだけ）
- *   8. #689：印のある訳名の分（input.mine）は「手元の訳」の節の、アカウントの訳文の後ろ。既定の訳名「手元の訳」には括弧を添えない。
- *      1節＝1行で「節番号 本文」、合節は「2–3 本文」。mine が無い・空なら従来と同一。mine だけでもコピーできる
+ *   1. 項目：節の順 → 種類の順。範囲外の記録は入らない。範囲より前から始まる記録は範囲の最初の節に置き、元の節を添える
+ *   2. 初期チェック：記録と、全期間の履歴にあるものだけ。履歴の行の形（compare-viewed.js）と項目が1対1で合う（実データ）
+ *   3. 語カードは、その節に同じ見出し語が1つのときだけ語とまとめる。2つ以上は決めない
+ *   4. 選択：外したものは後で見ても戻らない・入れたものは残る・初期状態に戻る・元の選択を変えない
+ *   5. 翻訳：はじめは1つ（自分の訳の印 → 表示中の内蔵訳 → 口語訳）。印の無い手元の訳は選ばない。合節・無い節
+ *   6. 4つの形（HTML・Markdown・テキスト・Word の行）に同じ項目が同じ順で入る。空なら null。命題が空なら節を出さない
+ *   7. 利用者の文は変えない（記号もそのまま。HTML では逃がすだけ）。HTML は最小限の要素だけ
+ *   8. 辞書の定義の全文・行き先の本文・七十人訳の語義の割り当てが入らない。出典は使ったものだけ、CC BY-SA の範囲を書く
+ *   9. Word：parasToDocx で同じ行が入った文書になる
  *
  * 実行：node tests/verify-compare-copy.cjs
  */
 'use strict';
-const path = require('path');
-const ROOT = path.resolve(__dirname, '..');
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
-/* ブラウザと同じく、書き出しの部品 → コピーの順に1つの文脈へ読み込む */
-const ctx = { globalThis: {}, TextEncoder, Intl };
-ctx.window = ctx;
-vm.createContext(ctx);
-for (const rel of ['public/app/account/account-export.js', 'public/app/compare/compare-copy.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx);
-const CC = ctx.CompareCopy;
-const AE = ctx.AccountExport;
+const ROOT = path.resolve(__dirname, '..', 'public');
+const ctx = { TextEncoder, Intl }; ctx.window = ctx; vm.createContext(ctx);
+for (const rel of ['assets/js/morph-decoder.js', 'app/account/account-export.js', 'app/compare/compare-data.js', 'app/compare/compare-links.js', 'app/compare/compare-lxx.js', 'app/compare/compare-viewed.js', 'app/compare/compare-copy.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx);
+const { CompareCopy: CC, CompareData: CD, CompareLinks: CL, CompareLxx: LX, CompareViewed: CV, AccountExport: AE } = ctx;
+const lib = { CD, CL, CV, LX };
+const json = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+let fail = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? '  — ' + detail : ''}`); };
+const J = JSON.stringify;
 
-const results = [];
-const check = (name, ok, detail) => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? '  — ' + detail : ''}`); };
+const senses = json('assets/data/igsd/sense-map.json'), byStrong = CD.indexByStrong(json('assets/data/igsd/index.json')), na28 = json('assets/data/na28-judgments.json'), sx = json('assets/data/lxx-swete/sense-index.json');
+const NAMES = { ROM: 'ローマ人への手紙', DEU: '申命記', PSA: '詩篇' };
+const ntInput = (book, ch, from, to, o) => Object.assign({
+  lib, ref: { book, ch, from, to }, records: [], viewed: [], tokens: json(`bible_data/nt/${book}/${ch}.json`),
+  variants: CD.na28ForRange(na28, { book, ch, from, to }), par: json(`assets/data/parallels/${book}.json`), xr: json(`assets/data/xrefs/${book}.json`),
+  senseOf: (t) => CD.parseSenseValue(senses[t.verseId]),
+  senseLabel: (s, id) => { const e = byStrong.get(s), x = e && e.senses.find((y) => String(y.id) === String(id)); return x ? x.label : ''; },
+  linkLabel: (c) => CL.displayLabel(c, NAMES), wordUrl: (s) => (byStrong.has(s) ? `https://moreskosh.com/ja/word/${s}/` : ''),
+}, o);
+const on = (items, c) => items.filter((x) => CC.picked(x, c));
+const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
 
-const ORIGIN = 'https://moreskosh.com';
-const place = { label: 'ルカの福音書 1:1–4', url: ORIGIN + '/prep/luk/1-1-4' };
-const senses = { 'G3056|1': '言葉', 'G2316|1': '神（唯一の真の神）', 'G2316|2': '神々・神と呼ばれる存在' };
-const senseLabel = (s, id) => senses[`${s}|${id}`] || '';
-const linkLabel = (c) => ({ 'MRK 1:1': 'マルコの福音書 1:1', 'MAT 1:1-2': 'マタイの福音書 1:1–2' }[c] || c);
-const MEMO = '自分のメモ *そのまま* [x] <b>\n2行目';
-const items = [
-  { kind: 'word_card', book: 'LUK', chapter: 1, verse: 2, lemma: 'λόγος', strong: 'G3056', sense_no: '1', citation: null },
-  { kind: 'memo', book: 'LUK', chapter: 1, verse: 1, verse_end: 4, body: MEMO },
-  { kind: 'parallel', book: 'LUK', chapter: 1, verse: 1, citation: 'MAT 1:1-2' },
-  { kind: 'xref', book: 'LUK', chapter: 1, verse: 3, citation: 'MRK 1:1' },
-  { kind: 'translation', book: 'LUK', chapter: 1, verse: 1, body: '自分の訳文の本文' },
-  { kind: 'word_card', book: 'LUK', chapter: 1, verse: 3, lemma: 'θεός', strong: 'G2316', sense_no: '1|2', citation: null },
-  { kind: 'word_card', book: 'LUK', chapter: 1, verse: 4, lemma: 'ἀσφάλεια', strong: 'G803', sense_no: null, citation: null },
-  { kind: 'word_card', book: 'LUK', chapter: 1, verse: 4, lemma: 'καθώς', strong: 'G2531', sense_no: '1', citation: 'NTSJA 2026年版 p.12' },
-];
-const d = CC.build({ place, items, origin: ORIGIN, senseLabel, linkLabel });
+(async () => {
+  /* ───── 1・3：ローマ1:16–17 ───── */
+  const rec = (id, o) => Object.assign({ id, book: 'ROM', chapter: 1, created_at: `2026-12-0${id.length}` }, o);
+  const records = [
+    rec('m1', { kind: 'memo', verse: 14, verse_end: 17, body: MEMO }), rec('out', { kind: 'memo', verse: 18, body: '範囲外のメモ' }), rec('m2', { kind: 'memo', verse: 17, body: '17節のメモ' }),
+    rec('w1', { kind: 'word_card', verse: 16, lemma: 'δύναμις', strong: 'G1411', sense_no: '1', body: '語のメモ' }), rec('w2', { kind: 'word_card', verse: 17, lemma: 'πίστις', strong: 'G4102', sense_no: '1|2' }),
+    rec('p1', { kind: 'passage', verse: 16 }), rec('x1', { kind: 'xref', verse: 17, citation: 'HAB 2:4' }), rec('q1', { kind: 'pastel', verse: 17, body: '引用の訳文' }), rec('t1', { kind: 'translation', verse: 16, body: '自分で書いた訳' }),
+    rec('s1', { kind: 'search', verse: 16, citation: 'MRK 5:30', body: '調べる「δύναμις」' }),
+  ];
+  const a = CC.itemsOf(ntInput('ROM', 1, 16, 17, { records }));
+  const order = a.map((x) => x.v * 100 + CC.KINDS.indexOf(x.kind));
+  check('1 節の順 → 種類の順', order.every((x, i) => !i || x >= order[i - 1]));
+  check('1 識別子は重ならない', new Set(a.map((x) => x.id)).size === a.length);
+  check('1 範囲外の記録は入らない', !a.some((x) => x.id === 'rec:out') && a.filter((x) => x.rec).length === records.length - 1);
+  const m1 = a.find((x) => x.id === 'rec:m1');
+  check('1 範囲より前から始まる記録は、範囲の最初の節に置き、元の節を添える', m1.v === 16 && m1.range === '14–17節', J([m1.v, m1.range]));
+  check('2 履歴が無ければ、初期チェックは記録だけ', on(a, {}).every((x) => x.rec) && on(a, {}).length === records.length - 1);
+  const w1 = a.find((x) => x.id === 'rec:w1'), w2 = a.find((x) => x.id === 'rec:w2');
+  check('3 同じ見出し語が1つの節では、語カードと語を1つにまとめる', w1.text === 'δύναμις' || /δύναμις/.test(w1.text) && !a.some((x) => x.kind === 'word' && x.v === 16 && /見出し語 δύναμις/.test(x.text)), w1.text);
+  check('3 語カード：見出し語・Strong・語義の名前・メモ', w1.link.text === 'G1411' && /語義 1「.+」/.test(w1.post) && w1.sub.join() === '語のメモ', J(w1));
+  check('3 同じ見出し語が2つ以上（17節の πίστις）は、どれとも決めずに両方残す', w2 && a.filter((x) => x.kind === 'word' && x.v === 17 && /見出し語 πίστις$/.test(x.text)).length === 3);
+  check('3 語義の候補は、候補のまま全部', /語義 1（候補）.*／語義 2（候補）/.test(w2.post), w2.post);
+  check('1 同じ行き先を記録した相互参照は、記録の側だけ', !a.some((x) => x.id === 'xref:17:HAB 2:4') && CC.itemsOf(ntInput('ROM', 1, 17, 17)).some((x) => /^(xref:17|parallel):HAB 2:4$/.test(x.id)) && a.find((x) => x.id === 'rec:x1').kind === 'rec_xref');
+  check('1 「調べる」の用例の記録には、条件を添える', /調べる「δύναμις」/.test(a.find((x) => x.id === 'rec:s1').text));
+  const token = json('bible_data/nt/ROM/1.json').filter((t) => t.verse === '16' || t.verse === '17');
+  check('1 語は出現ごとに1つ（まとめた1語を除く）', a.filter((x) => x.kind === 'word').length === token.length - 1);
+  check('1 ローマ1:16–17 に本文の違いのデータは無い', !a.some((x) => x.kind === 'variant'));
 
-/* 1. 並び */
-const order = (s, keys) => keys.map((k) => s.indexOf(k));
-const asc = (a) => a.every((x, i) => x >= 0 && (i === 0 || x > a[i - 1]));
-const KEYS = ['ルカの福音書 1:1–4', '手元の訳', '自分のメモ', '語カード', '記録した相互参照', '記録した並行箇所'];
-check('1 並び（HTML）：箇所名 → 訳文 → メモ → 語カード → 相互参照 → 並行箇所', asc(order(d.html, KEYS)), JSON.stringify(order(d.html, KEYS)));
-check('1 並び（プレーン）', asc(order(d.text, KEYS)), JSON.stringify(order(d.text, KEYS)));
-check('1 並び（Markdown）', asc(order(d.markdown, KEYS)), JSON.stringify(order(d.markdown, KEYS)));
-check('1 箇所名に FishGate のその箇所へのリンク', d.html.startsWith(`<h2><a href="${place.url}">ルカの福音書 1:1–4</a></h2>`) && d.markdown.startsWith(`## [ルカの福音書 1:1–4](${place.url})\n`) && d.text.startsWith(`ルカの福音書 1:1–4\n${place.url}\n`));
-check('1 戻り値の label は箇所名（確認表示に使う）', d.label === 'ルカの福音書 1:1–4');
+  /* ───── 2：履歴の行 ↔ 項目（実データ） ───── */
+  {
+    let bad = [];
+    for (const [b, c, f, t] of [['ROM', 10, 1, 13], ['MRK', 10, 1, 31], ['ROM', 1, 16, 17]]) {
+      const inp = ntInput(b, c, f, t), ref = inp.ref, items = CC.itemsOf(inp);
+      const one = (row, kind) => { const got = on(CC.itemsOf(Object.assign({}, inp, { viewed: [Object.assign({}, row)] })), {}); if (got.length !== 1 || got[0].kind !== kind) bad.push([b, c, kind, J(row), got.length]); };
+      const toks = inp.tokens.filter((x) => +x.verse >= f && +x.verse <= t);
+      toks.filter((_, i) => i % 9 === 0).forEach((x) => one(CV.word(ref, x), 'word'));
+      inp.variants.forEach((x) => one(CV.variant(ref, x), 'variant'));
+      CL.parallelsForRange(inp.par, ref).forEach((p) => one(CV.parallel(ref, inp.par, p.v, p.a), 'parallel'));
+      for (const x of items.filter((y) => y.kind === 'xref')) one(CV.xref(ref, x.v, x.id.slice(`xref:${x.v}:`.length)), 'xref');
+      if (on(items, {}).length) bad.push('履歴なしで選ばれた');
+    }
+    check('2 語・本文の違い・並行箇所・相互参照：履歴の1行が、ちょうど1つの項目の初期チェックになる', !bad.length, J(bad.slice(0, 4)));
+  }
+  const inp = ntInput('ROM', 10, 5, 5);
+  check('2 ローマ10:5 の本文の違い：読みの違いだけ', CC.itemsOf(inp).filter((x) => x.kind === 'variant').length === inp.variants.length && inp.variants.length > 0 && CC.itemsOf(inp).filter((x) => x.kind === 'variant').every((x) => /^SBLGNT：.+／NA28：.+$/.test(x.text)));
+  const old = CC.itemsOf(ntInput('ROM', 1, 17, 17, { viewed: [{ book: 'ROM', chapter: 1, verse: 17, lemma: 'πίστις', strong: 'G4102' }] }));
+  check('2 位置の無い古い履歴は、その節の同じ見出し語すべて', on(old, {}).length === 3);
+  const lost = CC.itemsOf(ntInput('ROM', 1, 17, 17, { viewed: [{ book: 'ROM', chapter: 1, kind: 'xref', verse: 17, target: 'PSA 1:1' }, { book: 'ROM', chapter: 2, kind: 'xref', verse: 17, target: 'PSA 1:2' }] }));
+  check('2 見たのに一覧に無い行き先は足す。ほかの章の履歴は使わない', on(lost, {}).map((x) => x.text).join() === '→ 詩篇 1:1', J(on(lost, {}).map((x) => x.text)));
 
-/* 2. 無い項目は出さない・空は null */
-const onlyMemo = CC.build({ place, items: [items[1]], origin: ORIGIN, senseLabel, linkLabel });
-check('2 メモだけの箇所：語カード・訳文・記録した箇所の節を出さない', onlyMemo && !/語カード|手元の訳|記録した/.test(onlyMemo.html + onlyMemo.text + onlyMemo.markdown));
-check('2 記録が無い箇所は null（空のコピーを成功にしない）', CC.build({ place, items: [], origin: ORIGIN }) === null);
-check('2 本文が空白だけのメモ・citation の無い記録した箇所だけでも null', CC.build({ place, items: [{ kind: 'memo', verse: 1, body: '  \n ' }, { kind: 'xref', verse: 1, citation: '' }], origin: ORIGIN }) === null);
+  /* ───── 七十人訳（申命記3:1–5・詩篇3） ───── */
+  const L = await LX.load(async (u) => json(u.replace(/^\//, '')), 'DEU', 3, Array.from({ length: 29 }, (_, i) => i + 1));
+  const deu = { lib, ref: { book: 'DEU', ch: 3, from: 1, to: 5 }, records: [], viewed: [], lxx: L, lxxIndex: sx, linkLabel: (c) => CL.displayLabel(c, NAMES), wordUrl: () => '', par: json('assets/data/parallels/DEU.json'), xr: json('assets/data/xrefs/DEU.json') };
+  const dl = CC.itemsOf(deu).filter((x) => x.kind === 'lxx');
+  {
+    const bad = dl.filter((x) => { const m = /^lxx:(.+)\/(\d+)$/.exec(x.id); const got = on(CC.itemsOf(Object.assign({}, deu, { viewed: [CV.lxxWord(deu.ref, L, `${m[1]}/${m[2] - 1}`)] })), {}); return got.length !== 1 || got[0].id !== x.id; });
+    check(`2 七十人訳の語（${dl.length}語）：履歴の1行が、ちょうどその語の初期チェックになる`, dl.length > 100 && !bad.length, J(bad.slice(0, 2)));
+    check('8 七十人訳の語に語義を割り当てない', dl.every((x) => !/語義/.test(x.post + x.text) && !x.sense));
+  }
 
-/* 3. 語カード */
-const W = `${ORIGIN}/ja/word/G3056/`;
-check('3 語カード：見出し語・Strong・語義の名前・出典 NTSJA（2026年版）・語ページへのリンク（HTML）',
-  d.html.includes(`<li>2節 <strong>λόγος</strong>（G3056） 語義 1「言葉」 — 出典：<a href="${W}">NTSJA（2026年版）</a></li>`), d.html);
-check('3 語カード（Markdown）', d.markdown.includes(`- 2節 **λόγος**（G3056） 語義 1「言葉」 — 出典：[NTSJA（2026年版）](${W})`), d.markdown);
-check('3 語カード（プレーン）：URL を書いて残す', d.text.includes(`・2節 λόγος（G3056） 語義 1「言葉」 — 出典：NTSJA（2026年版） ${W}`), d.text);
-check('3 候補の集合は1つに決めず、候補の語義を全部「候補」として並べる', d.markdown.includes('語義 1（候補）「神（唯一の真の神）」／語義 2（候補）「神々・神と呼ばれる存在」'));
-check('3 ページ番号は推測で付けない（citation が null なら「p.」が無い）', !/NTSJA（2026年版）p\./.test(d.markdown.replace('NTSJA（2026年版）p.12', '')));
-check('3 記録の行に citation（p.12）があれば「NTSJA（2026年版）p.12」', d.markdown.includes('[NTSJA（2026年版）p.12]'));
-check('3 語義の割り当ての無いカード：出典は付けず、語ページへのリンクだけ', d.markdown.includes(`- 4節 **ἀσφάλεια**（G803） — [語ページ](${ORIGIN}/ja/word/G803/)`), d.markdown);
-check('3 語義ごとのアンカー（#）を作らない', !/\/ja\/word\/[^/\s)"]+\/#/.test(d.html + d.markdown + d.text));
+  /* ───── 4：選択 ───── */
+  const word = a.find((x) => x.kind === 'word');
+  const seen = (it) => Object.assign({}, it, { on: true });
+  const c1 = CC.choose({}, word.id, true), c2 = CC.choose(c1, word.id, false), frozen = J(c1);
+  check('4 見ていないものを入れられる・外せる', CC.picked(word, c1) && !CC.picked(word, c2) && J(c1) === frozen);
+  check('4 外したものは、後で見ても（初期チェックになっても）戻らない', !CC.picked(seen(word), c2) && !CC.picked(m1, CC.choose({}, 'rec:m1', false)));
+  check('4 新しく見たものは、手で外した記録が無ければ入る', CC.picked(seen(word), {}) && !CC.picked(word, {}));
+  check('4 初期状態（選択なし）に戻すと、初期チェックに戻る', on(a, CC.cleanChoice({})).length === records.length - 1);
+  check('4 壊れた選択は、読めるところだけ使う', J(CC.cleanChoice({ tr: 'x', on: [1, 'a'], off: null, z: 1 })) === '{"on":["a"]}' && J(CC.cleanChoice(null)) === '{}');
 
-/* 4. HTML は最小限の要素 */
-const tags = [...new Set([...d.html.matchAll(/<\/?([a-z0-9]+)/g)].map((m) => m[1]))].sort();
-check('4 HTML の要素は h2・h3・p・br・ul・li・a・strong だけ', tags.every((t) => ['a', 'br', 'h2', 'h3', 'li', 'p', 'strong', 'ul'].includes(t)), tags.join(','));
-check('4 色・フォント・class・style の指定なし', !/style=|class=|font|color/i.test(d.html.replace(/<p>[^<]*<\/p>/g, '')));
+  /* ───── 5：翻訳 ───── */
+  const trs = [{ id: 'tr:JA1955', name: '口語訳', verses: { 16: 'ア', 17: 'イ' } }, { id: 'tr:WEB', name: 'WEB', verses: { 16: 'a' } }, { id: 'mine:私訳', name: '私訳', mine: true, verses: { 15: 'かな\n二行目' }, spans: { 15: 16 } }];
+  const ids = (l) => l.map((t) => t.id).join();
+  check('5 はじめは1つ：表示中の内蔵訳、なければ口語訳。印の無い手元の訳は選ばない', ids(CC.trOf(trs, {}, 'tr:WEB')) === 'tr:WEB' && ids(CC.trOf(trs, {}, '')) === 'tr:JA1955' && ids(CC.trOf(trs, {}, 'tr:BUN')) === 'tr:JA1955');
+  const own = trs.map((t) => (t.mine ? Object.assign({ own: true }, t) : t));
+  check('5 印のある手元の訳があれば、それ1つ', ids(CC.trOf(own, {}, 'tr:WEB')) === 'mine:私訳');
+  const t2 = CC.chooseTr(trs, {}, '', 'tr:WEB', true), t0 = CC.chooseTr(trs, CC.chooseTr(trs, t2, '', 'tr:WEB', false), '', 'tr:JA1955', false);
+  check('5 複数にできる・全部外せる（外したまま残る）', ids(CC.trOf(trs, t2, '')) === 'tr:JA1955,tr:WEB' && J(t0) === '{"tr":[]}' && !CC.trOf(trs, t0, '').length);
+  check('5 この端末に無い訳名は数えない。選択からは消さない', ids(CC.trOf(trs, { tr: ['mine:別', 'tr:WEB'] }, '')) === 'tr:WEB' && CC.chooseTr(trs, { tr: ['mine:別'] }, '', 'tr:WEB', true).tr.includes('mine:別'));
+  check('5 合節の途中から開いたときは、最初の節に合節の本文と範囲', J(CC.trCell(trs[2], 16, true)) === '{"label":"私訳（15–16節）","lines":["かな","二行目"]}' && CC.trCell(trs[2], 16, false).lines[0] === '（15節の本文に含まれます）');
+  check('5 本文の無い節は、無いことを書く', CC.trCell(trs[1], 17, false).none && /この節の本文はありません/.test(CC.trCell(trs[1], 17, false).lines[0]));
 
-/* 5. Markdown の形 */
-const md = d.markdown.split('\n');
-check('5 Markdown：箇所名は ##、節の題は ###', md[0].startsWith('## [') && ['### 手元の訳', '### 自分のメモ', '### 語カード', '### 記録した相互参照', '### 記録した並行箇所'].every((h) => md.includes(h)));
-check('5 Markdown：見出しの前は空行（貼り先で見出しとして読まれる）', md.every((l, i) => !(i > 0 && l.startsWith('#')) || md[i - 1] === ''));
-check('5 Markdown：記録した箇所は箇条書き', md.includes('- 3節 → マルコの福音書 1:1') && md.includes('- 1節 → マタイの福音書 1:1–2'));
+  /* ───── 6・7・8：組み立て ───── */
+  const place = { label: 'ローマ人への手紙 1:16–17', url: 'https://moreskosh.com/prep/rom/1-16-17' };
+  const PROP = '福音は <神の力> である\n*そのまま*';
+  const doc = (o) => CC.build(Object.assign({ place, proposition: PROP, verses: [16, 17], trs: [trs[0], trs[2]], items: on(a, c1), lxxText: LX.TEXT }, o));
+  const d = doc();
+  const plain = d.html.replace(/<br>|<\/(p|li|h2|h3)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const word4 = d.paras.map((p) => p[0]).join('\n');
+  const forms = { html: plain, markdown: d.markdown.replace(/\[((?:\\.|[^\]\\])*)\]\(https?:[^)]*\)/g, '$1').replace(/\*\*/g, ''), text: d.text, word: word4 };
+  const marks = d.blocks.flatMap((b) => [b.text, b.label, ...(b.lines || []), ...(b.sub || []), b.link && b.link.text, b.post].filter(Boolean));
+  for (const [k, s] of Object.entries(forms)) {
+    let at = 0, miss = null;
+    for (const b of d.blocks) { const key = b.label || b.text || b.lines[0], i = s.indexOf(key, at); if (i < 0) { miss = key; break; } at = i; }
+    check(`6 ${k}：全部の項目が、同じ順で入る`, !miss && marks.every((m) => s.includes(m)), miss || J(marks.filter((m) => !s.includes(m)).slice(0, 3)));
+  }
+  check('6 先頭は箇所名、次が中心命題、その後が節の順、末尾が出典', d.blocks.filter((b) => b.t === 'title' || b.t === 'h').map((b) => b.text).join('|') === `${place.label}|中心命題|16節|17節|出典`);
+  check('6 命題が空なら、その節を出さない', !/中心命題/.test(doc({ proposition: '  \n' }).text));
+  check('6 書き出すものが1つも無ければ null。命題だけでも書き出せる', doc({ proposition: '', trs: [], items: [] }) === null && /福音は/.test(doc({ trs: [], items: [] }).text));
+  check('6 選んでいない項目は入らない', !doc({ items: [] }).text.includes('17節のメモ') && !d.text.includes('範囲外のメモ'));
+  check('7 利用者の文は変えない', [d.text, d.markdown].every((s) => s.includes(MEMO) && s.includes(PROP)) && d.html.includes('福音は &lt;神の力&gt; である<br>*そのまま*') && word4.includes(MEMO));
+  check('7 HTML は最小限の要素だけ', [...new Set((d.html.match(/<\/?([a-z0-9]+)/g) || []).map((x) => x.replace(/[</]/g, '')))].every((t) => ['h2', 'h3', 'p', 'br', 'ul', 'li', 'a', 'strong'].includes(t)) && !/style=|class=/.test(d.html));
+  check('7 リンク：箇所名と、語の Strong から語ページ', d.html.startsWith(`<h2><a href="${place.url}">`) && d.markdown.includes('[G1411](https://moreskosh.com/ja/word/G1411/)'));
+  const defs = json('assets/data/igsd/lemmas/G1411.json').senses.map((x) => x.def).filter(Boolean);
+  check('8 辞書の定義の全文は入らない', defs.length > 0 && defs.every((x) => !d.text.includes(x)));
+  const src = (o) => doc(o).blocks.filter((b) => b.t === 'src').map((b) => b.text).join('\n');
+  check('8 出典：選んだ訳だけ（名前つき）', /口語訳：聖書 口語訳（日本聖書協会、1955年）/.test(src()) && /私訳：手元の訳/.test(src()) && !/World English Bible/.test(src()) && !/口語訳/.test(src({ trs: [trs[1]] })));
+  check('8 出典：使った種類だけ。CC BY-SA が及ぶ項目を書く', /NTSJA（2026年版）/.test(src()) && /PasteL の引用」の項目だけ/.test(src()) && !/UBS|七十人訳/.test(src()) && src({ trs: [], items: [] , proposition: 'x' }) === '');
+  const dd = CC.itemsOf(Object.assign({}, deu, { viewed: [CV.lxxWord(deu.ref, L, dl[3].id.slice(4).replace(/\d+$/, (x) => x - 1))] }));
+  const pars = dd.filter((x) => x.kind === 'parallel');
+  const s2 = src({ items: on(dd, {}).concat(pars.slice(0, 1)) });
+  check('8 出典：七十人訳・並行箇所（UBS、CC BY-SA）', pars.length > 0 && /Swete版/.test(s2) && /UBS Parallel Passage Database/.test(s2) && /「七十人訳の語」の項目だけ/.test(s2));
 
-/* 6. 記録した箇所の節と注記 */
-const [xs, ps] = [AE.LINK_SECTIONS.find((x) => x.kind === 'xref'), AE.LINK_SECTIONS.find((x) => x.kind === 'parallel')];
-const iX = d.markdown.indexOf('### 記録した相互参照'), iP = d.markdown.indexOf('### 記録した並行箇所');
-const bySa = (s) => (s.match(/CC BY-SA/g) || []).length;
-check('6 注記の文は書き出し（account-export.js の LINK_SECTIONS）と同じ', xs.notice.every((n) => d.markdown.includes(n) && d.text.includes(n)) && ps.notice.every((n) => d.markdown.includes(n) && d.text.includes(n)));
-check('6 CC BY-SA の注記は並行箇所の節の中だけ（Markdown・プレーン・HTML）',
-  bySa(d.markdown.slice(0, iP)) === 0 && bySa(d.markdown.slice(iP)) > 0 && bySa(d.text.slice(0, d.text.indexOf('【記録した並行箇所】'))) === 0 && bySa(d.html.slice(0, d.html.indexOf('<h3>記録した並行箇所'))) === 0);
-check('6 相互参照の節に OpenBible.info（CC BY 4.0）', d.markdown.slice(iX, iP).includes('OpenBible.info') && d.markdown.slice(iX, iP).includes('CC BY 4.0'));
+  /* ───── 9：Word ───── */
+  const bytes = AE.parasToDocx(d.paras), xml = Buffer.from(bytes).toString('utf8');
+  const body = xml.slice(xml.indexOf('<w:body>'), xml.indexOf('</w:body>'));
+  const got = [...body.matchAll(/<w:p>(.*?)<\/w:p>/g)].map((m) => m[1].replace(/<w:pPr>.*?<\/w:pPr>/, '').replace(/<w:tab\/>/g, '\t').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+  check('9 Word の文書に、同じ行が同じ順で入る', bytes[0] === 0x50 && J(got) === J(d.paras.map((p) => p[0])), J(got.slice(0, 3)));
 
-/* 7. 利用者の本文は変えない */
-check('7 Markdown・プレーンでは本文を一字も変えない（記号も逃がさない）', d.markdown.includes('自分のメモ *そのまま* [x] <b>\n2行目') && d.text.includes('自分のメモ *そのまま* [x] <b>\n2行目'));
-check('7 HTML では逃がすだけ（改行は <br>）', d.html.includes('<p>自分のメモ *そのまま* [x] &lt;b&gt;<br>2行目</p>'));
-check('7 用例・聖書本文は入れない（語カードの行に節本文が無い）', !/用例/.test(d.html + d.markdown + d.text));
-check('sourceText', CC.sourceText(null) === 'NTSJA（2026年版）' && CC.sourceText('NTSJA 2026年版 p.305') === 'NTSJA（2026年版）p.305');
-
-/* 8. #689：端末の「手元の訳」レーンのうち、印のある訳名の分 */
-const MINE = [
-  { label: '私訳', verses: [{ v: 1, text: '多くの人が *手を付けた* ので' }, { v: 2, end: 3, text: '合節の本文' }] },
-  { label: '自分の訳文', verses: [{ v: 4, text: '既定の訳名の本文' }] },
-  { label: '空', verses: [] },
-];
-const dm = CC.build({ place, items, origin: ORIGIN, senseLabel, linkLabel, mine: MINE });
-const KM = ['### 手元の訳', '**1節**', '自分の訳文の本文', '**1–3節（私訳）**', '1 多くの人が *手を付けた* ので\n2–3 合節の本文', '**4節**', '4 既定の訳名の本文', '### 自分のメモ'];
-check('8 Markdown：アカウントの訳文 → 印のある訳名（訳名を括弧で添える）→ 既定の訳名（括弧なし）→ 自分のメモ', asc(order(dm.markdown, KM)), JSON.stringify(order(dm.markdown, KM)));
-const KT = ['【手元の訳】', '1節：', '自分の訳文の本文', '1–3節（私訳）：', '1 多くの人が *手を付けた* ので\n2–3 合節の本文', '4節：', '4 既定の訳名の本文', '【自分のメモ】'];
-check('8 プレーン：同じ並び', asc(order(dm.text, KT)), JSON.stringify(order(dm.text, KT)));
-check('8 HTML：同じ並び（本文は逃がすだけ、改行は <br>）', asc(order(dm.html, ['<h3>手元の訳</h3>', '<strong>1–3節（私訳）</strong>', '1 多くの人が *手を付けた* ので<br>2–3 合節の本文', '<strong>4節</strong>', '<h3>自分のメモ</h3>'])), dm.html);
-check('8 既定の訳名「手元の訳」には括弧を添えない・節の無い訳名は出さない', !dm.markdown.includes('（手元の訳）') && !dm.markdown.includes('（空）'));
-check('8 mine が無い・空なら従来と同一', ['html', 'text', 'markdown'].every((k) => CC.build({ place, items, origin: ORIGIN, senseLabel, linkLabel, mine: [] })[k] === d[k]));
-const onlyMine = CC.build({ place, items: [], origin: ORIGIN, mine: [MINE[0]] });
-check('8 記録が無くても印のある訳文だけでコピーできる（手元の訳の節だけ）', !!onlyMine && onlyMine.markdown.includes('### 手元の訳') && !/自分のメモ|語カード|記録した/.test(onlyMine.markdown));
-check('8 印のある訳名に範囲の節が無ければ null のまま', CC.build({ place, items: [], origin: ORIGIN, mine: [MINE[2]] }) === null);
-
-/* 9. #876：語カードに付けたメモは、語カードの行の下 */
-const wm = CC.build({ place, items: items.map((x) => (x.kind === 'word_card' && x.verse === 3 ? Object.assign({}, x, { body: 'メモ1行目 <b>\n2行目' }) : x)), origin: ORIGIN, senseLabel, linkLabel });
-check('9 Markdown：語カードの項目の下に入れ子', wm.markdown.includes('\n  - メモ：メモ1行目 <b>\n    2行目\n'), wm.markdown);
-check('9 プレーン：語カードの行の下に字下げ', wm.text.includes('\n　メモ：メモ1行目 <b>\n　　　　2行目'), wm.text);
-check('9 HTML：同じ項目の中。本文は逃がす', wm.html.includes('<br>メモ：メモ1行目 &lt;b&gt;<br>2行目</li>'));
-check('9 メモの分のほかは、メモの無いときと同一', wm.markdown.replace('  - メモ：メモ1行目 <b>\n    2行目\n', '') === d.markdown && wm.text.replace('　メモ：メモ1行目 <b>\n　　　　2行目\n', '') === d.text && wm.html.replace('<br>メモ：メモ1行目 &lt;b&gt;<br>2行目', '') === d.html);
-
-const fail = results.filter((x) => !x).length;
-console.log(`\n${results.length - fail}/${results.length} PASS`);
-process.exit(fail ? 1 : 0);
+  console.log(`\n${n - fail}/${n} PASS`);
+  process.exit(fail ? 1 : 0);
+})();

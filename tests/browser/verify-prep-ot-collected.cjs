@@ -144,6 +144,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     check('B 再読み込み後も残る（件数2＝メモ＋記録した箇所・記録の面にメモ）', n2 === 2 && b2 === MEMO, JSON.stringify({ n2, b2 }));
     /* C：書き出し */
     await page.click('#cmp-bar [data-act="export"]');
+    await page.click('#cmp-export [data-exp-tab="all"]');   /* #935：すべての箇所は書き出しの中のタブ */
     await page.waitForTimeout(600);
     const c1 = await page.evaluate(() => (document.querySelector('#cmp-export .cmp-exp-items') || {}).textContent || '');
     check('C 書き出しの件数に旧約のメモが入る', /自分のメモ1件/.test(c1) && /記録した箇所1件/.test(c1), c1);

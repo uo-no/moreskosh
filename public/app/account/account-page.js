@@ -280,8 +280,10 @@
       const acc = await A.prepAccess();
       if (!acc.allowed) { count.textContent = 'FishGate のご利用中でないため、記録は消せません。書き出しはできます。すべて消すには退会してください。'; return; }
       const n = (await A.collected.listAll()).filter((r) => RECORD_KINDS.includes(r.kind)).length;
-      count.textContent = n ? `記録を${n >= 1000 ? '1000件以上' : n + '件'}、すべて消します。` : '消せる記録はありません。';
-      go.disabled = !n;
+      const d = ((await A.placeDrafts.list()) || []).length;   /* #935：中心命題・書き出しの選択だけがあるときも消せる */
+      const also = d ? '中心命題と書き出しの選択' : '';
+      count.textContent = n ? `記録を${n >= 1000 ? '1000件以上' : n + '件'}${also && `と、${also}（${d}箇所分）を`}、すべて消します。` : also ? `${also}（${d}箇所分）を消します。記録はありません。` : '消せる記録はありません。';
+      go.disabled = !n && !d;
     } catch (e) { count.textContent = '記録を確かめられませんでした。時間をおいてもう一度お試しください。'; }
   });
   $('acct-rec-cancel').addEventListener('click', () => { recClose(); $('acct-rec-delete').focus(); });
@@ -291,7 +293,7 @@
     try {
       const n = await A.collected.removeAllRecords();
       recClose();
-      recMsg(`記録を${n}件消しました。`);
+      recMsg(n ? `記録を${n}件消しました。` : '中心命題と書き出しの選択を消しました。');
     } catch (e) { $('acct-rec-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
   });
 

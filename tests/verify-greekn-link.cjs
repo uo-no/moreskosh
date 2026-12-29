@@ -22,7 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ctx = { globalThis: {}, TextEncoder, Intl };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const rel of ['public/app/state/book-data.js', 'public/app/compare/compare-data.js', 'public/app/account/account-export.js', 'public/app/compare/compare-copy.js']) {
+for (const rel of ['public/app/state/book-data.js', 'public/app/compare/compare-data.js', 'public/app/account/account-export.js', 'public/app/compare/compare-links.js', 'public/app/compare/compare-viewed.js', 'public/app/compare/compare-copy.js']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8') + (rel.endsWith('book-data.js') ? '\nglobalThis.SB_BOOKS = SB_BOOKS; window.SB_BOOKS = SB_BOOKS;' : ''), ctx);
 }
 const CD = ctx.CompareData;
@@ -71,10 +71,13 @@ const data = { exported_at: '2026-12-16T00:00:00Z', collected: [saved] };
 const txt = AE.toText(data);
 check('N6 .txt に「ヨハネの福音書 1:1 → ヨハネの福音書 1:14」', txt.includes('記録した検索の箇所') && txt.includes('ヨハネの福音書 1:1 → ヨハネの福音書 1:14'), txt);
 check('N6 .txt に要約は出さない（行の形は既存と同じ）', !txt.includes('検索「λόγος」'));
-const copy = CC.build({ place: { label: 'ヨハネの福音書 1:1', url: 'https://moreskosh.com/prep/jhn/1-1' }, items: [saved], origin: 'https://moreskosh.com', linkLabel: (c) => (c === 'JHN 1:14' ? 'ヨハネの福音書 1:14' : c) });
-check('N6 コピー（Markdown）に節と行', copy && copy.markdown.includes('### 記録した検索の箇所') && copy.markdown.includes('- 1節 → ヨハネの福音書 1:14'), copy && copy.markdown);
-check('N6 コピー（書式つき）に節と行', copy && copy.html.includes('<h3>記録した検索の箇所</h3>') && copy.html.includes('<li>1節 → ヨハネの福音書 1:14</li>'));
-check('N6 コピー（プレーン）に節と行', copy && copy.text.includes('【記録した検索の箇所】') && copy.text.includes('・1節 → ヨハネの福音書 1:14'));
+/* #935：コピーは「この箇所の書き出し」の一覧から。その節の項目として入る */
+const copyOf = (records) => CC.build({ place: { label: 'ヨハネの福音書 1:1', url: 'https://moreskosh.com/prep/jhn/1-1' }, proposition: '', verses: [1], trs: [],
+  items: CC.itemsOf({ lib: { CD, CL: ctx.CompareLinks, CV: ctx.CompareViewed }, ref: { book: 'JHN', ch: 1, from: 1, to: 1 }, records, viewed: [], senseLabel: () => '', linkLabel: (c) => (c === 'JHN 1:14' ? 'ヨハネの福音書 1:14' : c) }) });
+const copy = copyOf([saved]);
+check('N6 コピー（Markdown）の1節に行', copy && /### 1節\n\n- 記録した検索の箇所：.*ヨハネの福音書 1:14/.test(copy.markdown), copy && copy.markdown);
+check('N6 コピー（書式つき）の1節に行', copy && /<h3>1節<\/h3><ul><li>.*記録した検索の箇所.*ヨハネの福音書 1:14/.test(copy.html), copy && copy.html);
+check('N6 コピー（プレーン）の1節に行', copy && /1節\n・記録した検索の箇所：.*ヨハネの福音書 1:14/.test(copy.text), copy && copy.text);
 const docx = AE.toDocx(data);
 check('N6 .docx も作れる', docx && docx.length > 1000);
 
@@ -82,7 +85,7 @@ check('N6 .docx も作れる', docx && docx.length > 1000);
 const memo = { id: 'm1', kind: 'memo', book: 'JHN', chapter: 1, verse: 1, body: 'メモ', created_at: '2026-12-16T00:00:00Z' };
 const txt0 = AE.toText({ exported_at: '2026-12-16T00:00:00Z', collected: [memo] });
 check('N7 search が無ければ節は出ない（書き出し）', !txt0.includes('記録した検索の箇所'));
-const copy0 = CC.build({ place: { label: 'x', url: '' }, items: [memo], origin: '' });
+const copy0 = copyOf([memo]);
 check('N7 search が無ければ節は出ない（コピー）', copy0 && !copy0.markdown.includes('記録した検索の箇所'));
 
 /* N8 */

@@ -220,15 +220,15 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G5 記録タブ（ヨハネ1:1）の「記録した箇所」に「検索から」と要約', /記録した箇所/.test(coll) && /検索から/.test(coll) && /ヨハネの福音書 1:14/.test(coll) && /検索「λόγος」/.test(coll), coll.slice(0, 300));
     await shot(page, 'pc-ws-back-record');
 
-    /* G10：コピー（Markdown）に既存の形で出る */
+    /* G10：コピー（Markdown）に出る（#935：「書き出す」→この箇所の一覧から） */
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-    const copyBtn = await page.$('.cmp-pane[data-insp="1"] [data-coll="copy-md"]');
-    if (copyBtn) {
-      await copyBtn.click();
-      await page.waitForTimeout(600);
-      const md = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
-      check('G10 Markdown のコピーに「記録した検索の箇所」と「1節 → ヨハネの福音書 1:14」', /### 記録した検索の箇所/.test(md) && /- 1節 → ヨハネの福音書 1:14/.test(md), md.slice(0, 300));
-    } else check('G10 コピーのボタンがある', false);
+    await page.click('#cmp-bar [data-act="export"]');
+    await page.waitForSelector('#cmp-pex [data-pex="md"]:not([disabled])', { timeout: 20000 });
+    await page.click('#cmp-pex [data-pex="md"]');
+    await page.waitForTimeout(600);
+    const md = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+    check('G10 Markdown のコピーの1節に「記録した検索の箇所」と行き先「ヨハネの福音書 1:14」', /### 1節[\s\S]*\n- 記録した検索の箇所：.*ヨハネの福音書 1:14/.test(md), md.slice(0, 300));
+    await page.keyboard.press('Escape');
 
     /* G3：Greekn の「← 戻る」からも元の箇所へ（もう一度検索へ行って、帯から戻る） */
     await openLookup(page);
