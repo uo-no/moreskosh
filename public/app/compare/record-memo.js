@@ -45,7 +45,8 @@
        put(row)・drop(id)：保存できた・消した行を手元の一覧にそろえる。made：作った行を順に積む（途中で失敗しても呼び出し側に残る。先頭は記録そのもの）
      戻り値 { rec, changed, split }：changed＝既にある記録のメモが変わった、split＝語のメモを節のメモとして保存した */
   async function save({ collected, items, row, was, text, put, drop, made }) {
-    const note = (extra) => collected.add(Object.assign(CD().noteRow('memo', { book: row.book, ch: row.chapter }, row.verse, row.verse, text), extra));
+    /* #953：メモの行の範囲は、付ける相手の記録 of と同じにする（記録だけ見えてメモが見えない範囲を作らない） */
+    const note = (of, extra) => collected.add(Object.assign(CD().noteRow('memo', { book: row.book, ch: row.chapter }, row.verse, row.verse, text), of.place_from == null ? {} : { place_from: of.place_from, place_to: of.place_to }, extra));
     const add = async (p) => { const x = await p; put(x); made.push(x); return x; };
     text = trim(text);
     if (text === textOf(items, was) && was) return { rec: was, changed: false, split: false };
@@ -56,7 +57,7 @@
       } catch (e) {
         if (!isShapeError(e) || !text) throw e;
         if (!was) was = await add(collected.add(row));
-        await add(note());
+        await add(note(was));
         return { rec: was, changed: true, split: true };
       }
       return { rec: was, changed: true, split: false };
@@ -65,7 +66,7 @@
     const memo = memoOf(items, rec);   /* 既にある記録のメモは、その記録の結び付けで探す（語を持たない以前の「調べる」の行。#921） */
     if (memo && text) { if (text !== memo.body) Object.assign(memo, await collected.update(memo.id, { body: text })); }
     else if (memo) { await collected.remove(memo.id); drop(memo.id); }
-    else if (text) await add(note({ citation: tagOf(rec) }));
+    else if (text) await add(note(rec, { citation: tagOf(rec) }));
     return { rec, changed: true, split: false };
   }
 
