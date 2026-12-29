@@ -5,6 +5,8 @@
  *   A. 新約（PC）：一覧の三本線のドラッグ（と上下キー）で比較の行の順が替わり、開き直しても残る。内蔵の訳の行にだけ印（手元の訳には付かない）。列並びの見出しも同じ
  *   B. 新約（スマホ幅）：シートの中で指（タッチ）のドラッグで順を替えると頁の行の順が替わり、開き直しても残る
  *   C. 旧約（PC・スマホ幅）：同じ（口語訳・文語訳に印、手元の訳には無い。外して入れ直しても順は残る）
+ *   E. ドラッグの途中（#937。PC＝マウス・スマホ幅＝指）：つかんだ行1つだけが指に付き、ほかの行は重ならずに空きを作り、
+ *      DOM の組み替え・比較の列の描き直し・保存が0回。離すと反映。Esc で中止すると元のまま
  * 実行：node tests/browser/verify-prep-mat-order.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
 'use strict';
@@ -187,6 +189,75 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     await toCmp(page); await openMenu(page);
     check('D 保存済みの順：一覧と比較の行に反映', (await shownListed(page)).join() === 'mine:試し訳,tr:JA1955,greek' && (await rows(page, 'text')).join() === '試し訳,JA1955,GK', (await listed(page)).join());
     check('D 開いただけでは保存の中身を変えない', await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).order.join() === 'mine:試し訳,tr:JA1955,greek'));
+    await ctx.close();
+  }
+
+  /* ── E. ドラッグの途中（#937） ── */
+  for (const [phone, url, unit, a, b] of [[false, '/prep/mat/5-1-4', 'text', 'mine:試し訳', 'greek'], [true, '/prep/mat/5-1-4', 'text', 'mine:試し訳', 'greek'], [false, '/prep/psa/23', 'otcmp', 'mine:試し訳', 'tr:JA1955'], [true, '/prep/psa/23', 'otcmp', 'mine:試し訳', 'tr:JA1955']]) {
+    const n = `E ${url.includes('psa') ? '旧約' : '新約'} ${phone ? 'スマホ（指）' : 'PC（マウス）'}`;
+    const { ctx, page } = await open(url, phone, {
+      compare_texts_v2: mine(url.includes('psa') ? 'PSA.23' : 'MAT.5'),
+      ...(url.includes('psa') ? {} : { compare_config_v1: { layout: '2h', panes: ['read', 'insp'], uiv: 901, rv: 666, mats: ['greek', 'tr:JA1955', 'tr:BUN', 'mine:試し訳'], read: 'greek', insp: { tab: 'cmp', dist: 'author' }, m: { lane: 'text', text: 'text' } } }),
+    });
+    await toCmp(page); await openMenu(page);
+    const saved = () => page.evaluate(() => JSON.stringify([localStorage.getItem('compare_config_v1'), localStorage.getItem('compare_ot_lanes_v1')]));
+    const cdp = phone ? await page.context().newCDPSession(page) : null;
+    const h = page.locator(handle(a));
+    await h.scrollIntoViewIfNeeded();
+    const hb = await h.boundingBox(), tb = await page.locator(`${menuSel} .cmp-mat-row[data-k="${b}"]`).boundingBox();
+    const x = hb.x + hb.width / 2, y0 = hb.y + hb.height / 2, y1 = tb.y + 3;
+    const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const down = async () => { if (phone) await touch('touchStart', y0); else { await page.mouse.move(x, y0); await page.mouse.down(); } };
+    const to = async (y) => { if (phone) await touch('touchMove', y); else await page.mouse.move(x, y); await page.waitForTimeout(30); };
+    const up = async () => { if (phone) await touch('touchEnd'); else await page.mouse.up(); };
+    /* 行の位置（見た目）と、つかんだ行の数 */
+    const view = () => page.$$eval(`${menuSel} .cmp-mat-row`, (els) => els.map((e) => { const r = e.getBoundingClientRect(); return { k: e.dataset.k, top: r.top, h: r.height, drag: e.classList.contains('is-drag'), t: getComputedStyle(e).transitionDuration }; }));
+    const rest = await view();
+    const keys = rest.map((r) => r.k).join(), shownBefore = (await rows(page, unit)).join(), store = await saved();
+    /* 比較の列（一覧の外）の DOM の変化と、一覧の行の組み替えを数える */
+    await page.evaluate((q) => {
+      window.__mut = { out: 0, list: 0 };
+      const menu = document.querySelector(q);
+      window.__mo = new MutationObserver((ms) => ms.forEach((m) => {
+        if (!menu.contains(m.target)) window.__mut.out++;
+        else if (m.type === 'childList') window.__mut.list++;
+      }));
+      window.__mo.observe(document.querySelector('.cmp-root'), { childList: true, subtree: true, characterData: true });
+    }, menuSel);
+    await down();
+    let follow = 0, dragged = 0;
+    for (let i = 1; i <= 12; i++) {
+      const y = y0 + (y1 - y0) * i / 12;
+      await to(y);
+      const v = await view(), d = v.filter((r) => r.drag);
+      dragged = Math.max(dragged, d.length);
+      if (i > 2 && d.length === 1) follow = Math.max(follow, Math.abs(d[0].top + d[0].h / 2 - Math.max(y, Math.min(...rest.map((r) => r.top)) + d[0].h / 2)));
+    }
+    await page.waitForTimeout(300);
+    const mid = await view();
+    const mut = await page.evaluate(() => window.__mut);
+    check(`${n}：つかんだ行は1つだけで、指に付いて動く`, dragged === 1 && follow <= 2, `dragged=${dragged} follow=${follow}`);
+    check(`${n}：ドラッグ中の比較の列の描き直しは0回`, mut.out === 0, JSON.stringify(mut));
+    check(`${n}：ドラッグ中は一覧の行を組み替えない`, mut.list === 0 && mid.map((r) => r.k).join() === keys, JSON.stringify(mut));
+    const others = mid.filter((r) => !r.drag).sort((p, q) => p.top - q.top), me = mid.find((r) => r.drag);
+    check(`${n}：ほかの行はなめらかに（transform の移り変わりで）空きを作り、重ならない`, !!me && others.every((r) => parseFloat(r.t) > 0)
+      && others.every((r, i) => !i || r.top >= others[i - 1].top + others[i - 1].h - 1)
+      && others.every((r) => r.top + r.h <= me.top + 4 || r.top >= me.top + me.h - 4), JSON.stringify(mid));
+    check(`${n}：ドラッグ中は保存しない`, (await saved()) === store);
+    await shot(page, `drag-${url.includes('psa') ? 'ot' : 'nt'}-${phone ? 'phone' : 'pc'}`);
+    await up(); await settle(page);
+    check(`${n}：離すと一覧と比較の順が替わる`, (await listed(page)).indexOf(a) === keys.split(',').indexOf(b) && (await rows(page, unit)).join() !== shownBefore);
+    check(`${n}：離した後は位置の指定が残らない`, await page.$$eval(`${menuSel} .cmp-mat-row`, (els) => els.every((e) => !e.style.transform && !e.classList.contains('is-drag')) && !els[0].parentElement.classList.contains('is-sorting')));
+    if (!phone) {
+      const k2 = (await listed(page)).join(), s2 = await saved();
+      const g = await page.locator(handle(a)).boundingBox();
+      await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down();
+      await page.mouse.move(g.x + g.width / 2, g.y + 120, { steps: 6 });
+      await page.keyboard.press('Escape'); await page.mouse.up(); await settle(page);
+      check(`${n}：Esc で中止すると元のまま（保存もしない）`, (await listed(page)).join() === k2 && (await saved()) === s2
+        && await page.$$eval(`${menuSel} .cmp-mat-row`, (els) => els.every((e) => !e.style.transform && !e.classList.contains('is-drag'))));
+    }
+    check(`${n}：エラーなし`, !page.errors.length, page.errors.join('|'));
     await ctx.close();
   }
 
