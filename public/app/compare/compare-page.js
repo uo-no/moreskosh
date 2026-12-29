@@ -2035,6 +2035,58 @@
     }
     if (gen !== S.gen) return;
     body.innerHTML = h;
+    if (mob) keepVerseNumbers(body);
+  }
+
+  /* #939：続けて読む形の節番号（button）は、直後で折り返せてしまう（ボタンは前後に改行の余地を持つ）。番号と、その節の最初の語
+     （日本語は最初の1字と後ろに付く句読点）を折り返さない1つの箱に入れる。語順は番号と最初の語チップを1つの箱に入れる。
+     文字の並びは変えない。訳文の区間（.cmp-seg）の途中で切るときは、区間を同じ data-seg の2つに分ける（押す・選ぶは従来どおり） */
+  const HEAD_UNIT = /^\s*(?:[「『（〔【〈《]*[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff][、。，．」』）〕】〉》々ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]*|\S+)/u;
+  function keepVerseNumbers(body) {
+    body.querySelectorAll('.cmp-vh-in').forEach((num) => {
+      const run = num.closest('.cmp-run-v');
+      if (!run || num.parentElement.classList.contains('cmp-nw')) return;
+      const box = document.createElement('span');
+      box.className = 'cmp-nw';
+      if (run.parentElement.classList.contains('cmp-run-wo')) {
+        let chip = run.nextElementSibling;
+        while (chip && chip.classList.contains('wlv-phrase-sep')) chip = chip.nextElementSibling;
+        if (!chip || !chip.classList.contains('wlv-chip')) return;
+        box.classList.add('cmp-nw-wo');
+        run.before(box);
+        box.append(run, chip);
+        return;
+      }
+      const walker = document.createTreeWalker(run, NodeFilter.SHOW_TEXT);
+      let text = null;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!(num.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) || !n.data.trim() || num.contains(n) || n.parentElement.closest('.cmp-mine-span, .cmp-vd')) continue;
+        text = n;
+        break;
+      }
+      const head = text && HEAD_UNIT.exec(text.data);
+      if (!head) return;
+      let host = text;
+      while (host.parentNode !== run) host = host.parentNode;
+      num.before(box);
+      while (box.nextSibling !== host) box.append(box.nextSibling);
+      const len = head[0].length;
+      if (host === text) {
+        if (len < text.length) text.splitText(len);
+        box.append(text);
+      } else if (len < text.length && text.parentNode === host) {
+        const first = host.cloneNode(false);
+        const rest = text.splitText(len);
+        for (let n = host.firstChild; n && n !== rest;) { const nx = n.nextSibling; first.append(n); n = nx; }
+        box.append(first);
+      } else {
+        box.append(host);
+        /* 語のあとに続く句読点（ギリシャ語の after）も同じ箱へ */
+        const tail = box.nextSibling;
+        const m = tail && tail.nodeType === 3 && /^[^\s]+/.exec(tail.data);
+        if (m) { if (m[0].length < tail.length) tail.splitText(m[0].length); box.append(tail); }
+      }
+    });
   }
 
   /* 語順の行：リーダーの語順チップ（WordOrderRenderer._wlvChipsHTML）を1節分 */
