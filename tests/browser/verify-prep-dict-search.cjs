@@ -21,7 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
+const { sameTabEntries, runSel, openAsk, askReady, stepOf, askStep, answer, askRun, change } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -128,8 +128,13 @@ async function mobile(browser, base, vp) {
   const t0 = await openTop(page), sel0 = await page.evaluate(() => window.__compare.state.selVid);
   await shot(page, vp.width + '-02-dict-open');
   await page.locator('#cmp-pn [data-lk="run-token"]:visible').click();
+  /* #946：最初の質問。そこから、この箇所での読みで答えて検索する */
+  await askReady(page);
+  ok('T3 押すと、最初の質問が辞書タブの中に出る', await stepOf(page) === 'word' && !!(await page.$('#cmp-pn [data-pn="dict"].on')) && await inView(page, LK + '[data-lk="run-ask"]') && await overX(page) <= 0);
+  await shot(page, vp.width + '-02b-ask');
+  await answer(page, 'sense', 'here'); await answer(page, 'rel', 'here'); await answer(page, 'scope', 'here'); await askRun(page);
   await rowsReady(page);
-  ok('T3 押すと既定の条件で結果が出る', /節/.test(await page.innerText(LK + '.cmp-lk-count')) && await n(page, LK + '.cmp-lk-r') > 0 && !!(await page.$('#cmp-pn [data-pn="dict"].on')), await page.innerText(LK + '.cmp-lk-count'));
+  ok('T3 「この条件で検索」で結果が出る', /節/.test(await page.innerText(LK + '.cmp-lk-count')) && await n(page, LK + '.cmp-lk-r') > 0 && !!(await page.$('#cmp-pn [data-pn="dict"].on')), await page.innerText(LK + '.cmp-lk-count'));
   /* T4 */
   const order = await page.evaluate(() => { const y = (s) => { const e = document.querySelector('#cmp-lookup ' + s); return e ? Math.round(e.getBoundingClientRect().top) : null; }; return { count: y('.cmp-lk-count'), cond: y('.cmp-lk-cond'), rows: y('.cmp-lk-rows'), ladder: y('.cmp-lk-ladder'), fx: y('.cmp-lk-fx') }; });
   ok('T4 件数 → 条件（1行）→ 結果の行 → 緩める → 検索式', order.count < order.cond && order.cond < order.rows && order.rows < order.ladder && order.ladder < order.fx, JSON.stringify(order));
@@ -141,19 +146,16 @@ async function mobile(browser, base, vp) {
   /* T5 */
   await page.click(LK + '.cmp-lk-cond > summary'); await page.waitForTimeout(200);
   await shot(page, vp.width + '-04-cond');
-  const style = () => page.evaluate(() => { const g = (s) => { const e = document.querySelector('#cmp-lookup .cmp-lk-cond ' + s); if (!e) return null; const c = getComputedStyle(e); return [c.backgroundColor, c.borderTopStyle, c.borderTopLeftRadius, c.borderLeftWidth].join(' '); }; return { on: g('.cmp-lk-chip.on'), off: g('.cmp-lk-chip:not(.on):not(.is-none):not(.is-relcand)'), cand: g('.cmp-lk-chip.is-relcand'), add: g('.cmp-lk-chip.is-none') }; });
   const c0 = await page.innerText(LK + '.cmp-lk-count');
-  await page.click(LK + '[data-lk="scope"][data-c="nt"]');
-  await page.waitForFunction((c) => document.querySelector('#cmp-lookup .cmp-lk-count').innerText !== c, c0, { timeout: 20000 });
-  ok('T5 範囲を変えると件数が変わり、条件は開いたまま', await page.$eval(LK + '.cmp-lk-cond', (d) => d.open), `${c0} → ${await page.innerText(LK + '.cmp-lk-count')}`);
-  const tg = page.locator(LK + '.cmp-lk-cond .cmp-lk-chip.on [data-lk="toggle"]').last(), tc = await tg.getAttribute('data-c');
-  await tg.click(); await page.waitForTimeout(500);
-  const sty = await style(), kinds = Object.values(sty).filter(Boolean);
-  ok('T5 入っている・外れている・（候補）・足す が形で分かれる', sty.on && sty.off && new Set(kinds).size === kinds.length, JSON.stringify(sty));
-  ok('T5 条件を変える ▾ がある', await vis(page, LK + '.cmp-lk-cond .cmp-lk-e') > 0);
+  const chipIds = () => page.$$eval(LK + '.cmp-lk-cond .cmp-lk-chip', (a) => a.map((x) => x.dataset.chip).join());
+  ok('T5 並ぶのは選んだ条件・範囲・並べ方だけ。変える入口は「条件を変える」1つ（#946）', /^word,sense,(role|rel),scope,show$/.test(await chipIds()) && await vis(page, LK + '.cmp-lk-cond [data-lk="ask"]:not([data-c])') === 1, await chipIds());
   ok('T5 開いた条件の横はみ出しなし', await overX(page) <= 0);
-  await page.click(`${LK}.cmp-lk-cond [data-lk="toggle"][data-c="${tc}"]`); await page.waitForTimeout(500);
-  await page.click(LK + '.cmp-lk-cond > summary'); await rowsReady(page);
+  const tc = (await chipIds()).split(',')[2];
+  await page.click(`${LK}.cmp-lk-cond [data-lk="off"][data-c="${tc}"]`); await page.waitForTimeout(500);
+  ok('T5 × で外すと、その条件が消え、条件は開いたまま', !(await chipIds()).split(',').includes(tc) && await page.$eval(LK + '.cmp-lk-cond', (d) => d.open), await chipIds());
+  await answer(page, 'scope', 'nt'); await askRun(page);
+  ok('T5 範囲を変えると件数が変わる', await page.innerText(LK + '.cmp-lk-count') !== c0, `${c0} → ${await page.innerText(LK + '.cmp-lk-count')}`);
+  await answer(page, 'rel', 'here'); await askRun(page); await rowsReady(page);
   /* T6 */
   await page.click(`${LK}.cmp-lk-r[data-k="1"] [data-lk="peek"]`); await peekReady(page); await page.waitForTimeout(300);
   ok('T6 プレビューに 記録・前・次・この箇所を読む', await n(page, LK + '[data-lk="rec"]') === 1 && await inView(page, LK + '[data-lk="rec"]') && await inView(page, LK + '[data-lk="peek-prev"]') && await inView(page, LK + '[data-lk="peek-next"]') && await inView(page, LK + '[data-lk="read"]') && await overX(page) <= 0);
@@ -208,17 +210,17 @@ async function mobile(browser, base, vp) {
   await page.click('#cmp-toast .cmp-toast-b'); await page.waitForTimeout(300);
   ok('T8 消しても取り消せる', gone && await n(page, DT + '[data-c="pins"]') === 1);
   /* T9 */
-  await openC(); await page.click(DT + '[data-lk="build"]'); await page.waitForSelector(LK + '[data-lk="run-build"]');
-  ok('T9 組み立ての画面は辞書タブの中', !!(await page.$('#cmp-pn [data-pn="dict"].on')) && await vis(page, '#cmp-pn .cmp-inter') === 0);
-  await page.click(LK + '[data-lk="edit"][data-c="role"]'); await page.check(LK + 'input[value="io"]'); await page.waitForTimeout(200);
+  await askStep(page, 'rel');
+  ok('T9 質問の画面は辞書タブの中', !!(await page.$('#cmp-pn [data-pn="dict"].on')) && await vis(page, '#cmp-pn .cmp-inter') === 0);
+  await page.selectOption(LK + '[data-ask="role"]', 'io'); await page.waitForTimeout(200);
   const built = await said();
   await shot(page, vp.width + '-07-build');
-  await page.click(LK + '[data-lk="build-off"]'); await rowsReady(page);
+  await page.click(LK + '[data-lk="ask-off"]'); await rowsReady(page);
   ok('T9 「← 結果へ」で、元の条件と結果に戻る', await said() === say0 && await cnt() === cnt0);
-  await page.click(LK + '[data-lk="home"]'); await settle(page); await press(); await openC();
-  await page.click(DT + '[data-lk="build"]'); await page.waitForSelector(LK + '[data-lk="run-build"]');
-  ok('T9 組み立ての途中は、辞書へ戻ってから開いても残る', /間接目的語/.test(built) && await said() === built, built);
-  await page.click(LK + '[data-lk="build-off"]'); await rowsReady(page);
+  await page.click(LK + '[data-lk="home"]'); await settle(page); await press();
+  await askStep(page, 'rel');
+  ok('T9 答えの途中は、辞書へ戻ってから開いても残る', /間接目的語/.test(built) && await said() === built, built);
+  await page.click(LK + '[data-lk="ask-off"]'); await rowsReady(page);
   await tab(page, 'dict');   /* 閉じる */
   await tab(page, 'dict');
   ok('T9 閉じて開き直しても結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
@@ -233,22 +235,21 @@ async function mobile(browser, base, vp) {
   ok('T10 別の語を見ただけなら、元の語に戻って押すと、変えた条件のまま', await said() === say0 && await cnt() === cnt0, await said());
   await page.click('[data-test-w]'); await settle(page);
   await page.waitForSelector(`#cmp-pn .cmp-card.is-open[data-vid="${other}"] [data-lk="run-token"]`); await page.waitForTimeout(500);
-  await press();
+  await openAsk(page); await askReady(page);
   const ol = await page.evaluate((v) => window.__compare.state.byVid.get(v).lemma.normalize('NFC'), other);
-  ok('T10 別の語で押すと、その語の既定の条件（この箇所）', (await said()).includes(`「${ol}」`) && !/^新約全体から/.test(await said()), await said());
+  ok('T10 別の語で押すと、その語の最初の質問（前の条件は引き継がない）', await stepOf(page) === 'word' && new RegExp(`^新約全体から、「${ol}」(（語義 .+）)?を含む節を探します。$`).test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')), await page.innerText(LK + '[data-lk-say]'));
   ok('画面のエラーなし', !page.errors.length, page.errors.join(' / '));
   await ctx.close();
 }
 
-/* 関係の候補が2つ以上ある語（1:12 の ἔδωκεν）で、候補の形も分かれる */
+/* 関係の候補が2つ以上ある語（1:12 の ἔδωκεν）で、選んだ候補とまだの候補が形で分かれる（#946：関係の質問の中） */
 async function chips(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-12`);
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.lemma === 'δίδωμι').verseId);
   await tab(page, 'dict'); await page.evaluate((v) => window.__compare.selectToken(v), vid); await settle(page);
-  await page.locator('#cmp-pn [data-lk="run-token"]:visible').click(); await rowsReady(page);
-  await page.click(LK + '.cmp-lk-cond > summary'); await page.waitForTimeout(200);
-  const k = await page.evaluate(() => { const q = (s) => document.querySelector('#cmp-lookup .cmp-lk-cond ' + s); const g = (s) => { const c = q(s) && getComputedStyle(q(s)); return c && [c.backgroundColor, c.borderTopStyle, c.borderTopLeftRadius].join(' '); }; return { on: g('.cmp-lk-chip.on'), off: g('.cmp-lk-chip:not(.on):not(.is-none):not(.is-relcand)'), cand: g('.cmp-lk-chip.is-relcand'), add: g('.cmp-lk-chip.is-none') }; });
-  check('T5 関係の候補と「足す」も、入っている・外れている条件と形で分かれる', !!k.on && !!k.cand && new Set(Object.values(k).filter(Boolean)).size === Object.values(k).filter(Boolean).length, JSON.stringify(k));
+  await openAsk(page); await answer(page, 'rel', 'here');
+  const k = await page.evaluate(() => { const g = (s) => { const e = document.querySelector('#cmp-lookup [data-lk-ask] ' + s), c = e && getComputedStyle(e); return c && [c.backgroundColor, c.borderTopStyle, c.borderTopLeftRadius].join(' '); }; return { on: g('.cmp-lk-chip.on'), off: g('.cmp-lk-chip:not(.on)') }; });
+  check('T5 選んだ関係の候補と、まだの候補が形で分かれる', !!k.on && !!k.off && k.on !== k.off, JSON.stringify(k));
   await shot(page, '390-09-chips');
   await ctx.close();
 }
@@ -275,8 +276,8 @@ async function desktop(browser, base) {
   await word('ζωή');
   check('T12 PC：開いた語の中に「用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).replace(/\s*↗$/, '').trim() === '用例を調べる');
   await shot(page, 'pc-02-word');
-  await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page);
-  check('T12 PC：結果は4つ目の面に出て、辞書の語の一覧は残る（#930）', await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card') > 0 && await n(page, D + '[data-lk="build"]') === 1);
+  await runSel(page); await rowsReady(page);
+  check('T12 PC：結果は4つ目の面に出て、辞書の語の一覧は残る（#930）', await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card') > 0 && await n(page, X4 + LK + '[data-lk="ask"]:not([data-c])') === 1);
   await shot(page, 'pc-03-result');
   await page.click(P + '.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(400); await page.click(P + '.cmp-itab[data-itab="dict"]'); await rowsReady(page);
   check('T12 PC：ほかのタブを見て戻っても、結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
@@ -284,7 +285,7 @@ async function desktop(browser, base) {
   const back = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp] .cmp-body').getBoundingClientRect(), c = document.querySelector('.cmp-pane[data-insp] .cmp-card.is-open .cmp-card-h').getBoundingClientRect(); return { on: document.activeElement.dataset.entry, see: c.top >= b.top - 1 && c.top < b.bottom - 40 }; });
   check('T12 PC：「×」で閉じると開いていた語の行が見え、フォーカスは押した入口（#930）', back.see && back.on === 'use' && await vis(page, LK) === 0, JSON.stringify(back));
   const say = () => page.innerText(LK + '.cmp-lk-say').then((t) => t.normalize('NFC')), run = async () => { await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page); };
-  await run(); await page.click(LK + '[data-lk="scope"][data-c="nt"]'); await page.waitForTimeout(500); await rowsReady(page);
+  await run(); await change(page, 'scope', 'nt'); await rowsReady(page);
   const s0 = await say();
   await page.click(X4 + '[data-word="close"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
   check('T12 PC：戻った後も、入口は1つのまま', (await entries(page)).join() === 'run-token', (await entries(page)).join());
@@ -292,11 +293,9 @@ async function desktop(browser, base) {
   check('T12 PC：同じ語でもう一度押すと、変えた条件（新約全体）と結果のまま', /^新約全体から/.test(s0) && await say() === s0, await say());
   await word('φῶς');
   check('T12 PC：結果を出していても、本文の語を押すと辞書はその語の行。結果は残る（#930）', await vis(page, LK) > 0 && /φῶς/.test((await page.locator(P + '.cmp-card.is-open').innerText()).normalize('NFC')));
-  await run();
-  check('T12 PC：別の語は、その語の既定の条件', /「φῶς」/.test(await say()) && !/^新約全体から/.test(await say()), await say());
-  await page.click(D + '[data-lk="build"]'); await page.waitForSelector(LK + '[data-lk="run-build"]');
-  check('T12 PC：組み立ても4つ目の面の中（#930）', await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-build"]') > 0);
-  await page.click(LK + '[data-lk="build-off"]'); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
+  await openAsk(page); await askReady(page);
+  check('T12 PC：別の語は、その語の最初の質問。質問も4つ目の面の中（#930・#946）', await stepOf(page) === 'word' && /^新約全体から、「φῶς」（語義 .+）を含む節を探します。$/.test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')) && await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-ask"]') > 0);
+  await askRun(page); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
   await page.click(P + '.cmp-card.is-open [data-word="open"]'); await page.waitForSelector('.cmp-pane[data-unit="word"] .cmp-use-s[data-use="cooc"]');
   check('T12 PC：「もう少し見る」で、4つ目の面が語の詳細に替わる（#930）', await n(page, '.cmp-pane[data-four]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
   await page.goto(`${base}/prep/gen/1-1-5`); await settle(page);
@@ -314,10 +313,9 @@ async function roundTrip(browser, base, vp) {
   await dictTab();
   check(`T10 ${W}マタイ25:13 の未選択の辞書に入口は無い`, (await entries(page)).length === 0, (await entries(page)).join());
   const vid = await page.evaluate(() => window.__compare.state.range.find((t) => t.pos === 'verb' || t.class === 'verb').verseId);
-  const run = async () => { if (!(await n(page, `${root}.cmp-card.is-open[data-vid="${vid}"]`))) await page.click(`${root}.cmp-card[data-vid="${vid}"] .cmp-card-h`); await page.waitForSelector(`${root}.cmp-card.is-open [data-lk="run-token"]`); await page.waitForTimeout(600); await page.click(`${root}.cmp-card.is-open [data-lk="run-token"]`); await rowsReady(page); };
+  const run = async () => { if (!(await n(page, `${root}.cmp-card.is-open[data-vid="${vid}"]`))) await page.click(`${root}.cmp-card[data-vid="${vid}"] .cmp-card-h`); await page.waitForSelector(`${root}.cmp-card.is-open [data-lk="run-token"]`); await page.waitForTimeout(600); await runSel(page); await rowsReady(page); };
   await run();
-  if (vp !== PC) await page.click(LK + '.cmp-lk-cond > summary');
-  await page.click(LK + '[data-lk="scope"][data-c="nt"]'); await page.waitForTimeout(500); await rowsReady(page);
+  await change(page, 'scope', 'nt'); await rowsReady(page);
   const s0 = await say();
   if (vp !== PC) await page.click('#cmp-pn [data-pn="dict"]');   /* 閉じる */
   const at = () => page.evaluate(() => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}`; }), move = async (d) => { const f = await at(); await page.locator(`[data-act="${d}"]:visible`).first().click(); await page.waitForFunction((x) => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}` !== x; }, f); await ready(page); };

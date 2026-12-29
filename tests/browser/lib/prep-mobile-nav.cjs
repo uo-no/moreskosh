@@ -29,14 +29,73 @@ async function openLookup(page) { if (await mob(page)) await openTab(page, 'dict
 async function closeLookup(page) { if (await mob(page)) await closeTab(page); else { if (await page.locator(PC_X).count()) await page.click(PC_X); await pcTab(page, 'cmp'); } }
 
 /* ── #903・#918：「調べる」の操作。入口は、開いた語の「用例を調べる」だけ。
-   条件の組み立て・保存した探し方・最近は、結果の画面の中（スマホ幅は「条件」を開いた中）。利用者と同じように、開いてから押す ── */
+   #946：押すと、条件を1問ずつ答える画面が出る。「この条件で検索」で結果へ進む。
+   保存した探し方・最近・検索式は、結果の画面の中（スマホ幅は「条件」を開いた中）。利用者と同じように、開いてから押す ── */
 const PC_X = '.cmp-pane[data-unit="lookup"] [data-word="close"]';   /* #930：PC の用例は4つ目の面。辞書へ戻る操作は「×」 */
 const LK = '#cmp-lookup ', DT = '#cmp-lookup .cmp-dt ', CARD = '.cmp-card.is-open ';
 /* 結果の画面の条件（1行の要約）を開く */
 async function openCond(page) {
   if (await page.$eval(LK + '.cmp-lk-cond', (d) => !d.open && d.offsetParent !== null).catch(() => false)) { await page.click(LK + '.cmp-lk-cond > summary'); await page.waitForTimeout(100); }
 }
-/* 結果の画面にする。辞書の語の並びにいるなら、lemma の語（指定が無ければ、開いている語か先頭の語）を開いて入る。組み立ての途中なら結果へ戻る */
+/* ── #946：条件を1問ずつ答える画面 ── */
+const ASKS = ['word', 'sense', 'form', 'rel', 'pol', 'dom', 'na28', 'scope', 'show'];
+const inAsk = (page) => page.locator(LK + '[data-lk="run-ask"]').isVisible();
+const stepOf = (page) => page.getAttribute(LK + '[data-lk-ask]', 'data-lk-ask');
+/* 質問の中身が出るまで待つ（欄は読み込んでから入る） */
+const askReady = (page) => page.waitForFunction(() => { const b = document.querySelector('#cmp-lookup [data-lk-ask]'); return b && b.childElementCount > 0; }, null, { timeout: 40000 }).then(() => page.waitForTimeout(80));
+/* その質問を開く。結果にいれば「条件を変える」から入り、「前の質問」「次の質問」で移る */
+async function askStep(page, step) {
+  if (!(await inAsk(page))) { await lkClick(page, '[data-lk="ask"]:not([data-c])'); }
+  await askReady(page);
+  for (let i = 0; i < 12; i++) {
+    const at = ASKS.indexOf(await stepOf(page)), to = ASKS.indexOf(step);
+    if (at === to) return;
+    const b = page.locator(LK + `[data-lk="${to > at ? 'ask-next' : 'ask-prev'}"]`);
+    if (!(await b.count())) break;
+    await b.click(); await askReady(page);
+  }
+  throw new Error('その質問は出ていない：' + step);
+}
+/* その質問に答える（検索はしない）。
+   word：'this'・'any'・{ find }／sense：番号の配列（[] はすべて）・'here'（この箇所の語義）／form：{ case: 'dative' }／role・pol・scope・show：値（'' は問わない）／na28：真偽／
+   rel：'here'（この箇所の関係の1件目。無ければ、この箇所の役割）・候補の文字 */
+async function answer(page, step, v) {
+  await askStep(page, step);
+  const box = LK + '[data-lk-ask] ', wait = () => page.waitForTimeout(150);
+  if (step === 'form') { for (const [k, x] of Object.entries(v)) { await page.selectOption(`${box}[data-ask="${k}"]`, x); await wait(); } return; }
+  if (step === 'word' && v.find) {
+    await page.check(box + '[data-ask="word"][value="other"]'); await page.waitForSelector(box + '[data-lk-word]');
+    await page.fill(box + '[data-lk-word] input', v.find); await page.press(box + '[data-lk-word] input', 'Enter');
+    await page.waitForSelector(box + '[data-lk="pick-word"]', { timeout: 20000 });
+    return;
+  }
+  if (step === 'sense') {
+    const ids = v === 'here' ? await page.$$eval(box + '[data-ask="sense"]', (a) => a.filter((x) => /（この箇所）/.test(x.closest('label').textContent)).map((x) => x.value)) : v;
+    const all = page.locator(box + '[data-ask="sense"][value=""]');
+    if (await all.count() && !(await all.isChecked())) { await all.check(); await wait(); }
+    for (const id of ids) { await page.check(`${box}[data-ask="sense"][value="${id}"]`); await wait(); }
+    return;
+  }
+  if (step === 'rel') {
+    const c = page.locator(box + '[data-lk="rel-cand"]' + (v === 'here' ? '' : `:has-text("${v}")`)).first();
+    if (await c.count()) { if ((await c.getAttribute('aria-pressed')) !== 'true') await c.click(); }
+    else if (v === 'here') { const r = await page.$$eval(box + '[data-ask="role"] option', (a) => (a.find((x) => /（この箇所）/.test(x.textContent)) || {}).value); if (r) await page.selectOption(box + '[data-ask="role"]', r); }
+    else throw new Error('この箇所の関係に無い：' + v);
+    return wait();
+  }
+  await page.check(`${box}[data-ask="${step}"][value="${step === 'na28' ? (v ? '1' : '') : v}"]`);
+  return wait();
+}
+/* 「この条件で検索」。結果の件数が出るまで待つ（続きを読み込めなかったときは、もう一度のボタン） */
+async function askRun(page) {
+  await page.click(LK + '[data-lk="run-ask"]');
+  await page.waitForFunction(() => { const c = document.querySelector('#cmp-lookup .cmp-lk-count'); return (c && !/調べています/.test(c.textContent)) || document.querySelector('#cmp-lookup [data-lk="retry"], #cmp-lookup .cmp-lk-err'); }, null, { timeout: 90000 });
+}
+/* 結果から1つの条件を変えて、結果へ戻る */
+async function change(page, step, v) { await answer(page, step, v); await askRun(page); }
+/* 結果で条件を1つ外す（チップの ×） */
+const drop = (page, c) => lkClick(page, `[data-lk="off"][data-c="${c}"]`);
+/* 結果の画面にする。辞書の語の並びにいるなら、lemma の語（指定が無ければ、開いている語か先頭の語）を開いて入る。質問の途中なら結果へ戻る */
 async function enterLookup(page, lemma) {
   if (!(await page.locator('#cmp-lookup').isVisible())) {
     await page.waitForSelector('.cmp-cards .cmp-card');
@@ -47,7 +106,7 @@ async function enterLookup(page, lemma) {
     } else if (!(await page.locator(CARD).count())) await page.locator('.cmp-card .cmp-card-h').first().click();
     await runSel(page);
   }
-  if (await page.locator(LK + '[data-lk="build-off"]').isVisible()) await page.click(LK + '[data-lk="build-off"]');
+  if (await inAsk(page)) { const off = page.locator(LK + '[data-lk="ask-off"]'); if (await off.count()) await off.click(); else await askRun(page); }
   await page.waitForSelector(DT, { state: 'attached' });
   await page.waitForFunction(() => !/調べています/.test((document.querySelector('#cmp-lookup .cmp-lk-count') || {}).textContent || ''), null, { timeout: 90000 });
 }
@@ -78,12 +137,20 @@ async function lkClick(page, sel) {
   if (await page.locator(LK + '.cmp-lk-cond ' + sel).count()) await openCond(page);
   return page.click(LK + sel);
 }
-/* 選んでいる語の既定の条件で調べる（開いた語の「用例を調べる」） */
-async function runSel(page) {
+/* 開いた語の「用例を調べる」を押し、最初の質問を出す（同じ語をもう調べていれば、その結果） */
+async function openAsk(page) {
   const b = CARD + '[data-lk="run-token"]';
   await page.waitForSelector(b + ':not([disabled])', { timeout: 40000 });
   await page.waitForTimeout(500);   /* 語義などが入って描き直されるのを待つ */
   await page.click(b);
+  await page.waitForSelector(LK + '[data-lk="run-ask"], ' + LK + '.cmp-lk-count', { timeout: 40000 });
+}
+/* 開いた語を、その箇所での読み（語義・関係）で、この箇所から調べる。検査の出発点をそろえるための、よくある答え方 */
+async function runSel(page, scope) {
+  await openAsk(page);
+  if (!(await inAsk(page))) return;
+  await answer(page, 'sense', 'here'); await answer(page, 'rel', 'here'); await answer(page, 'scope', scope || 'here');
+  await askRun(page);
 }
 /* 記録の面（スマホ幅）：書き出す → 記録を開く */
 async function openCollected(page) {
@@ -112,4 +179,4 @@ function sameTabEntries(browser) {
   };
   return browser;
 }
-module.exports = { sameTabEntries, mob, pcTab, openTab, closeTab, openLookup, closeLookup, openCollected, openCond, enterLookup, openFold, lkClick, runSel, DT };
+module.exports = { sameTabEntries, mob, pcTab, openTab, closeTab, openLookup, closeLookup, openCollected, openCond, enterLookup, openFold, lkClick, runSel, openAsk, inAsk, stepOf, askReady, askStep, answer, askRun, change, drop, DT };

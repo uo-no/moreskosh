@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
 const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { lkClick } = require('./lib/prep-mobile-nav.cjs');
+const { lkClick, askStep } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -143,10 +143,10 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.click('#cmp-pn .cmp-pg-b[data-act="pg-next"]'); await page.waitForTimeout(700);
       const p2 = await pg();
       check('P3 比較は1節ずつのページ送り', i.unit === 'text' && p1 !== p2, `${p1} → ${p2}`);
-      await tab(page, 'dict'); await lkClick(page, '[data-lk="build"]'); await page.waitForTimeout(400);
+      await tab(page, 'dict'); await askStep(page, 'form'); await page.waitForTimeout(400);
       i = await info(page);
       await shot(page, '05-search');
-      check('P3 調べるの画面（条件を組み立てる）は、辞書タブのままパネルの中に', i.on === 'dict' && i.look === 1 && await page.evaluate(() => !!document.querySelector('#cmp-pn #cmp-lookup')), i.text.slice(0, 40));
+      check('P3 調べるの画面（条件の質問。#946）は、辞書タブのままパネルの中に', i.on === 'dict' && i.look === 1 && await page.evaluate(() => !!document.querySelector('#cmp-pn #cmp-lookup')), i.text.slice(0, 40));
       await lkClick(page, '[data-lk="home"]'); await page.waitForTimeout(400);
       check('P2 タブを3つ回っても本文は同じ要素のまま見えている', i.same && i.pn.top - i.baseBody.top > 150 && near(i.pn.h, i.H * 0.6), JSON.stringify([i.same, i.scroll]));
 
@@ -195,9 +195,9 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.evaluate(() => { document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop = 0; });
 
       /* #868：どのタブでも、パネルの中のスクロール領域はナビの手前で終わる（中身がナビの下に潜らない） */
-      for (const t of ['xref', 'dict', 'cmp', 'build']) {   /* build＝「用例を調べる」→「条件を組み立てる」の画面 */
+      for (const t of ['xref', 'dict', 'cmp', 'build']) {   /* build＝条件を1問ずつ答える画面（#946） */
         await tab(page, t === 'build' ? 'dict' : t);
-        if (t === 'build') { await lkClick(page, '[data-lk="build"]'); await page.waitForTimeout(400); }
+        if (t === 'build') { await askStep(page, 'form'); await page.waitForTimeout(400); }
         const g = await page.evaluate(() => {
           const all = [...document.querySelectorAll('#cmp-pn .cmp-body:not(.cmp-paged), #cmp-pn .cmp-paged > .cmp-page, #cmp-pn #cmp-lookup')].filter((x) => x.getClientRects().length);
           return { n: all.length, bottom: Math.round(Math.max(...all.map((x) => x.getBoundingClientRect().bottom))), nav: Math.round(document.querySelector('#cmp-mnav').getBoundingClientRect().top) };
@@ -230,8 +230,8 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(900);
       i = await info(page);
       check('P7 「読む」で本文に戻る', i.base === 'read' && !!i.pn && i.cur === 'text', JSON.stringify([i.base, i.cur]));
-      /* P10：幅の行き来（組み立ての画面を開いたまま PC 幅へ。#930：PC では4つ目の面に出る） */
-      await tab(page, 'dict'); await lkClick(page, '[data-lk="build"]'); await page.waitForTimeout(400);
+      /* P10：幅の行き来（条件の質問を開いたまま PC 幅へ。#930：PC では4つ目の面に出る） */
+      await tab(page, 'dict'); await askStep(page, 'form'); await page.waitForTimeout(400);
       await page.setViewportSize(PC); await page.waitForTimeout(1200);
       const w = await page.evaluate(() => ({ pn: document.querySelectorAll('#cmp-pn').length, four: !!document.querySelector('.cmp-pane[data-four] #cmp-lookup') }));
       await page.setViewportSize(SP); await page.waitForTimeout(1200);

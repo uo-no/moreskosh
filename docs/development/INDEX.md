@@ -295,6 +295,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-compare-panel-887.md](fishgate-compare-panel-887.md)（FishGate スマホ「読む」の比較のパネル、#887：節の表示は送りの行の1か所、下の余りの続きの節は #915 で廃止、「表示するもの」を「比較する翻訳」に改名、訳の名前を小さく）
 - [fishgate-na28-excerpt.md](fishgate-na28-excerpt.md)（FishGate 本文の違い、#729：SBLGNT・NA28 とも違いの部分＋前後1語だけを出し、同じ部分の長い連続は「…」（LUK 22:19–20 は約30語→「… τὸ ἐκχυννόμενον」）。追加・欠落は語句だけで無い側は「（なし）」。データの語中空白3件（LUK 22:19-20・ROM 2:8・TIT 2:4）を修正。全件の語数の分布）
 - [fishgate-shelf.md](fishgate-shelf.md)（FishGate「本棚で開く」、#839：開いている箇所を Logos／Accordance の同じ箇所として開く。設定・リンクの形・番号のずれの前提・略称の表66書と未確認の点）
+- [fishgate-chapter-link.md](fishgate-chapter-link.md)（FishGate「章全体 ↗」、#945：開いている書の章を新共同訳／新改訳2017の外部サイトで開く。設定・URL の形・章番号の違い）
 - [fishgate-place-chips.md](fishgate-place-chips.md)（FishGate スマホの箇所チップ、#727：残した箇所を画面の上端に［箇所名 ×］のチップで並べる（横スクロール、今の箇所は濃く、右端にアバター）。残すのは「…」の「この箇所を残す」だけ（最初の1回だけ開いた箇所を1つ出す）、押すと移る、端末に保存。PC は不変）
 - [fishgate-device-check-869.md](fishgate-device-check-869.md)（FishGate iPhone 実機確認の残り、#869：3問の答えを既存アカウントでも反映、言語のタブ、最初の箇所の自動チップ、戻ると今の箇所の行、メモのボタンの置き場所、案内と未選択の知らせの出し方）
 - [fishgate-kept-places-880.md](fishgate-kept-places-880.md)（FishGate スマホ「読む」、#880：上端の箇所チップの帯をやめて残した箇所を箇所シートへ、戻れるあいだだけ下部の「…」が「←」に替わる、ホーム画面から開いたときの上下の端の帯）
@@ -316,6 +317,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-mobile-panel-3.md](fishgate-mobile-panel-3.md)（FishGate スマホ表示3、#777：検索結果はパネル内でプレビュー→「この箇所を読む」、戻ると元の箇所とパネルの状態に復帰）
 - [fishgate-dict-search-903.md](fishgate-dict-search-903.md)（FishGate スマホ、#903：検索タブを辞書タブに統合してタブを3つに。入口の置き場所・戻り先・結果の並び・共通部品とスマホ専用部品の分かれ方・残る「検索」の文言）
 - [fishgate-lookup-entry-918.md](fishgate-lookup-entry-918.md)（FishGate、#918：検索の入口を開いた語の「この語の用例を調べる」1つに。保存・最近・組み立ては結果の画面の中、同じ語の押し直しは条件を保つ、旧約は入口なし、辞書タブの節の表示と出す語の切り替えを外した）
+- [fishgate-lookup-ask-946.md](fishgate-lookup-ask-946.md)（FishGate、#946：「用例を調べる」の条件を1問ずつ答える形に。質問の順・飛ばす質問・結果で外すチップ・取り除いた旧い操作）
 - [fishgate-word-detail-922.md](fishgate-word-detail-922.md)（FishGate、#922：開いた語の「もう少し見る」の先に、構文の候補・著者ごと・一緒に出る語・役割ごと・意味の分類を置く。PC は4つ目の面、スマホは辞書と入れ替わり。辞書は語義と2つの入口だけ（#920 を含む）、検索は `/prep` の中で完結）
 - [fishgate-solo-page-927.md](fishgate-solo-page-927.md)（FishGate、#927：「用例を調べる」「もう少し見る」を新しいタブで開いた先は、箇所の帯・本文・パネルの無い、中身だけのページ）
 - [fishgate-solo-look-928.md](fishgate-solo-look-928.md)（FishGate、#928：新しいタブで開いた2ページは、語・語義・箇所を先頭に置き、説明・枠・ボタンを減らす）

@@ -23,7 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
+const { sameTabEntries, answer, change } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { SHEET, saveSheet } = require('./lib/record-sheet.cjs');
@@ -261,9 +261,8 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           if (mob) await tab(page, 'dict'); else await page.click('.cmp-itab[data-itab="dict"]');
           await page.waitForSelector('.cmp-card.is-open [data-lk="run-token"]', { timeout: 15000 });
           await page.evaluate(() => document.querySelector('.cmp-card.is-open [data-lk="run-token"]').click());
-          await page.waitForSelector('#cmp-lookup [data-lk="scope"][data-c="book"]', { state: 'attached', timeout: 20000 });
-          if (mob) await page.click('#cmp-lookup .cmp-lk-cond > summary');   /* #903：スマホ幅の条件は1行の要約に畳んである */
-          await page.click('#cmp-lookup [data-lk="scope"][data-c="book"]');
+          await page.waitForSelector('#cmp-lookup [data-lk="run-ask"]', { timeout: 20000 });
+          await answer(page, 'sense', 'here'); await answer(page, 'rel', 'here'); await change(page, 'scope', 'book');   /* #946：条件を1問ずつ答えてから検索 */
           await page.waitForSelector('.cmp-lk-r:nth-child(3) [data-lk="rec"]', { timeout: 40000 });
           await page.waitForTimeout(800);
         };
