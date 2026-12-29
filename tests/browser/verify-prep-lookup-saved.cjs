@@ -130,22 +130,20 @@ async function flow(browser, base, w, h) {
     ok('D4 式をコピー', g(await p.evaluate(() => navigator.clipboard.text)) === fx && /検索式をコピーしました/.test(await text(p, '#cmp-toast')));
     await shot(p, '04-copy');
     ok('D3 元の保存は残る（語も名前もそのまま）', (await saved(p)).join() === '与格の語,信じる相手' && g(await text(p, HM + item('与格の語'))).includes(LOG) && db.saved.length === 2);
-    /* 式は「条件を組み立てる」の画面の式の欄に貼る（#871。#901 で PC も同じ） */
+    /* 式は結果の画面の式の欄に貼る（#871。#901 で PC も同じ。#946 で組み立ての画面は無くなった） */
     const box = '[data-lk-fxt]', send = '[data-lk-fxform] [type="submit"]';
     {
       ok('D4 一覧に貼り付けの欄は無い', !(await p.$(HM + '.is-paste')));
-      await lkClick(p, '[data-lk="build"]');
       if (!(await p.$eval(LK + '.cmp-lk-fx', (e) => e.open))) await p.click(LK + '.cmp-lk-fx summary');
       await p.fill(box, fx.replace('dative', 'dativ'));
     }
     await p.click(send);
     await p.waitForSelector(LK + '.cmp-lk-fxerr');
-    ok('D4 読めない式は、日本語で箇所を示して止まる', /格に「dativ」は書けません/.test(await text(p, '.cmp-lk-fxerr')) && (await text(p, '.cmp-lk-fxerr mark')) === 'dativ' && !(await p.$(LK + '.cmp-lk-count')) && await p.$eval(box, (e) => e.value.slice(e.selectionStart, e.selectionEnd) === 'dativ'));
+    ok('D4 読めない式は、日本語で箇所を示して止まる', /格に「dativ」は書けません/.test(await text(p, '.cmp-lk-fxerr')) && (await text(p, '.cmp-lk-fxerr mark')) === 'dativ' && (await count(p)) === c1 && await p.$eval(box, (e) => e.value.slice(e.selectionStart, e.selectionEnd) === 'dativ'));
     await shot(p, '05-paste-error');
     ok('D8 横にはみ出さない（貼り付け）', !(await wide(p)));
     await p.fill(box, fx);
     await p.click(send);
-    await lkClick(p, '[data-lk="run-build"]');
     ok('D4 直すと、コピー元と同じ結果になる', (await count(p)) === c1, c1);
 
     /* D5：別の端末 */

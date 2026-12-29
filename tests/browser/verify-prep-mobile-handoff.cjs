@@ -22,7 +22,7 @@ const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2�
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
-const { lkClick, openCond, runSel } = require('./lib/prep-mobile-nav.cjs');
+const { lkClick, openCond, runSel, change } = require('./lib/prep-mobile-nav.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 const results = [];
@@ -235,8 +235,7 @@ async function mobile(browser, base) {
   await runSel(page); await page.waitForSelector('#cmp-lookup .cmp-lk-count b');
   const L = nfc((await info(page)).lemma);
   check('H7 選んだ語の条件で結果が出る', (await say()).includes(`「${L}」`), await say());
-  await openCond(page);
-  await page.locator('#cmp-lookup [data-lk="scope"][data-c="nt"]').click(); await page.waitForTimeout(400);
+  await change(page, 'scope', 'nt'); await page.waitForTimeout(400);
   const edited = await say();
   const other = await page.evaluate((v) => { const S = window.__compare.state, t = S.byVid.get(v); return S.range.find((x) => x.verse === t.verse && x.lemma && x.lemma !== t.lemma).verseId; }, vid);
   await tapWord(page, other); await page.waitForTimeout(800);
