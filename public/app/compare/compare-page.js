@@ -5680,7 +5680,7 @@
     /* #771：利用者が選んでいない節（箇所を開いた直後の先頭節）には、選択の見た目を付けない（メモの対象＝この箇所全体と一致させる） */
     if (S.selMade && S.selVerse != null) {
       main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]:not(.cmp-dna *)`).forEach((el) => el.classList.add('cmp-vsel'));
-      if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane[data-idx="0"] .cmp-verse[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：中央の1節の行 */
+      if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：中央の1節の行。#941：比較のタブも */
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
       });
@@ -6311,6 +6311,12 @@
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('#cmp-export, [data-act="export"], [data-pnav="export"]')) closeExport();
   });
+  /* #941（PC）：比較のシートは、外を押し始めたときに閉じる（本文の面の中の押下は click が届かないので pointerdown で見る）。
+     「比較」のタブはそのタブの処理で出し入れする */
+  document.addEventListener('pointerdown', (e) => {
+    if (isMobile() || !main.querySelector('.cmp-pane[data-insp] .cmp-tmenu:not([hidden])')) return;
+    if (!e.target.closest('.cmp-tmenu, .cmp-pane[data-insp] [data-itab="cmp"]')) closeTextMenus();
+  }, true);
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();
     if (!e.target.closest('.cmp-view, .cmp-view-b')) setViewOpen(false);

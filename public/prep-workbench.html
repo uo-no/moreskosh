@@ -1133,15 +1133,20 @@ a.cmp-btn { text-decoration: none; }
 /* 中央：1節ずつの行。選んでいる節は行の色、記録のある節は番号の下の印 */
 @media (min-width: 761px) {
   .cmp-verse-b > .cmp-run { margin: 0; }
-  .cmp-pane[data-idx="0"] .cmp-verse { border-radius: var(--radius-s); }
-  .cmp-pane[data-idx="0"] .cmp-verse.cmp-vsel { background: var(--bg-panel); }   /* #941：節は薄い背景だけ（縦棒・番号の枠は重ねない） */
-  .cmp-pane[data-idx="0"] .cmp-vh[aria-pressed="true"] { box-shadow: none; }
-  .cmp-pane[data-idx="0"] .cmp-role section.sd-sentence.cmp-vsel { box-shadow: none; background: var(--bg-panel); }
-  /* #941：選んだ語の印は、右の面（辞書）と同じ茶色の下線。地の色と枠は付けない（キーボードの焦点の輪は残る） */
-  .cmp-root:not(.is-solo) .cmp-pane[data-idx="0"] :is(.wlv-chip, .wlv-chip.gk-word, .cmp-seg).cmp-sel { background: transparent; outline: 0; color: var(--fg-strong); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .cmp-root:not(.is-solo) .cmp-pane[data-idx="0"] .wlv-chip.cmp-sel:not(.gk-word) { border-color: var(--border); }
-  .cmp-root:not(.is-solo) .cmp-pane[data-idx="0"] .wlv-chip.gk-word.cmp-sel:focus-visible, .cmp-root:not(.is-solo) .cmp-pane[data-idx="0"] .cmp-seg.cmp-sel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .cmp-pane[data-idx="0"] .cmp-verse.cmp-vsel .cmp-vsel { background: transparent; }
+  .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse { border-radius: var(--radius-s); }
+  .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse.cmp-vsel { background: var(--bg-panel); }   /* #941：節は薄い背景だけ（縦棒・番号の枠は重ねない） */
+  .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-vh[aria-pressed="true"] { box-shadow: none; }
+  .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-role section.sd-sentence.cmp-vsel { box-shadow: none; background: var(--bg-panel); }
+  /* #941：選んだ語の印は、中央も比較のタブも、辞書と同じ茶色の下線。地の色と枠は付けない（キーボードの焦点の輪は残る） */
+  .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) :is(.wlv-chip, .wlv-chip.gk-word, .cmp-seg).cmp-sel { background: transparent; outline: 0; color: var(--fg-strong); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) .wlv-chip.cmp-sel:not(.gk-word) { border-color: var(--border); }
+  .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) .wlv-chip.gk-word.cmp-sel:focus-visible, .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-seg.cmp-sel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse.cmp-vsel .cmp-vsel { background: transparent; }
+  /* #941：比較のタブ。旧約の語（ヘブライ語・七十人訳）も下線。列並びは節の囲みが無いので、訳のマスを薄い背景にし、番号の地は付けない */
+  .cmp-root:not(.is-solo) .cmp-pane[data-insp] :is(.red-w, .cmp-lxx-w).on { background: transparent; border-color: transparent; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .cmp-pane[data-insp] .cmp-vh.cmp-vsel { background: transparent; }
+  .cmp-pane[data-insp] .cmp-tr.cmp-vsel { background: var(--bg-panel); }
+  .cmp-pane[data-insp] .cmp-verse.cmp-vsel .cmp-tr.cmp-vsel { background: transparent; }
   .cmp-vh.has-rec { padding-bottom: 9px; }
   .cmp-vh.has-rec::before { content: ''; position: absolute; right: 2px; bottom: 3px; width: 12px; height: 4px; border-radius: 2px; background: var(--text-hint); }   /* 茶色は選んでいる節だけ（#930） */
 }
