@@ -1119,9 +1119,10 @@
   function viewHtml() {
     return `<fieldset><legend>文字の大きさ</legend>${['小', '中', '大'].map((l, i) => viewRadio('cmp-fs', i, cfg.font === i, l)).join('')}</fieldset>`;
   }
-  function viewBtnHtml(idx) {
-    if (isMobile() || idx !== 0) return '';
-    return `<button type="button" class="cmp-view-b app-btn app-btn--sm app-btn--ghost" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view">表示</button><div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="表示" hidden>${viewHtml()}</div>`;
+  /* #941（PC）：入口は左の面の一番下の「設定」だけ（中身は以前の本文の帯の「表示」と同じ） */
+  function viewBtnHtml() {
+    return `<div class="cmp-side-foot"><button type="button" class="cmp-view-b app-menu-item app-menu-item--side" data-act="view" aria-haspopup="true" aria-expanded="false" aria-controls="cmp-view" aria-label="設定" title="設定"><span class="cmp-side-i" aria-hidden="true">${ICO('textsize', 20)}</span><span class="cmp-side-n">設定</span></button>`
+      + `<div class="cmp-settings cmp-view" id="cmp-view" role="group" aria-label="設定" hidden>${viewHtml()}</div></div>`;
   }
   const viewOpen = () => { const p = $('#cmp-view'); return !!p && !p.hidden; };
   function setViewOpen(open, focus) {
@@ -1346,13 +1347,16 @@
     if (pn != null) h += row('par', ICO('layers', 20), '並行箇所', pn);
     h += row('mine', ICO('import', 20), '手元の訳', mine ? 'あり' : 'なし');
     if (open) h += histHtml();
+    h += viewBtnHtml();
     if (el._h === h) return;
+    const wasView = viewOpen();
     const path = placePathNow(), top = el._path === path ? el.scrollTop : sidePos.path === path ? sidePos.top : 0;
     const f = el.contains(document.activeElement) ? document.activeElement : null, had = f && f.dataset.sideAct ? { cls: f.classList[0], act: f.dataset.sideAct, v: f.dataset.v, path: f.dataset.path } : null;
     el._h = h;
     el._path = path;
     el.innerHTML = h;
     el.scrollTop = top;
+    if (wasView) setViewOpen(true);
     if (had) {
       const b = [...el.querySelectorAll('.' + had.cls)].find((x) => x.dataset.sideAct === had.act && x.dataset.v === had.v && x.dataset.path === had.path);
       if (b) b.focus({ preventScroll: true });
@@ -1360,6 +1364,7 @@
   }
   const SIDE_ICO = '<svg class="cmp-panel-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M9.5 5v14"/></svg>';
   main.addEventListener('click', (e) => {
+    if (e.target.closest('.cmp-side [data-act="view"]')) { const to = !viewOpen(); closeTextMenus(); setViewOpen(to); return; }
     const b = e.target.closest('.cmp-side [data-side-act]');
     if (!b) return;
     const act = b.dataset.sideAct;
@@ -1400,7 +1405,15 @@
   function roleOpenHtml(idx) {
     if (S.ot || !roleAvailableHere()) return '';
     if (idx !== 0) return '';
-    return '<button type="button" class="cmp-role-open app-btn app-btn--sm app-btn--ghost" data-act="role-open">語の役割で読む</button>';
+    return `<button type="button" class="cmp-itab cmp-role-open${S.roleLayer ? ' on' : ''}" data-act="role-open" aria-pressed="${!!S.roleLayer}">語の役割で読む</button>`;
+  }
+  /* #941（PC）：本文の帯は右の面と同じ形のタブ［読むもの｜語の役割で読む］。下線が付くのが今の読み方。
+     読むもののタブは、名前の上に透明なプルダウン（選択肢は従来のまま）を重ね、押すと中身が出る。
+     語の役割を読んでいる間は、読むもののタブを押すと本文に戻る（以前の「← 戻る」と同じ） */
+  function readTabHtml(layer) {
+    const name = esc(readName(readNow()));
+    if (layer) return `<button type="button" class="cmp-itab cmp-layer-back" data-act="role-back" title="本文に戻る">${name}</button>`;
+    return `<span class="cmp-itab cmp-readtab on"><span aria-hidden="true">${name}</span>${readSelectHtml()}</span>`;
   }
   function setRoleLayer(on) {
     if (S.roleLayer === on) return;
@@ -1558,12 +1571,13 @@
     /* #682：「語の役割で読む」の独立レイヤー。先頭の本文の面を、図だけの面に差し替える（本文のタブ・選択・材料は変えない。右の面はそのまま） */
     const layerOn = layerFor(unit, idx);
     if (layerOn) pane.dataset.layer = 'role';
-    const head = layerOn
+    const head = layerOn && mob
       ? '<button type="button" class="cmp-layer-back app-btn app-btn--sm" data-act="role-back" title="本文に戻る">← 戻る</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む</span>'
+      : layerOn ? `<div class="cmp-rctl">${readTabHtml(true)}${roleOpenHtml(idx)}</div>${addPaneHtml()}`
       : isInsp ? inspHeadHtml(unit)
       : unit === 'collected' ? '<span class="cmp-pane-t">記録</span>'   /* スマホ幅の記録の面 */
       : mob ? mobileMatBtnHtml(unit, idx)
-      : `<div class="cmp-rctl">${S.ot ? otReadSelectHtml() : readSelectHtml() + roleOpenHtml(idx)}</div>${viewBtnHtml(idx)}${addPaneHtml()}`;
+      : `<div class="cmp-rctl">${S.ot ? `<span class="cmp-itab cmp-readtab on"><span aria-hidden="true">${esc(otReadName(otReadNow()))}</span>${otReadSelectHtml()}</span>` : readTabHtml(false) + roleOpenHtml(idx)}</div>${addPaneHtml()}`;
     /* #775：スマホの本文の見出し（材料）は、画面の上の1行（cmp-pill-h。#723 では画面下のピルだったが、その位置は切り替えの帯に譲った） */
     const pill = mob && !layerOn && (TEXT_UNITS.includes(unit) || (S.ot && unit !== 'collected'));
     pane.innerHTML = `<header class="cmp-pane-h${layerOn ? ' cmp-layer-h' : ''}${isText || (S.ot && !isInsp && unit !== 'collected') ? ' cmp-text-h' : ' cmp-insp-h'}${pill ? ' cmp-pill-h' : ''}">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
@@ -5758,7 +5772,6 @@
       if (e.target.closest('[data-act="rec-back"]')) { e.preventDefault(); closeCollected(); return; }
       const pr = e.target.closest('[data-pnrec]');   /* #901：右の面の「＋ 記録する」 */
       if (pr) { e.preventDefault(); panelRecAction(pr.dataset.pnrec); return; }
-      if (e.target.closest('[data-act="view"]')) { e.preventDefault(); const to = !viewOpen(); closeTextMenus(); setViewOpen(to); return; }
       if (e.target.closest('[data-act="add-pane"]')) { e.preventDefault(); setLayout('2h'); return; }
       /* #682：語の役割で読む（独立レイヤー）への入口と戻り */
       if (e.target.closest('[data-act="role-open"]')) { e.preventDefault(); setRoleLayer(true); return; }

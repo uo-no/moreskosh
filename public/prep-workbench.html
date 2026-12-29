@@ -60,9 +60,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-ami { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; }
 .cmp-ami small { font-size: var(--text-caption); color: var(--text-sub); overflow-wrap: anywhere; }
 /* #771：本文の「表示」（見せ方の設定）。見出しの右寄せ、右の欄の開閉アイコンの左 */
-.cmp-view-b { flex: none; margin-left: auto; }
-.cmp-view-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.cmp-view-b ~ .cmp-panel-b, .cmp-view-b ~ .cmp-x { margin-left: 0; }
+.cmp-view-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cmp-settings.cmp-view { width: min(280px, calc(100vw - 2 * var(--space-md))); box-sizing: border-box; }
 .cmp-hint { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; padding: var(--space-xs) var(--space-md); border-bottom: 1px solid var(--border); background: var(--bg-inset); font-size: var(--text-caption); color: var(--text-main); }
 .cmp-hint[hidden], .cmp-bar[hidden], .cmp-mnav[hidden] { display: none; }
@@ -1026,11 +1024,12 @@ a.cmp-btn { text-decoration: none; }
   .cmp-root:not(.is-solo) .cmp-main > .cmp-pane:is([data-idx="0"], [data-insp]) > .cmp-pane-h { min-height: 44px; padding-block: 2px; }
   .cmp-root:not(.is-solo) .cmp-main > .cmp-pane > .cmp-text-h { flex-wrap: nowrap; }
   .cmp-text-h .cmp-rctl { gap: 2px; }
-  .cmp-text-h .cmp-rctl :is(.cmp-read-sel, .cmp-otread-sel, .cmp-role-open) { min-height: 30px; margin: 0; padding: 2px var(--space-sm); font-size: var(--text-caption); background-color: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; }
-  .cmp-text-h .cmp-rctl :is(.cmp-read-sel, .cmp-otread-sel) { min-width: 0; color: var(--accent-dark); border-bottom-color: var(--accent); font-weight: var(--weight-semibold); }
-  .cmp-text-h .cmp-rctl .cmp-role-open { flex: none; color: var(--text-sub); }
-  .cmp-text-h .cmp-rctl .cmp-role-open:hover { color: var(--text-main); }
-  .cmp-text-h .cmp-view-b { font-size: var(--text-caption); color: var(--text-sub); }
+  .cmp-text-h .cmp-rctl > .cmp-itab { margin: 0; }
+  .cmp-text-h .cmp-rctl > :is(.cmp-role-open, .cmp-layer-back) { flex: none; }
+  .cmp-readtab { position: relative; min-width: 0; }
+  .cmp-readtab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .cmp-rctl .cmp-readtab > select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+  .cmp-readtab:has(> select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .cmp-pane > .cmp-insp-2 { position: relative; flex: none; padding: var(--space-xs) var(--space-xs) 0; }
   .cmp-root:not(.is-solo) .cmp-verse { border-bottom: 0; }   /* #941：本文の節の区切りは節番号と余白だけ（区切り線は引かない） */
 }
@@ -1060,6 +1059,13 @@ a.cmp-btn { text-decoration: none; }
 .cmp-side-pin { position: absolute; right: 4px; top: 4px; color: var(--text-hint); }
 .cmp-side-pin[aria-pressed="true"] { color: var(--fg-btn); }
 .cmp-side :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* #941：「設定」は左の面の一番下に固定。開くパネルは左の面の外（右横の下端）へ出す */
+.cmp-side { display: flex; flex-direction: column; padding-bottom: 0; }
+.cmp-side > * { flex: none; }
+.cmp-side-foot { position: sticky; bottom: 0; margin-top: auto; padding: var(--space-xs) 0 var(--space-sm); background: var(--bg-inset); }
+.cmp-view-b { width: 100%; }
+.cmp-side .cmp-settings.cmp-view { position: fixed; top: auto; right: auto; left: calc(var(--cmp-side-w, 208px) + var(--space-xs)); bottom: var(--space-sm); }
+.cmp-side.is-rail .cmp-view-b { display: flex; justify-content: center; padding: var(--space-xs) 0; }
 .cmp-side.is-rail { padding-left: 0; padding-right: 0; }
 .cmp-side.is-rail .cmp-side-h { flex-direction: column; justify-content: center; padding-top: var(--space-xs); }
 .cmp-side.is-rail .cmp-side-h .cmp-brand { justify-content: center; width: 32px; height: 32px; padding: 0; }
