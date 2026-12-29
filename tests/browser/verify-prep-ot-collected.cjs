@@ -106,12 +106,12 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     const { ctx, page } = await newPage(browser, db, { width: 1400, height: 900 });
     await page.goto(base + '/prep/deu/6-4-9');
     await settle(page);
-    const chip0 = await page.evaluate(() => { return { open: document.querySelectorAll('.cmp-pane [data-act="add-pane"]').length, chip: document.querySelectorAll('#cmp-bar .cmp-coll-chip').length }; });
+    const chip0 = await page.evaluate(() => { return { open: document.querySelectorAll('.cmp-pane [data-act="col-add"]').length, chip: document.querySelectorAll('#cmp-bar .cmp-coll-chip').length }; });
     /* #730 追加指示：ヘブライ語の無いアカウントの旧約の本文の面は、既定が口語訳（unit＝otread）。以前は自分の訳文（mine） */
-    check('A PC・旧約：新約と同じ3面で開く（右は比較。記録の入口は左の面。ヘッダーの「記録」は無い。#901）', chip0.open === 0 && chip0.chip === 0 && (await units(page)) === 'otread,otcmp', JSON.stringify(chip0));
+    check('A PC・旧約：新約と同じ3面で開く（右は比較。各列に＋（#944）。記録の入口は左の面。ヘッダーの「記録」は無い。#901）', chip0.open === 2 && chip0.chip === 0 && (await units(page)) === 'otread,otcmp', JSON.stringify(chip0));
     await openRecord(page);
     await page.waitForTimeout(500);
-    const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: String(!document.querySelector('[data-act="add-pane"]') && !!document.querySelector('.cmp-pane[data-unit="collected"] .cmp-panel-b.on')), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
+    const a1 = await page.evaluate(() => ({ units: [...document.querySelectorAll('#cmp-main > .cmp-pane')].map((p) => p.dataset.unit).join(), head: (document.querySelector('.cmp-pane[data-unit="collected"] .cmp-pane-h') || {}).textContent || '', form: !!document.querySelector('.cmp-pane[data-unit="collected"] [data-coll="save"]'), pressed: String(!!document.querySelector('.cmp-pane[data-unit="collected"] [data-act="col-x"]')), toast: document.querySelectorAll('#cmp-toast').length, tgt: (document.querySelector('.cmp-coll-tgt') || {}).textContent || '' }));
     check('A 記録を押すと本文の右に記録の面（メモの欄あり・押下状態・知らせなし）', a1.units === 'otread,collected' && !/メモ|記録する/.test(a1.head) && a1.form && a1.pressed === 'true' && a1.toast === 0, JSON.stringify(a1));
     check('A 対象は開いている箇所全体（#771：見出し「この箇所全体にメモ」の1か所）', a1.tgt.trim() === 'この箇所全体にメモ', a1.tgt);
     await shot(page, 'pc-ot-collected');
@@ -133,7 +133,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     const w2 = writes(db).slice(1);
     check('B 「メモ」で旧約の節のメモを書ける（kind＝memo・book＝DEU）', w2.length === 1 && w2[0].body.kind === 'memo' && w2[0].body.book === 'DEU' && w2[0].body.chapter === 6 && w2[0].body.verse === 5, JSON.stringify(w2.map((x) => x.body)));
     /* もう一度押す（記録の面が出ているときは本文だけに戻さず、その面へ移るだけ＝新約の挙動に合わせる）→ 閉じるのは「本文だけにする」 */
-    await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]');
     await page.waitForTimeout(400);
     check('A 「本文だけにする」で本文だけに戻る', (await units(page)) === 'otread', await units(page));
     /* B：再読み込み後も残る */

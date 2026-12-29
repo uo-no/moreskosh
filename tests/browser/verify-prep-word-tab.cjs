@@ -89,7 +89,7 @@ const INSP = '.cmp-pane[data-insp="1"]';
     const c = await cardState(page, v3.vid);
     check('AC1 集めたものタブ表示中でも語タブに切り替わり、別の節（1:3）の該当行が展開する', c.tab === 'dict' && c.open && c.inView, JSON.stringify(c));
     /* インスペクタを閉じた状態からも */
-    await page.click(`${INSP} .cmp-panel-b`); await settle(page);
+    await page.click(`${INSP} [data-act="col-x"]`); await settle(page);
     await page.click(`.cmp-pane[data-idx="0"] .cmp-body [data-token-id="${paul.tid}"]`); await settle(page);
     const d = await cardState(page, paul.vid);
     check('AC1 インスペクタを閉じていても、語を押すと右に語タブが出て該当行が展開する', d.insp && d.tab === 'dict' && d.open && d.inView, JSON.stringify(d));

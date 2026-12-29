@@ -2,10 +2,12 @@
 /**
  * verify-prep-pc-three.cjs — FishGate の PC ワークスペースの3面（左＝件数の行と最近開いた箇所｜中央＝本文｜右＝詳細。キュー #901・#930）のブラウザ検証
  *
+ * 列の追加・閉じる・幅・保存は verify-prep-columns.cjs（#944）。
+ *
  *   T1. 1440・1280：3面が同時に見える。左は件数と節番号だけ（本文・記録の中身・説明を出さない）、中央は1節ずつの行、
- *       右は［比較｜関連｜辞書］と固定の「メモ」（どのタブでも同じ位置・画面に1つ）。横はみ出しなし
+ *       右は［比較｜関連｜辞書］とヘッダーの「メモ」（#944。どのタブでも同じ位置・画面に1つ）。横はみ出しなし
  *   T2. 左の面の行・節番号・語を押すと右が連動する。中央の本文は描き直さず、位置も保つ
- *   T3. 1024 と、比較の列並びでは左が畳まれる。列並びでは右が広がる。手動でも開閉でき、広い幅で閉じたことは次に開いても残る
+ *   T3. 1024 では左が畳まれる。1440 以上は3列でも出たまま。手動でも開閉でき、広い幅で閉じたことは次に開いても残る
  *   T4. 右の面を閉じる・取り消す・開く
  *   T5. 旧約：左の面に「本文の違い」は出ない。右に「辞書」は出ない
  *   T6. 以前の構成（#615 の形・それより前・壊れた値）の読み替え
@@ -70,7 +72,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
   });
   /* 右の「比較」で、その節が見えているか */
   const seen = (page, idx, v) => page.evaluate(([i, vv]) => {
-    const b = document.querySelector(`.cmp-pane[data-idx="${i}"] .cmp-body`), el = b && b.querySelector(`.cmp-verse[data-v="${vv}"], .cmp-cols > [data-v="${vv}"]`);
+    const b = document.querySelector(`.cmp-pane[data-idx="${i}"] .cmp-body`), el = b && b.querySelector(`.cmp-verse[data-v="${vv}"]`);
     if (!el) return false;
     const x = b.getBoundingClientRect(), y = el.getBoundingClientRect();
     return y.top >= x.top - 1 && y.top < x.bottom - 20;
@@ -88,9 +90,9 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     check(`T1 ${w}：左は件数と節番号だけ`, a.sideText === '記録 4件 メモ2 箇所1 節1 本文の違い 1節 16節 並行箇所 23件 手元の訳 なし' && !a.sideText.includes(BODY), a.sideText);
     await shot(page, `t1-${w}`);
     if (w === 1280) { await ctx.close(); return; }
-    const rows = await page.evaluate(() => ({ n: document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse').length, rec: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh.has-rec')].map((b) => b.dataset.v).join(), star: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), link: document.querySelectorAll('.cmp-side a:not(.cmp-brand)').length }));
+    const rows = await page.evaluate(() => ({ n: document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse').length, rec: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh.has-rec')].map((b) => b.dataset.v).join(), star: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), link: document.querySelectorAll('.cmp-side a:not(.cmp-brand):not(#cmp-view a)').length }));
     check('T1 中央は1節ずつの行で、記録のある節（1〜5）と本文の違いのある節（16）に印', rows.n === 17 && rows.rec === '1,2,3,4,5' && rows.star === '16', rows);
-    check('T1 左の面の押せるものは、上の「FishGate」（ホーム）のほかはすべてボタン', rows.link === 0);
+    check('T1 左の面の押せるものは、上の「FishGate」（ホーム）と「設定」の中（#944）のほかはすべてボタン', rows.link === 0);
     /* どのタブでも「メモ」は同じ位置に1つ */
     const at = [];
     for (const t of ['xref', 'dict', 'cmp']) { await act(page, `.cmp-itab[data-itab="${t}"]`); const s = await st(page); at.push([s.rec, s.recAt && s.recAt.r, s.recAt && s.recAt.y].join()); }
@@ -118,7 +120,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const y0 = await scrollMid(page);
     await act(page, '.cmp-pane[data-idx="0"] .cmp-verse[data-v="12"] [data-token-id] >> nth=3');
     s = await st(page);
-    check('T2 中央の語 → 右の「辞書」がその語、記録の対象もその語（#941：見出しには出さない）', s.tabs === '比較|関連|辞書*' && (await page.locator('.cmp-pn-tgt').innerText()).trim() === '' && /3:12/.test(await page.locator('.cmp-pn-rec [data-pnrec]').getAttribute('aria-label')) && (await page.locator('.cmp-card.is-open, .cmp-card.on, .cmp-card.cmp-sel').count()) >= 0, s.tabs);
+    check('T2 中央の語 → 右の「辞書」がその語、記録の対象もその語（#941：見出しには出さない）', s.tabs === '比較|関連|辞書*' && (await page.locator('.cmp-pn-tgt').count()) === 0 && /3:12/.test(await page.locator('.cmp-pn-rec [data-pnrec]').getAttribute('aria-label')) && (await page.locator('.cmp-card.is-open, .cmp-card.on, .cmp-card.cmp-sel').count()) >= 0, s.tabs);
     check('T2 右が替わっても、中央の本文は描き直さず位置も保つ', (await scrollMid(page)) === y0 && (await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"] .cmp-body').__same === 1)));
     await act(page, '.cmp-pane[data-idx="0"] .cmp-vd[data-v="16"]');
     check('T2 中央の「*」 → 右の「比較」のその節', (await st(page)).sel === '16' && (await seen(page, 1, 16)));
@@ -132,26 +134,21 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     await act(page, '.cmp-side [data-side-act="diff"]');
     check('T3 帯のままでも「*」で最初の違いの節へ', (await st(page)).sel === '16');
     await act(page, '.cmp-side [data-side-act="toggle"]');
-    /* 列並び */
-    const before = await st(page);
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
-    await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
-    await page.keyboard.press('Escape');
+    /* 3列以上（#944。以前の「列並び」の代わり）：1440 以上は左を出したまま */
+    await page.evaluate(() => window.__compare.addCol('xref', 'read')); await settle(page);
     s = await st(page);
-    check('T3 比較を列で並べると左が畳まれ、右が広がる', !before.rail && s.rail && s.right.w > before.right.w + 150 && s.over <= 0 && (await page.locator('.cmp-pane[data-insp] .cmp-cols').count()) === 1, [before.right, s.right]);
-    check('T3 列並びでも、その節の下に「本文の違い」', (await page.locator('.cmp-cols > .cmp-vd-box').count()) === 1);
-    await shot(page, 't3-columns');
+    check('T3 1440 で3列にしても左は出たまま、横はみ出しなし', !s.rail && s.over <= 0 && s.cfg.cols.join() === 'read,xref,insp', s);
+    await page.evaluate(() => window.__compare.closeCol('xref')); await settle(page);
     await act(page, '.cmp-itab[data-itab="xref"]');
-    check('T3 列並びのタブを離れると、左は元の開いた状態に戻る', !(await st(page)).rail);
 
     /* T4 */
-    await act(page, '.cmp-pane[data-insp] [data-act="close"]');
+    await act(page, '.cmp-pane[data-insp] [data-act="col-x"]');
     s = await st(page);
     check('T4 右を閉じると左と中央だけ', s.side && s.mid && !s.right && s.cfg.layout === '1', s);
     await act(page, '.cmp-toast button');
     s = await st(page);
     check('T4 「取り消す」で同じタブに戻る', s.right && s.tabs === '比較|関連*|辞書', s.tabs);
-    await act(page, '.cmp-pane[data-insp] [data-act="close"]');
+    await act(page, '.cmp-pane[data-insp] [data-act="col-x"]');
     await act(page, '.cmp-pane[data-idx="0"] .cmp-verse[data-v="3"] [data-token-id] >> nth=2');
     s = await st(page);
     check('T4 閉じているときに語を押すと、右が「辞書」で開く', s.right && s.tabs === '比較|関連|辞書*', s.tabs);

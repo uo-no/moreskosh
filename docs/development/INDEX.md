@@ -331,6 +331,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-words-741.md](fishgate-words-741.md)（FishGate 段階4a：言葉と文字の点検、#741：見本の旧ナビを3面に、「面」の言い方を整理、並行箇所・相互参照のカードと語順チップを訳文の大きさに、記録の面の常時説明を減らす。変更前→後の一覧と判断待ちの候補）
 - [fishgate-pc-three.md](fishgate-pc-three.md)（FishGate PCワークスペースの3面、#901：左の面・中央の本文・右［比較｜関連｜辞書（「調べる」を含む）］と固定の「＋記録する」。旧構成の読み替えと、無くした配置・入口の一覧）
 - [fishgate-pc-side-930.md](fishgate-pc-side-930.md)（FishGate PC、#930：左の面を件数の行・ピン留め済み・最近開いた箇所に。アカウント保存の表と SQL の適用手順、「用例を調べる」「もう少し見る」を4つ目の面か新しいタブで開く、辞書の語をスマホと同じ流れに並べて行の下に開く、中央・右の面の見た目の強弱、検査・未確認）
+- [fishgate-pc-columns-944.md](fishgate-pc-columns-944.md)（FishGate PC、#944：列を1〜4つにして、中身を本文・比較・関連・辞書・用例から選ぶ。＋と×、幅と並びの保存、旧構成の読み替え、ヘッダーのメモ・命題の欄、「設定」のアカウント、箇所シートの旧約・新約、比較のシートの整理）
 - [fishgate-home-history-938.md](fishgate-home-history-938.md)（FishGate スマホ、#938：ホーム右上の「…」→「履歴」。PC の左の面と同じ保存のピン留め・最近開いた箇所）
 - [fishgate-home-workspaces-950.md](fishgate-home-workspaces-950.md)（FishGate ホーム、#950：続きから・以前のワークスペース・新しく開く入力を分ける。#938 の「…」→「履歴」は一覧へ統合）
 - [fishgate-mat-order-936.md](fishgate-mat-order-936.md)（FishGate、#936：「比較する翻訳」の選択と並び替えを1つの一覧に。三本線のドラッグ、保存の形は不変、検査・未確認）

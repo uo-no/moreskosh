@@ -8,10 +8,10 @@
  * 確かめること：
  *   S1. 16節を選んで見ている状態で右の面を閉じても、16節が本文の面の中にある（先頭へ戻らない）
  *   S2. 「取り消す」で面・選択節（16節）・本文の位置が戻る
- *   S3. 「＋ 面を追加」でも 16節を失わない。面を足した後に「面を閉じました」の知らせが残らない
+ *   S3. ＋で足し直しでも 16節を失わない。面を足した後に「面を閉じました」の知らせが残らない
  *   S4. 分割幅の変更（区切りのドラッグ）でも 16節が面の中にある
  *   S5. 節を選んでいないときは、操作の前に面の上端に見えていた節を保つ
- *   L1. 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の情報＝「×」
+ *   L1. 閉じる操作はラベルで区別できる：列＝×（aria-label「比較・関連・辞書の列を閉じる」。#944）、語の情報＝「×」
  *   U1. 「集める」の直後に「取り消す」付きの知らせ。取り消すと、いま加えた行だけを消し、ボタンは「集める」に戻る
  *   U2. 語カードの「外す」：確認なしで画面から消え、「取り消す」で同じ行（id・内容）が元の位置に戻る。サーバーへは何も送らない
  *   U3. メモの「削除」：確認ダイアログなしで画面から消え（無反応にならない）、「取り消す」で対象範囲・並び順ごと戻る。
@@ -134,24 +134,24 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     await shot(page, '664-1-before-close.png');
 
     /* L1：閉じる操作のラベル */
-    const xl = await page.$eval('.cmp-pane[data-insp="1"] [data-act="close"]', (b) => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label') })).catch(() => null);
+    const xl = await page.$eval('.cmp-pane[data-insp="1"] [data-act="col-x"]', (b) => ({ text: b.textContent.trim(), label: b.getAttribute('aria-label') })).catch(() => null);
     const tok = await page.$('.cmp-pane[data-unit="read"] .cmp-verse[data-v="16"] [data-token-id]');
     if (tok) await tok.click();
     await page.waitForFunction(() => { return !!document.querySelector('.cmp-card.is-open .cmp-card-x'); }, null, { timeout: 10000 }).catch(() => {});
     const wl = await page.$eval('.cmp-card.is-open .cmp-card-x', (b) => b.getAttribute('aria-label')).catch(() => '');
-    check('L1 閉じる操作はラベルで区別できる：右の欄＝開閉のアイコン（aria-label「右の欄を閉じる」）、語の情報＝「×」（aria-label「…の情報を閉じる」。#924）', xl && xl.text === '' && xl.label === '右の欄を閉じる' && /^\S+の情報を閉じる$/.test(wl), JSON.stringify({ xl, wl }));
+    check('L1 閉じる操作はラベルで区別できる：列＝×（aria-label「比較・関連・辞書の列を閉じる」。#944）、語の情報＝「×」（aria-label「…の情報を閉じる」。#924）', xl && xl.text === '' && xl.label === '比較・関連・辞書の列を閉じる' && /^\S+の情報を閉じる$/.test(wl), JSON.stringify({ xl, wl }));
     await page.click('.cmp-card.is-open .cmp-card-x');
     await page.waitForTimeout(300);
     const b1 = await verseInfo(page, 16);
 
-    await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]');
     await settle(page);
     const a1 = await verseInfo(page, 16);
     const L1 = await layoutInfo(page);
     await shot(page, '664-2-after-close.png');
     check('S1 16節を選んで面を閉じても、16節が本文の面の中にある（先頭へ戻らない）',
       L1.layout === '1' && b0 && b0.inView && a1 && a1.inView && a1.scrollTop > 0 && a1.sel === 16 && Math.abs(a1.off - b1.off) <= 4, JSON.stringify({ b0, b1, a1, L1 }));
-    check('S1 閉じた直後の知らせは結果を書き、「取り消す」を持つ', L1.toast === '右の欄を閉じました。' && (await page.$eval('#cmp-toast .cmp-toast-b', (b) => b.textContent).catch(() => '')) === '取り消す', JSON.stringify(L1));
+    check('S1 閉じた直後の知らせは結果を書き、「取り消す」を持つ', L1.toast === '「比較・関連・辞書」の列を閉じました。' && (await page.$eval('#cmp-toast .cmp-toast-b', (b) => b.textContent).catch(() => '')) === '取り消す', JSON.stringify(L1));
 
     /* 閉じた後で本文を少し送ってから取り消す（取り消しは閉じる前の位置へ戻す） */
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-unit="read"] .cmp-body').scrollTop += 600; });
@@ -163,14 +163,14 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     check('S2 「取り消す」で面・選択節（16節）・本文の位置が戻り、知らせは消える',
       L2.layout === '2h' && /read/.test(L2.units) && L2.toast === null && a2 && a2.inView && a2.sel === 16 && a2.made && Math.abs(a2.off - b1.off) <= 4, JSON.stringify({ b1, a2, L2 }));
 
-    /* S3：閉じてから「＋ 面を追加」 */
-    await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
+    /* S3：閉じてから＋で足し直し */
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]');
     await settle(page);
-    await page.click('[data-act="add-pane"]');
+    await page.evaluate(() => window.__compare.addCol(window.__compare.config.insp.tab));
     await settle(page);
     const a3 = await verseInfo(page, 16);
     const L3 = await layoutInfo(page);
-    check('S3 「＋ 面を追加」でも 16節を失わず、「面を閉じました」の知らせが残らない', L3.layout === '2h' && L3.toast === null && a3 && a3.inView && a3.sel === 16, JSON.stringify({ a3, L3 }));
+    check('S3 ＋で足し直しでも 16節を失わず、「面を閉じました」の知らせが残らない', L3.layout === '2h' && L3.toast === null && a3 && a3.inView && a3.sel === 16, JSON.stringify({ a3, L3 }));
 
     /* S4：区切りのドラッグ（幅を狭める・広げる） */
     const g = await page.$('.cmp-gutter.is-v');
@@ -206,7 +206,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
       body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top;
     });
     const b = await verseInfo(page, 22);
-    await page.click('.cmp-pane[data-insp="1"] [data-act="close"]');
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]');
     await settle(page);
     const a = await verseInfo(page, 22);
     check('S5 節を選んでいないときは、面の上端に見えていた節（22節）を保つ', b && !b.made && a && a.inView && Math.abs(a.off - b.off) <= 4, JSON.stringify({ b, a }));

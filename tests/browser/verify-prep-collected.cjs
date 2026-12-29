@@ -108,7 +108,7 @@ async function newPage(browser, db, { vp, extra } = {}) {
   return { ctx, page };
 }
 const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }).then(() => page.waitForTimeout(300), () => false);
-const REC = '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';   /* #901・#947：右の面の見出しの「メモ」1か所 */
+const REC = '.cmp-bar .cmp-pn-rec [data-pnrec]';   /* #901・#947：右の面の見出しの「メモ」1か所 */
 const collReads = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'GET');
 const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method !== 'GET');
 const chipCount = (page) => page.$eval('.cmp-side [data-side-act="rec"] .cmp-side-c', (b) => Number(b.textContent.replace(/\D/g, '') || 0)).catch(() => -1);   /* #901：件数は左の面「この箇所の備え」 */

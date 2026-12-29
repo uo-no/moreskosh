@@ -84,8 +84,11 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       await page.click('#cmp-pn [data-act="place"]');
       await page.waitForTimeout(300);
       await page.click('#cmp-pk-steps [data-v="book"]');
-      const g = await page.evaluate(() => { const c = document.getElementById('cmp-pk-book'); const h = c.querySelector('.cmp-pk-g'); const after = h ? [...c.querySelectorAll('.cmp-pk-g ~ .cmp-pk-i')].map((e) => e.dataset.v) : []; return { head: h ? h.textContent : '', first: after[0], deu: after.includes('DEU'), nt: [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="DEU"]')) > [...c.querySelectorAll('.cmp-pk-i')].indexOf(c.querySelector('[data-v="REV"]')) }; });
-      check('P1 書の列：新約の後に「旧約（手元の訳だけ）」の見出しと旧約の書', g.head === '旧約（手元の訳だけ）' && g.first === 'GEN' && g.deu && g.nt, JSON.stringify(g));
+      const books = () => page.$$eval('#cmp-pk-book .cmp-pk-i', (a) => a.map((e) => e.dataset.v));
+      const nt = await books();
+      await page.click('[data-act="pk-part"][data-v="ot"]');
+      const ot = await books();
+      check('P1 書の列：［旧約｜新約］の切り替えで、その側の書だけ（#944。以前は新約の後に旧約を続けていた）', nt.length === 27 && nt[0] === 'MAT' && nt[26] === 'REV' && ot.length === 39 && ot[0] === 'GEN' && ot.includes('DEU'), JSON.stringify([nt, ot]));
       await page.locator('#cmp-pk-book [data-v="DEU"]').scrollIntoViewIfNeeded();
       await page.click('#cmp-pk-book [data-v="DEU"]');
       await page.waitForTimeout(300);
@@ -182,6 +185,7 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       }, id);
       const last = async (page, id, v) => {   /* 面をスクロールして最後の数字を押せる位置に出す */
         const b = page.locator(`#${id} [data-v="${v}"]`);
+        if (id === 'cmp-pk-book' && !(await b.count())) await page.click('.cmp-pk-part:not(.on)');   /* #944：旧約と新約は切り替え */
         await b.scrollIntoViewIfNeeded();
         await b.click();
       };

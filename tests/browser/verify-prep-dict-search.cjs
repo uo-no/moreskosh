@@ -265,7 +265,7 @@ async function ot(browser, base) {
 
 async function desktop(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp: PC });
-  const P = '.cmp-pane[data-insp] ', X4 = '.cmp-pane[data-four] ', D = X4 + '.cmp-dt ', idOf = (l) => page.evaluate((x) => window.__compare.state.range.find((t) => t.lemma === x).verseId, l);
+  const P = '.cmp-pane[data-insp] ', X4 = '.cmp-pane[data-col="look"] ', D = X4 + '.cmp-dt ', idOf = (l) => page.evaluate((x) => window.__compare.state.range.find((t) => t.lemma === x).verseId, l);
   const tabs = () => page.$$eval(P + '.cmp-itab', (a) => a.map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|'));
   const word = async (l) => { await page.evaluate((v) => window.__compare.selectToken(v, { reveal: true }), await idOf(l)); await page.waitForSelector(P + '.cmp-card.is-open [data-lk="run-token"]'); await page.waitForTimeout(900); };
   await page.click(P + '.cmp-itab[data-itab="dict"]'); await page.waitForSelector(P + '.cmp-card'); await page.waitForTimeout(600);
@@ -281,13 +281,13 @@ async function desktop(browser, base) {
   await shot(page, 'pc-03-result');
   await page.click(P + '.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(400); await page.click(P + '.cmp-itab[data-itab="dict"]'); await rowsReady(page);
   check('T12 PC：ほかのタブを見て戻っても、結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
-  await page.click(X4 + '[data-word="close"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
+  await page.click(X4 + '[data-act="col-x"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
   const back = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp] .cmp-body').getBoundingClientRect(), c = document.querySelector('.cmp-pane[data-insp] .cmp-card.is-open .cmp-card-h').getBoundingClientRect(); return { on: document.activeElement.dataset.entry, see: c.top >= b.top - 1 && c.top < b.bottom - 40 }; });
   check('T12 PC：「×」で閉じると開いていた語の行が見え、フォーカスは押した入口（#930）', back.see && back.on === 'use' && await vis(page, LK) === 0, JSON.stringify(back));
   const say = () => page.innerText(LK + '.cmp-lk-say').then((t) => t.normalize('NFC')), run = async () => { await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page); };
   await run(); await change(page, 'scope', 'nt'); await rowsReady(page);
   const s0 = await say();
-  await page.click(X4 + '[data-word="close"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
+  await page.click(X4 + '[data-act="col-x"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
   check('T12 PC：戻った後も、入口は1つのまま', (await entries(page)).join() === 'run-token', (await entries(page)).join());
   await run();
   check('T12 PC：同じ語でもう一度押すと、変えた条件（新約全体）と結果のまま', /^新約全体から/.test(s0) && await say() === s0, await say());
@@ -297,7 +297,7 @@ async function desktop(browser, base) {
   check('T12 PC：別の語は、その語の最初の質問。質問も4つ目の面の中（#930・#946）', await stepOf(page) === 'word' && /^新約全体から、「φῶς」（語義 .+）を含む節を探します。$/.test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')) && await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-ask"]') > 0);
   await askRun(page); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
   await page.click(P + '.cmp-card.is-open [data-word="open"]'); await page.waitForSelector('.cmp-pane[data-unit="word"] .cmp-use-s[data-use="cooc"]');
-  check('T12 PC：「もう少し見る」で、4つ目の面が語の詳細に替わる（#930）', await n(page, '.cmp-pane[data-four]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
+  check('T12 PC：「もう少し見る」で、用例の列が語の詳細に替わる（#944）', await n(page, '.cmp-pane[data-col="look"]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
   await page.goto(`${base}/prep/gen/1-1-5`); await settle(page);
   check('T12 PC：旧約は 比較・関連 の2つで、調べる入口は無い（#918）', await tabs() === '比較*|関連' && (await entries(page)).length === 0, `${await tabs()} ${(await entries(page)).join()}`);
   await shot(page, 'pc-04-ot');
