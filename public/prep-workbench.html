@@ -1072,9 +1072,9 @@ a.cmp-btn { text-decoration: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn:not(.is-pn-full) .cmp-main > .cmp-pane.has-memofab .cmp-body { padding-bottom: calc(var(--pn-h, 60vh) + var(--memofab-h) + var(--space-lg)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-memofab { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); }
   .cmp-root.is-pn-full.has-pn .cmp-memofab { display: none; }
-  /* #947：「用例を調べる」の質問の間は下端のメモのボタンを置かず、その分をパネルに渡す（320×568 で、選択肢が下端の「検索」の帯の下に隠れないように） */
+  /* #947：「用例を調べる」の質問の間は下端のメモのボタンを置かず、その分をパネルに渡す（低くしたパネルを画面の60%まで戻すだけ。320×568 で、選択肢が下端の「検索」の帯の下に隠れないように） */
   .cmp-root.has-pn:has(.cmp-pn.is-open .cmp-lookup-in.is-ask) .cmp-memofab { display: none; }
-  .cmp-root:not(.is-pn-full) .cmp-pn.is-open:has(.cmp-lookup-in.is-ask) { height: calc(var(--pn-h, 60vh) + var(--memofab-h)); }
+  .cmp-root:not(.is-pn-full) .cmp-pn.is-open:has(.cmp-lookup-in.is-ask) { height: max(var(--pn-h, 60vh), min(calc(var(--pn-h, 60vh) + var(--memofab-h)), 60dvh)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--pn-h, 60vh) + 34vh); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged:has(.red-detail) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 46vh); }
   body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .red-detail { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); max-height: 30vh; }
