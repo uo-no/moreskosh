@@ -266,7 +266,7 @@ const bodyBox = (page) => page.evaluate(() => {
       const r = b.getBoundingClientRect(); const img = b.querySelector('img');
       return { w: Math.round(r.width), h: Math.round(r.height), av: b.classList.contains('fg-av') || b.classList.contains('cmp-avatar-row'), text: b.textContent.trim(), img: !!img && img.naturalWidth > 0, icon: (b.querySelector('svg') || { getAttribute: () => '' }).getAttribute('class') || '' };
     }, sel);
-    for (const [where, url, sel] of [['ワークスペース', '/prep/jhn/1-1-5', '#cmp-bar .cmp-menu-b'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
+    for (const [where, url, sel] of [['ワークスペース', '/prep/JHN/1/1-5', '#cmp-bar .cmp-menu-b'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
       for (const mode of ['ok', 'fail']) {
         const { ctx, page } = await newPage(browser, PC, { avatar: mode });
         await page.goto(base + url);
@@ -280,7 +280,7 @@ const bodyBox = (page) => page.evaluate(() => {
       }
     }
     const { ctx, page } = await newPage(browser, MOB, { avatar: 'ok' });
-    await page.goto(base + '/prep/jhn/1-1-5');
+    await page.goto(base + '/prep/JHN/1/1-5');
     await wsReady(page);
     await page.click('#cmp-dockl [data-act="settings"]');
     await page.waitForTimeout(500);
