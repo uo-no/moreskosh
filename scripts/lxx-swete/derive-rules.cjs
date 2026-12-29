@@ -15,7 +15,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { BOOKS, keyAll, glauxPath, readGlaux } = require('./lib.cjs');
+const { BOOKS, keyAll } = require('./lib.cjs');
 const { loadSwete, readLexicon } = require('./swete.cjs');
 const { ranges, outBook } = require('./verses.cjs');
 const HAND = require('./verse-hand.json');
@@ -33,7 +33,7 @@ const agree = (g, j) => { let a = 0, n = 0; for (const [x, y] of NAMES) { const 
 const G = {}; const GL = {}; // GL：書 → GLAUx の節（番号は GLAUx のまま）→ [語数, Swete の節 → 整列した語数]
 const lexicon = readLexicon(glauxDir);
 for (const b of BOOKS) {
-  if (!b.tei || b.code === 'NEH') continue;
+  if (b.code === 'NEH') continue;
   const d = loadSwete(b, { tei: teiDir, glaux: glauxDir }, lexicon);
   for (const e of d.verses) {
     const [code, ch] = outBook(b.code, e.ch);
@@ -44,10 +44,6 @@ for (const b of BOOKS) {
     if (!m.has(k)) m.set(k, [0, new Map()]); const x = m.get(k); x[0]++;
     if (w.hit) { const [c, v] = w.hit.v.split('.'); const t = outBook(b.code, c)[1] + ':' + v; x[1].set(t, (x[1].get(t) || 0) + 1); }
   }
-}
-{ // 伝道者の書は GLAUx の本文を使う
-  G.ECC = new Map();
-  for (const w of readGlaux(glauxPath(glauxDir, BOOKS.find((b) => b.code === 'ECC').glaux)).words) { const k = w.ch + ':' + w.v; G.ECC.set(k, (G.ECC.get(k) || '') + ' ' + keyAll(w.form)); }
 }
 /* 口語訳（節番号は compare-ruler が正） */
 const J = {};

@@ -4,14 +4,19 @@
   "name": "First1KGreek（Open Greek and Latin Project）tlg0527：H. B. Swete, The Old Testament in Greek according to the Septuagint",
   "url": "https://github.com/OpenGreekAndLatin/First1KGreek", "path": "data/tlg0527",
   "commit": "7e515cb79f2a3cab7ee9789c27ba7bd08ebb7888", "commitDate": "2026-12-15", "retrieved": "2026-12-22",
-  "license": "CC BY-SA 4.0", "use": "38書の本文（語形・句読点・節番号）"
+  "license": "CC BY-SA 4.0", "use": "38書の本文（語形・句読点・節番号）。伝道者の書とダニエル書12:5〜13は本文が無い"
+},
+"print": {
+  "name": "H. B. Swete, The Old Testament in Greek according to the Septuagint 印刷版（パブリックドメイン）からの書き取り",
+  "files": "ecc-print.tsv（第2巻480〜505頁）、dan12-print.tsv（第3巻575頁）", "retrieved": "2026-12-28",
+  "license": "底本はパブリックドメイン", "use": "伝道者の書とダニエル書12:5〜13の本文（#931）"
 },
 "glaux": {
   "name": "GLAUx（A. Keersmaekers ほか）著者 0527",
   "url": "https://github.com/alekkeersmaekers/glaux", "path": "xml/0527-*.xml",
   "commit": "b077d8f6ff429a5c7245954bc16bb7d1d7948823", "commitDate": "2026-02-19", "retrieved": "2026-12-22",
   "license": "注釈（lemma・形態）CC BY-SA 4.0、本文 CC BY-SA 3.0（metadata.txt の SOURCE_LICENSE）",
-  "use": "lemma・形態タグ。伝道者の書（0527-030）だけは本文も。sense・head・relation は使わない"
+  "use": "lemma・形態タグ。電子化で抜けた11節（fixes/ の fills）だけは本文も。sense・head・relation は使わない"
 },
 "tvtms": {
   "name": "TVTMS（STEPBible.org）", "url": "https://github.com/STEPBible/STEPBible-Data", "path": "Versification/TVTMS*.txt",

@@ -28,10 +28,7 @@
   /* 画面の文言（2026-12-22 本人確認済み。変えるときは本人に確認する。docs/development/fishgate-lxx-display.md §3） */
   const TEXT = {
     guide: '七十人訳（旧約のギリシャ語訳）です。原語のヘブライ語ではありません。本文はSwete版です。語の見出しと活用は自動解析による推定を含みます。語義の割り当てはしていません。',
-    guideEcc: '七十人訳（旧約のギリシャ語訳）です。原語のヘブライ語ではありません。語の見出しと活用は自動解析による推定を含みます。語義の割り当てはしていません。',
-    eccBase: '伝道者の書だけは底本が違います。Swete版の電子化にこの書の本文がないため、GLAUxの本文（ギリシャ語版Wikisource由来）で補っています。',
     credit: '本文：Swete版七十人訳（First1KGreek電子化、CC BY-SA 4.0）／見出し語・形態：GLAUx（CC BY-SA 4.0）。改変して使用しています。',
-    creditEcc: '本文：GLAUx（ギリシャ語版Wikisource由来、CC BY-SA 3.0）／見出し語・形態：GLAUx（CC BY-SA 4.0）。改変して使用しています。',
     creditSupplied: '「GLAUxで補完」の節の本文：GLAUx（ギリシャ語版Wikisource由来、CC BY-SA 3.0）。',
     creditLink: '出典とライセンス',
     supplied: 'GLAUxで補完',
@@ -179,16 +176,13 @@
     return list.map((x) => `<div class="cmp-tr cmp-lxx-x" data-v="${v}" data-code="LXX" data-lxx="${x.kind}" data-lxx-id="${esc(x.id)}">`
       + `<span class="cmp-lxx-k">${esc(TEXT[x.kind])}</span>${mark(L.book, x.id)}${textHtml(x.verse, x.id)}</div>`).join('');
   }
-  /* 面の上（案内と、伝道者の書の底本）と、下（出典） */
-  function headHtml(book) {
-    const ecc = book === 'ECC';
-    return `<p class="cmp-note cmp-lxx-guide">${esc(ecc ? TEXT.guideEcc : TEXT.guide)}</p>` + (ecc ? `<p class="cmp-note cmp-lxx-base">${esc(TEXT.eccBase)}</p>` : '');
-  }
+  /* 面の上（案内）と、下（出典）。どの書も同じ（伝道者の書も印刷版の本文になった。#931） */
+  const headHtml = () => `<p class="cmp-note cmp-lxx-guide">${esc(TEXT.guide)}</p>`;
   function creditHtml(L, rows) {
-    const sup = L.book !== 'ECC' && rows.some((r) => r.main.some((m) => m.state === 'text' && m.verse.base === 'glaux'));
-    return `<p class="cmp-lxx-credit">${esc(L.book === 'ECC' ? TEXT.creditEcc : TEXT.credit)}${sup ? esc(TEXT.creditSupplied) : ''} <a href="${CREDIT_URL}" target="_blank" rel="noopener">${esc(TEXT.creditLink)}</a></p>`;
+    const sup = rows.some((r) => r.main.some((m) => m.state === 'text' && m.verse.base === 'glaux'));
+    return `<p class="cmp-lxx-credit">${esc(TEXT.credit)}${sup ? esc(TEXT.creditSupplied) : ''} <a href="${CREDIT_URL}" target="_blank" rel="noopener">${esc(TEXT.creditLink)}</a></p>`;
   }
-  const tagName = (book) => (book === 'ECC' ? '七十人訳（GLAUx本文）' : '七十人訳（Swete版）');
+  const tagName = () => '七十人訳（Swete版）';
 
 
   /* ───── 語の詳細（#758） ───── */
