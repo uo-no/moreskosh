@@ -327,10 +327,12 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     const s25 = await relState(page, '#cmp-pn');
     check('#896 マタイ25:1–13：件数が両方見え、既定は並行箇所だけ', s25 && /^並行箇所 [1-9]\d*件｜相互参照 \d+件$/.test(s25.text) && s25.on === 'par' && s25.pl > 0 && s25.xr === 0, JSON.stringify(s25));
     const order = await page.evaluate(() => [...document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body').children].map((c) => ['cmp-xr-pl', 'cmp-xr-rest', 'cmp-xr-ref', 'cmp-link-srcs'].find((k) => c.classList.contains(k)) || c.className));
-    const sum = await page.$eval('#cmp-pn .cmp-xr-rest > .cmp-xr-t', (e) => e.textContent).catch(() => '');
+    const heads = await page.$$eval('#cmp-pn .cmp-xr-rest .cmp-xr-t', (a) => a.length);
     const flat = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'), a = [...b.querySelectorAll('.cmp-xr-rest .cmp-link-i')]; return { fold: b.querySelectorAll('details, summary').length, n: a.length, seen: a.filter((e) => e.getClientRects().length).length, none: /節の関連箇所はありません/.test(b.textContent) }; });
-    check('#916 折りたたみが無く、ほかの節の並行箇所が見出しの下に最初からカードで出る（「n節の関連箇所はありません。」は出さない）', flat.fold === 0 && flat.n > 0 && flat.seen === flat.n && !flat.none && sum.endsWith(`（${flat.n}件）`), JSON.stringify(flat));
-    check('R1 1節に並行箇所が無くても、ほかの節の並行箇所（件数つきの見出し）が相互参照より前', order.join('|') === 'cmp-relsw|cmp-xr-rest|cmp-xr-ref|cmp-link-srcs' && /並行箇所（\d+件）$/.test(sum), `${order.join('|')} ${sum}`);
+    check('#916・#940 折りたたみも見出しも無く、ほかの節の並行箇所が最初からカードで出る（「n節の関連箇所はありません。」は出さない）', flat.fold === 0 && flat.n > 0 && flat.seen === flat.n && !flat.none && heads === 0, JSON.stringify({ ...flat, heads }));
+    check('R1 1節に並行箇所が無くても、ほかの節の並行箇所が相互参照より前', order.join('|') === 'cmp-relsw|cmp-xr-rest|cmp-xr-ref|cmp-link-srcs', order.join('|'));
+    const gap = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'); return b.querySelector('.cmp-xr-rest .cmp-link-i').getBoundingClientRect().top - b.querySelector('.cmp-relsw').getBoundingClientRect().bottom; });
+    check('#940 見出しが無い分、一覧は切り替えの行のすぐ下（16px 以内）', gap >= 0 && gap <= 16, String(gap));
     const src = await page.evaluate(() => { const b = document.querySelector('#cmp-pn .cmp-pane[data-unit="xref"] .cmp-body'); return { end: (b.lastElementChild.textContent || ''), mid: b.querySelectorAll('.cmp-xr .cmp-link-src').length }; });
     check('R4 出典とライセンス（UBS・OpenBible.info）は末尾にまとめ、一覧の途中に置かない', /CC BY-SA 4\.0/.test(src.end) && /OpenBible\.info（CC BY 4\.0/.test(src.end) && src.mid === 0, JSON.stringify(src));
     const look = await page.evaluate(() => {
