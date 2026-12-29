@@ -200,11 +200,11 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     const { ctx, page, state } = await newPage(browser, { session: sessionJson(), lastUsed: Date.now() - DAY });
     await page.goto(base + PREP);
     const ok = await opened(page);
-    check('D ログイン中は従来どおり開く（案内は出ない）', ok && !(await gateShown(page)) && /アカウント設定.*@/.test(await page.textContent('#cmp-bar [data-acct-link]')));
-    const acctHref = await page.$eval('#cmp-bar [data-acct-link]', (a) => a.getAttribute('href'));
-    check('D 箇所バーの「アカウント」は /account?return=<この箇所>', acctHref === '/account?return=' + encodeURIComponent(PREP), acctHref);
-    await page.click('#cmp-bar [data-act="settings"]');   /* #647：アカウント設定への入口はアイコンのメニューの中 */
-    await page.click('#cmp-bar [data-acct-link]');
+    check('D ログイン中は従来どおり開く（案内は出ない）', ok && !(await gateShown(page)) && /アカウント設定.*@/.test(await page.textContent('#cmp-view [data-acct-link]')));
+    const acctHref = await page.$eval('#cmp-view [data-acct-link]', (a) => a.getAttribute('href'));
+    check('D 「設定」のアカウントは /account?return=<この箇所>', acctHref === '/account?return=' + encodeURIComponent(PREP), acctHref);
+    await page.click('.cmp-side [data-act="view"]');   /* #944：アカウント設定への入口は左の面の「設定」の中 */
+    await page.click('#cmp-view [data-acct-link]');
     await page.waitForSelector('#acct-in:not([hidden])', { timeout: 15000 }).catch(() => null);
     await page.click('#acct-out-local');
     await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);

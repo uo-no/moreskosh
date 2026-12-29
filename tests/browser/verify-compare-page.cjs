@@ -315,19 +315,19 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7');
     /* #901：右の面を閉じると中央だけ、開くと同じタブで戻る */
     await setUnit(page, 0, 'dict');
-    await page.click('.cmp-pane[data-insp="1"] [data-act="close"]'); await settle(page);
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]'); await settle(page);
     const closed = await page.evaluate(() => [window.__compare.config.layout, window.__compare.visibleUnits()]);
-    await page.click('[data-act="add-pane"]'); await settle(page);
+    await page.evaluate(() => window.__compare.addCol(window.__compare.config.insp.tab)); await settle(page);
     const back = await page.evaluate(() => [window.__compare.config.layout, window.__compare.visibleUnits()]);
     check('6 右の面を閉じる・開く（中央の本文はそのまま、同じタブで戻る）', JSON.stringify(closed) === '["1",["read"]]' && JSON.stringify(back) === '["2h",["read","dict"]]', JSON.stringify([closed, back]));
     await setUnit(page, 0, 'text');
-    /* #603：本文の材料（追加仕様：本文の面のメニューの下段）。訳の上限は無く、6件以上で目安の一文が出る */
+    /* #603：本文の材料（追加仕様：本文の面のメニューの下段）。訳の上限は無い */
     await setMat(page, 'tr:BUN');
     const m4 = await page.evaluate(() => ({ dis: document.querySelectorAll('input[name="cmp-mat"]:disabled').length, many: !!document.querySelector('.cmp-tmenu .cmp-mat-many'), rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code) }));
     /* #726：休眠の訳（Karl XII・RVR1909）は PC の一覧にも出さなくなったため、6件目以降は語順・文の構造で数える */
     for (const k of ['wo', 'da']) await setMat(page, k);
     const m6 = await page.evaluate(() => ({ open: !document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu').hidden, many: (document.querySelector('.cmp-tmenu:not([hidden]) .cmp-mat-many') || {}).textContent || '', rows: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr')].map((x) => x.dataset.code) }));
-    check('6 材料の訳に上限は無く（4つ目以降も選べる）、6件以上で「並列は5件までが見やすい目安です」', m4.dis === 0 && !m4.many && m4.rows.join() === 'JA1955,BUN,WEB' && m6.open && m6.many === '並列は5件までが見やすい目安です' && m6.rows.join() === 'JA1955,BUN,WEB', JSON.stringify({ m4, m6 }));
+    check('6 材料の訳に上限は無く（4つ目以降も選べる）、6件以上でも PC のシートは一覧だけ（目安の一文は出さない。#944）', m4.dis === 0 && !m4.many && m4.rows.join() === 'JA1955,BUN,WEB' && m6.open && m6.many === '' && m6.rows.join() === 'JA1955,BUN,WEB', JSON.stringify({ m4, m6 }));
     for (const k of ['wo', 'da']) await setMat(page, k, false);
     check('6 5件以下に戻すと目安の一文は消える', !(await page.$('.cmp-tmenu .cmp-mat-many')), '');
     /* #603 追加仕様：「表示」パネルは見せ方だけ（材料のチェックも取り込みの入口も無い） */
@@ -387,24 +387,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     await page.mouse.down();
     await page.mouse.move(gb.x + 200, gb.y + 20, { steps: 5 });
     await page.mouse.up();
-    const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes['2h']);
-    check('改訂2 区切りをドラッグで動かし、比率を保存', sz && sz.cols && sz.cols[0] > sz.cols[1], JSON.stringify(sz));
-    /* 列並び：本文1面（節番号＋ギリシャ語＋2訳＝4セル）で、各節の段の上端が列をまたいで揃う */
-    await openTMenu(page);   /* #901：訳文の並べ方は「比較する翻訳」のメニューの中 */
-    await page.click('input[name="cmp-tl"][value="columns"]');
-    await settle(page);
-    const align = await page.$$eval('.cmp-cols .cmp-cell', (cells) => {
-      const by = {};
-      for (const c of cells) { const v = c.dataset.v; (by[v] = by[v] || []).push(Math.round(c.getBoundingClientRect().top)); }
-      return Object.entries(by).map(([v, tops]) => ({ v, n: tops.length, same: tops.every((t) => t === tops[0]) }));
-    });
-    check('改訂2 列並びで節の段が列をまたいで揃う', align.length === 7 && align.every((a) => a.same && a.n === 4), JSON.stringify(align));
-    /* #603：語順を材料に足すと列並びは選べず、段組に寄せて設定パネルにその旨を出す。外すと列並びに戻る */
-    await setMat(page, 'wo');
-    const woCol = await page.evaluate(() => ({ cols: !!document.querySelector('.cmp-cols'), wo: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse .cmp-wo-row').length, dis: document.querySelector('input[name="cmp-tl"][value="columns"]').disabled, note: (document.querySelector('.cmp-tmenu .cmp-tl-note') || {}).textContent || '', tl: window.__compare.config.textLayout }));
-    check('#603 材料に語順を含むと列並びは選べず段組（設定パネルに注記、保存の値は列並びのまま）', !woCol.cols && woCol.wo === 7 && woCol.dis && woCol.note.includes('横に並べられるのは') && woCol.tl === 'columns', JSON.stringify(woCol));
-    await setMat(page, 'wo', false);
-    check('#603 語順を外すと列並びに戻る', !!(await page.$('.cmp-cols')), '');
+    const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).colw);   /* #944 */
+    check('改訂2 区切りをドラッグで動かし、比率を保存', sz && sz.read > sz.insp, JSON.stringify(sz));
     await ctx.close();
   }
 
@@ -1731,11 +1715,11 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
     {
       const { ctx, page } = await open(PC, '/prep/rom/1-1-7', { storage: { compare_config_v1: cfgOf({ panes: ['da'], mats: ['greek'] }) } });
       await setUnit(page, 0, 'cooc');
-      const a = await page.evaluate(() => window.__compare.visibleUnits().concat([...document.querySelectorAll('.cmp-pane[data-unit="word"]')].map((x) => x.dataset.unit)));
+      const a = await page.evaluate(() => window.__compare.visibleUnits());
       await toCmp(page);
-      const m = await page.evaluate(() => window.__compare.visibleUnits().concat([...document.querySelectorAll('.cmp-pane[data-unit="word"]')].map((x) => x.dataset.unit)));
+      const m = await page.evaluate(() => window.__compare.visibleUnits());
       await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
-      const u = await page.evaluate(() => window.__compare.visibleUnits().concat([...document.querySelectorAll('.cmp-pane[data-unit="word"]')].map((x) => x.dataset.unit)));
+      const u = await page.evaluate(() => window.__compare.visibleUnits());
       check('#615→#922 タブを替えても中央は変わらず、語の詳細は隣に残る', JSON.stringify([a, m, u]) === '[["read","dict","word"],["read","text","word"],["read","dict","word"]]', JSON.stringify([a, m, u]));
       await ctx.close();
     }
@@ -1798,8 +1782,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
       const a = await r.page.evaluate(() => ({ c: window.__compare.config, u: window.__compare.visibleUnits(), saved: JSON.parse(localStorage.getItem('compare_config_v1')), rows: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));
       check('#603 旧設定（PC：ギリシャ語のみ・訳のみ・自分の訳文・語順の4面）でも開く（#615：初回は標準レイアウト＝本文＋インスペクタの語タブ）', JSON.stringify(a.u) === '["read","text"]' && JSON.stringify(a.panes) === JSON.stringify(a.u) && a.rows === 3 && !r.page.errors.length, JSON.stringify(a.u) + r.page.errors.join('|'));
       check('#603 旧設定の材料：greek→ギリシャ語、tr:BUN→文語訳、mine→比較セットの訳名（全章）、wo→語順、モバイルの lane tr:WEB→WEB（並びは固定の順）', JSON.stringify(r.page && (await r.page.evaluate(() => window.__compare.orderedMats()))) === '["greek","wo","tr:BUN","tr:WEB","mine:新改訳2017"]', JSON.stringify(a.c.mats));
-      check('#603 旧設定の他の値（区切りの比率・文字サイズ・モバイルの分割）はそのまま（#615：配置だけは標準の横2分割に戻す）。trs と m.tr は材料から写す（m.tr＝材料の最初の訳）。移行後の構成は端末に書き戻す',
-        a.c.layout === '2h' && JSON.stringify(a.saved.panes) === '["read","insp"]' && a.saved.uiv === 901 && a.c.sizes['4'].cols[0] === 0.6 && !('dictFilter' in a.saved) && a.c.font === 2 && a.c.m.split === true && a.c.m.lane === 'text' && a.c.m.lower === 'text' && a.c.m.tr === 'BUN' && a.c.trs.join() === 'BUN,WEB' && Array.isArray(a.saved.mats), JSON.stringify(a.saved));
+      check('#603 旧設定の他の値（文字サイズ・モバイルの分割）はそのまま（#615：配置だけは標準の横2分割に戻す）。trs と m.tr は材料から写す（m.tr＝材料の最初の訳）。使わない4分割の比率は残さない（#944）。移行後の構成は端末に書き戻す',
+        a.c.layout === '2h' && JSON.stringify(a.saved.panes) === '["read","insp"]' && a.saved.uiv === 901 && !('sizes' in a.saved) && a.saved.cols.join() === 'read,insp' && !Object.keys(a.saved.colw).length && !('dictFilter' in a.saved) && a.c.font === 2 && a.c.m.split === true && a.c.m.lane === 'text' && a.c.m.lower === 'text' && a.c.m.tr === 'BUN' && a.c.trs.join() === 'BUN,WEB' && Array.isArray(a.saved.mats), JSON.stringify(a.saved));
       await r.ctx.close();
       const sp = await open(SP, '/prep/rom/1-1-3', { storage: { compare_config_v1: JSON.stringify(legacy), compare_texts_v2: V2 } });
       await openTab(sp.page, 'cmp'); await settle(sp.page);
@@ -1869,25 +1853,25 @@ const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/,  /* �
   /* ───── #617（UIUX-4）→ #901：右の面を閉じる・取り消す・開く（画面の並びを選ぶ一覧は無い） ───── */
   {
     const { ctx, page } = await open(PC, '/prep/rom/1-1-7');
-    const info = () => page.evaluate(() => ({ preset: document.querySelectorAll('#cmp-preset, .cmp-lay').length, layout: window.__compare.config.layout, u: window.__compare.visibleUnits().join(), toast: !!document.querySelector('#cmp-toast'), add: !!document.querySelector('[data-act="add-pane"]') }));
+    const info = () => page.evaluate(() => ({ preset: document.querySelectorAll('#cmp-preset, .cmp-lay').length, layout: window.__compare.config.layout, u: window.__compare.visibleUnits().join(), toast: !!document.querySelector('#cmp-toast'), add: document.querySelectorAll('[data-act="col-add"]').length === 1 }));
     const d = await info();
     check('#617-1 画面の並びを選ぶ一覧は無く、既定は中央と右', d.preset === 0 && d.layout === '2h' && d.u === 'read,text' && !d.add, JSON.stringify(d));
-    await page.click('.cmp-pane[data-idx="1"] [data-act="close"]'); await settle(page);
+    await page.click('.cmp-pane[data-idx="1"] [data-act="col-x"]'); await settle(page);
     const e = await info();
-    check('#617-2 右の面を閉じた直後に「取り消す」の知らせと、右の欄を開くアイコン', e.toast && e.add && e.layout === '1' && e.u === 'read', JSON.stringify(e));
+    check('#617-2 右の面を閉じた直後に「取り消す」の知らせと、残った列の＋', e.toast && e.add && e.layout === '1' && e.u === 'read', JSON.stringify(e));
     await page.click('#cmp-toast .cmp-toast-b'); await settle(page);
     const f = await info();
     check('#617-2 「取り消す」で閉じる前の面に戻り、知らせは消える', !f.toast && f.layout === '2h' && f.u === d.u, JSON.stringify(f));
-    await page.click('.cmp-pane[data-idx="1"] [data-act="close"]'); await settle(page);
-    await page.click('[data-act="add-pane"]'); await settle(page);
+    await page.click('.cmp-pane[data-idx="1"] [data-act="col-x"]'); await settle(page);
+    await page.evaluate(() => window.__compare.addCol(window.__compare.config.insp.tab)); await settle(page);
     const h = await info();
-    check('#617-2 右の欄を開くアイコンで戻る', h.layout === '2h' && h.u === d.u && !h.add, JSON.stringify(h));
+    check('#617-2 ＋で足すと戻る', h.layout === '2h' && h.u === d.u && !h.add, JSON.stringify(h));
     /* 幅調整ドラッグ（従来どおり） */
     const g = await page.$('.cmp-gutter.is-v'); const gb = await g.boundingBox();
     await page.mouse.move(gb.x + gb.width / 2, gb.y + 20); await page.mouse.down();
     await page.mouse.move(gb.x + 120, gb.y + 20, { steps: 5 }); await page.mouse.up();
-    const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes['2h']);
-    check('#617-3 幅調整ドラッグが従来どおり動き、比率を保存', sz && sz.cols[0] !== 0.5 && Math.abs(sz.cols[0] + sz.cols[1] - 1) < 1e-6, JSON.stringify(sz));
+    const sz = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).colw);   /* #944 */
+    check('#617-3 幅調整ドラッグが従来どおり動き、比率を保存', sz && sz.read > sz.insp && Math.abs(sz.read + sz.insp - 2) < 0.05, JSON.stringify(sz));
     await page.reload(); await settle(page);
     check('#617 再読み込みで配置を復元・エラーなし', (await info()).layout === '2h' && !page.errors.length, page.errors.join('|'));
     await ctx.close();

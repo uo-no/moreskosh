@@ -6,6 +6,7 @@ module.exports = async function pickPlace(page, { book, ch, from, to } = {}) {
   const pk = '#cmp-place ';
   if (book) {
     await page.click(pk + '.cmp-pk-step[data-v="book"]');
+    if (!(await page.locator(pk + `[data-act="pk-book"][data-v="${book}"]`).count())) await page.click(pk + '.cmp-pk-part:not(.on)');   /* #944：旧約と新約は切り替え */
     await page.click(pk + `[data-act="pk-book"][data-v="${book}"]`);
   }
   if (ch != null) {

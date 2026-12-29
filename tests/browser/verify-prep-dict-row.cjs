@@ -104,7 +104,7 @@ const D = '.cmp-pane[data-unit="dict"] ';
     check(`R5 ${at}：× で閉じる`, s6.n === 0);
     /* 4つ目の面を開いても、行の下のまま */
     await row(3).click(); await settle(page);
-    await page.click(D + '.cmp-card.is-open [data-entry="word"]'); await page.waitForSelector('.cmp-pane[data-four] .cmp-use'); await settle(page);
+    await page.click(D + '.cmp-card.is-open [data-entry="word"]'); await page.waitForSelector('.cmp-pane[data-col="look"] .cmp-use'); await settle(page);
     const s7 = await look(page);
     check(`R1 ${at}：4つ目の面を開いても、情報は行の下のまま`, s7.n === 1 && s7.i === 3 && s7.under && !s7.over, s7);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `r-${w}-four.png`) });

@@ -43,7 +43,7 @@ async function recordAndExport(browser, base, vp) {
     const before = db.rows.length;
     /* #947：メモは PC＝右の面の「メモ」（語を選んでいれば語のメモ）、スマホ＝下端の「この語にメモ」（どちらも語のメモ）。語は見たもの（#934）に自動で残る */
     if (vp === 'sp') await page.click('.cmp-memofab', T);
-    else await page.locator('.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec="memo"]').click(T);   /* #901：右の面の見出し */
+    else await page.locator('.cmp-bar .cmp-pn-rec [data-pnrec="memo"]').click(T);   /* #901：右の面の見出し */
     await page.fill('#cmp-memo textarea', 'この語の気づき', T);
     await page.click('#cmp-memo [data-memo="save"]', T);
     await settle(page);

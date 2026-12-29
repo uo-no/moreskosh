@@ -134,7 +134,7 @@ const until = async (fn) => { for (let i = 0; i < 60; i++) { if (fn()) return tr
       await page.evaluate(() => window.__compare.selectVerse(3));
       await page.waitForSelector('.cmp-pn-rec [data-pnrec="memo"]:not([disabled])', { timeout: 10000 });
       const units = await page.evaluate(() => window.__compare.visibleUnits().join());
-      check('M1 PC：メモの入口は右の面の見出しの1つで、対象は 1:3（#941：見出しには出さない）', (await page.$$('.cmp-memofab, [data-pnrec]')).length === 1 && (await page.textContent('.cmp-pn-tgt')).trim() === '' && (await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')) === 'メモ（1:3）');
+      check('M1 PC：メモの入口はヘッダーの1つで（#944）、対象は 1:3（#941：見出しには出さない）', (await page.$$('.cmp-memofab, [data-pnrec]')).length === 1 && (await page.$$('.cmp-pn-tgt')).length === 0 && (await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')) === 'メモ（1:3）');
       await page.click('.cmp-pn-rec [data-pnrec="memo"]');
       await page.waitForSelector('#cmp-memo:not([hidden]) textarea');
       await page.fill('#cmp-memo textarea', '「すべて」の位置に注目');

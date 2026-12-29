@@ -63,7 +63,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     if (!p) return null;
     const vis = (e) => e.getClientRects().length > 0;
     const heads = [...p.querySelectorAll('.cmp-gc-h, .cmp-use-t, .cmp-syn-ch')].filter(vis).map((x) => x.firstChild.textContent.trim());
-    return { heads, title: p.querySelector('.cmp-word-t').textContent.trim(), over: p.scrollWidth > p.clientWidth + 1 || p.querySelector('.cmp-body').scrollWidth > p.querySelector('.cmp-body').clientWidth + 1, links: [...p.querySelectorAll('a')].map((a) => a.getAttribute('href')), v: p.querySelector('.cmp-body').dataset.v };
+    return { heads, title: p.querySelector('.cmp-word-t, .cmp-itab.on').textContent.trim(), over: p.scrollWidth > p.clientWidth + 1 || p.querySelector('.cmp-body').scrollWidth > p.querySelector('.cmp-body').clientWidth + 1, links: [...p.querySelectorAll('a')].map((a) => a.getAttribute('href')), v: p.querySelector('.cmp-body').dataset.v };
   }, WD);
   const areas = (page) => page.evaluate(() => [...document.querySelectorAll('#cmp-main > .cmp-side, #cmp-main > .cmp-pane')].map((x) => { const r = x.getBoundingClientRect(); return { u: x.dataset.unit || 'side', l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width) }; }));
 
@@ -103,8 +103,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
       check('W4 別の語でも、その語の詳細', (await detail(page)).title.startsWith('γρηγορέω'));
     } else {
       const a = await areas(page), over = w < 1000;
-      if (over) check(`W3 ${at}：右の面の上に重なる`, a.length === 4 && a[3].l === a[2].l && a[3].r === a[2].r && await page.$eval('.cmp-pane[data-insp]', (p) => getComputedStyle(p).visibility) === 'hidden', a);
-      else check(`W3 ${at}：備え・本文・詳細・語の詳細の4つが重ならずに並ぶ`, a.map((x) => x.u).join() === 'side,read,dict,word' && a.every((x, i) => !i || x.l >= a[i - 1].r) && a.slice(1).every((x) => x.w >= 280), a);
+      check(`W3 ${at}：備え・本文・詳細・語の詳細の4つが重ならずに並ぶ（#944：入りきらない幅は横に送る）`, a.map((x) => x.u).join() === 'side,read,dict,word' && a.slice(1).every((x, i) => !i || x.l >= a[i].r) && a.slice(1).every((x) => x.w >= 280), a);
       if (!over) {
         await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
         check(`W3 ${at}：右のタブを替えても残る`, (await detail(page) || {}).v === vid);
@@ -114,17 +113,15 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
         check(`W3 ${at}：別の語を選ぶと、その語に替わる`, (await detail(page)).v === other);
         await press(page, vid);
       }
-      await page.click(WD + ' [data-word="close"]'); await settle(page);
-      const z = await page.evaluate(() => ({ open: (document.querySelector('.cmp-card.is-open') || { dataset: {} }).dataset.vid, f: document.activeElement.dataset.word, top: document.querySelector('#cmp-main > .cmp-pane[data-idx="0"] .cmp-body').scrollTop, vis: getComputedStyle(document.querySelector('.cmp-pane[data-insp]')).visibility }));
-      check(`W3 ${at}：閉じると元の枠・語・本文の位置に戻り、押したボタンへフォーカス`, JSON.stringify(await areas(page)) === JSON.stringify(before) && z.open === vid && z.f === 'open' && Math.abs(z.top - top0) < 3 && z.vis === 'visible', { z, top0, before, now: await areas(page) });
-      await page.click(OPEN); await page.waitForSelector(WD); await page.keyboard.press('Escape');
-      check(`W3 ${at}：Esc でも閉じる`, await page.locator(WD).count() === 0);
-      if (w === 1280) {   /* 右の面を閉じると一緒に閉じ、「取り消す」で戻る */
+      await page.click(WD + ' [data-act="col-x"]'); await settle(page);
+      const z = await page.evaluate(() => ({ open: (document.querySelector('.cmp-card.is-open') || { dataset: {} }).dataset.vid, f: document.activeElement.dataset.entry, top: document.querySelector('#cmp-main > .cmp-pane[data-idx="0"] .cmp-body').scrollTop, vis: getComputedStyle(document.querySelector('.cmp-pane[data-insp]')).visibility }));
+      check(`W3 ${at}：閉じると元の枠・語・本文の位置に戻り、押したボタンへフォーカス`, JSON.stringify(await areas(page)) === JSON.stringify(before) && z.open === vid && z.f === 'word' && Math.abs(z.top - top0) < 3 && z.vis === 'visible', { z, top0, before, now: await areas(page) });
+      if (w === 1280) {   /* #944：タブの列を閉じても、語の詳細の列は残る */
         await page.click(OPEN); await page.waitForSelector(WD + ' .cmp-use');
-        await page.click('.cmp-pane[data-insp] [data-act="close"]'); await settle(page);
+        await page.click('.cmp-pane[data-insp] [data-act="col-x"]'); await settle(page);
         const n = await page.locator(WD).count();
         await page.click('.cmp-toast-b'); await settle(page);
-        check('W3 右の欄を閉じると一緒に閉じ、「取り消す」で戻る', n === 0 && (await detail(page) || {}).v === vid);
+        check('W3 タブの列を閉じても語の詳細は残り、「取り消す」で戻る（#944）', n === 1 && await page.locator('.cmp-pane[data-insp]').count() === 1 && (await detail(page) || {}).v === vid);
       }
     }
     check(`${at}：スクリプトの失敗なし`, !page.errors.length, page.errors);
@@ -228,7 +225,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
     const { ctx, page } = await open(w, h, '/prep/mat/25-14');
     await page.click('.cmp-itab[data-itab="dict"]'); await settle(page);
     await page.click('.cmp-card.is-sense > .cmp-card-h'); await settle(page);
-    check(`W7 ${w}px：PC の右の見出しに節・語を出さない（#941）`, (await page.textContent('.cmp-pn-tgt')).trim() === '' && /25:14/.test(await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')));
+    check(`W7 ${w}px：PC の右の見出しに節・語を出さない（#941）`, (await page.locator('.cmp-pn-tgt').count()) === 0 && /25:14/.test(await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')));
     await ctx.close();
   }
 

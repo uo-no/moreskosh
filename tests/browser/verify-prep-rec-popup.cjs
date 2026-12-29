@@ -184,7 +184,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       jobs.push(async () => {
         const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-14`, vp);
         await ready(page);
-        const btn = mob ? '.cmp-memofab' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';
+        const btn = mob ? '.cmp-memofab' : '.cmp-bar .cmp-pn-rec [data-pnrec]';
         const openIt = async () => { await page.waitForFunction((q) => { const b = document.querySelector(q); return b && !b.disabled; }, btn, { timeout: 15000 }); await page.click(btn); await page.waitForSelector(SHEET, { timeout: 15000 }); await page.waitForTimeout(300); };
         const empty = async () => { const n = db.writes.length; await page.click(`${SHEET} [data-memo="save"]`); await page.fill(`${SHEET} textarea`, '　\n '); await page.click(`${SHEET} [data-memo="save"]`); await page.waitForTimeout(400); const m = await page.textContent(`${SHEET} .cmp-memo-msg`); return /本文を書いてから/.test(m) && db.writes.length === n; };
         await page.evaluate(() => window.__compare.selectVerse(7)); await page.waitForTimeout(400);
@@ -393,7 +393,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       await ready(page);
       if (vp.width <= 760) await page.evaluate(() => window.__compare.selectVerse(1)); else await word(page, 1, 1);
       await page.waitForTimeout(1200);
-      const btn = vp.width <= 760 ? '.cmp-memofab' : '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';
+      const btn = vp.width <= 760 ? '.cmp-memofab' : '.cmp-bar .cmp-pn-rec [data-pnrec]';
       await page.waitForFunction((s) => { const b = document.querySelector(s); return b && !b.disabled; }, btn, { timeout: 15000 });
       await page.click(btn); await page.waitForSelector(SHEET); await page.waitForTimeout(400);
       const s = await shape(page);
@@ -422,7 +422,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
       const { ctx, page } = await open(browser, `${base}/prep/jhn/1-1-14`, PC);
       await ready(page);
       await word(page, 1, 1); await page.waitForTimeout(1200);
-      await page.click('.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]'); await page.waitForSelector(SHEET); await page.waitForTimeout(300);
+      await page.click('.cmp-bar .cmp-pn-rec [data-pnrec]'); await page.waitForSelector(SHEET); await page.waitForTimeout(300);
       const s = await shape(page);
       check('C4 PC は下からのシートのまま', Math.abs(s.b) <= 1 && Math.abs(s.l - s.r) <= 1 && s.radius === '16px 16px 0px 0px', JSON.stringify(s));
       errors.push(...page.errors); await ctx.close();

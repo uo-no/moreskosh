@@ -2,6 +2,8 @@
 
 対象：`app/compare/compare-page.js`・`compare-lookup.js`・`app/prep/start-page.js`・`prep-workbench.html`。検査：`tests/browser/verify-prep-pc-three.cjs`。PC（761px 以上）だけ。スマホの配置と動きは変えていない。
 
+> **#944 で変えた（PC）**：右の面と4つ目の面は無くし、列ごとに中身（本文・比較・関連・辞書・用例）を選ぶ形にした。[fishgate-pc-columns-944.md](fishgate-pc-columns-944.md) が正。
+
 > **#922 で追加**：開いた語の「もう少し見る」で、4つ目の面「語の詳細」が右の面の隣に出る。詳細は [fishgate-word-detail-922.md](fishgate-word-detail-922.md)。
 
 > **#930 で変えた（PC）**：2つの入口の本体は4つ目の面で開き、右端の `↗` だけが新しいタブ。用例も4つ目の面に出る。[fishgate-pc-side-930.md](fishgate-pc-side-930.md) が正。

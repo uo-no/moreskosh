@@ -73,9 +73,9 @@ const SP = { width: 390, height: 844 };
     await settle(page);
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
-    check('M1 PC：上部の右に常に出るのは「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'export,settings', JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・中心命題（#942）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.map((c) => (/^cmp-propb /.test(c) ? 'prop' : c)).join() === 'prev,place,next,prop,export,settings' && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
+    check('M1 PC：上部の右に常に出るのは「メモ」と「書き出す」だけ（#944）', b.tools.join() === 'cmp-pn-rec,export' && await page.locator('.cmp-bar-tools [data-pnrec="memo"]').count() === 1, JSON.stringify(b.tools));
+    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・中心命題（書ける欄。#944）・メモ・書き出すだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.filter((c) => /^(prev|next|place|export|settings|shelf)$/.test(c)).join() === 'place,prev,next,export' && await page.locator('#cmp-bar .cmp-bar-prop textarea').isVisible() && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
     const rep = (await placeRepeats(page)).filter((c) => !/^SPAN$/.test(c));
     check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));
@@ -87,17 +87,17 @@ const SP = { width: 390, height: 844 };
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] [role="tab"]', (bs) => bs.length);
     check('M4 中央の本文にはタブが無い（#901：比較は右の面。読むものはプルダウン）', segs === 0 && await page.$eval('.cmp-pane[data-idx="0"] .cmp-read-sel', (e) => e.value) === 'greek', String(segs));
     /* M2：アイコンのメニュー */
-    await page.click('#cmp-bar [data-act="settings"]');
+    await page.click('[data-act="view"]');
     await page.waitForTimeout(300);
     await shot(page, 'pc-menu');
     const m = await page.evaluate(() => {
-      const p = document.querySelector('#cmp-settings');
+      const p = document.querySelector('#cmp-view');
       return {
         open: !p.hidden,
         home: (p.querySelector('.cmp-dash-link') || {}).getAttribute ? p.querySelector('.cmp-dash-link').getAttribute('href') : null,
         preset: [...document.querySelectorAll('#cmp-view #cmp-preset option')].map((o) => o.textContent),
         names: [...new Set([...document.querySelectorAll('#cmp-view input')].map((x) => x.name))].join(),
-        inMenu: p.querySelectorAll('input, select, fieldset').length,
+        inMenu: p.querySelector('.cmp-view-acct').querySelectorAll('input, select, fieldset').length,
         acct: [...p.querySelectorAll('.cmp-ami')].map((x) => x.textContent).join('|'),
         target: p.querySelectorAll('select').length,
         acctHref: (p.querySelector('[data-acct-link]') || { getAttribute: () => '' }).getAttribute('href'),
@@ -105,19 +105,14 @@ const SP = { width: 390, height: 844 };
       };
     });
     check('M2 ホーム（ダッシュボード）は左の面の一番上の FishGate にあり、メニューには重ねない（#660・#941）', m.open && m.home === null && await page.getAttribute('.cmp-side .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
-    check('M2 本文の「表示」に画面の並びは無い（#901：3面で固定。左右の面は開閉のボタン）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
-    check('M2 本文の「表示」は文字の大きさだけ（訳文の並べ方は「比較する翻訳」の中。#901。辞書に出す語は無い。#918）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
-    check('M2 人型のアイコンのメニューはアカウントの項目だけ（保存先・表示の設定なし。#771）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
-    await page.click('[data-act="view"]');
-    check('M2 「表示」を開くとアカウントのメニューは閉じる', await page.evaluate(() => document.querySelector('#cmp-settings').hidden && !document.querySelector('#cmp-view').hidden));
-    await shot(page, 'pc-view');
+    check('M2 「設定」に画面の並びは無い（#944：列は＋と×）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
+    check('M2 「設定」の選ぶ項目は文字の大きさだけ（訳文の並べ方は無い。#944）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
+    check('M2 「設定」のアカウントの項目（#944。保存先の設定なし）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
+    check('M2 PC に別のアカウントのメニューは無い（#944）', await page.locator('#cmp-settings, #cmp-bar .cmp-avatar').count() === 0);
     await page.keyboard.press('Escape');
-    await page.click('.cmp-pane[data-insp="1"] .cmp-panel-b'); await settle(page);
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]'); await settle(page);
     check('M2 右の面を閉じると本文だけ', (await page.evaluate(() => window.__compare.visibleUnits().join())) === 'read');
-    await page.click('[data-act="add-pane"]'); await settle(page);
-    await page.click('#cmp-bar [data-act="settings"]');
-    await page.keyboard.press('Escape');
-    check('M2 Esc でメニューが閉じる', await page.$eval('#cmp-settings', (e) => e.hidden));
+    await page.evaluate(() => window.__compare.addCol(window.__compare.config.insp.tab)); await settle(page);
     await page.click('[data-act="view"]');
     await page.keyboard.press('Escape');
     check('M2 Esc で「表示」が閉じ、ボタンへ戻る', await page.evaluate(() => document.querySelector('#cmp-view').hidden && document.activeElement.dataset.act === 'view'));
@@ -159,17 +154,17 @@ const SP = { width: 390, height: 844 };
   {
     const { ctx, page } = await open('/prep/luk/1-1-2', PC);
     await settle(page);
-    check('M7 初期は50:50', (await cols(page)) === '0.5fr 0.5fr', await cols(page));
+    check('M7 初期は50:50', (await cols(page)) === '1fr 1fr', await cols(page));
     await ctx.close();
     const base647 = { uiv: 615, layout: '2h', panes: ['text', 'insp'], mats: ['greek', 'tr:JA1955', 'tr:WEB'] };
     const o = await open('/prep/luk/1-1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.55, 0.45] } } })) });
     await settle(o.page);
-    const saved = await o.page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).sizes);
-    check('M7 #646 までの既定値（0.55:0.45）が保存されていても50:50で開き、端末の構成から旧既定値を外す', (await cols(o.page)) === '0.5fr 0.5fr' && !saved['2h'], JSON.stringify({ cols: await cols(o.page), saved }));
+    const saved = await o.page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')).colw);
+    check('M7 #646 までの既定値（0.55:0.45）が保存されていても50:50で開き、端末の構成から旧既定値を外す', (await cols(o.page)) === '1fr 1fr' && saved && !Object.keys(saved).length, JSON.stringify({ cols: await cols(o.page), saved }));
     await o.ctx.close();
     const d = await open('/prep/luk/1-1-2', PC, { compare_config_v1: JSON.stringify(Object.assign({}, base647, { sizes: { '2h': { cols: [0.62, 0.38] } } })) });
     await settle(d.page);
-    check('M7 ドラッグで決めた比率（0.62:0.38）はそのまま', (await cols(d.page)) === '0.62fr 0.38fr', await cols(d.page));
+    check('M7 ドラッグで決めた比率（0.62:0.38）はそのまま', (await cols(d.page)) === '1.24fr 0.76fr', await cols(d.page));
     await d.ctx.close();
   }
 

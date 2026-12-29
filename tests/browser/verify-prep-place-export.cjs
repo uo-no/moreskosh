@@ -151,13 +151,13 @@ const DEU = [
     check(`E ${mob ? 'スマホ幅' : 'PC'}：記録の一覧にコピーのボタンは無く、「書き出す」は1か所`, L.copy === 0 && await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /^書き出す/.test(b.textContent.trim())).length) === 1, await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /書き出|コピー/.test(b.textContent)).map((b) => b.outerHTML.slice(0, 160))));
     await shot(page, mob ? 'sp-record' : 'pc-record');
     await page.reload(); await ready(page);
-    const ENTRY = mob ? '#cmp-pn .cmp-pn-prop' : '#cmp-bar .cmp-bar-prop button[data-prop="open"]';
-    await page.waitForFunction((s) => !!(document.querySelector(s) || {}).textContent, ENTRY, T);
-    const E1 = await page.evaluate((s) => { const b = document.querySelector(s), t = b.querySelector('.cmp-propb-t'), place = document.querySelector(s.startsWith('#cmp-pn') ? '#cmp-pn .cmp-place-b' : '#cmp-bar .cmp-barplace').getBoundingClientRect(), r = b.getBoundingClientRect(); return { text: t.textContent, right: r.left >= place.right - 1, row: Math.abs((r.top + r.height / 2) - (place.top + place.height / 2)) < 8, h: r.height, entries: [...document.querySelectorAll('button[data-prop="open"]')].filter((x) => x.getClientRects().length).length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }, ENTRY);
+    const ENTRY = mob ? '#cmp-pn .cmp-pn-prop' : '#cmp-bar .cmp-bar-prop textarea', BOX = mob ? '#cmp-prop' : '#cmp-bar .cmp-bar-prop';   /* #944：PC は、いつも出ていてそのまま書ける欄 */
+    await page.waitForFunction((s) => { const e = document.querySelector(s); return !!e && !!(e.matches('textarea') ? e.value : e.textContent); }, ENTRY, T);
+    const E1 = await page.evaluate((s) => { const b = document.querySelector(s), t = b.querySelector('.cmp-propb-t'), place = document.querySelector(s.startsWith('#cmp-pn') ? '#cmp-pn .cmp-place-b' : '#cmp-bar .cmp-barplace').getBoundingClientRect(), r = b.getBoundingClientRect(); return { text: t ? t.textContent : b.value.replace(/\s+/g, ' '), right: r.left >= place.right - 1, row: Math.abs((r.top + r.height / 2) - (place.top + place.height / 2)) < 8, h: r.height, entries: [...document.querySelectorAll('button[data-prop="open"], .cmp-bar-prop textarea')].filter((x) => x.getClientRects().length).length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }, ENTRY);
     check(n('箇所名の右の同じ行に、命題が1行（スマホは2行まで）で出る。入口は1つ'), E1.text === want.replace(/\s+/g, ' ') && E1.right && E1.row && E1.h <= 48 && E1.entries === 1 && E1.over <= 0, E1);
     await shot(page, mob ? 'sp-entry' : 'pc-entry');
     await page.click(ENTRY, T);
-    const E2 = await page.evaluate(() => { const p = document.querySelector('#cmp-prop'), ta = p.querySelector('textarea'); return { open: !p.hidden, v: ta.value, all: ta.scrollHeight <= ta.clientHeight + 2, focus: document.activeElement === ta }; });
+    const E2 = await page.evaluate((s) => { const p = document.querySelector(s), ta = p.querySelector('textarea'); return { open: !p.hidden, v: ta.value, all: ta.scrollHeight <= ta.clientHeight + 2, focus: document.activeElement === ta }; }, BOX);
     check(n('押すと全文が見える欄（スマホはシート）が開く'), E2.open && E2.v === want && E2.all && E2.focus === !mob, E2);
     if (mob) {
       await page.tap('#cmp-prop [data-prop="in"]');
@@ -169,16 +169,16 @@ const DEU = [
       await shot(page, 'sp-sheet-keyboard');
       await page.evaluate(() => { delete window.visualViewport.height; window.visualViewport.dispatchEvent(new Event('resize')); });
     }
-    await setProp(page, '#cmp-prop', '箇所名の横で直した命題');
+    await setProp(page, BOX, '箇所名の横で直した命題');
     check(n('箇所名の横の欄で書き直せる（選択は変わらない）'), drafts(db)[0].proposition === '箇所名の横で直した命題' && drafts(db)[0].choice.off.join() === 'rec:d2');
     if (mob) await page.click('#cmp-prop button[data-prop="close"]', T); else await page.keyboard.press('Escape');
-    check(n('閉じると、入口に保存した命題が出る'), await page.evaluate((s) => document.querySelector('#cmp-prop').hidden && document.querySelector(s).textContent === '箇所名の横で直した命題', ENTRY));
+    check(n('閉じると、入口に保存した命題が出る'), await page.evaluate((s) => { const e = document.querySelector(s), p = document.querySelector('#cmp-prop'); return p ? p.hidden && e.textContent === '箇所名の横で直した命題' : e.value === '箇所名の横で直した命題' && document.activeElement !== e; }, ENTRY));
     /* 範囲を変えると、その範囲の命題（無ければ「命題を書く」） */
     await goto(page, base + '/prep/deu/3-6-8');
-    await page.waitForFunction((s) => (document.querySelector(s) || {}).textContent === '命題を書く', ENTRY, T);
+    await page.waitForFunction((s) => { const e = document.querySelector(s); return !!e && (e.matches('textarea') ? e.value === '' && e.placeholder === '命題を書く' : e.textContent === '命題を書く'); }, ENTRY, T);
     check(n('範囲を変えると、その範囲の命題に替わる（無ければ「命題を書く」）'), true);
     await goto(page, base + '/prep/deu/3-1-5');
-    await page.waitForFunction((s) => (document.querySelector(s) || {}).textContent === '箇所名の横で直した命題', ENTRY, T);
+    await page.waitForFunction((s) => { const e = document.querySelector(s); return !!e && (e.matches('textarea') ? e.value : e.textContent) === '箇所名の横で直した命題'; }, ENTRY, T);
     await page.reload(); await ready(page); await openExp(page, mob);
     const s2 = await state(page);
     check(n('開き直しても命題と選択が残る（書き出しの先頭にも同じ命題）'), s2.prop === '箇所名の横で直した命題' && !s2.on.includes('rec:d2') && s2.on.includes(add), s2);
