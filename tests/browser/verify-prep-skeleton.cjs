@@ -434,10 +434,10 @@ const bodyBox = (page) => page.evaluate(() => {
     const order = await page.evaluate(() => {
       const w = document.querySelector('#cmp-pn .cmp-card.is-open');
       const y = (q) => { const e = w.querySelector(q); return e ? Math.round(e.getBoundingClientRect().top) : null; };
-      return { gk: y('.cmp-card-gk'), sense: y('.cmp-sense, .cmp-fb'), acts: y('.cmp-card-a'), rec: w.querySelectorAll('.cmp-coll-add').length, top: document.querySelectorAll('#cmp-pn [data-pnrec="word"]').length };
+      return { gk: y('.cmp-card-gk'), sense: y('.cmp-sense, .cmp-fb'), acts: y('.cmp-card-a'), rec: w.querySelectorAll('.cmp-coll-add').length, top: document.querySelectorAll('#cmp-pn [data-pnrec]').length, fab: [...document.querySelectorAll('.cmp-memofab')].map((b) => b.textContent).join('|') };
     });
     check('K5 辞書のカード：表層形 → この箇所での意味 → 操作の順（#776：語のカードは無くなった）', order.gk < order.sense && order.sense < order.acts, JSON.stringify(order));
-    check('K5 記録の入口はパネルの右上の1つだけ', order.rec === 0 && order.top === 1, JSON.stringify(order));
+    check('K5（#947） パネルに記録の入口は無く、メモの入口は下端の「N節にメモ」1つ', order.rec === 0 && order.top === 0 && /^\d+節にメモ$/.test(order.fab), JSON.stringify(order));
     await shot(page, 'm-5-read-card');
     const pre = await page.evaluate((pg) => ({ unit: window.__compare.visibleUnits()[0], top: document.querySelector('#cmp-main > .cmp-pane .cmp-body').scrollTop, pg, sel: window.__compare.state.selVid }), pg0);
     const wd = await page.evaluate(() => {

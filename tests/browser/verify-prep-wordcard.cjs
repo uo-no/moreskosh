@@ -10,7 +10,7 @@
  *   W1. 本文の語（ヨハネ1:1 の λόγος）を押すと、パネルの「辞書」に見出し語・箇所・この箇所での意味・操作が出る。押した語はパネルに隠れない
  *   W2. 選んだ語の行が開いて見えている
  *   W3. パネルを閉じても選択の枠は残る
- *   W4. 右上の「＋ 記録する」→ 語カードが記録され（kind＝word_card）、下部ナビ「書き出す」の件数が増え、その場で取り消せる
+ *   W4. （#947）下端の「1節にメモ」→ 節のメモが保存され（kind＝memo）、下部ナビ「書き出す」の件数が増え、知らせから取り消せる
  *   W5. 別の語を押すとその語に替わる。節番号を押すと節の選択に移る
  *   W6. 開いている語の見出しを押すと、語の選択が外れる（節の選択は残る）
  *   W7. 記録の面へ移るとパネルは出ない。訳文の箱を押しても選択は変わらない
@@ -163,7 +163,7 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const w1 = await wcState(page);
     check('W1 語を押すと、パネルの「辞書」がその語で開く：見出し語・箇所', w1.on === 'dict' && w1.vid === LOGOS && w1.lemma === 'λόγος' && /^1:1\s*λόγος$/.test(w1.ref), JSON.stringify(w1));
     check('W1 この箇所での意味が読める', w1.sense.length > 4 && !/読み込み中/.test(w1.sense), w1.sense);
-    check('W1 操作は「用例を調べる」と「もう少し見る」。記録は右上の1つ（#776・#903・#922）', w1.acts.join('|') === '用例を調べる↗|もう少し見る↗' && w1.rec === '＋ 記録する', w1.acts.join('|') + ' / ' + w1.rec);
+    check('W1 操作は「用例を調べる」と「もう少し見る」。パネルに記録の入口は無い（#776・#903・#922・#947）', w1.acts.join('|') === '用例を調べる↗|もう少し見る↗' && w1.rec === '', w1.acts.join('|') + ' / ' + w1.rec);
     const dictSense = await page.evaluate(async (v) => {
       const s = window.__compare.state; const t = s.byVid.get(v);
       const sm = await fetch('/assets/data/igsd/sense-map.json').then((r) => r.json());
@@ -212,22 +212,23 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     const selMark = await page.$$eval('.cmp-pane .cmp-sel[data-token-id]', (e) => e.length);
     check('W6 開いている語の見出しを押すと、語の選択が外れる（節の選択は残る）', !w6.vis && w6.sel === null && w6.verse === 1 && selMark === 0, JSON.stringify({ w6, selMark }));
 
-    /* W4：＋ 記録する */
+    /* W4：下端の「1節にメモ」（#947） */
     await tapWord(page, LOGOS);
     await wcReady(page);
-    await page.click('#cmp-pn [data-pnrec="word"]');
-    await page.click('#cmp-memo [data-memo="save"]');   /* #876：ポップアップで保存（メモは空のまま） */
-    await page.waitForSelector('#cmp-pn [data-pnrec="undo"]', { timeout: 10000 }).catch(() => {});
+    await page.click('.cmp-memofab');
+    await page.fill('#cmp-memo textarea', 'λόγος のこと');
+    await page.click('#cmp-memo [data-memo="save"]');
+    await page.waitForSelector('#cmp-toast .cmp-toast-b', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(300);
     const post = db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'POST').map((r) => r.body);
     const badge = () => page.evaluate(() => (document.querySelector('#cmp-mnav [data-pnav="export"] .pnav-n') || {}).textContent || '');
     const w4 = await wcState(page);
-    check('W4 語カードを記録（kind＝word_card・JHN 1:1・λόγος）', post.length === 1 && post[0].kind === 'word_card' && post[0].book === 'JHN' && post[0].chapter === 1 && post[0].verse === 1 && post[0].lemma === 'λόγος', JSON.stringify(post));
-    check('W4 その場に「記録しました・取り消す」・下部ナビ「書き出す」の件数・パネルは開いたまま・トーストは重ねない', /記録しました/.test(w4.rec) && w4.vis && await badge() === '1' && !(await page.$('#cmp-toast')), JSON.stringify(w4.rec));
+    check('W4 節のメモを保存（kind＝memo・JHN 1:1）', post.length === 1 && post[0].kind === 'memo' && post[0].book === 'JHN' && post[0].chapter === 1 && post[0].verse === 1 && post[0].body === 'λόγος のこと', JSON.stringify(post));
+    check('W4 下部ナビ「書き出す」の件数が増え、パネルは開いたまま', w4.vis && await badge() === '1', JSON.stringify([w4.vis, await badge()]));
     await shot(page, 'm-2-recorded');
-    await page.click('#cmp-pn [data-pnrec="undo"]');
+    await page.click('#cmp-toast .cmp-toast-b');
     await page.waitForTimeout(600);
-    check('W4 取り消すと「＋ 記録する」に戻り、件数も戻る', (await wcState(page)).rec === '＋ 記録する' && await badge() === '' && db.rows.length === 0, (await wcState(page)).rec);
+    check('W4 知らせから取り消すと件数も戻る', await badge() === '' && db.rows.length === 0, await badge());
 
     /* W3 */
     await closeTab(page);

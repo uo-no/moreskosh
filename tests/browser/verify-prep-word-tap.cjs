@@ -5,7 +5,7 @@
  *   T1. 口語訳・WEB の区間を押すと、対応する先頭のギリシャ語が選ばれ、辞書がその語で開く（スマホはパネル、PC は辞書の面）。選択の印が付く
  *   T2. 本文の文字は1字も変わらない（区間を入れても余分な空白が無い）。対応の無い所・文語訳・対応付けの無い章は何も起きない
  *   T3. 比較（1節ずつ）の訳文も同じ
- *   R1. 語を選んでいる間の記録の入口は「＋ 記録する」1つ。語が無ければ「N節にメモ」
+ *   R1. （#947）メモの入口は1つ：PC は右の見出しの「メモ」（語があれば語のメモ）、スマホは下端の「N節にメモ」（節のメモ）
  *   R2. ポップアップ：語の情報・メモ欄・「保存」1つ。閉じると何も保存しない。空なら語だけ、書けば語の記録に付く
  *   R3. 記録済みの語：メモを足す・直す・消す（語は二重に記録しない）
  *   R4. DB の制約を緩める前（23514）：語カード＋節のメモに分けて保存し、その旨を出す。取り消すと両方消える。2件目だけ失敗しても語は二重にならない
@@ -114,7 +114,7 @@ async function tapSeg(page, scope, { v, multi } = {}) {
   await page.waitForTimeout(500);
   return seg;
 }
-const openRec = async (page) => { await page.locator('[data-pnrec="word"]:visible, .cmp-memofab:visible, .cmp-card.is-open .cmp-coll-add:visible').first().click(); await page.waitForSelector('#cmp-memo:not([hidden])'); await page.waitForTimeout(150); };
+const openRec = async (page) => { await page.locator('[data-pnrec="memo"]:visible, .cmp-memofab:visible').first().click(); await page.waitForSelector('#cmp-memo:not([hidden])'); await page.waitForTimeout(150); };
 const save = async (page) => { await page.click('#cmp-memo [data-memo="save"]'); await page.waitForTimeout(700); };
 
 async function taps(browser, base, vp, name) {
@@ -131,7 +131,7 @@ async function taps(browser, base, vp, name) {
     let s = await st(page);
     check(`T1 ${name} ${code}：区間を押すと、対応する語が選ばれて辞書がその語で開く`, !!seg && s.tid === seg && s.card === s.vid && (vp === PC || s.panel === 'dict'), JSON.stringify([seg, s.tid, s.lemma, s.card, s.panel]));
     check(`T1 ${name} ${code}：押した区間に選択の印`, s.mark.includes(seg), s.mark.join('|'));
-    check(`R1 ${name} ${code}：記録の入口は「記録する」1つ`, s.rec.join() === '記録する', s.rec.join('|'));
+    check(`R1 ${name} ${code}：メモの入口は1つ`, vp === PC ? s.rec.join() === 'メモ' : s.rec.length === 1 && /^\d+節にメモ$/.test(s.rec[0]), s.rec.join('|'));
     await shot(page, `t1-${name}-${code}`);
     const m = await tapSeg(page, B, { multi: true });
     s = await st(page);
@@ -174,7 +174,7 @@ async function record(browser, base, vp, name) {
   await toRead(page);
   await page.locator(`${B} .cmp-vh[data-v="2"], ${B} .cmp-run-v[data-v="2"]`).first().click(); await page.waitForTimeout(600);
   let s = await st(page);
-  check(`R1 ${name}：語を選んでいなければ${vp === PC ? '、右の見出しの「記録する」が2節を指す（#901）' : '「2節にメモ」'}`, vp === PC ? s.rec.join() === '記録する' && (await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')) === '25:2を記録する' : s.rec.includes('2節にメモ'), s.rec.join('|'));
+  check(`R1 ${name}：語を選んでいなければ、右の見出しの「メモ」が2節を指す（#901）`, s.rec.join() === 'メモ' && (await page.getAttribute('.cmp-pn-rec [data-pnrec]', 'aria-label')) === 'メモ（25:2）', s.rec.join('|'));
   await tapSeg(page, B, { v: 1 });
   s = await st(page);
   /* 閉じると何も保存しない */
@@ -187,21 +187,23 @@ async function record(browser, base, vp, name) {
   check(`R2 ${name}：閉じると何も保存しない`, db.posts.length === 0 && !(await st(page)).memo);
   await openRec(page);
   check(`R2 ${name}：同じ語で開き直すと書きかけが残っている`, await page.inputValue('#cmp-memo textarea') === '書きかけ');
-  /* 空のメモ＝語だけ */
+  /* #947：空のメモは保存できない（語だけの記録を作らない） */
   await page.fill('#cmp-memo textarea', '  '); await save(page);
   s = await st(page);
-  check(`R2 ${name}：メモが空なら語だけ記録`, db.rows.length === 1 && db.rows[0].kind === 'word_card' && db.rows[0].lemma === s.lemma && !('body' in db.posts[0]) && !s.memo, JSON.stringify(db.posts));
-  check(`R2 ${name}：取り消せる`, s.rec.length === 1 && /記録しました/.test(await page.locator('.cmp-pn-rec').innerText()), s.toast + s.rec.join('|'));
+  check(`R2 ${name}：メモが空なら何も記録しない`, db.rows.length === 0 && db.posts.length === 0 && s.memo && /本文を書いてから/.test(await page.innerText('.cmp-memo-msg')), JSON.stringify(db.posts));
+  await page.fill('#cmp-memo textarea', '花婿'); await save(page);
+  s = await st(page);
+  check(`R2 ${name}：語のメモは語カード1件に付く。知らせに「取り消す」`, db.rows.length === 1 && db.rows[0].kind === 'word_card' && db.rows[0].lemma === s.lemma && db.rows[0].body === '花婿' && !s.memo && /語のメモを保存しました/.test(s.toast) && await page.locator('#cmp-toast .cmp-toast-b').count() === 1, s.toast);
   /* 記録済み */
   await tapSeg(page, B, { v: 3 }); await tapSeg(page, B, { v: 1 });
   s = await st(page);
-  check(`R3 ${name}：記録済みの語は「記録済み・メモを足す」`, s.rec.join() === '記録済み・メモを足す', s.rec.join('|'));
-  await openRec(page); await page.fill('#cmp-memo textarea', '花婿を迎える前'); await save(page);
-  s = await st(page);
-  check(`R3 ${name}：後からメモを足す（語は1件のまま）`, db.rows.length === 1 && db.rows[0].body === '花婿を迎える前' && s.rec.join() === '記録済み・メモを直す' && /保存しました/.test(s.toast), JSON.stringify([db.rows.length, db.rows[0].body, s.rec, s.toast]));
+  check(`R3 ${name}：記録済みの語でもボタンは「メモ」`, s.rec.join() === 'メモ', s.rec.join('|'));
   await openRec(page);
-  check(`R3 ${name}：開くと今のメモが入っている`, await page.inputValue('#cmp-memo textarea') === '花婿を迎える前');
-  await page.fill('#cmp-memo textarea', ''); await save(page);
+  check(`R3 ${name}：開くと今のメモが入っている`, await page.inputValue('#cmp-memo textarea') === '花婿');
+  await page.fill('#cmp-memo textarea', '花婿を迎える前'); await save(page);
+  s = await st(page);
+  check(`R3 ${name}：直せる（語は1件のまま）`, db.rows.length === 1 && db.rows[0].body === '花婿を迎える前' && /保存しました/.test(s.toast), JSON.stringify([db.rows.length, db.rows[0].body, s.toast]));
+  await openRec(page); await page.fill('#cmp-memo textarea', ''); await save(page);
   check(`R3 ${name}：空にするとメモだけ消え、語は残る`, db.rows.length === 1 && db.rows[0].body === null, JSON.stringify(db.rows[0].body));
   /* メモつきで新しく */
   await tapSeg(page, B, { v: 3 });
@@ -222,8 +224,8 @@ async function record(browser, base, vp, name) {
   s = await st(page);
   check(`R4 ${name}：制約を緩める前：語カード＋節のメモに分け、その旨を出す`, db.rows.length === 6 && db.rows[4].kind === 'word_card' && !db.rows[4].body && db.rows[5].kind === 'memo' && db.rows[5].body === '夜中に' && /記録しました/.test(s.toast) && /6節のメモとして保存/.test(s.toast), s.toast);
   await shot(page, `r4-split-${name}`);
-  check(`R4 ${name}：「取り消す」は1か所だけ`, await page.locator('#cmp-toast .cmp-toast-b, [data-pnrec="undo"]').count() === 1);
-  await page.locator('#cmp-toast .cmp-toast-b, [data-pnrec="undo"]').first().click(); await page.waitForTimeout(900);
+  check(`R4 ${name}：「取り消す」は1か所だけ`, await page.locator('#cmp-toast .cmp-toast-b').count() === 1);
+  await page.locator('#cmp-toast .cmp-toast-b').first().click(); await page.waitForTimeout(900);
   check(`R4 ${name}：取り消すと両方消える`, db.rows.length === 4, String(db.rows.length));
   db.old = false;
   check(`${name}：エラーなし`, !page.errors.length, page.errors.join(' / '));
@@ -247,11 +249,11 @@ async function closedFab(browser, base) {
   await tapSeg(page, B, { v: 1 });
   await page.click('#cmp-pn [data-pn="dict"]'); await page.waitForTimeout(500);
   let s = await st(page);
-  check('R1 sp：パネルを閉じている間は、本文の下端に「＋ 記録する」1つ', s.panel === null && s.rec.join() === '記録する', s.rec.join('|'));
+  check('R1 sp：パネルを閉じている間は、本文の下端に「1節にメモ」1つ', s.panel === null && s.rec.join() === '1節にメモ', s.rec.join('|'));
   await shot(page, 'r1-closed-sp');
   await openRec(page); await page.fill('#cmp-memo textarea', 'x'); await save(page);
   s = await st(page);
-  check('R2 sp：閉じたままでも語とメモを1件で保存。知らせに「取り消す」', db.rows.length === 1 && db.rows[0].body === 'x' && /とメモを記録しました/.test(s.toast) && s.rec.join() === '記録済み・メモを直す', JSON.stringify([s.toast, s.rec]));
+  check('R2 sp：閉じたままで節のメモを1件保存。知らせに「取り消す」', db.rows.length === 1 && db.rows[0].kind === 'memo' && db.rows[0].body === 'x' && /1節にメモを保存しました/.test(s.toast) && s.rec.join() === '1節にメモ', JSON.stringify([s.toast, s.rec]));
   await ctx.close();
 }
 
@@ -295,7 +297,7 @@ async function plus(browser, base) {
   const run = async (n, f) => { try { await f(); } catch (e) { check(`${n} 途中で止まった`, false, String(e.stack).slice(0, 500)); } };
   await Promise.all([
     run('sp-tap', () => taps(browser, base, SP, 'sp')), run('pc-tap', () => taps(browser, base, PC, 'pc')),
-    run('sp-rec', () => record(browser, base, SP, 'sp')), run('pc-rec', () => record(browser, base, PC, 'pc')),
+    run('pc-rec', () => record(browser, base, PC, 'pc')),
     run('closed', () => closedFab(browser, base)), run('compare', () => compare(browser, base)), run('plus', () => plus(browser, base)),
   ]);
   await browser.close(); (srv.close || (() => {})).call(srv);
