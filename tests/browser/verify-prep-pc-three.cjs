@@ -61,7 +61,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const side = document.querySelector('.cmp-side'), mid = document.querySelector('.cmp-pane[data-idx="0"]'), right = document.querySelector('.cmp-pane[data-insp]');
     const recs = [...document.querySelectorAll('.cmp-pn-rec button, .cmp-memofab, .cmp-card [data-coll="card"]')].filter((b) => b.getClientRects().length);
     return {
-      side: r(side), mid: r(mid), right: r(right), rail: !!side && side.classList.contains('is-rail'), sideText: side ? side.innerText.replace(/\s+/g, ' ').replace(/ ?(ピン留め済み|最近開いた箇所) .*$/, '').trim() : '',   /* 履歴（#930）は verify-prep-place-history.cjs で見る */
+      side: r(side), mid: r(mid), right: r(right), rail: !!side && side.classList.contains('is-rail'), sideText: side ? side.innerText.replace(/\s+/g, ' ').replace(/ ?(ピン留め済み|最近開いた箇所) .*$/, '').replace(/^FishGate /, '').replace(/ ?設定$/, '').trim() : '',   /* 上の「FishGate」と下の「設定」（#941）は除く。履歴（#930）は verify-prep-place-history.cjs で見る */
       tabs: right ? [...right.querySelectorAll('.cmp-itab')].map((b) => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|') : '',
       unit: right ? right.dataset.unit : null, rec: recs.length, recAt: r(recs[0]), over: document.documentElement.scrollWidth - innerWidth,
       sel: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse.cmp-vsel')].map((x) => x.dataset.v).join(),
@@ -88,9 +88,9 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     check(`T1 ${w}：左は件数と節番号だけ`, a.sideText === '記録 4件 メモ2 箇所1 節1 本文の違い 1節 16節 並行箇所 23件 手元の訳 なし' && !a.sideText.includes(BODY), a.sideText);
     await shot(page, `t1-${w}`);
     if (w === 1280) { await ctx.close(); return; }
-    const rows = await page.evaluate(() => ({ n: document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse').length, rec: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh.has-rec')].map((b) => b.dataset.v).join(), star: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), link: document.querySelectorAll('.cmp-side a').length }));
+    const rows = await page.evaluate(() => ({ n: document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-verse').length, rec: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vh.has-rec')].map((b) => b.dataset.v).join(), star: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), link: document.querySelectorAll('.cmp-side a:not(.cmp-brand)').length }));
     check('T1 中央は1節ずつの行で、記録のある節（1〜5）と本文の違いのある節（16）に印', rows.n === 17 && rows.rec === '1,2,3,4,5' && rows.star === '16', rows);
-    check('T1 左の面の押せるものはすべてボタン（リンクなし）', rows.link === 0);
+    check('T1 左の面の押せるものは、上の「FishGate」（ホーム）のほかはすべてボタン', rows.link === 0);
     /* どのタブでも「＋ 記録する」は同じ位置に1つ */
     const at = [];
     for (const t of ['xref', 'dict', 'cmp']) { await act(page, `.cmp-itab[data-itab="${t}"]`); const s = await st(page); at.push([s.rec, s.recAt && s.recAt.r, s.recAt && s.recAt.y].join()); }
@@ -118,7 +118,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const y0 = await scrollMid(page);
     await act(page, '.cmp-pane[data-idx="0"] .cmp-verse[data-v="12"] [data-token-id] >> nth=3');
     s = await st(page);
-    check('T2 中央の語 → 右の「辞書」がその語、見出しの対象もその語', s.tabs === '比較|関連|辞書*' && /3:12/.test(await page.locator('.cmp-pn-tgt').innerText()) && (await page.locator('.cmp-card.is-open, .cmp-card.on, .cmp-card.cmp-sel').count()) >= 0, s.tabs);
+    check('T2 中央の語 → 右の「辞書」がその語、記録の対象もその語（#941：見出しには出さない）', s.tabs === '比較|関連|辞書*' && (await page.locator('.cmp-pn-tgt').innerText()).trim() === '' && /3:12/.test(await page.locator('.cmp-pn-rec [data-pnrec]').getAttribute('aria-label')) && (await page.locator('.cmp-card.is-open, .cmp-card.on, .cmp-card.cmp-sel').count()) >= 0, s.tabs);
     check('T2 右が替わっても、中央の本文は描き直さず位置も保つ', (await scrollMid(page)) === y0 && (await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"] .cmp-body').__same === 1)));
     await act(page, '.cmp-pane[data-idx="0"] .cmp-vd[data-v="16"]');
     check('T2 中央の「*」 → 右の「比較」のその節', (await st(page)).sel === '16' && (await seen(page, 1, 16)));
@@ -134,7 +134,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     await act(page, '.cmp-side [data-side-act="toggle"]');
     /* 列並び */
     const before = await st(page);
-    await page.click('.cmp-pane[data-insp] .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
     await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
     await page.keyboard.press('Escape');
     s = await st(page);

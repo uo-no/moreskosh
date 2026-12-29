@@ -46,7 +46,7 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
   const toCmp = async (page) => { if (await page.$('#cmp-pn')) await openTab(page, 'cmp'); else await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page); };
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   const openMenu = async (page) => {
-    if (!(await page.$('.cmp-tmenu:not([hidden]) .cmp-mats'))) await page.click((await page.$('#cmp-pn')) ? '#cmp-pn .cmp-tmenu-b' : '.cmp-pane[data-insp] .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden]) .cmp-mats'))) await page.click((await page.$('#cmp-pn')) ? '#cmp-pn .cmp-tmenu-b' : '.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
     await page.waitForTimeout(200);
   };
   const menuSel = '.cmp-tmenu:not([hidden])';

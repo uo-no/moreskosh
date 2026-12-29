@@ -19,6 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { saveSheet } = require('./lib/record-sheet.cjs');   /* #883：「＋ 記録する」はポップアップの「保存」を通る */
 const { openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -183,7 +184,7 @@ const writes = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items
     await settle(page);
     await openRecord(page);
     await page.waitForTimeout(400);
-    await page.selectOption('#cmp-book', 'ROM');
+    await pickPlace(page, { book: 'ROM' });
     await page.waitForTimeout(1200);
     const e1 = await page.evaluate(() => ({ units: window.__compare.visibleUnits().join(), insp: !!document.querySelector('.cmp-pane[data-insp="1"]') }));
     check('E 旧約→新約へ移ると旧約の記録の面は閉じ、新約は従来の2面（本文＋インスペクタ）', !/collected/.test(e1.units.split(',')[0]) && e1.insp && e1.units.split(',').length === 2, JSON.stringify(e1));

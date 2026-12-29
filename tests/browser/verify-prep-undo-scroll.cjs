@@ -24,6 +24,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -298,7 +299,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     await page.waitForTimeout(600);
     const toasts = await page.$$eval('#cmp-toast', (l) => l.map((e) => e.textContent));
     const m1gone = !db.rows.some((r) => r.id === 'm1') && db.rows.some((r) => r.id === 'k2');
-    await page.selectOption('#cmp-ch', '2');   /* 画面の中で別の章へ移る */
+    await pickPlace(page, { ch: 2 });   /* 画面の中で別の章へ移る */
     await settle(page);
     await page.waitForTimeout(600);
     const k2gone = !db.rows.some((r) => r.id === 'k2');

@@ -16,6 +16,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { signInBrowser, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -113,7 +114,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
         check('A 1024：手で開くと履歴まで見られ、横はみ出しなし', !o.rail && o.hist.length === 8 && o.over <= 0 && o.sideOver <= 0, o);
       }
       if (w === 1280) {
-        await page.click('.cmp-pane[data-insp] .cmp-tmenu-b');
+        if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
         await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
         const c = await rows(), cs = await side(page);
         check('A 比較の列並び：左は畳まれ、アイコンの行は同じ', cs.rail && c.ids === 'rec,diff,par,mine' && c.svg && cs.over <= 0, c);
@@ -194,8 +195,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
 
     /* 箇所バーで選んでいる途中 */
     await go(page, '/prep/rom/8-1-11');
-    const nav = async (sel, v, p) => { await page.selectOption(sel, v); await page.waitForFunction((x) => location.pathname === x, p); };
-    await nav('#cmp-book', 'GAL', '/prep/gal/1'); await nav('#cmp-ch', '5', '/prep/gal/5'); await nav('#cmp-vf', '16', '/prep/gal/5-16-26');
+    await pickPlace(page, { book: 'GAL', ch: 5, from: 16, to: 26 }); await page.waitForFunction(() => location.pathname === '/prep/gal/5-16-26');
     await settle(page);
     s = await side(page);
     check('C 書・章・節を選んだ箇所は、最後の1つだけが履歴に入る（途中の1章・章全体は入らない）', s.hist.filter((x) => /^ガラテヤ/.test(x)).join() === 'ガラテヤ 5:16–26' && s.cur.join() === 'ガラテヤ 5:16–26', s.hist);
@@ -234,7 +234,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
       let f = await side(d.page);
       check('F 表が無い：件数の行はそのまま出て、履歴の見出しも出ない', /記録/.test(f.text) && /手元の訳/.test(f.text) && !f.heads.length, f);
       await d.page.click('.cmp-side [data-side-act="par"]'); await settle(d.page);
-      check('F 表が無くても行の連動は動く。エラーなし', (await d.page.getAttribute('.cmp-itab.on', 'data-itab')) === 'xref' && !d.page.errors.length, d.page.errors);
+      check('F 表が無くても行の連動は動く。エラーなし', (await d.page.getAttribute('.cmp-pane[data-insp] .cmp-itab.on', 'data-itab')) === 'xref' && !d.page.errors.length, d.page.errors);
       await shot(d.page, 'no-table-1440');
       await d.ctx.close();
       const bad = newDb(SEED, { failRead: true });

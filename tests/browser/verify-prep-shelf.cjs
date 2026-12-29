@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -95,7 +96,7 @@ const CASES = [
     }
     /* B3：章またぎの範囲の外へ移った後は、移った先の箇所になる */
     await ws(page, '/prep/luk/1-1-2-3');
-    await page.selectOption('#cmp-ch', '5');
+    await pickPlace(page, { ch: 5 });
     await page.waitForFunction(() => window.__compare.state.ref.ch === 5 && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
     const moved = await page.evaluate(() => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}`; });
     const mu = await press(ctx, page);
@@ -117,7 +118,7 @@ const CASES = [
       await page.waitForTimeout(150);
       const r = await page.evaluate((s) => {
         const b = document.querySelector(s).getBoundingClientRect(), bar = document.getElementById('cmp-bar');
-        const hit = [...document.querySelectorAll('.cmp-bar-tools > *, .cmp-bar-place > button, .cmp-bar-place > select, .cmp-brand')].filter((e) => !e.matches(s)).some((e) => { const x = e.getBoundingClientRect(); return x.width && x.left < b.right && b.left < x.right && x.top < b.bottom && b.top < x.bottom; });
+        const hit = [...document.querySelectorAll('.cmp-bar-tools > *, .cmp-bar-place > button, .cmp-side .cmp-brand')].filter((e) => !e.matches(s)).some((e) => { const x = e.getBoundingClientRect(); return x.width && x.left < b.right && b.left < x.right && x.top < b.bottom && b.top < x.bottom; });
         return { inside: b.left >= 0 && b.right <= innerWidth, over: bar.scrollWidth > bar.clientWidth, hit, h: Math.round(bar.getBoundingClientRect().height), oneLine: b.height < 44 };
       }, BTN);
       check(`B6 幅 ${w}：画面内・重なりなし・バーは2段まで`, r.inside && r.h <= 100 && !r.over && !r.hit && r.oneLine, JSON.stringify(r));

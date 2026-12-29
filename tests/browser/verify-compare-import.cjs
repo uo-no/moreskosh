@@ -17,6 +17,7 @@
  */
 'use strict';
 const { chromium } = require('playwright');
+const pickPlace = require('./lib/pick-place.cjs');
 const { openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -295,7 +296,7 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     const ui = await page.evaluate(() => ({
       q: location.pathname, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit),
       head: (document.querySelector('.cmp-pane-h') || {}).textContent || '', unitSel: !!document.querySelector('.cmp-unit, .cmp-genre'),
-      book: document.querySelector('#cmp-book').value, title: document.title,
+      book: window.__compare.state.ref.book, title: document.title,
     }));
     const laneO = await laneRows();
     check('#595 旧約の箇所を開くと、自分の訳文のレーンだけが出る（面の選択なし）', ui.q === '/prep/gen/1-1-3' && JSON.stringify(ui.panes) === '["mine"]' && !ui.unitSel && ui.head.includes('旧約') && ui.book === 'GEN' && ui.title.includes('創世記 1:1–3'), JSON.stringify(ui));
@@ -322,16 +323,16 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);   /* #708：入力のポップアップを閉じてから箇所を移る（未保存の確認には「消して閉じる」） */
     if (await page.$(`${MINE} .cmp-mpop-cf:not([hidden])`)) { await page.click(`${MINE} [data-mpop="cf-ok"]`); await page.waitForTimeout(100); }
     /* 書の選択に旧約、章の移動 */
-    await page.selectOption('#cmp-ch', '2');
+    await pickPlace(page, { ch: 2 });
     await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/2'), null, { timeout: 20000 }); await settle();
-    const ch2 = await page.evaluate(() => ({ q: location.pathname, n: document.querySelectorAll('#cmp-vt option').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
+    const ch2 = await page.evaluate(() => ({ q: location.pathname, n: window.__compare.state.chapterVerses.length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
     /* 本文の面の既定は口語訳（otread。#730）。右の欄は、取り込みのために記録タブを開いたまま（#771）。変更前はこの手前で止まり、ここまで届いていなかった */
     check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q === '/prep/gen/2' && ch2.n === 25 && ch2.panes === 'otread,collected', JSON.stringify(ch2));
     await page.click('[data-act="prev"]');
     await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/1-'), null, { timeout: 20000 }); await settle();
     const pv = await page.evaluate(() => location.pathname);
     check('#595 旧約で前の範囲へ（章をまたぐ：GEN 1 の末尾）', pv === '/prep/gen/1-7-31', pv);
-    await page.selectOption('#cmp-book', 'ROM');
+    await pickPlace(page, { book: 'ROM' });
     await page.waitForFunction(() => location.pathname.startsWith('/prep/rom/1'), null, { timeout: 20000 }); await settle();
     const back = await page.evaluate(() => ({ q: location.pathname, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));
     check('#595 新約に戻すと保存済みの面の配置で開く', back.q === '/prep/rom/1' && back.panes.length >= 2 && back.panes.includes('read'), JSON.stringify(back));

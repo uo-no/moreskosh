@@ -90,15 +90,15 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     await shot(page, 'pc-first');
     const L = await page.evaluate(() => {
       const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, cx: (b.left + b.right) / 2, t: b.top, b: b.bottom }; };
-      const brand = document.querySelector('#cmp-bar .cmp-brand');
+      const brand = document.querySelector('.cmp-side .cmp-brand');
       return {
-        bar: r('#cmp-bar'), brand: r('#cmp-bar .cmp-brand'), place: r('#cmp-bar .cmp-bar-place'), toolsBox: r('#cmp-bar .cmp-bar-tools'),
-        brandText: brand ? [...brand.children].map((c) => c.textContent.trim()).join(' ') : '', brandHref: brand ? brand.getAttribute('href') : '',
+        bar: r('#cmp-bar'), side: r('.cmp-side'), brand: r('.cmp-side .cmp-brand'), place: r('#cmp-bar .cmp-bar-place'), toolsBox: r('#cmp-bar .cmp-bar-tools'),
+        brandText: brand ? brand.textContent.trim() : '', brandHref: brand ? brand.getAttribute('href') : '',
         tools: [...document.querySelectorAll('#cmp-bar .cmp-bar-tools > *')].map((e) => e.dataset.act || e.className),
         exportText: (document.querySelector('[data-act="export"]') || {}).textContent,
       };
     });
-    check('V1 左に「FishGate」とホーム（行き先は /prep/home）', L.brandText === 'FishGate ホーム' && L.brandHref === '/prep/home' && L.brand.l < L.place.l, JSON.stringify({ t: L.brandText, h: L.brandHref }));
+    check('V1 左の面の一番上に「FishGate」（行き先は /prep/home）。左の面は画面の上端から下端まで、ヘッダーはその右（#941）', L.brandText === 'FishGate' && L.brandHref === '/prep/home' && L.side.t === 0 && L.side.b === PC.height && L.bar.l === L.side.r && L.brand.t < 48, JSON.stringify({ t: L.brandText, h: L.brandHref }));
     check('V1 箇所指定は中央（中心のずれが 40px 以内）', Math.abs(L.place.cx - (L.bar.l + L.bar.r) / 2) <= 40, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
     check('V1 右は「書き出す」アカウントの順（#901：検索は右の面のタブ・記録は左の面）で、箇所指定より右', L.tools.join() === 'export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
     /* V6：初回の案内 */
@@ -225,7 +225,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     await page.goto(base + '/prep/gen/1-1-3');
     await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body'), null, { timeout: 20000 });
     await page.waitForTimeout(400);
-    const o = await page.evaluate(() => ({ hint: document.getElementById('cmp-hint').hidden, brand: !!document.querySelector('#cmp-bar .cmp-brand'), ex: !!document.querySelector('#cmp-bar [data-act="export"]') }));
+    const o = await page.evaluate(() => ({ hint: document.getElementById('cmp-hint').hidden, brand: !!document.querySelector('.cmp-side .cmp-brand'), ex: !!document.querySelector('#cmp-bar [data-act="export"]') }));
     check('V6 旧約の箇所（語を押せない）では順路の案内を出さない。上部の FishGate と書き出すは出る', o.hint && o.brand && o.ex, JSON.stringify(o));
     await ctx.close();
   }

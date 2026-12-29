@@ -415,7 +415,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H1 既定でヘブライ語の行が出て、全25節のヘブライ語がその節のデータ（語チップ）と一致する（右から左）', got.every((g) => g.heb) && hebMatches(got, 6));
     check('H1 取り込んだ訳（比較セットの順：新改訳2017・自分の訳文）が、同じ節のブロックに並ぶ', got.every((g) => g.rows.length === 2 && g.rows[0].label === KO && g.rows[0].text === vtext(KO, 6, g.v) && g.rows[1].label === MY && (g.v <= 9 ? g.rows[1].text === vtext(MY, 6, g.v) : /未入力/.test(g.rows[1].text))), JSON.stringify(got[9].rows));
     check('H1 行の札：ヘブライ語・口語訳（#730・内蔵）・訳名', got.every((g) => JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', '文語訳', '七十人訳（Swete版）', KO, MY])), JSON.stringify(got[0].tags));
-    const menuBtn = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent);
+    const menuBtn = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     check('H1 見出しに「比較する翻訳（6）」のメニュー（ヘブライ語・口語訳・文語訳・七十人訳（#757）・取り込んだ2訳）', /比較する翻訳（6）/.test(menuBtn), menuBtn);
     const note = await page.$eval('.cmp-pane[data-unit="otcmp"] .red-note', (p) => p.textContent);
     check('H1 本文の上に節番号の決まりの1行、下に出典', /節番号は日本語訳（口語訳）の番号です/.test(note) && !!(await page.$('.cmp-pane[data-unit="otcmp"] .red-src')));
@@ -433,7 +433,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.waitForTimeout(100);
     check('H2 「×」で詳細を閉じ、印も消える', !(await page.$('.red-detail')) && !(await page.$('.red-w.on')));
     /* 比べるもの：ヘブライ語を外す → 訳だけ。開き直しても選択が残る。戻す */
-    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="otcmp"] .cmp-itab[data-itab="cmp"]');
     const boxes = await page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => ({ v: x.value, c: x.checked })));
     check('H3 比べるもの：ヘブライ語・口語訳（#730・内蔵）と、この章に取り込んだ訳（新改訳2017・自分の訳文）のチェック。既定はすべて入っている', JSON.stringify(boxes) === JSON.stringify([{ v: 'heb', c: true }, { v: 'tr:JA1955', c: true }, { v: 'tr:BUN', c: true }, { v: 'lxx:swete', c: true }, { v: 'mine:' + KO, c: true }, { v: 'mine:' + MY, c: true }]), JSON.stringify(boxes));
     await shot(page, 'pc-deu-6-compare-menu');
@@ -458,7 +458,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await toCmp(page);
     g2 = await cmpShown(page);
     check('H3 選択は端末に残る（開き直しても 新改訳2017 だけ）', g2.every((g) => !g.heb && g.rows.length === 1 && g.rows[0].label === KO));
-    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="otcmp"] .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="heb"]');
     await settle(page);
     await page.click(`input[name="cmp-otmat"][value="mine:${MY}"]`);
@@ -616,10 +616,10 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const got = await cmpShown(page);
     const rows = await trRows(page, 'otcmp');
     check('J1 申命記1:1–9 本人：1節ずつで、ヘブライ語の行と口語訳の行が同じ節ブロックに並ぶ（9節）', got.length === 9 && got.every((g) => g.heb) && rows.length === 9 && rows.every((r) => r.t.length === 1 && r.t[0] === ja[String(r.v)]), JSON.stringify(rows[0]));
-    check('J1 行の札はヘブライ語・口語訳・文語訳。比べるものは（4）（#757 で七十人訳を足した）。赤版のデータは DEU/1.json だけ', got.every((g) => JSON.stringify(g.tags) === '["ヘブライ語","口語訳","文語訳","七十人訳（Swete版）"]') && /比較する翻訳（4）/.test(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b', (b) => b.textContent)) && JSON.stringify(log.obj) === '["DEU/1.json"]', JSON.stringify(log.obj));
+    check('J1 行の札はヘブライ語・口語訳・文語訳。比べるものは（4）（#757 で七十人訳を足した）。赤版のデータは DEU/1.json だけ', got.every((g) => JSON.stringify(g.tags) === '["ヘブライ語","口語訳","文語訳","七十人訳（Swete版）"]') && /比較する翻訳（4）/.test(await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）')) && JSON.stringify(log.obj) === '["DEU/1.json"]', JSON.stringify(log.obj));
     await shot(page, 'pc-deu-1-compare-ja1955');
     /* 比べるもの：口語訳を外すとヘブライ語だけ、戻すと並ぶ。選択は端末に残る */
-    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="otcmp"] .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="tr:JA1955"]');
     await settle(page);
     let r2 = await trRows(page, 'otcmp');
@@ -627,7 +627,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.reload(); await settle(page); await toCmp(page);
     r2 = await trRows(page, 'otcmp');
     check('J2 外した選択は端末に残る（開き直しても口語訳は出ない）', r2.every((r) => r.t.length === 0));
-    await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="otcmp"] .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="tr:JA1955"]');
     await settle(page);
     r2 = await trRows(page, 'otcmp');
@@ -655,7 +655,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('J4 口語訳を選ぶと9節が口語訳のとおり出る', rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]));
     await toCmp(page);
     const rows = await trRows(page, 'otcmp');
-    const boxes = await (async () => { await page.click('.cmp-pane[data-unit="otcmp"] .cmp-tmenu-b'); return page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => x.value + ':' + x.checked)); })();
+    const boxes = await (async () => { if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="otcmp"] .cmp-itab[data-itab="cmp"]'); return page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => x.value + ':' + x.checked)); })();
     check('J4 1節ずつ：口語訳の行が出て、比べるものにヘブライ語の箱は無い。ヘブライ語のデータは取りに行かない', rows.length === 9 && rows.every((r) => r.t.length === 1) && (await trRows(page, 'otcmp', 'BUN')).every((r) => r.t.length === 1) && JSON.stringify(boxes) === '["tr:JA1955:true","tr:BUN:true","lxx:swete:true"]' && log.obj.length === 0 && !(await page.$('.red-w, .cmp-heb-row')), JSON.stringify(boxes));
     await shot(page, 'pc-deu-1-compare-other-account');
     await ctx.close();

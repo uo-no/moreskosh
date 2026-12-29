@@ -356,7 +356,7 @@ async function stuck(page, n) {
         await w.goto(base + '/prep/jhn/1-1-3', { waitUntil: 'networkidle' });
         await w.waitForSelector('.cmp-pane', { timeout: 20000 });
         /* #901：中央はいつも「読む」。旧い構成の「1節ずつ比較」は右の「比較」に読み替わる */
-        const first = await w.evaluate(() => ({ units: window.__compare.visibleUnits(), tab: (document.querySelector('.cmp-itab[aria-selected=true], .cmp-itab.on') || {}).textContent }));
+        const first = await w.evaluate(() => ({ units: window.__compare.visibleUnits(), tab: (document.querySelector('.cmp-pane[data-insp] .cmp-itab.on') || {}).textContent }));
         check(`S11 ワークスペース：旧い構成の左面 ${panes0} で開くと、中央は「読む」・右のタブは「${label}」`, first.units[0] === 'read' && String(first.tab).trim() === label, JSON.stringify(first));
         await c3.close();
       }

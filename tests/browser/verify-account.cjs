@@ -430,7 +430,7 @@ const settle = (page, ms) => page.waitForTimeout(ms || 400);
     check('I /prep 「アカウント」に切り替えると、アカウントに無い構成を端末から上げる（prep.compare_config）', up.length === 1 && up[0].body.key === 'prep.compare_config' && up[0].body.value && typeof up[0].body.value === 'object', up.map((r) => JSON.stringify(r.body).slice(0, 80)).join(' '));
     /* 構成を変える（文字サイズ）と、まとめてアカウントへ上げる */
     const before = state.log.filter((r) => r.path === '/rest/v1/user_settings' && r.method === 'POST').length;
-    await page.click('.cmp-pane [data-act="view"]');   /* #771：文字の大きさは本文の「表示」 */
+    await page.click('.cmp-side [data-act="view"]');   /* #941：文字の大きさは左の面の下の「設定」 */
     const fontInputs = await page.$$('#cmp-view input[name="cmp-fs"]');
     if (fontInputs.length) { await fontInputs[2].check(); }
     await settle(page, 2200);

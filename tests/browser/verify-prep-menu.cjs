@@ -59,7 +59,7 @@ const SP = { width: 390, height: 844 };
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const el = n.parentElement;
-      if (!el || el.closest('select, script, style, #cmp-chips, #cmp-h1') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない。#833：画面に見えない大見出しも数えない */
+      if (!el || el.closest('select, script, style, #cmp-chips, #cmp-h1, #cmp-place') || !/ルカ/.test(n.textContent)) continue;   /* #727：箇所チップの列（残した箇所の一覧）は箇所名の重複に数えない。#833：画面に見えない大見出しも数えない */
       if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) continue;
       out.push(el.className || el.tagName);
     }
@@ -74,10 +74,10 @@ const SP = { width: 390, height: 844 };
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
     check('M1 PC：上部の右に常に出るのは「書き出す」とアイコンのメニューだけ（#660）', b.tools.join() === 'export,settings', JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は FishGate（ホーム）・箇所指定（前／書／章／節／次）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.join() === 'cmp-brand,prev,cmp-book,cmp-ch,cmp-vf,cmp-vt,next,export,settings', JSON.stringify(b.ctrls));
-    const rep = await placeRepeats(page);
-    check('M3 PC：書名は箇所指定のセレクトの1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
+    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・書き出す・メニューだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.join() === 'prev,place,next,export,settings' && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
+    const rep = (await placeRepeats(page)).filter((c) => !/^SPAN$/.test(c));
+    check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));
     check('M3 前／次のボタンは記号だけで、行き先は吹き出し（名前）にある', nav.length === 2 && nav[0].t === '‹' && nav[1].t === '›' && /前の範囲/.test(nav[0].title) && /次の範囲（ルカの福音書 1:3/.test(nav[1].title), JSON.stringify(nav));
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
@@ -104,7 +104,7 @@ const SP = { width: 390, height: 844 };
         legends: [...document.querySelectorAll('#cmp-view legend')].map((l) => l.textContent),
       };
     });
-    check('M2 ホーム（ダッシュボード）は上部左の FishGate にあり、メニューには重ねない（#660）', m.open && m.home === null && await page.getAttribute('#cmp-bar .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
+    check('M2 ホーム（ダッシュボード）は左の面の一番上の FishGate にあり、メニューには重ねない（#660・#941）', m.open && m.home === null && await page.getAttribute('.cmp-side .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
     check('M2 本文の「表示」に画面の並びは無い（#901：3面で固定。左右の面は開閉のボタン）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
     check('M2 本文の「表示」は文字の大きさだけ（訳文の並べ方は「比較する翻訳」の中。#901。辞書に出す語は無い。#918）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
     check('M2 人型のアイコンのメニューはアカウントの項目だけ（保存先・表示の設定なし。#771）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/luk/1-1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
@@ -121,19 +121,19 @@ const SP = { width: 390, height: 844 };
     await page.click('[data-act="view"]');
     await page.keyboard.press('Escape');
     check('M2 Esc で「表示」が閉じ、ボタンへ戻る', await page.evaluate(() => document.querySelector('#cmp-view').hidden && document.activeElement.dataset.act === 'view'));
-    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="cmp"]'); await settle(page);
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="cmp"]'); await settle(page);
     /* M5：比べるもののメニュー（#666：訳文の出し方の切り替えは外し、「訳文をすべて選ぶ」を置いた） */
-    const tb = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
+    const tb = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     const visDens = await page.$$eval('.cmp-dens-b, [data-dens]', (bs) => bs.length);
-    check('M5 比較のタブのボタンは1つ（「比較する翻訳（3）」）。訳文の出し方の切り替えは無い（#666）', tb === '比較する翻訳（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
-    await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b');
+    check('M5 比較のシートで選んでいるのは3つ（#941：開くボタンは無く、「比較」のタブから開く）。訳文の出し方の切り替えは無い（#666）', tb === '比較する翻訳（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
     const tm = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { open: !m.hidden, dens: m.querySelectorAll('.cmp-dens-b, [data-dens]').length, all: m.querySelectorAll('[data-act="mats-all-tr"]').length, mats: m.querySelectorAll('input[name="cmp-mat"]').length, mgr: m.querySelectorAll('[data-act="mine-mgr"]').length }; });
     check('M5 比べるもののメニューに「訳文をすべて選ぶ」・比較する翻訳（出し方の切り替えも、取り込みの入口も無い。#771）', tm.open && tm.dens === 0 && tm.all === 1 && tm.mats >= 6 && tm.mgr === 0, JSON.stringify(tm));
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);
-    const tb2 = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (x) => x.textContent.replace('▾', '').trim());
+    const tb2 = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     const trs = await page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse[data-v="1"] .cmp-tr', (a) => a.length);
     /* #726：休眠の訳（Karl XII・RVR1909）は PC の一覧にも出さず、「訳文をすべて選ぶ」でも足さない（3訳＋原語＝4） */
-    check('M5 「訳文をすべて選ぶ」でボタンの数と本文も替わる', tb2 === '比較する翻訳（4）' && trs === 3, JSON.stringify({ tb2, trs }));
+    check('M5 「訳文をすべて選ぶ」で選んでいる数と本文も替わる', tb2 === '比較する翻訳（4）' && trs === 3, JSON.stringify({ tb2, trs }));
     for (const c of ['BUN']) { await page.uncheck(`.cmp-pane[data-unit="text"] .cmp-tmenu input[name="cmp-mat"][value="tr:${c}"]`); await settle(page); }
     await page.keyboard.press('Escape');
     /* M4：記録は右の欄のタブから（#771） */

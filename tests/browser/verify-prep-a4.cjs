@@ -87,7 +87,7 @@ const SP = { width: 390, height: 844 };
   /* ───── L1・K1・K2：語義面・語のキーボード ───── */
   {
     const { ctx, page } = await open('/prep/rom/1-1-3', PC);
-    const tabs = await page.$$eval('#cmp-main .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
+    const tabs = await page.$$eval('#cmp-main .cmp-pane[data-insp] .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
     const txt = await page.evaluate(() => document.querySelector('#cmp-main').textContent);
     check('L1 右の面のタブは［比較｜関連｜辞書］（#901）。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '比較|関連|辞書' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
 
@@ -95,7 +95,7 @@ const SP = { width: 390, height: 844 };
     check('K1 語の面ごとに Tab の止まり場は1つだけ（語の数だけ Tab を押さない）', stops.length >= 1 && stops.every((s) => s.startsWith('1/') && Number(s.split('/')[1]) > 3), stops.join());
 
     /* Tab で語に届くまで（上の操作を抜けて面に入る） */
-    await page.focus('#cmp-bar .cmp-brand');
+    await page.focus('.cmp-side .cmp-brand');
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }
     check('K1 Tab だけでギリシャ語の語に届く', reached);
