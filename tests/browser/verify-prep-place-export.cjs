@@ -24,6 +24,7 @@ const zlib = require('zlib');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { newDb, newPage } = require('./lib/prep-export-mock.cjs');
+const pickPlace = require('./lib/pick-place.cjs');
 
 const SHOTS = process.env.SHOTS || '';
 let fail = 0, total = 0;
@@ -208,13 +209,13 @@ const DEU = [
     await page.click(`${PEX} [data-pex="reset"]`, T); await page.waitForTimeout(700);
     check('R 初期状態は、空の選択として保存される', JSON.stringify(drafts(db)[0].choice) === '{}', drafts(db));
     /* K：範囲を変える（書き出しを開いたまま。一覧は閉じる） */
-    await page.evaluate(() => { const e = document.querySelector('#cmp-vt'); e.value = '18'; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    await pickPlace(page, { from: 16, to: 18 });
     await page.waitForFunction(() => /1:16–18/.test(document.title) && document.querySelector('#cmp-export').hidden, null, T); await ready(page); await openExp(page);
     s = await state(page);
     check('K 範囲を変えると命題は空（別の範囲のものを使わない）。一覧も新しい範囲', s.prop === '' && await page.$(`${PEX} [data-v="18"]`) !== null, s.prop);
     check('K 空の命題は、書き出しに節を出さない', !/中心命題/.test(await text(page)));
     await setProp(page, PEX, '16から18の命題');
-    await page.evaluate(() => { const e = document.querySelector('#cmp-vt'); e.value = '17'; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    await pickPlace(page, { from: 16, to: 17 });
     await page.waitForFunction(() => /1:16–17/.test(document.title) && document.querySelector('#cmp-export').hidden, null, T); await ready(page); await openExp(page);
     check('K 元の範囲へ戻すと、元の命題', (await state(page)).prop === '神の義は信仰によって' && drafts(db).length === 2, drafts(db));
     /* 書きかけのまま書き出す */
