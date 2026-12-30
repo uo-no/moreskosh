@@ -6836,16 +6836,34 @@
     const cmpOn = isMobile() ? S.panel === 'cmp' : showsUnit('text', 'otcmp');
     return (cmpOn && (S.ot ? otLanesNow().seq : shownMats()).find((x) => x.startsWith('tr:'))) || '';
   }
-  /* #958：ワークスペースの箇所のぶんだけ並べる（章をまたぐ箇所は章ごと）。ワークスペースが無ければ、開いている箇所だけ */
-  async function exportParts() {
-    const w = work(), now = placePathNow();
-    if (!w) return [await exportGather(partNow('', ''))];
+  /* ワークスペースの箇所。加えた順。章をまたぐ箇所は章ごと */
+  function workSpots(w) {
     const list = [];
     for (const { path } of w.places) {
       const p = CD.parsePlacePath(path, bookList());
       for (let c = p ? p.ch : 1; p && c <= (p.ch2 || p.ch); c++) list.push({ path, ch: c, key: `${path}|${c}`, ref: { book: p.book, ch: c, from: c === p.ch ? p.from : 1, to: c === p.ch2 ? p.to2 : p.ch2 ? Infinity : p.to } });
     }
-    return Promise.all(list.map(async (x) => exportGather(x.path === now && x.ch === S.ref.ch ? partNow(x.key, x.path) : await partAt(x))));
+    return list;
+  }
+  /* #960：アウトラインで選べる節 [{ label, keys: ['JHN.3.16', …] }]。箇所ごと（章をまたぐ箇所は章ごと） */
+  const spanLabel = (x) => `${pkBookName(x.book)} ${x.ch}:${x.from}${x.to > x.from ? '–' + x.to : ''}`;
+  const workVerses = (w) => Promise.all(workSpots(w).map(async ({ ref: r }) => {
+    const vs = isOT(r.book) ? await otVerses(r.book, r.ch) : CD.verseNumbers(await getJson(chapterUrl(r.book, r.ch)));
+    if (!vs.length) throw new Error('verses');
+    const here = vs.filter((v) => v >= r.from && v <= r.to);
+    return { label: here.length ? spanLabel({ book: r.book, ch: r.ch, from: here[0], to: here[here.length - 1] }) : '', keys: here.map((v) => `${r.book}.${r.ch}.${v}`) };
+  })).then((l) => l.filter((x) => x.keys.length));
+  /* 選んだ節の表示（「ヨハネ 3:16–17・申命 2:24」）。箇所の順。外した箇所の節は終わりに並ぶ */
+  function verseLabel(keys) {
+    const spots = work() ? workSpots(work()) : [];
+    const rank = (b, c, v) => { const i = spots.findIndex(({ ref: r }) => r.book === b && r.ch === c && v >= r.from && v <= r.to); return i < 0 ? spots.length : i; };
+    return WS.label(window.CompareCopy.verseRuns(keys, rank).map(spanLabel));
+  }
+  /* #958：ワークスペースの箇所のぶんだけ並べる（章をまたぐ箇所は章ごと）。ワークスペースが無ければ、開いている箇所だけ */
+  async function exportParts() {
+    const w = work(), now = placePathNow();
+    if (!w) return [await exportGather(partNow('', ''))];
+    return Promise.all(workSpots(w).map(async (x) => exportGather(x.path === now && x.ch === S.ref.ch ? partNow(x.key, x.path) : await partAt(x))));
   }
   const partNow = (key, path) => ({ key, path, now: true, ref: Object.assign({}, S.ref), whole: wholeChapterNow(), ot: S.ot, tokens: S.tokens, verses: S.verses.slice(), otTrs: S.ot ? otTrsNow() : [], records: collRowsNow(), lxx: S.ot ? loadLxx() : null });
   /* 開いていない箇所の材料 */
@@ -6894,9 +6912,10 @@
   const PE = window.CompareExport.create({
     esc, lib: { CC: window.CompareCopy, CD, CL, CV, LX }, acct, host: $('#cmp-bar'),
     /* #958：命題と選択を結び付けるワークスペース（compare-export.js） */
-    work: () => { const w = work(), st = WS ? WS.state(acct()) : 'none'; return w ? { state: 'ok', id: w.id, prop: w.prop, legacy: w.prop == null && w.places.length === 1 && w.places[0].path === placePathNow() } : { state: st === 'none' || st === 'error' ? st : 'wait' }; },
+    work: () => { const w = work(), st = WS ? WS.state(acct()) : 'none'; return w ? { state: 'ok', id: w.id, prop: w.prop, outline: w.outline, outlineOn: WS.outlineReady(acct()), legacy: w.prop == null && w.places.length === 1 && w.places[0].path === placePathNow() } : { state: st === 'none' || st === 'error' ? st : 'wait' }; },
     workLabel: () => (work() ? workLabel(work()) : ''), workReload: () => WS.load(acct(), 0),
-    workProp: (id, text) => WS.setProp(acct(), id, text), workChoices: (id) => WS.choices(acct(), id), workChoice: (id, path, map) => WS.putChoice(acct(), id, path, map),
+    workProp: (id, text) => WS.setProp(acct(), id, text), workOutline: (id, list) => WS.setOutline(acct(), id, list),
+    placesKey: () => (work() ? work().places.map((p) => p.path).join() : ''), workVerses: () => workVerses(work()), verseLabel, icon: ICO, workChoices: (id) => WS.choices(acct(), id), workChoice: (id, path, map) => WS.putChoice(acct(), id, path, map),
     ref: () => (S.ref && !gated ? S.ref : null), label: () => placeText(S.ref),
     gather: exportParts, trLoad: (code, r) => getJson(trUrl(code, r.book, r.chapter)),
     copy: collCopyWrite, download: exportDownload, toDocx: (rows) => window.AccountExport.parasToDocx(rows),

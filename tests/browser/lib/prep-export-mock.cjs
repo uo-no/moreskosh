@@ -1,6 +1,7 @@
 /**
  * prep-export-mock.cjs — 書き出しの検証（#935）用の Supabase の模擬。記録・見たもの・下書き（place_drafts）を1つの db に持ち、読み書きを実際の表と同じ形で返す。
  *   works（#958）：{ rows: Map（番号 → 行）, places: Map（番号|箇所 → 行） } を渡すと、ワークスペースの表がある環境になる（無ければ 404＝SQL の実行前）。place：prep_places の1行
+ *   works.noOutline（#960）：アウトラインの列が無い環境（SQL の実行前）
  *   db：{ records, viewed, drafts（Map）, noTable（SQL の実行前）, fail（{ drafts, viewed, records } を 500 にする）, log }
  */
 'use strict';
@@ -30,8 +31,13 @@ async function handle(route, db) {
   }
   if (db.works && (p === 'prep_workspaces' || p === 'prep_workspace_places')) {
     if (db.fail.works && (db.fail.works === true || m !== 'GET')) return json(500, { message: 'down' });
-    const { rows, places } = db.works, main = p === 'prep_workspaces', ids = (/^in\.\((.*)\)$/.exec(u.searchParams.get('id') || '') || [])[1];
+    const { works } = db, { rows, places } = works, main = p === 'prep_workspaces', ids = (/^in\.\((.*)\)$/.exec(u.searchParams.get('id') || '') || [])[1];
+    if (main && works.noOutline) {   /* PostgREST と同じ断り方 */
+      if (m === 'GET' && (u.searchParams.has('outline') || /outline/.test(u.searchParams.get('select') || ''))) return json(400, { code: '42703', message: 'column prep_workspaces.outline does not exist' });
+      if (m !== 'GET' && 'outline' in ((Array.isArray(body) ? body[0] : body) || {})) return json(400, { code: 'PGRST204', message: "Could not find the 'outline' column of 'prep_workspaces' in the schema cache" });
+    }
     if (m === 'GET') {
+      if (main && u.searchParams.get('outline')) return json(200, [...rows.values()].filter((r) => r.outline != null).map((r) => ({ id: r.id })));
       if (main && u.searchParams.get('proposition')) return json(200, [...rows.values()].filter((r) => r.proposition != null).map((r) => ({ id: r.id })));
       if (main) return json(200, [...rows.values()].map((r) => Object.assign({}, r, { prep_workspace_places: [...places.values()].filter((x) => x.workspace_id === r.id).map((x) => ({ path: x.path, added_at: x.added_at })) })));
       if (u.searchParams.get('workspace_id')) return json(200, [...places.values()].filter((x) => x.workspace_id === eq(u, 'workspace_id')));
@@ -41,7 +47,7 @@ async function handle(route, db) {
       const row = Array.isArray(body) ? body[0] : body;
       if (main) {
         if (!/^[a-z0-9]{10}$/.test(row.id)) return json(400, { code: '23514', message: 'id' });
-        rows.set(row.id, Object.assign({ proposition: null, last_path: null, opened_at: new Date().toISOString(), pinned_at: null, created_at: new Date().toISOString() }, rows.get(row.id), row));
+        rows.set(row.id, Object.assign({ proposition: null, outline: null, last_path: null, opened_at: new Date().toISOString(), pinned_at: null, created_at: new Date().toISOString() }, rows.get(row.id), row));
       } else {
         if (!rows.has(row.workspace_id)) return json(409, { code: '23503', message: 'fk' });
         if (!/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9-]+$/.test(row.path)) return json(400, { code: '23514', message: 'path' });
@@ -116,12 +122,12 @@ async function newPage(browser, db, { viewport = { width: 1400, height: 900 }, m
   page.on('pageerror', (e) => page.errors.push(e.message));
   return page;
 }
-/* ワークスペースの表の中身。list：[{ id, places: ['/prep/jhn/3-16-18', …], proposition?, opened?（ミリ秒前）, pinned? }] */
+/* ワークスペースの表の中身。list：[{ id, places: ['/prep/jhn/3-16-18', …], proposition?, outline?, opened?（ミリ秒前）, pinned? }] */
 function newWorks(list) {
   const w = { rows: new Map(), places: new Map() }, now = Date.now();
   for (const x of list || []) {
     const at = new Date(now - (x.opened || 0)).toISOString();
-    w.rows.set(x.id, { id: x.id, proposition: x.proposition == null ? null : x.proposition, last_path: x.last || x.places[0], opened_at: at, pinned_at: x.pinned ? at : null, created_at: at });
+    w.rows.set(x.id, { id: x.id, proposition: x.proposition == null ? null : x.proposition, outline: x.outline || null, last_path: x.last || x.places[0], opened_at: at, pinned_at: x.pinned ? at : null, created_at: at });
     x.places.forEach((path, i) => w.places.set(`${x.id}|${path}`, { workspace_id: x.id, path, added_at: new Date(now - 9e8 + i * 1000).toISOString(), choice: (x.choices || {})[path] || null }));
   }
   return w;
