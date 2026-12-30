@@ -3,7 +3,7 @@
  * verify-prep-witness.cjs — FishGate の「関連」の「背景と証言」（キュー #948）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers（CSP）を再現して配信し、Supabase は横取りして模擬する（lib/prep-export-mock.cjs。実プロジェクトには接続しない）。
- *   PC・スマホ幅：切り替えの3つ目・2つの見出し・節順→時代順・下訳の表示・「もっと見る」・全文（PC は4つ目の面、スマホはパネル）・
+ *   PC・スマホ幅：切り替えの3つ目・2つの見出し・節順→時代順・下訳の表示・「もっと見る」・全文（PC は「用例」の列（#944）、スマホはパネル）・
  *   戻っても箇所と選択が同じ・↗ と Cmd/Ctrl クリックの単独ページ・記録（書き出しに入る・記録済み）・PasteL で記録した抜粋と重ねない・材料の無い箇所・新しいタブが増えない
  *
  * 実行：node tests/browser/verify-prep-witness.cjs（SHOTS=<dir> で画面のスクリーンショットを保存）
@@ -46,7 +46,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     };
     const db = newDb();
     const page = await newPage(browser, db, opt);
-    await page.goto(`${base}/prep/mat/11`);
+    await page.goto(`${base}/prep/MAT/11`);
     await openRel(page);
     const tabs = await page.$$eval(mob ? '.cmp-pn-b' : '.cmp-itab[data-itab]', (l) => l.map((x) => x.textContent.trim()));
     check(n('タブは比較・関連・辞書のまま（新しいタブは無い）'), JSON.stringify(tabs) === '["比較","関連","辞書"]', tabs);
@@ -74,7 +74,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     await page.click(`${root} [data-wit="open"][data-id="${id}"]`, T);
     await page.waitForSelector(`${full} [data-wit="rec"]:not([disabled])`, T);
     const text = await page.textContent(full);
-    check(n(mob ? '全文はパネル（シート）の中に開く' : '全文は4つ目の面に開く'), mob ? !(await page.$(root)) : !!(await page.$('.cmp-pane[data-four][data-unit="witness"]')) && !!(await page.$(root)));
+    check(n(mob ? '全文はパネル（シート）の中に開く' : '全文は「用例」の列に開き、関連の列は残る'), mob ? !(await page.$(root)) : !!(await page.$('.cmp-pane[data-col="look"][data-unit="witness"]')) && !!(await page.$(root)) && (await page.textContent(`${full} .cmp-itab`)) === '背景と証言');
     check(n('全文に出典・区分・下訳の表示と訳文'), text.includes('後代の読み') && text.includes('未確認の下訳') && /出典 /.test(text) && /CC BY-SA 4\.0/.test(text) && (await page.textContent(`${full} .cmp-wit-text`)).length > 20, text.slice(0, 200));
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-full.png`) });
 
@@ -83,7 +83,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     const rec = db.records.filter((r) => r.kind === 'pastel');
     check(n('記録は PasteL と同じ形の1行（kind＝pastel・抜粋ID・状態つきの訳文）'), rec.length === 1 && rec[0].citation === id && rec[0].book === 'MAT' && rec[0].chapter === 11 && rec[0].verse >= 1 && rec[0].body.startsWith('【未確認の下訳】'), rec);
 
-    await page.click(`${full} [data-word="close"]`, T);
+    await page.click(mob ? `${full} [data-word="close"]` : `${full} [data-act="col-x"]`, T);
     await page.waitForSelector(`${root} [data-wit="open"][data-id="${id}"]`, T);
     check(n('戻ると同じ箇所・同じ側・「もっと見る」のまま・選択も同じ'), (await page.evaluate(() => location.pathname)) === place && (await verseSel()) === before && (await lanes())[1].ids.length === want[1].length);
     check(n('戻ると開いた行に焦点がある'), await page.evaluate((i) => !!document.activeElement && document.activeElement.dataset.id === i, id));
@@ -100,17 +100,17 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     /* 開き方の選択肢：右端の ↗ と Cmd/Ctrl クリック＝新しいタブの単独ページ */
     const db4 = newDb();
     const p4 = await newPage(browser, db4, opt);
-    await p4.goto(`${base}/prep/mat/11`);
+    await p4.goto(`${base}/prep/MAT/11`);
     await openRel(p4);
     await p4.click(`${root} [data-side="bg"]`, T);
     const first = want[1][0];
     const item = `${root} [data-wit-item="${first}"]`;
     const links = await p4.$$eval(`${item} a`, (l) => l.map((a) => [a.getAttribute('href'), a.target]));
-    check(n('1件に本体と ↗ の2つ。行き先は同じ単独ページ'), links.length === 2 && links[0][0] === links[1][0] && links[1][1] === '_blank' && links[0][0] === `/prep/mat/11#open=wit&id=${first}`, links);
+    check(n('1件に本体と ↗ の2つ。行き先は同じ単独ページ'), links.length === 2 && links[0][0] === links[1][0] && links[1][1] === '_blank' && links[0][0] === `/prep/MAT/11#open=wit&id=${first}`, links);
     const [pop] = await Promise.all([p4.context().waitForEvent('page', T), p4.click(`${item} [data-wit-tab]`, T)]);
     await pop.waitForSelector('.cmp-root.is-solo .cmp-pane[data-unit="witness"] [data-wit="rec"]:not([disabled])', T);
     const solo = await pop.evaluate(() => ({ t: document.querySelector('#cmp-bar, .cmp-bar') && getComputedStyle(document.querySelector('.cmp-bar')).display, panes: document.querySelectorAll('.cmp-pane').length, close: document.querySelectorAll('[data-word="close"]').length, url: location.pathname + location.hash, title: document.title, text: document.querySelector('.cmp-wit-text').textContent.length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-    check(n('↗＝新しいタブに全文だけの単独ページ'), solo.panes === 1 && solo.close === 0 && solo.t === 'none' && solo.text > 20 && solo.over <= 0 && solo.url === `/prep/mat/11#open=wit&id=${first}` && solo.title.startsWith('背景と証言'), solo);
+    check(n('↗＝新しいタブに全文だけの単独ページ'), solo.panes === 1 && solo.close === 0 && solo.t === 'none' && solo.text > 20 && solo.over <= 0 && solo.url === `/prep/MAT/11#open=wit&id=${first}` && solo.title.startsWith('背景と証言'), solo);
     check(n('元のタブは一覧のまま'), !(await p4.$(full)));
     if (SHOTS) await pop.screenshot({ path: path.join(SHOTS, `${label}-solo.png`) });
     await pop.click('[data-wit="rec"]', T);
@@ -132,7 +132,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     /* /pastel で先に記録した抜粋（節が違っても）は「記録済み」 */
     const db2 = newDb({ records: [{ id: 'p1', kind: 'pastel', book: 'MAT', chapter: 11, verse: 30, citation: want[1][0], body: '【未確認の下訳】\n…', created_at: '2026-12-01T00:00:00Z' }] });
     const p2 = await newPage(browser, db2, opt);
-    await p2.goto(`${base}/prep/mat/11`);
+    await p2.goto(`${base}/prep/MAT/11`);
     await openRel(p2);
     await p2.click(`${root} [data-side="bg"]`, T);
     await p2.click(`${root} [data-wit="open"][data-id="${want[1][0]}"]`, T);
@@ -142,16 +142,76 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
       await p2.keyboard.press('Tab');
       await p2.focus(`${full} .cmp-body`);
       await p2.keyboard.press('Escape');
-      check(n('Esc で全文を閉じる'), !(await p2.$(full)));
+      check(n('Esc では閉じない（列を閉じるのは×。#944）'), !!(await p2.$(full)));
+      await p2.click(`${full} [data-act="col-x"]`, T);
+      check(n('×で列ごと閉じ、「取り消す」で全文が戻る'), !(await p2.$(full)) && !(await p2.$('.cmp-pane[data-col="look"]')));
+      await p2.click('.cmp-toast-b', T);
+      await p2.waitForSelector(`${full} .cmp-wit-text`, T);
       await p2.click(`${root} [data-wit="open"][data-id="${want[1][0]}"]`, T);
       await p2.click('.cmp-itab[data-itab="dict"]', T);
-      check(n('右のタブを替えても全文の面は残る'), !!(await p2.$(full)));
+      check(n('右のタブを替えても全文の列は残る'), !!(await p2.$(full)));
     }
     await p2.context().close();
 
+    /* #953：記録は範囲ごと。抜粋の節が範囲の手前から始まるときも、範囲の中の節に付く */
+    const db5 = newDb();
+    const p5 = await newPage(browser, db5, opt);
+    await p5.goto(`${base}/prep/MAT/11/13-19`);
+    await openRel(p5);
+    await p5.click(`${root} [data-side="bg"]`, T);
+    await p5.click(`${root} [data-wit="open"][data-id="PL-T1-0063"]`, T);   /* 節 12・14・15 */
+    await p5.click(`${full} [data-wit="rec"]:not([disabled])`, T);
+    await p5.waitForFunction((s) => document.querySelector(s + ' [data-wit="rec"]').textContent === '記録済み', full, T);
+    const r5 = db5.records[0];
+    check(n('範囲の中の節に付き、作った範囲（13–19節）が入る'), db5.records.length === 1 && r5.verse === 14 && r5.place_from === 13 && r5.place_to === 19, db5.records);
+    await p5.goto(`${base}/prep/MAT/11`);
+    await openRel(p5);
+    await p5.click(`${root} [data-side="bg"]`, T);
+    await p5.click(`${root} [data-wit="open"][data-id="PL-T1-0063"]`, T);
+    await p5.waitForSelector(`${full} [data-wit="rec"]:not([disabled])`, T);
+    check(n('別の範囲（章全体）では「記録する」のまま'), (await p5.textContent(`${full} [data-wit="rec"]`)) === '記録する');
+    await p5.context().close();
+
+    /* 旧約：全文は開ける（PC は、ほかの中身では出ない「用例」の列に） */
+    const p6 = await newPage(browser, newDb(), opt);
+    await p6.goto(`${base}/prep/DEU/6`);
+    await openRel(p6);
+    await p6.click(`${root} [data-side="bg"]`, T);
+    await p6.click(`${root} [data-wit="open"]`, T);
+    await p6.waitForSelector(`${full} .cmp-wit-text`, T);
+    check(n('旧約でも全文が開く'), !!(await p6.$(`${full} .cmp-wit-text`)));
+    if (!mob) {
+      await p6.click(`${full} [data-act="col-x"]`, T);
+      check(n('旧約：閉じると「用例」の列は残らない'), !(await p6.$('.cmp-pane[data-col="look"]')) && !!(await p6.$(root)));
+    }
+    check(n('ページのエラーなし（旧約）'), !p6.errors.length, p6.errors);
+    await p6.context().close();
+
+    if (!mob) {
+      /* #944：列表示。関連を独立した列にしても、本文を閉じても、背景と証言が見える */
+      const p7 = await newPage(browser, newDb(), opt);
+      await p7.goto(`${base}/prep/MAT/11`);
+      await openRel(p7);
+      await p7.click(`${root} [data-side="bg"]`, T);
+      await p7.click('.cmp-pane[data-col="insp"] [data-act="col-add"]', T);
+      await p7.click('.cmp-colm [data-v="xref"]', T);
+      const rel = '.cmp-pane[data-col="xref"]';
+      await p7.waitForSelector(`${rel} .cmp-wit-lane [data-wit="open"]`, T);
+      check(n('列表示：関連の列に「背景と証言」が見える'), await p7.isVisible(`${rel} .cmp-wit-lane`));
+      await p7.click(`${rel} [data-wit="open"]`, T);
+      await p7.waitForSelector(`${full} [data-wit="rec"]:not([disabled])`, T);
+      const cols = await p7.$$eval('.cmp-pane[data-col]', (l) => l.map((x) => x.dataset.col));
+      check(n('列表示：本文・タブ・関連・全文の4列が並び、横にはみ出さない'), cols.length === 4 && cols.includes('look') && cols.includes('xref'), cols);
+      if (SHOTS) await p7.screenshot({ path: path.join(SHOTS, `${label}-cols.png`) });
+      await p7.click('.cmp-pane[data-col="read"] [data-act="col-x"]', T);
+      check(n('列表示：本文を閉じても関連と全文が残る'), await p7.isVisible(`${rel} .cmp-wit-lane`) && await p7.isVisible(`${full} .cmp-wit-text`));
+      check(n('ページのエラーなし（列表示）'), !p7.errors.length, p7.errors);
+      await p7.context().close();
+    }
+
     /* 材料の無い箇所 */
     const p3 = await newPage(browser, newDb(), opt);
-    await p3.goto(`${base}/prep/deu/3-1-5`);
+    await p3.goto(`${base}/prep/DEU/3/1-5`);
     await openRel(p3);
     const none = await p3.$eval(`${root} [data-side="bg"]`, (b) => ({ t: b.textContent, d: b.disabled, lanes: b.closest('.cmp-body').querySelectorAll('.cmp-wit-lane').length }));
     check(n('材料の無い箇所は「背景と証言 0件」で押せず、区画も出ない'), none.t === '背景と証言 0件' && none.d && none.lanes === 0, none);

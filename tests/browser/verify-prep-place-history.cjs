@@ -25,7 +25,7 @@ const results = [];
 const check = (name, ok, d) => { results.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && d !== undefined ? '  — ' + JSON.stringify(d) : ''}`); };
 const ago = (days, min = 0) => { const d = new Date(); d.setDate(d.getDate() - days); return new Date(d.getTime() - min * 60e3).toISOString(); };
 const PC = { width: 1440, height: 900 };
-const URL_NT = '/prep/mat/3';   /* 本文の違い（16節）と並行箇所のある章 */
+const URL_NT = '/prep/MAT/3';   /* 本文の違い（16節）と並行箇所のある章 */
 
 /* 擬似のアカウント。複数の端末（context）で同じ db を使う */
 const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) => [r.path, Object.assign({ pinned_at: null }, r)])), table: true, failRead: false, failPut: false, gets: 0, puts: [], places: null }, o);
@@ -114,10 +114,9 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
         check('A 1024：手で開くと履歴まで見られ、横はみ出しなし', !o.rail && o.hist.length === 8 && o.over <= 0 && o.sideOver <= 0, o);
       }
       if (w === 1280) {
-        if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
-        await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
+        await page.evaluate(() => window.__compare.addCol('xref')); await settle(page);   /* #944：以前の「比較の列並び」の代わりに、3列 */
         const c = await rows(), cs = await side(page);
-        check('A 比較の列並び：左は畳まれ、アイコンの行は同じ', cs.rail && c.ids === 'rec,diff,par,mine' && c.svg && cs.over <= 0, c);
+        check('A 3列：左は畳まれ、アイコンの行は同じ', cs.rail && c.ids === 'rec,diff,par,mine' && c.svg && cs.over <= 0, c);
         await shot(page, 'columns-1280');
       } else await shot(page, `side-${w}`);
       check(`A ${w}：エラーなし`, !page.errors.length, page.errors);
@@ -135,8 +134,8 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
     check('B 日付の区切り', s.days.join('|') === `今日|昨日|過去7日間|過去30日間|${m.getFullYear()}年${m.getMonth() + 1}月`, s.days);
     check('B ピン留めが無ければ「ピン留め済み」の見出しは出ない', s.heads.join() === '最近開いた箇所', s.heads);
 
-    await page.click('.cmp-side-g[data-path="/prep/luk/15"]');
-    await page.waitForFunction(() => location.pathname === '/prep/luk/15'); await settle(page);
+    await page.click('.cmp-side-g[data-path="/prep/LUK/15"]');
+    await page.waitForFunction(() => location.pathname === '/prep/LUK/15'); await settle(page);
     s = await side(page);
     check('C 行を押すとその箇所へ移り、重複せず先頭へ', s.hist.slice(0, 3).join('|') === 'ルカ 15章|マタイ 3章|ローマ 8:1–11' && s.hist.filter((x) => x === 'ルカ 15章').length === 1 && s.cur.join() === 'ルカ 15章' && s.hist.length === 8, s.hist);
     check('C アカウントに時刻が残る（同じ箇所は1行）', await until(() => db.rows.size === 8 && Date.now() - Date.parse(db.rows.get('/prep/luk/15').opened_at) < 20000), db.rows.size);
@@ -146,7 +145,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
 
     /* 押す範囲 */
     const hit = await page.evaluate(() => {
-      const li = document.querySelector('.cmp-side-g[data-path="/prep/rom/8-1-11"]').closest('li'), b = li.getBoundingClientRect(), y = b.top + b.height / 2;
+      const li = document.querySelector('.cmp-side-g[data-path="/prep/ROM/8/1-11"]').closest('li'), b = li.getBoundingClientRect(), y = b.top + b.height / 2;
       const at = (x) => { const e = document.elementFromPoint(x, y).closest('[data-side-act]'); return e && e.dataset.sideAct; };
       return [at(b.left + 6), at(b.left + b.width / 2), at(b.right - 20)];
     });
@@ -163,21 +162,21 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
     s = await side(page);
     check('D ピン留めの中は、最近開いた順', s.pins.join('|') === 'エペソ 2:1–10|創世記 1:1–5', s.pins);
     await shot(page, 'pinned-1440');
-    await page.click('.cmp-side-g[data-path="/prep/gen/1-1-5"]');
-    await page.waitForFunction(() => location.pathname === '/prep/gen/1-1-5'); await settle(page);
+    await page.click('.cmp-side-g[data-path="/prep/GEN/1/1-5"]');
+    await page.waitForFunction(() => location.pathname === '/prep/GEN/1/1-5'); await settle(page);
     s = await side(page);
     check('D ピン留めした箇所を開くと、ピン留めの中で先頭・現在になる（ピン留めは外れない）', s.pins.join('|') === '創世記 1:1–5|エペソ 2:1–10' && s.cur.join() === '創世記 1:1–5' && !s.hist.includes('創世記 1:1–5'), s);
     check('D 開き直しは時刻だけを送る', !('pinned_at' in db.puts[db.puts.length - 1]) && !!db.rows.get('/prep/gen/1-1-5').pinned_at, db.puts[db.puts.length - 1]);
 
     /* ───── E ───── */
     const d2 = await device(db);
-    await go(d2.page, '/prep/gen/1-1-5');
+    await go(d2.page, '/prep/GEN/1/1-5');
     const s2 = await side(d2.page);
     check('E 別の端末でも同じ履歴とピン留め', s2.pins.join() === s.pins.join() && s2.hist.join() === s.hist.join(), [s2, s]);
     await d2.ctx.close();
     const sp = await device(db, { width: 390, height: 844 }, { isMobile: true, hasTouch: true });
     const gets = db.gets;
-    await go(sp.page, '/prep/php/2-5-11');
+    await go(sp.page, '/prep/PHP/2/5-11');
     check('E スマホで開いた箇所もアカウントに残る。スマホの画面には左の面を出さず、読みにも行かない', (await until(() => db.rows.has('/prep/php/2-5-11'))) && !(await side(sp.page)) && db.gets === gets, [db.rows.size, db.gets - gets]);
     await sp.ctx.close();
     await page.evaluate(() => { const t = Date.now(); Date.now = () => t + 60000; document.dispatchEvent(new Event('visibilitychange')); });
@@ -194,8 +193,8 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
     db.failPut = false;
 
     /* 箇所バーで選んでいる途中 */
-    await go(page, '/prep/rom/8-1-11');
-    await pickPlace(page, { book: 'GAL', ch: 5, from: 16, to: 26 }); await page.waitForFunction(() => location.pathname === '/prep/gal/5-16-26');
+    await go(page, '/prep/ROM/8/1-11');
+    await pickPlace(page, { book: 'GAL', ch: 5, from: 16, to: 26 }); await page.waitForFunction(() => location.pathname === '/prep/GAL/5/16-26');
     await settle(page);
     s = await side(page);
     check('C 書・章・節を選んだ箇所は、最後の1つだけが履歴に入る（途中の1章・章全体は入らない）', s.hist.filter((x) => /^ガラテヤ/.test(x)).join() === 'ガラテヤ 5:16–26' && s.cur.join() === 'ガラテヤ 5:16–26', s.hist);
@@ -220,7 +219,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
       await d.page.click('.cmp-itab[data-itab="xref"]'); await settle(d.page);
       check('B 右のタブを替えても、左のスクロールの位置は保つ', Math.abs((await side(d.page)).top - top) < 5, [(await side(d.page)).top, top]);
       await last.click();
-      await d.page.waitForFunction(() => location.pathname === '/prep/rom/8-1-11'); await settle(d.page);
+      await d.page.waitForFunction(() => location.pathname === '/prep/ROM/8/1-11'); await settle(d.page);
       const e = await side(d.page);
       check('C 下の方の行を押すと、先頭に移って先頭が見える', e.hist[0] === 'ローマ 8:1–11' && e.hist.length === 1202 && e.top === 0, [e.hist[0], e.hist.length, e.top]);
       await d.ctx.close();
@@ -280,8 +279,8 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
       check('H 中央・右・左の見出しは黒に近い色', !c.heads.length, c.heads);
       check('H 記録の一覧の間は、茶色の枠のボタンが無い（「メモ」を出さない。#947）', !c.brown.length && c.bar === '0px,0px', c);
       await go(d.page, URL_NT);
-      const memoBrown = await d.page.evaluate(() => { const x = document.createElement('i'); x.style.color = 'var(--fg-y-line-strong)'; document.querySelector('.cmp-main').appendChild(x); const brown = getComputedStyle(x).color; x.remove(); return [...document.querySelectorAll('.cmp-main .app-btn, .cmp-main .app-input')].filter((e) => e.getClientRects().length && getComputedStyle(e).borderTopColor === brown).map((e) => e.textContent.trim()); });
-      check('H 茶色の枠のボタンは「メモ」だけ', memoBrown.join() === 'メモ', memoBrown);
+      const memoBrown = await d.page.evaluate(() => { const x = document.createElement('i'); x.style.color = 'var(--fg-y-line-strong)'; document.querySelector('.cmp-main').appendChild(x); const brown = getComputedStyle(x).color; x.remove(); return [...document.querySelectorAll('.cmp-main .app-btn, .cmp-main .app-input, #cmp-bar .app-btn:not(.app-btn--primary), #cmp-bar .app-input')].filter((e) => e.getClientRects().length && getComputedStyle(e).borderTopColor === brown).map((e) => e.textContent.trim()); });
+      check('H 茶色の枠のボタンは「メモ」だけ（#944：ヘッダーに移した）', memoBrown.join() === 'メモ', memoBrown);
       const star = await d.page.evaluate(() => { const v = document.querySelector('.cmp-pane[data-idx="0"] .cmp-vd'), r = v.getBoundingClientRect(), t = v.closest('.cmp-verse').querySelector('[data-token-id]').getBoundingClientRect(); return [r.right, t.left]; });
       check('H 本文の違いの印「*」が、本文の頭の文字に重ならない', star[0] <= star[1] + 0.5, star);
       await d.ctx.close();

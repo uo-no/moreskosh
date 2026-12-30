@@ -32,7 +32,7 @@ const { serve, PUB, ROOT } = require('./lib/pdf-static-server.cjs');
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUB, rel), 'utf8'));
-const ALLOWED = [/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}\/?$/, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
+const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?\/?$/, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK, /^\/prep\/sw\.js$/, /^\/(assets|core|app|css|bible_data|translations)\//, /^\/favicon\.svg$/, /^\/icons\/build-icon\.svg$/];
 
 /* ───── 期待値（画面の実装を使わずに独立に組み立てる） ───── */
 const rc = (f) => { const mod = { exports: {} }; vm.runInThisContext(`(function(module,exports,require){\n${fs.readFileSync(f, 'utf8')}\n})`, { filename: f })(mod, mod.exports, require); return mod.exports; };
@@ -138,7 +138,7 @@ function expected(vid) {
 
   /* ───── B〜F・H・I（ROM 1） ───── */
   {
-    const { ctx, page } = await open({ width: 1400, height: 900 }, '/prep/rom/1-1-18');
+    const { ctx, page } = await open({ width: 1400, height: 900 }, '/prep/ROM/1/1-18');
     check('I 既定の表示ではレジストリ・軸データを取得しない', !page.reqs.some((u) => /syntax-registry|grammar-axes/.test(u)), page.reqs.filter((u) => /syntax-registry|grammar-axes/.test(u)).join(' '));
     const SIX = [
       ['genitive', 'n45001001010', 'ROM 1:1 θεοῦ（主語的・目的語的属格）'],
@@ -200,8 +200,8 @@ function expected(vid) {
 
   /* ───── B（複数の点に当たる語） ───── */
   for (const [url, vid, keys, label] of [
-    ['/prep/act/1-8', 'n44001008004', ['participle', 'genitive'], 'ACT 1:8 ἐπελθόντος（属格絶対分詞＋主語的・目的語的属格）'],
-    ['/prep/mat/11-17', 'n40011017001', ['dative', 'tense'], 'MAT 11:17 λέγουσιν（間接目的語与格＋歴史的現在）'],
+    ['/prep/ACT/1/8', 'n44001008004', ['participle', 'genitive'], 'ACT 1:8 ἐπελθόντος（属格絶対分詞＋主語的・目的語的属格）'],
+    ['/prep/MAT/11/17', 'n40011017001', ['dative', 'tense'], 'MAT 11:17 λέγουσιν（間接目的語与格＋歴史的現在）'],
   ]) {
     const { ctx, page } = await open({ width: 1400, height: 900 }, url);
     const e = expected(vid); const r = await tapAndRead(page, vid);
@@ -212,7 +212,7 @@ function expected(vid) {
 
   /* ───── J：モバイル ───── */
   {
-    const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/rom/1-1-7');
+    const { ctx, page } = await open({ width: 390, height: 844 }, '/prep/ROM/1/1-7');
     const r = await tapAndRead(page, 'n45001001010');
     check('J モバイル幅：辞書で開いた語の「もう少し見る」の先に「構文の候補」と判断軸が出る', r.shown && r.visible && axisOk(r, ['genitive']) && !page.errors.length, `軸=${r.axes.map((a) => a.key).join(',')} エラー=${page.errors.join(' | ')}`);
     await ctx.close();

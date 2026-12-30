@@ -59,7 +59,7 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
   const labels = (s) => J(`assets/data/igsd/lemmas/${s}.json`).senses.map((x) => x.label).join();
 
   const partA = async () => {
-    const { ctx, page } = await open('/prep/gen/1');
+    const { ctx, page } = await open('/prep/GEN/1');
     check('B 開いただけでは語義の索引も見出しも取得しない。詳細も出ない', !page.got.length && !(await see(page)));
     await tap(page, '1:1/4'); let s = await see(page);
     check('A θεὸς：語形・見出し語・形態と「新約での語義」。割り当てでない旨と語ページへのリンク', s.w === 'θεὸς' && s.at === '七十人訳 1:1' && s.dt === '見出し語,形態' && s.dd.join() === 'θεός,名詞／主格／男性／単数' && s.h === '新約での語義' && s.t.includes(NOTE) && s.sense.join() === labels('G2316') && s.link === '/ja/word/G2316/' && s.on === '1:1/4', JSON.stringify(s).slice(0, 200));
@@ -84,7 +84,7 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
   const partA2 = async () => {
     const pick = async (b, c, f, name, test, sh) => {
       const id = find(b, c, f); if (!id) { check(name, false, '該当する語が無い'); return; }
-      const { ctx, page } = await open(`/prep/${b.toLowerCase()}/${c}`); await tap(page, id); const s = await see(page);
+      const { ctx, page } = await open(`/prep/${b}/${c}`); await tap(page, id); const s = await see(page);
       check(name, s && test(s) && !page.errors.length, `${b} ${id} ${s ? s.t.slice(0, 110) : ''}`); if (sh) await shot(page, sh); await ctx.close();
     };
     const sx = J('assets/data/lxx-swete/sense-index.json').senses;
@@ -113,14 +113,14 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
       for (const { code } of J('assets/data/lxx-swete/meta.json').books) { for (const n of fs.readdirSync(path.join(PUB, 'assets/data/lxx-swete', code))) { const c = n.replace('.json', ''); if (/^\d+$/.test(c) && find(code, c, f)) { at = [code, c]; break; } } if (at) break; }
       await pick(at[0], at[1], f, 'A 未来完了の中動：「中動・受動同形」', (s) => /未来完了／中動・受動同形／/.test(s.dd[1]), 'pc-future-perfect');
     }
-    const { ctx, page } = await open('/prep/psa/23'); await tap(page, find('PSA', '22', (w) => w[3] === 'κύριος')); const s = await see(page);
+    const { ctx, page } = await open('/prep/PSA/23'); await tap(page, find('PSA', '22', (w) => w[3] === 'κύριος')); const s = await see(page);
     check('A 詩篇23篇：詳細の番号は七十人訳のもの（22篇）', /^七十人訳 22/.test(s.at), s.at);
     await page.click('.cmp-vh[data-v="3"]'); check('A 節を選んでも詳細は開いたまま', !!(await see(page)));
     await page.evaluate(() => window.scrollTo(0, 0)); await ctx.close();
   };
   const partC = async () => {
     for (const [label, re] of [['索引', /sense-index\.json/], ['見出し', /igsd\/lemmas\/G2316\.json/]]) {
-      const { ctx, page } = await open('/prep/gen/1-1-3', { route: (c) => c.route(re, (r) => r.fulfill({ status: 500, body: '' })) });
+      const { ctx, page } = await open('/prep/GEN/1/1-3', { route: (c) => c.route(re, (r) => r.fulfill({ status: 500, body: '' })) });
       await tap(page, '1:1/4'); const s = await see(page);
       check(`C ${label}を読めないとき：見出し語と形態は出て、語義は「読み込めませんでした」（未割り当てとは出さない）`, s.dd.length === 2 && s.s === 'fail' && /語義を読み込めませんでした/.test(s.t) && !/未割り当て/.test(s.t), s.t.slice(0, 90));
       await ctx.unroute(re); await page.click('[data-lxx-w="1:1/4"]'); await tap(page, '1:1/4'); await page.waitForSelector('[data-lxx-s="senses"]', { timeout: 5000 }).catch(() => {});   /* 取り直しが終わるまで待つ */
@@ -129,7 +129,7 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
   };
   const partD = async () => {
     {   /* #901：右の「比較」に七十人訳があれば詳細は右に1つ、無ければ（ほかのタブのとき）中央に出る。語の印は両方の面に付く */
-      const { ctx, page } = await open('/prep/gen/1-1-3');
+      const { ctx, page } = await open('/prep/GEN/1/1-3');
       await tap(page, '1:1/4');
       const a = await page.evaluate(() => ({ on: document.querySelectorAll('[data-lxx-w].on').length, at: [...document.querySelectorAll('.cmp-lxx-d')].map((d) => d.closest('.cmp-pane').dataset.unit).join() }));
       check('D 中央の語を押すと、詳細は右の「比較」に1つ出て、語の印は両方の面に付く', a.on === 2 && a.at === 'otcmp', JSON.stringify(a));
@@ -138,7 +138,7 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
       check('D 右が「関連」のときは、詳細は中央の本文の末尾に出る', await page.$eval('.cmp-pane[data-idx="0"] .cmp-body', (b) => b.lastElementChild.matches('.cmp-lxx-d')).catch(() => false));
       await ctx.close();
     }
-    const { ctx, page } = await open('/prep/deu/13-1-5', { owner: true }); await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
+    const { ctx, page } = await open('/prep/DEU/13/1-5', { owner: true }); await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
     const id = await page.$eval('.cmp-lxx-row[data-v="1"] [data-lxx-w]', (x) => x.dataset.lxxW);
     await tap(page, id); check('D 1節ずつの面でも同じ詳細が出る', !!(await see(page)));
     await page.click('.cmp-pane[data-unit="otcmp"] .red-w[data-red-w]'); await page.waitForTimeout(150);
@@ -152,7 +152,7 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     check('D 七十人訳を外すと詳細も消える', !(await see(page)) && !page.errors.length, page.errors.join('|')); await ctx.close();
   };
   const partE = async () => {
-    const { ctx, page } = await open('/prep/gen/1-1-5', { phone: true });
+    const { ctx, page } = await open('/prep/GEN/1/1-5', { phone: true });
     const last = await page.$$eval('.cmp-lxx-row[data-v="3"] [data-lxx-w]', (x) => x[1].dataset.lxxW);
     await tap(page, last); let s = await see(page);
     const box = () => page.evaluate((id) => { const d = document.querySelector('.cmp-lxx-d').getBoundingClientRect(), w = document.querySelector(`[data-lxx-w="${id}"]`).getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, dt: Math.round(d.top), db: Math.round(d.bottom), wb: Math.round(w.bottom), vh: innerHeight }; }, last);

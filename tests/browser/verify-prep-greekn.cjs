@@ -6,9 +6,9 @@
  * 横取りして模擬する（実プロジェクトには接続しない。verify-prep-links.cjs と同じ模擬の collected_items）。
  *
  * 受け入れ条件との対応：
- *   G1. ワークスペースでヨハネ1:1 を開き λόγος を選んだ状態で、ワークスペースに Greekn の入口が無い（#918）。箇所と語つきの URL（/ja/search/λόγος?fg=/prep/jhn/1-1&fgw=1.5）で開くと、
+ *   G1. ワークスペースでヨハネ1:1 を開き λόγος を選んだ状態で、ワークスペースに Greekn の入口が無い（#918）。箇所と語つきの URL（/ja/search/λόγος?fg=/prep/JHN/1/1&fgw=1.5）で開くと、
  *       λόγος の検索結果が開き、画面の下に「← ヨハネの福音書 1:1へ戻る」が出ている
- *   G2. 検索結果のヒット（ヨハネ1:14）の「ワークスペースで開く」（#713 で「比較で開く」から改名）→ ワークスペースで /prep/jhn/1-14 を開き、λόγος（1:14 の3語目）を選び、
+ *   G2. 検索結果のヒット（ヨハネ1:14）の「ワークスペースで開く」（#713 で「比較で開く」から改名）→ ワークスペースで /prep/JHN/1/14 を開き、λόγος（1:14 の3語目）を選び、
  *       箇所バーに「← 検索結果に戻る」と「← ヨハネの福音書 1:1へ戻る」（A1 と同じ置き場所）
  *   G3. 「← 検索結果に戻る」で検索結果へ戻り、別のヒット（ヨハネ2:22）も比較で開ける。箇所バーの「← 戻る」で元の箇所へ戻ると、
  *       ヨハネ1:1・λόγος の選択・記録タブ（右の面のタブ）が遷移前どおり。Greekn の「← 戻る」からも同じ
@@ -136,7 +136,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 });
-    await page.goto(base + '/prep/jhn/1-1');
+    await page.goto(base + '/prep/JHN/1/1');
     await wsReady(page);
     /* 記録タブを開いた状態で語を選ぶ（戻ったときにタブが変わっていないことを確かめるため） */
     await page.click('.cmp-side [data-side-act="rec"]').catch(() => {});
@@ -146,7 +146,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const before = await state(page);
     await shot(page, 'pc-ws-before');
     /* #918：ワークスペースから Greekn へ行くボタンは無い。Greekn 側の受け方（?fg=・?fgw=）は変えていないので、その URL で開いて続ける */
-    const greekn = `${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1')}&fgw=1.5`;
+    const greekn = `${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/JHN/1/1')}&fgw=1.5`;
     await openLookup(page);
     check('G1 ワークスペースに Greekn の入口は無い（#918）', (await page.$$('[data-act="search"]')).length === 0 && !/Greekn/.test(await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').innerText)));
     await page.goto(greekn);
@@ -155,7 +155,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G1 λόγος の検索結果が開く', /λόγος/.test(label) && (await page.$$('.hit-card')).length > 0, label);
     const ret = await page.$eval('#fg-return', (e) => e.textContent).catch(() => '');
     check('G1 画面の下に「← ヨハネの福音書 1:1へ戻る」', /←\s*ヨハネの福音書 1:1へ戻る/.test(ret), ret);
-    check('G1 検索の URL に戻り先が残る（syncURL の後）', /fg=%2Fprep%2Fjhn%2F1-1&fgw=1\.5/.test(page.url()), page.url());
+    check('G1 検索の URL に戻り先が残る（syncURL の後）', /fg=%2Fprep%2FJHN%2F1%2F1&fgw=1\.5/.test(page.url()), page.url());
     await shot(page, 'pc-search-from-ws');
 
     await filterJohn(page);
@@ -182,7 +182,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await wsReady(page);
     const wu = dec(dec(page.url()));
     const s2 = await state(page);
-    check('G2 ワークスペースで /prep/jhn/1-14 を開く（検索結果と語を URL に保つ）', /\/prep\/jhn\/1-14\?s=\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5&w=14\.3$/.test(wu), wu);
+    check('G2 ワークスペースで /prep/JHN/1/14 を開く（検索結果と語を URL に保つ）', /\/prep\/JHN\/1\/14\?s=\/ja\/search\/λόγος\?fg=\/prep\/JHN\/1\/1&fgw=1\.5&w=14\.3$/.test(wu), wu);
     check('G2 ヒットの語（1:14 の λόγος）を選ぶ', s2.sel === 'n43001014003', s2.sel);
     const barTxt = await page.$eval('#cmp-bar .cmp-bar-place', (e) => e.textContent.replace(/\s+/g, ' ')).catch(() => '');
     check('G2 箇所バーに「← 戻る（検索結果）」と「← 戻る（ヨハネの福音書 1:1）」（#771）', /← 戻る（検索結果）/.test(barTxt) && /← 戻る（ヨハネの福音書 1:1）/.test(barTxt), barTxt);
@@ -198,7 +198,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     /* G3：検索結果へ戻り、別のヒットを開く */
     await Promise.all([page.waitForNavigation(), page.click('#cmp-bar [data-search-back]')]);
     await searchReady(page);
-    check('G3 「← 検索結果に戻る」で検索結果へ（戻り先も保つ）', /\/ja\/search\/λόγος\?fg=\/prep\/jhn\/1-1&fgw=1\.5$/.test(dec(page.url())) && !!(await page.$('#fg-return')), dec(page.url()));
+    check('G3 「← 検索結果に戻る」で検索結果へ（戻り先も保つ）', /\/ja\/search\/λόγος\?fg=\/prep\/JHN\/1\/1&fgw=1\.5$/.test(dec(page.url())) && !!(await page.$('#fg-return')), dec(page.url()));
     await filterJohn(page);
     c14 = await cardOf(page, /^ヨハネ1章14節$/);
     check('G5 開き直しても記録済みの印', !!c14 && await page.waitForFunction((el) => el.querySelector('.fg-rec').textContent === '記録済み・メモを足す', c14, { timeout: 10000 }).then(() => true, () => false));
@@ -212,7 +212,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await page.waitForTimeout(1500);
     const s4 = await state(page);
     check('G3 元の箇所（ヨハネ1:1）・λόγος の選択が遷移前どおり。右は離れたときの「辞書」のまま（#901）', s4.ref.ch === 1 && s4.ref.from === 1 && s4.ref.to === 1 && s4.sel === before.sel && s4.tab === 'dict' && !s4.back && !s4.search, JSON.stringify(s4));
-    check('G3 戻った後の URL は元の箇所のパスだけ', /\/prep\/jhn\/1-1$/.test(page.url()), page.url());
+    check('G3 戻った後の URL は元の箇所のパスだけ', /\/prep\/JHN\/1\/1$/.test(page.url()), page.url());
     /* G5：記録の一覧（左の面から）に出る */
     await page.click('.cmp-side [data-side-act="rec"]');
     await page.waitForTimeout(500);
@@ -251,7 +251,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
       else hist.push({ u, ok: false });
     }
     check('G4 ブラウザの「戻る」を続けても、どの画面も壊れない', hist.every((h) => h.ok), JSON.stringify(hist));
-    const wsHits = hist.filter((h) => /\/prep\/jhn\/1-1$|\/prep\/jhn\/1-1#/.test(h.u));
+    const wsHits = hist.filter((h) => /\/prep\/JHN\/1\/1$|\/prep\/JHN\/1\/1#/.test(h.u));
     check('G4 「戻る」で元の箇所まで戻れる（語の選択を履歴に書いてから出るボタンは #918 で無くした。選択つきで戻るのは G3 の「← 戻る」）', wsHits.length > 0, JSON.stringify(wsHits));
     check('G1–G5 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
     await ctx.close();
@@ -261,7 +261,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 });
-    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
+    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/JHN/1/1') + '&fgw=1.5');
     await searchReady(page);
     await page.click('#result-query-label.has-word-page');
     await page.waitForSelector('#igsd-page .fg-rec-word', { timeout: 20000 }).catch(() => {});
@@ -279,13 +279,13 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     /* 語のページの用例（ヒット）にも同じ操作 */
     check('G6 語のページの用例にも「ワークスペースで開く」・「＋ 記録する」', (await page.$$('#igsd-page .hit-card .fg-open')).length > 0);
     /* 別の語（語を選んでいない元の箇所）では出さない */
-    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1'));
+    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/JHN/1/1'));
     await searchReady(page);
     await page.click('#result-query-label.has-word-page');
     await page.waitForSelector('#igsd-page .igsd-head', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(500);
     check('G6 元の箇所で語を選んでいないときは語のページに出さない（語カードは箇所の語に結びつくため）', !(await page.$('#igsd-page .fg-rec-word')));
-    await page.goto(base + '/prep/jhn/1-1');
+    await page.goto(base + '/prep/JHN/1/1');
     await wsReady(page);
     await page.click('.cmp-side [data-side-act="rec"]').catch(() => {});
     await page.waitForTimeout(800);
@@ -319,7 +319,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     /* 単独で開く（元の箇所なし） */
     await Promise.all([page.waitForNavigation(), (await inMenu(c14, '.fg-open')).click()]);
     await page.waitForTimeout(1500);
-    check('G7 未ログインでワークスペースを開くと、ログインの案内（戻り先は同じ URL）', /ログインが必要です/.test(await page.textContent('body')) && /^\/prep\/jhn\/1-14\?s=/.test(await page.$eval('[data-gate-login]', (e) => e.dataset.return).catch(() => '')));
+    check('G7 未ログインでワークスペースを開くと、ログインの案内（戻り先は同じ URL）', /ログインが必要です/.test(await page.textContent('body')) && /^\/prep\/JHN\/1\/14\?s=/.test(await page.$eval('[data-gate-login]', (e) => e.dataset.return).catch(() => '')));
     /* ログインして戻る（案内の戻り先へ、セッションを置いて開く） */
     await page.evaluate(({ key, s }) => { localStorage.setItem(key, s); const n = String(Date.now()); localStorage.setItem('acct_last_used_v1', n); localStorage.setItem('acct_last_touch_v1', n); }, { key: STORAGE_KEY, s: sessionJson() });
     await page.goto(base + dec(gHref.replace(/^\/account\?return=/, '')));
@@ -334,7 +334,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const r = posts(db).pop() || {};
     check('G8 そのまま記録できる（元の箇所が無いので起点はヒットの節）', r.kind === 'search' && r.book === 'JHN' && r.chapter === 1 && r.verse === 14 && r.citation === 'JHN 1:14', JSON.stringify(r));
     /* 単独で開く：箇所バーは「← 検索結果に戻る」だけ */
-    await page.goto(base + '/prep/jhn/1-14?s=' + encodeURIComponent('/ja/search/λόγος') + '&w=14.3');
+    await page.goto(base + '/prep/JHN/1/14?s=' + encodeURIComponent('/ja/search/λόγος') + '&w=14.3');
     await wsReady(page);
     const s = await state(page);
     check('G7 単独で開く：箇所バーは「← 検索結果に戻る」だけ（元の箇所の「← 戻る」は無い）', !!s.search && !s.back && !!(await page.$('#cmp-bar [data-search-back]')) && !(await page.$('#cmp-bar [data-act="link-back"]')), JSON.stringify(s));
@@ -346,7 +346,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 }, { signedIn: false });
-    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
+    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/JHN/1/1') + '&fgw=1.5');
     await searchReady(page);
     await page.click('#result-query-label.has-word-page');
     await page.waitForSelector('#igsd-page .fg-rec-word', { timeout: 20000 }).catch(() => {});
@@ -365,7 +365,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
   {
     const db = { rows: [], noPlan: true };
     const { ctx, page } = await newPage(browser, db, { width: 1366, height: 900 });
-    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
+    await page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/JHN/1/1') + '&fgw=1.5');
     await searchReady(page);
     const c0 = (await page.$$('.hit-card'))[0];
     await (await inMenu(c0, '.fg-rec')).click();
@@ -384,7 +384,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     const lxx = await page.$$eval('.hit-card[data-corpus="LXX"]', (cs) => ({ n: cs.length, fg: cs.filter((c) => c.querySelector('.fg-open')).length })).catch(() => ({ n: 0, fg: 0 }));
     const nt = await page.$$eval('.hit-card[data-corpus="NT"]', (cs) => ({ n: cs.length, fg: cs.filter((c) => c.querySelector('.fg-open')).length }));
     check('G11 新約のヒットには出る・七十人訳には出さない', nt.n > 0 && nt.fg === nt.n && lxx.fg === 0, JSON.stringify({ nt, lxx }));
-    await page.goto(base + '/en/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1'));
+    await page.goto(base + '/en/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/JHN/1/1'));
     await searchReady(page);
     check('G11 英語の画面には出さない（ボタン・戻る帯）', (await page.$$('.fg-open')).length === 0 && !(await page.$('#fg-return')));
     await ctx.close();
@@ -394,7 +394,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
   {
     const db = { rows: [] };
     const { ctx, page } = await newPage(browser, db, { width: 390, height: 844 }, { ctx: { isMobile: true, hasTouch: true } });
-    await page.goto(base + '/prep/jhn/1-1');
+    await page.goto(base + '/prep/JHN/1/1');
     await wsReady(page);
     await page.evaluate(() => window.__compare.selectToken('n43001001005'));
     await page.waitForTimeout(400);
@@ -404,7 +404,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     check('G12 スマホの辞書タブ・下部ナビ・上部バーに Greekn の入口は無い（#871・#903）', !(await page.$('#cmp-pn [data-act="search"]')) && !(await page.$('#cmp-mnav [data-pnav="search"]')) && !(await page.$('#cmp-bar [data-act="search"]')));
     await shot(page, 'mobile-ws');
     /* Greekn は別に開ける。ワークスペースから来た形（?fg=）の URL で、戻る帯を確かめる */
-    await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/jhn/1-1-5')}&fgw=1.5`);
+    await page.goto(`${base}/ja/search/${encodeURIComponent('λόγος')}?fg=${encodeURIComponent('/prep/JHN/1/1-5')}&fgw=1.5`);
     await searchReady(page);
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('G12 検索結果のボタンで横にはみ出さない', ov <= 1, String(ov));
@@ -431,7 +431,7 @@ const posts = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items'
     await shot(page, 'mobile-ws-compare');
     /* 未ログインの案内（スマホ） */
     const g = await newPage(browser, { rows: [] }, { width: 390, height: 844 }, { signedIn: false, ctx: { isMobile: true, hasTouch: true } });
-    await g.page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/jhn/1-1') + '&fgw=1.5');
+    await g.page.goto(base + '/ja/search/' + encodeURIComponent('λόγος') + '?fg=' + encodeURIComponent('/prep/JHN/1/1') + '&fgw=1.5');
     await searchReady(g.page);
     const gc = (await g.page.$$('.hit-card'))[0];
     await (await inMenu(gc, '.fg-rec')).click();

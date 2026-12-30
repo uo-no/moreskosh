@@ -31,7 +31,7 @@ const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, USER, sessionJson } = require('./lib/account-session.cjs');
 
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
-const PREP = '/prep/rom/1-1-7';
+const PREP = '/prep/ROM/1/1-7';
 const DAY = 86400e3;
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok: !!ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
@@ -126,7 +126,7 @@ const allErrors = [];
     const st = await prepState(page);
     check('A 申し込み前：/prep は本文を読み込まず「ご利用プランが必要です」', st.gate === 'ご利用プランが必要です' && !st.pane && !st.bible, JSON.stringify(st));
     const links = await page.$$eval('.cmp-gate a', (a) => a.map((x) => x.getAttribute('href')));
-    check('A 案内からご利用プラン（/account・戻り先付き）と学生の申告へ行ける。ログインの案内ではない', links.some((h) => h.startsWith('/account?return=%2Fprep%2From%2F1-1-7') && h.endsWith('#acct-billing')) && links.includes('/account/student') && !(await page.$('[data-gate-login]')), links.join(' '));
+    check('A 案内からご利用プラン（/account・戻り先付き）と学生の申告へ行ける。ログインの案内ではない', links.some((h) => h.startsWith('/account?return=%2Fprep%2FROM%2F1%2F1-7') && h.endsWith('#acct-billing')) && links.includes('/account/student') && !(await page.$('[data-gate-login]')), links.join(' '));
     await page.goto(base + '/account');
     await settle(page, 900);
     check('A /account：申し込みボタン（月 ¥1,000・年 ¥9,800）が出て、管理・解約は出ない', (await visible(page, '#acct-buy-monthly')) && (await visible(page, '#acct-buy-yearly')) && !(await visible(page, '#acct-portal')) && /ご利用プランでお使いいただけます/.test(await page.textContent('#acct-billing-status')), await page.textContent('#acct-billing-status'));
@@ -213,7 +213,7 @@ const allErrors = [];
   {
     const memo = { id: 'c1', kind: 'memo', book: 'ROM', chapter: 1, verse: 1, body: '解約前のメモ', created_at: '2026-12-08T00:00:00Z', updated_at: '2026-12-08T00:00:00Z' };
     const state = { sub: subRow({ status: 'canceled', current_period_end: new Date(Date.now() - DAY).toISOString() }), collected: [],
-      exported: { collected: [memo], viewed: [{ id: 1, viewed_at: '2026-12-08T00:00:00Z', book: 'ROM', chapter: 1, verse: 1, lemma: 'χάρις', strong: 'G5485', lane: null }], prep_places: { last_path: '/prep/rom/1', last_at: '2026-12-08T00:00:00Z', recent: [], cleared_at: null } } };
+      exported: { collected: [memo], viewed: [{ id: 1, viewed_at: '2026-12-08T00:00:00Z', book: 'ROM', chapter: 1, verse: 1, lemma: 'χάρις', strong: 'G5485', lane: null }], prep_places: { last_path: '/prep/ROM/1', last_at: '2026-12-08T00:00:00Z', recent: [], cleared_at: null } } };
     const { ctx, page } = await newPage(browser, base, state);
     await page.goto(base + '/account');
     await settle(page, 900);
@@ -223,7 +223,7 @@ const allErrors = [];
     const dl2 = page.waitForEvent('download');
     await page.click('#acct-export');
     const js = JSON.parse(fs.readFileSync(await (await dl2).path(), 'utf8'));
-    check('E2 表が資格で閉じていても、解約後の書き出しに記録・見たもの・続きからが入る（#745）', txt.includes('解約前のメモ') && js.collected.length === 1 && js.viewed.length === 1 && js.prep_places.last_path === '/prep/rom/1');
+    check('E2 表が資格で閉じていても、解約後の書き出しに記録・見たもの・続きからが入る（#745）', txt.includes('解約前のメモ') && js.collected.length === 1 && js.viewed.length === 1 && js.prep_places.last_path === '/prep/ROM/1');
     state.exported = { fail: true };
     let fell = false;
     page.on('download', () => { fell = true; });

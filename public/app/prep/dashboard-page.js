@@ -143,7 +143,6 @@
 
   /* ───────── ①② 続きから・以前のワークスペース ───────── */
   const KIND_LABEL = { word_card: '語カード', memo: 'メモ', passage: '記録した節', parallel: '並行箇所', xref: '相互参照', search: '検索から', pastel: 'PasteL の引用', lookup: '『調べる』から' };   /* #692：ハイライトから記録した節も記録として数える（ハイライト自体は数えない）。#709：記録タブに出る記録は kind で除外せず全部数える。translation は件数でなく「自分の訳文」として別に出す */
-  const PLACE_RE = /^\/prep\/[1-3]?[a-z]{2,3}\/[0-9]+(?:-[0-9]+){0,3}$/;
   /* この端末の「自分の訳文」（作業台の compare_texts_v2。形：{ "書.章": { entries: [{ label, verses: { 節: 本文 } }] } }）。
      読むだけ（書き換えない）。旧形式（compare_mytext_v1）しか無い端末は、作業台を一度開くと写される */
   function localTranslations() {
@@ -171,7 +170,12 @@
     const end = p.ch2 != null ? key(p.ch2, p.to2) : key(p.ch, p.to);
     return key(ch, a) <= end && key(ch, b) >= start;
   }
-  const itemIn = (p, x) => inPlace(p, x.book, x.chapter, x.verse, x.verse_end || x.verse);
+  const overlaps = (p, x) => inPlace(p, x.book, x.chapter, x.verse, x.verse_end || x.verse);
+  /* その箇所で見える記録か（#953）：節が重なり、作ったときの範囲が同じか、範囲の分からない記録 */
+  const itemIn = (p, x) => overlaps(p, x) && CD.inRecordPlace(x, CD.placeInChapter(p, x.chapter));
+  /* 記録を見られる箇所のパス。範囲が分かればその範囲、分からなければ記録の節 */
+  const recordHref = (x) => (x.place_from == null ? placeHref(x.book, x.chapter, x.verse, x.verse_end || x.verse)
+    : x.place_to == null ? placeHref(x.book, x.chapter) : placeHref(x.book, x.chapter, x.place_from, x.place_to));
   const timeOf = (x) => Date.parse(x.updated_at || x.created_at || '') || 0;
   const emptyPlaces = () => ({ last: null, recent: [], cleared: 0 });
   const viewNow = () => (window.PrepPlaces ? window.PrepPlaces.view(null, A.user() && A.user().id) : emptyPlaces());
@@ -197,15 +201,31 @@
     };
     const chapterIn = (p, book, ch) => p.book === book && (p.ch2 != null ? ch >= p.ch && ch <= p.ch2 : ch === p.ch);
     const listed = (book, ch) => skips.slice(1).some((p) => p && chapterIn(p, book, ch));
+    /* #953：範囲の分かる記録は、章ではなくその範囲の行にする（章の行から開くと、その記録が見えないため） */
+    const placed = new Set();
     for (const x of items) {
       if (!x || !bookOf(x.book) || skips.some((p) => itemIn(p, x))) continue;
+      if (x.place_from != null) {
+        const href = recordHref(x);
+        let g = groups.get(href);
+        if (!g) {
+          const place = CD.parsePlacePath(href, BOOKS);
+          if (!place) continue;
+          g = Object.assign({ book: x.book, ch: Number(x.chapter), href, text: refText(place), place }, blank());
+          markTr(g, place, local, places);
+          groups.set(href, g);
+          placed.add(`${x.book}.${x.chapter}`);
+        }
+        tally(g, x);
+        continue;
+      }
       const g = get(x.book, x.chapter);
       g.from = Math.min(g.from, Number(x.verse));
       g.to = Math.max(g.to, Number(x.verse_end || x.verse));
       tally(g, x);
     }
     for (const x of local) {
-      if (!groups.has(`${x.book}.${x.ch}`) && listed(x.book, x.ch)) continue;
+      if (!groups.has(`${x.book}.${x.ch}`) && (listed(x.book, x.ch) || placed.has(`${x.book}.${x.ch}`))) continue;
       if (!x.verses.some((v) => !skips.some((p) => inPlace(p, x.book, x.ch, v, v)))) continue;
       const g = get(x.book, x.ch);
       g.tr.device = true;
@@ -214,13 +234,14 @@
     for (const r of places.recent) {
       const p = CD.parsePlacePath(r.path, BOOKS);
       if (!p || !bookOf(p.book)) continue;
-      if (skips.some((s) => s && chapterIn(s, p.book, p.ch))) continue;
+      if (skips.some((s) => s && chapterIn(s, p.book, p.ch)) || placed.has(`${p.book}.${p.ch}`)) continue;
       const g = get(p.book, p.ch);
       if (!g.tr.device) g.tr.remote = true;
       g.last = Math.max(g.last, r.at);
     }
     const out = [...groups.values()].filter((g) => !places.cleared || g.last > places.cleared).sort(byRecent);
     for (const g of out) {
+      if (g.href) continue;
       const all = g.from === Infinity;
       g.href = placeHref(g.book, g.ch, all ? null : g.from, g.to);
       g.text = all ? placeText(g.book, g.ch) : placeText(g.book, g.ch, g.from, g.to);
@@ -396,9 +417,9 @@
       if (!q) { el.innerHTML = ''; return; }
       const terms = fold(q).split(/\s+/);
       const asPlace = PI ? PI.parse(q, BOOKS, CD) : null;   /* 「ルカ1章」「ロマ 3:23」のように箇所として読める入力は、重なる記録も拾う */
-      const hit = rows.filter((r) => (asPlace ? itemIn(asPlace, r.x) : false) || terms.every((t) => r.hay.includes(t)));
+      const hit = rows.filter((r) => (asPlace ? overlaps(asPlace, r.x) : false) || terms.every((t) => r.hay.includes(t)));
       el.innerHTML = hit.length
-        ? `<ul class="dsh-list">${hit.slice(0, PAST_MAX).map((r) => rowHtml(placeHref(r.x.book, r.x.chapter, r.a, r.b) + '#m=collected', r.text,
+        ? `<ul class="dsh-list">${hit.slice(0, PAST_MAX).map((r) => rowHtml(recordHref(r.x) + '#m=collected', r.text,
           [KIND_LABEL[labelKey(r.x)], r.detail, timeOf(r.x) ? md(timeOf(r.x)) : ''].filter(Boolean).join('・'))).join('')}</ul>`
           + (hit.length > PAST_MAX ? emptyP(`ほかに ${hit.length - PAST_MAX} 件あります。言葉を足すと絞れます。`) : '')
         : emptyP('記録の中には見つかりませんでした。記録のない箇所（手元の訳だけの箇所など）は、ここには出ません。');

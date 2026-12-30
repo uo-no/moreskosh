@@ -55,13 +55,13 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 
   /* ───── AC1：初期表示 ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-7');
+    const { ctx, page } = await open('/prep/ROM/1/1-7');
     const L = await layoutOf(page);
     const [a, b] = L.panes;
     check('AC1 初期表示：中央=本文（面0）／右=比較（面1）', L.panes.length === 2 && a.unit === 'read' && !a.insp && b.insp && b.unit === 'text' && b.left > a.left && L.insp.tab === 'cmp', JSON.stringify(L));
     check('AC1 インスペクタのタブは［比較｜関連｜辞書］（#901）で、比較が押下状態', L.tabs === '比較*|関連|辞書', L.tabs);
     check('AC1 ジャンルのセレクトがどこにも無い', L.genre === 0);
-    check('AC1 左の先頭の本文面には閉じるボタンが無い（固定）', !(await page.$('.cmp-pane[data-idx="0"] .cmp-x, .cmp-pane[data-idx="0"] .cmp-panel-b')));
+    check('AC1 本文の列も×で閉じられる（#944）', (await page.$$('.cmp-pane[data-idx="0"] [data-act="col-x"]')).length === 1);
     await shot(page, 'ac1-initial');
     check('AC1 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
@@ -72,7 +72,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     ['旧4面（分布・集めたものが左）', { layout: '4', panes: ['author', 'collected', 'cooc', 'text'], font: 2 }],
     ['壊れた値', { layout: 'zzz', panes: 'x', insp: 7, font: 2, mats: 3 }],
   ]) {
-    const { ctx, page } = await open('/prep/rom/1-1-7', { compare_config_v1: JSON.stringify(conf) });
+    const { ctx, page } = await open('/prep/ROM/1/1-7', { compare_config_v1: JSON.stringify(conf) });
     const L = await layoutOf(page);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('compare_config_v1')));
     check(`AC1 保存済みの${name}：初回は標準レイアウト（中央=本文／右=比較）で開く`, L.units === 'read,text' && L.panes[1].insp && saved.layout === '2h' && saved.panes.join() === 'read,insp' && saved.uiv === 901, JSON.stringify(L) + ' saved=' + JSON.stringify({ layout: saved.layout, panes: saved.panes }));
@@ -87,7 +87,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 
   /* ───── AC2・AC4：用例の4つに「もう少し見る」1回で届く（#922）／ROM 1:1–7 の情報 ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-7');
+    const { ctx, page } = await open('/prep/ROM/1/1-7');
     const P = '.cmp-pane[data-insp="1"]';
     const textPane = await page.$('.cmp-pane[data-idx="0"]');
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"]').__keep = 1; });
@@ -119,7 +119,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
 
   /* ───── AC3：「集めたもの」ボタン ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-7');
+    const { ctx, page } = await open('/prep/ROM/1/1-7');
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     await page.evaluate(() => { document.querySelector('.cmp-pane[data-idx="0"]').__keep = 1; });
     await openRecord(page); await settle(page);
@@ -133,7 +133,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     const badge = await page.evaluate(() => ({ headerBtn: !!document.querySelector('#cmp-bar .cmp-coll-chip'), tabs: document.querySelectorAll('[data-side-act="rec"]').length, t: document.querySelector('[data-side-act="rec"]').textContent }));
     check('AC3 記録の一覧の入口は左の面の1つ・ヘッダーに記録のボタンは無い（#771）', !badge.headerBtn && badge.tabs === 1, JSON.stringify(badge));
     /* 閉じれば本文作業に戻れる：インスペクタの × → 本文だけ。もう一度ボタンでタブが開く */
-    await page.click('.cmp-pane[data-insp="1"] .cmp-panel-b'); await settle(page);
+    await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]'); await settle(page);
     L = await layoutOf(page);
     const wide = await page.evaluate(() => { const p = document.querySelector('.cmp-pane[data-idx="0"]'); return p.getBoundingClientRect().width / (document.getElementById('cmp-main').getBoundingClientRect().width - document.querySelector('.cmp-side').getBoundingClientRect().width); });
     check('AC3 インスペクタを閉じると本文だけの面に戻る（本文作業が続けられる）', L.units === 'read' && L.insp.idx === -1 && wide > 0.95, JSON.stringify(L) + ' w=' + wide.toFixed(2));

@@ -89,17 +89,24 @@
     /* ───────── 中心命題の欄 ───────── */
     const propText = () => (typed.has(D.key) ? typed.get(D.key) : D.prop);
     const propDirty = () => typed.has(D.key) && typed.get(D.key) !== D.prop;
-    function propInner() {
+    /* bar（#944）：PC のヘッダーの、いつも出ていてそのまま書ける欄。見出しは置かず（読み上げの名前は同じ）、「保存する」は書いているあいだと未保存のときだけ見せる（CSS） */
+    function propInner(bar) {
       if (D.key !== keyNow() || D.state === 'none' || D.state === 'idle') return '';
       if (D.state === 'loading') return '<h3 class="cmp-prop-h">中心命題</h3><p class="cmp-note">読み込み中…</p>';
       if (D.state === 'error') return '<h3 class="cmp-prop-h">中心命題</h3><p class="cmp-note" role="status">中心命題を読み込めませんでした。</p><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-prop="reload">読み込み直す</button></span>';
       const m = msgProp && msgProp.key === D.key ? msgProp : null;
-      return '<h3 class="cmp-prop-h">中心命題</h3>'
-        + `<textarea class="cmp-prop-in app-input" data-prop="in" rows="2" maxlength="${PROP_MAX}" aria-label="${esc(d.label())} の中心命題" placeholder="この箇所の中心を、自分の言葉で">${esc(propText())}</textarea>`
-        + `<span class="cmp-prop-act"><button type="button" class="app-btn app-btn--sm app-btn--primary" data-prop="save"${propDirty() ? '' : ' disabled'}>保存する</button><span class="cmp-prop-msg${m && m.bad ? ' is-bad' : ''}" role="status">${esc(m ? m.text : '')}</span></span>`;
+      return (bar ? '' : '<h3 class="cmp-prop-h">中心命題</h3>')
+        + `<textarea class="cmp-prop-in app-input" data-prop="in" rows="${bar ? 1 : 2}" maxlength="${PROP_MAX}" aria-label="${esc(d.label())} の中心命題" placeholder="${bar ? '命題を書く' : 'この箇所の中心を、自分の言葉で'}">${esc(propText())}</textarea>`
+        + `<span class="cmp-prop-act">${bar ? '<span class="cmp-propb-d">未保存</span>' : ''}<button type="button" class="app-btn app-btn--sm${bar ? '' : ' app-btn--primary'}" data-prop="save"${propDirty() ? '' : ' disabled'}>保存する</button><span class="cmp-prop-msg${m && m.bad ? ' is-bad' : ''}" role="status">${esc(m ? m.text : '')}</span></span>`;
     }
-    /* ───────── 箇所名の横の入口と、その欄（#942）───────── */
-    let openKey = '';    /* 欄・シートを開いている箇所（閉じていれば ''） */
+    /* PC のヘッダーの欄（#944）。1行で出し、押すと下へ広がる（重ねるだけで、列は動かない）。長い文は1行目と「…」、全文は title と開いた欄 */
+    function fieldHtml(cls) {
+      if (!keyNow()) return '';
+      loadDraft();
+      return `<div class="cmp-propf ${cls}"><section class="cmp-prop${propDirty() ? ' is-dirty' : ''}" data-prop-box="bar" aria-label="中心命題">${propInner(true)}</section></div>`;
+    }
+    /* ───────── スマホの、箇所名の横の入口とそのシート（#942）───────── */
+    let openKey = '';    /* シートを開いている箇所（閉じていれば ''） */
     const isOpen = () => !!openKey && openKey === keyNow();
     const nowLabel = () => (keyNow() ? d.label() : '');
     /* 入口の1行。長い文は CSS で省略する（全文は開いた欄で見る）。改行は空白にする */
@@ -127,21 +134,25 @@
         b.setAttribute('aria-expanded', String(isOpen()));
       });
     }
-    /* sheet：スマホのシート。それ以外は PC の、入口の下に広がる欄。描き直しても、開いていれば開いたまま（箇所が替わっていれば閉じる） */
-    function panelHtml(sheet) {
+    /* スマホのシート。描き直しても、開いていれば開いたまま（箇所が替わっていれば閉じる） */
+    function panelHtml() {
       if (!keyNow()) return '';
       loadDraft();
       if (openKey && !isOpen()) openKey = '';
-      const hidden = openKey ? '' : ' hidden';
-      const x = `<button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-prop="close" aria-label="閉じる" title="閉じる">${d.closeIcon()}</button>`;
-      const head = `<div class="cmp-propx-h"><b id="cmp-prop-h">${esc(nowLabel())}</b>${x}</div>`;
-      const body = `<section class="cmp-prop" data-prop-box aria-label="中心命題">${propInner()}</section>`;
-      return sheet
-        ? `<div class="cmp-sheet cmp-propx" id="cmp-prop" role="dialog" aria-modal="true" aria-labelledby="cmp-prop-h"${hidden}><div class="cmp-sheet-bg" data-prop="close"></div><div class="cmp-sheet-p cmp-propx-p">${head}${body}</div></div>`
-        : `<div class="cmp-propx cmp-propx-pop" id="cmp-prop" role="dialog" aria-labelledby="cmp-prop-h"${hidden}>${head}${body}</div>`;
+      return `<div class="cmp-sheet cmp-propx" id="cmp-prop" role="dialog" aria-modal="true" aria-labelledby="cmp-prop-h"${openKey ? '' : ' hidden'}><div class="cmp-sheet-bg" data-prop="close"></div><div class="cmp-sheet-p cmp-propx-p">`
+        + `<div class="cmp-propx-h"><b id="cmp-prop-h">${esc(nowLabel())}</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-prop="close" aria-label="閉じる" title="閉じる">${d.closeIcon()}</button></div>`
+        + `<section class="cmp-prop" data-prop-box aria-label="中心命題">${propInner()}</section></div></div>`;
     }
     /* 欄の高さを文に合わせる（上限は CSS） */
     function grow() {
+      const bar = document.querySelector('[data-prop-box="bar"] [data-prop="in"]');
+      if (bar) {
+        bar.style.height = '';
+        const long = bar.scrollHeight > bar.clientHeight + 2;
+        bar.closest('[data-prop-box]').classList.toggle('is-long', long);
+        bar.title = long ? bar.value : '';
+        if (bar.closest(':focus-within')) bar.style.height = `${bar.scrollHeight + 2}px`; else bar.scrollTop = 0;
+      }
       const ta = document.querySelector('#cmp-prop:not([hidden]) [data-prop="in"]');
       if (!ta) return;
       ta.style.height = 'auto';
@@ -157,11 +168,7 @@
       if (openKey) {
         if (D.state === 'error') loadDraft(true);
         paintProps();
-        const ta = el.querySelector('[data-prop="in"]');
-        /* スマホは全文が見えるように盤を出さない。PC はすぐ書ける */
-        const f = ta && !el.classList.contains('cmp-sheet') ? ta : el.querySelector('button[data-prop="close"]');
-        if (f) f.focus({ preventScroll: true });
-        if (f === ta && ta) ta.setSelectionRange(ta.value.length, ta.value.length);
+        el.querySelector('button[data-prop="close"]').focus({ preventScroll: true });   /* 全文が見えるように盤を出さない */
         grow();
         fit();
       } else if (had || focusBack) {
@@ -174,7 +181,8 @@
       document.querySelectorAll('[data-prop-box]').forEach((box) => {
         const ta = box.querySelector('textarea');
         if (ta && ta === document.activeElement && D.state === 'ready') { syncProp(box); return; }
-        box.innerHTML = propInner();
+        box.innerHTML = propInner(box.dataset.propBox === 'bar');
+        box.classList.toggle('is-dirty', propDirty());
       });
       paintBtns();
       grow();
@@ -184,6 +192,7 @@
       if (!ta) return;
       if (ta !== document.activeElement && ta.value !== propText()) ta.value = propText();
       b.disabled = !propDirty();
+      box.classList.toggle('is-dirty', propDirty());
       const x = msgProp && msgProp.key === D.key ? msgProp : null;
       m.textContent = x ? x.text : ''; m.classList.toggle('is-bad', !!(x && x.bad));
     }
@@ -218,12 +227,15 @@
       else if (b.dataset.prop === 'close') setOpen(false, true);
       else if (b.dataset.prop === 'reload') { loadDraft(true); paintProps(); }
     }, true);   /* 先に受け取る：スマホ幅の本文の側では、クリックが document まで上がってこない */
-    /* PC の欄は、外を押すと閉じる（書きかけは残り、入口に「未保存」と出る）。スマホは幕を押して閉じる */
-    document.addEventListener('pointerdown', (e) => {
-      if (isOpen() && !(e.target.closest && e.target.closest('#cmp-prop, button[data-prop="open"]'))) setOpen(false);
-    }, true);
+    /* PC のヘッダーの欄：書いているあいだだけ広げる（書きかけは残り、「未保存」と「保存する」が見えたままになる） */
+    const inBar = (t) => !!(t && t.closest && t.closest('[data-prop-box="bar"]'));
+    document.addEventListener('focusin', (e) => { if (inBar(e.target)) grow(); });
+    document.addEventListener('focusout', (e) => { if (inBar(e.target)) setTimeout(grow, 0); });
+    document.addEventListener('pointerdown', (e) => { if (inBar(e.target) && e.target.closest('[data-prop="save"]')) e.preventDefault(); }, true);   /* 押した瞬間に欄が閉じて、ボタンが逃げないように */
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || e.isComposing || !isOpen()) return;
+      if (e.key !== 'Escape' || e.isComposing) return;
+      if (inBar(document.activeElement)) { e.preventDefault(); e.stopImmediatePropagation(); document.activeElement.blur(); return; }
+      if (!isOpen()) return;
       e.preventDefault(); e.stopImmediatePropagation();
       setOpen(false, true);
     }, true);
@@ -434,7 +446,7 @@
       if (!ul.children.length) ul.innerHTML = restOf(Number(det.dataset.v)).map(rowHtml).join('');
     }, true);
 
-    return { btnHtml, panelHtml, open, close };
+    return { btnHtml, panelHtml, fieldHtml, open, close };
   }
 
   root.CompareExport = { create };

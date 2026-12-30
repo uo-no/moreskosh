@@ -36,7 +36,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SB = 'https://qtybsbykpkdkpbfvxnwa.supabase.co';
 const REF = 'ROM.1.1-7';
 const SHOTS = process.env.SHOTS || '';
-const POINTER_KEYS = ['kind', 'book', 'chapter', 'verse', 'lemma', 'strong', 'sense_no', 'citation'];
+const POINTER_KEYS = ['kind', 'book', 'chapter', 'verse', 'lemma', 'strong', 'sense_no', 'citation', 'place_from', 'place_to'];   /* place_*（#953）＝作ったときに開いていた範囲 */
 const MINE_MARK = '端末内だけの貼り付け本文MARK589';
 
 const results = [];
@@ -108,7 +108,7 @@ async function newPage(browser, db, { vp, extra } = {}) {
   return { ctx, page };
 }
 const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }).then(() => page.waitForTimeout(300), () => false);
-const REC = '.cmp-pane[data-insp="1"] .cmp-pn-rec [data-pnrec]';   /* #901・#947：右の面の見出しの「メモ」1か所 */
+const REC = '.cmp-bar .cmp-pn-rec [data-pnrec]';   /* #901・#947：右の面の見出しの「メモ」1か所 */
 const collReads = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method === 'GET');
 const collWrites = (db) => db.log.filter((r) => r.path === '/rest/v1/collected_items' && r.method !== 'GET');
 const chipCount = (page) => page.$eval('.cmp-side [data-side-act="rec"] .cmp-side-c', (b) => Number(b.textContent.replace(/\D/g, '') || 0)).catch(() => -1);   /* #901：件数は左の面「この箇所の備え」 */
@@ -230,7 +230,7 @@ function scriptureSamples() {
     await settle(page);
     const n5 = await chipCount(page);
     const lane5 = await page.$$eval(`${lane} .cmp-coll-i`, (l) => l.length).catch(() => -1);
-    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの節の記録：2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
+    check('F 範囲の外（5–7節）では件数に入れず面にも出さない（同じ章なので読み直さない）', n5 === 0 && lane5 === 0 && /ほかの箇所の記録：2件/.test(await page.textContent(lane)) && collReads(db).length === before + 1, `件数=${n5} 面=${lane5}`);
     await pickPlace(page, { ch: 2 });
     await settle(page);
     await page.waitForTimeout(400);

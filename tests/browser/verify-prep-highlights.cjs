@@ -283,8 +283,8 @@ const LOCAL = [
     /* 一覧の行の箇所名で開く */
     await page.evaluate((sel) => { const d = document.querySelector(`${sel} .cmp-hl-d`); if (d) d.open = true; }, PANE);
     await page.click(`${PANE} .cmp-hl-all .cmp-hl-i[data-color="green"] [data-hl="go"]`);
-    await page.waitForFunction(() => /\/prep\/mat\/5-3/.test(location.pathname), null, { timeout: 10000 }).catch(() => {});
-    check('H6 一覧の箇所名でその箇所を開く（/prep/mat/5-3）', /\/prep\/mat\/5-3/.test(await page.evaluate(() => location.pathname)), await page.evaluate(() => location.pathname));
+    await page.waitForFunction(() => /\/prep\/MAT\/5\/3/.test(location.pathname), null, { timeout: 10000 }).catch(() => {});
+    check('H6 一覧の箇所名でその箇所を開く（/prep/MAT/5/3）', /\/prep\/MAT\/5\/3/.test(await page.evaluate(() => location.pathname)), await page.evaluate(() => location.pathname));
     check('PC（FishGate）：ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, [...page.errors, ...page.csp].join(' | '));
 
     /* 読書モード（ログイン中） */

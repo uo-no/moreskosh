@@ -6,7 +6,7 @@
  * 横取りして模擬する（実プロジェクトには接続しない）。
  *
  * 確かめること：
- *   A. 未ログインで作業台の箇所URL（/prep/rom/1-1-7。#643 で /prep/compare?ref=… から移行）を開くと、本文・訳・辞書のデータを読まずにログインの案内だけが出る（箇所バー・下部ナビも出ない）
+ *   A. 未ログインで作業台の箇所URL（/prep/ROM/1/1-7。#643 で /prep/compare?ref=… から移行）を開くと、本文・訳・辞書のデータを読まずにログインの案内だけが出る（箇所バー・下部ナビも出ない）
  *   B. 案内で直接ログインできる（#878。Google・メールリンク。/account を経由しない）。戻り先が元の箇所。Google の新しい方式は verify-google-login.cjs
  *   C. ログインから戻る（#access_token=… 付きで元の箇所に来る）と、ログイン済みになり元の箇所がそのまま開く（URL からトークンは消える）
  *   D. ログイン中は従来どおり開く。ログアウト（/account の「この端末でログアウト」・画面を開いたままのログアウト）で案内に切り替わる
@@ -200,11 +200,11 @@ async function shot(page, name) { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recu
     const { ctx, page, state } = await newPage(browser, { session: sessionJson(), lastUsed: Date.now() - DAY });
     await page.goto(base + PREP);
     const ok = await opened(page);
-    check('D ログイン中は従来どおり開く（案内は出ない）', ok && !(await gateShown(page)) && /アカウント設定.*@/.test(await page.textContent('#cmp-bar [data-acct-link]')));
-    const acctHref = await page.$eval('#cmp-bar [data-acct-link]', (a) => a.getAttribute('href'));
-    check('D 箇所バーの「アカウント」は /account?return=<この箇所>', acctHref === '/account?return=' + encodeURIComponent(PREP), acctHref);
-    await page.click('#cmp-bar [data-act="settings"]');   /* #647：アカウント設定への入口はアイコンのメニューの中 */
-    await page.click('#cmp-bar [data-acct-link]');
+    check('D ログイン中は従来どおり開く（案内は出ない）', ok && !(await gateShown(page)) && /アカウント設定.*@/.test(await page.textContent('#cmp-view [data-acct-link]')));
+    const acctHref = await page.$eval('#cmp-view [data-acct-link]', (a) => a.getAttribute('href'));
+    check('D 「設定」のアカウントは /account?return=<この箇所>', acctHref === '/account?return=' + encodeURIComponent(PREP), acctHref);
+    await page.click('.cmp-side [data-act="view"]');   /* #944：アカウント設定への入口は左の面の「設定」の中 */
+    await page.click('#cmp-view [data-acct-link]');
     await page.waitForSelector('#acct-in:not([hidden])', { timeout: 15000 }).catch(() => null);
     await page.click('#acct-out-local');
     await page.waitForSelector('#acct-signin:not([hidden])', { timeout: 15000 }).catch(() => null);

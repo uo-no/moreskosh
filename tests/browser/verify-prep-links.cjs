@@ -9,7 +9,7 @@
  *   K1. マタイ27:61 を含む範囲（27:57–61）の本文の下の注釈「並行箇所（N件）」に、マルコ15:47 とルカ23:55。箇所名＋本文の冒頭。
  *       カードは口語訳だけ（#895：ギリシャ語と語の対応の印は出さない）。UBS の出典（CC BY-SA 4.0）
  *   K2. （#947）行の「＋ 記録する」は無い。以前に記録した並行箇所は件数と記録の面の「記録した箇所」に出続ける
- *   K3. 箇所名を押すとこの画面でその箇所を開き（/prep/mrk/15-47）、箇所バーの「← 戻る」で元の箇所（/prep/mat/27-57-61）へ戻れる
+ *   K3. 箇所名を押すとこの画面でその箇所を開き（/prep/MRK/15/47）、箇所バーの「← 戻る」で元の箇所（/prep/MAT/27/57-61）へ戻れる
  *   K4. 右の面のタブは［記録｜語義｜用例｜関連箇所］。相互参照は選択中の節（既定は範囲の先頭 27:57）。並行箇所に出ている箇所は
  *       列で重ねて出さず印（「並行箇所に出ています」）だけ。OpenBible.info の出典（CC BY 4.0）
  *   K5. 節を変えると相互参照の列が追随する（27:60 → ISA 53:9 など）。つながりの無い節（27:59）は1行で「ありません」
@@ -192,7 +192,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await settle(page);
     const u1 = new URL(page.url()).pathname;
     const back = await page.$eval('#cmp-bar .cmp-linkback', (b) => b.textContent.trim()).catch(() => '');
-    check('K3 押すとこの画面でその箇所を開く', u1 === '/prep/mrk/15-47', u1);
+    check('K3 押すとこの画面でその箇所を開く', u1 === '/prep/MRK/15/47', u1);
     const gkThere = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane .cmp-body *')].filter((w) => !w.children.length && /[\u0370-\u03ff\u1f00-\u1fff]/.test(w.textContent) && w.getClientRects().length).map((w) => w.className + ':' + w.textContent).slice(0, 5));
     check('#895 移った先ではギリシャ語の本文が見える', gkThere.length >= 3, gkThere.join(' '));
     check('K3 箇所バーに「← 戻る」（元の箇所の名前つき）', /← 戻る（マタイ.*27:57–61）/.test(back), back);
@@ -200,7 +200,7 @@ const plTexts = (page) => page.$$eval('.cmp-xr-pl .cmp-link-i', (ls) => ls.map((
     await page.click('#cmp-bar .cmp-linkback');
     await settle(page);
     const u2 = new URL(page.url()).pathname;
-    check('K3 元の箇所へ戻れる', u2 === '/prep/mat/27-57-61', u2);
+    check('K3 元の箇所へ戻れる', u2 === '/prep/MAT/27/57-61', u2);
     const rs = await page.evaluate(() => ({ sel: window.__compare.state.selVid, insp: window.__compare.config.insp.tab, unit: window.__compare.visibleUnits().join() }));
     check('K3 戻ると、選んでいた語と「関連箇所」のタブが元どおり（#771）', rs.sel === vid && rs.insp === 'xref' && rs.unit === 'read,xref', JSON.stringify(rs));
     check('K3 戻った後は「← 戻る」を消す', !(await page.$('#cmp-bar .cmp-linkback')));

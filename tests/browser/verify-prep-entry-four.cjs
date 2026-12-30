@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 /**
- * verify-prep-entry-four.cjs — FishGate PC：「用例を調べる」「もう少し見る」の開き方（キュー #930 の追加）のブラウザ検証
+ * verify-prep-entry-four.cjs — FishGate PC：「用例を調べる」「もう少し見る」の開き方（キュー #930 の追加。#944 で4つ目の面は「用例」の列になった）のブラウザ検証
  *
- *   E1. 1440・1280・1024：どちらの入口も、本体は4つ目の面・右端の ↗ は新しいタブ・本体の Ctrl/Cmd クリックも新しいタブ（中身だけのページ）。元のタブは変わらない
- *   E2. 4つ目の面は1つだけ。もう一方の入口・別の語から開き直すと中身が替わる。「×」と Esc で閉じ、押した入口へフォーカスが戻る
+ *   E1. 1440・1280・1024：どちらの入口も、本体は用例の列・右端の ↗ は新しいタブ・本体の Ctrl/Cmd クリックも新しいタブ（中身だけのページ）。元のタブは変わらない
+ *   E2. 用例の列は1つだけ。もう一方の入口・別の語から開き直すと中身が替わる。「×」で閉じ、押した入口へフォーカスが戻る
  *   E3. 1440 未満は開くと左の面を畳み、閉じると元の開閉（開いていた・畳んでいた・手で開いた）に戻る。1440 以上は出したまま
- *   E4. 比較の列モード：左は畳まれたまま。4つ目の面を開閉しても変わらない
- *   E5. 用例の行を開いても用例は残り、「← 戻る」で元の箇所。右の面を閉じると一緒に閉じ、「取り消す」で戻る
+ *   E5. 用例の行を開いても用例は残り、「← 戻る」で元の箇所。開き直しても列は残る
  *   E6. スマホ幅：入口は今までどおり、ボタン全体が新しいタブ（↗ を分けない）
  *
  * 実行：node tests/browser/verify-prep-entry-four.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -22,7 +21,7 @@ const SHOTS = process.env.SHOTS || '';
 const results = [];
 const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail !== undefined ? '  — ' + JSON.stringify(detail) : ''}`); };
 const CARD = '.cmp-card.is-open ';
-const FOUR = { use: '.cmp-pane[data-four][data-unit="lookup"]', word: '.cmp-pane[data-four][data-unit="word"]' };
+const FOUR = { use: '.cmp-pane[data-col="look"][data-unit="lookup"]', word: '.cmp-pane[data-col="look"][data-unit="word"]' };
 const NAME = { use: '用例を調べる', word: 'もう少し見る' };
 
 (async () => {
@@ -51,7 +50,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     await settle(page);
   };
   const st = (page) => page.evaluate(() => {
-    const s = document.querySelector('.cmp-side'), f = [...document.querySelectorAll('.cmp-pane[data-four]')], t = document.querySelector('.cmp-pane[data-four] .cmp-word-t');
+    const s = document.querySelector('.cmp-side'), f = [...document.querySelectorAll('.cmp-pane[data-col="look"]')], t = document.querySelector('.cmp-pane[data-col="look"] .cmp-itab.on');
     return { rail: s ? s.classList.contains('is-rail') : null, sideW: s ? Math.round(s.getBoundingClientRect().width) : 0, n: f.length, unit: f.map((x) => x.dataset.unit).join(), title: t ? t.textContent.trim() : '', insp: (document.querySelector('.cmp-pane[data-insp]') || { dataset: {} }).dataset.unit,
       over: document.documentElement.scrollWidth > innerWidth || f.some((x) => x.scrollWidth > x.clientWidth + 1 || [...x.querySelectorAll('.cmp-body, .cmp-lookup')].some((y) => y.scrollWidth > y.clientWidth + 1)),
       closed: window.__compare.config.sideClosed };
@@ -63,11 +62,11 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     await page.waitForSelector(FOUR[k] + (k === 'use' ? ' .cmp-lk-r' : ' .cmp-use'), { timeout: 60000 });
     await settle(page);
   };
-  const shut = async (page) => { await page.click('.cmp-pane[data-four] [data-word="close"]'); await settle(page); };
+  const shut = async (page) => { await page.click('.cmp-pane[data-col="look"] [data-act="col-x"]'); await settle(page); };
   const newTab = async (ctx, act) => { const [p] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), act()]); await p.waitForLoadState(); await p.waitForSelector('.cmp-root.is-solo', { timeout: 40000 }); const u = new URL(p.url()); await p.close(); return u.pathname + u.hash; };
 
   for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768]]) {
-    const { ctx, page } = await open(w, h, '/prep/mat/25-13-15');
+    const { ctx, page } = await open(w, h, '/prep/MAT/25/13-15');
     const at = `${w}px`, wide = w >= 1440;
     const a = await vidOf(page, 'ἄνθρωπος'), b = await vidOf(page, 'γρηγορέω');
     await press(page, a);
@@ -84,7 +83,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
       check(`E1 ${at} ${NAME[k]}：↗ と Cmd/Ctrl クリックは、中身だけのページを新しいタブで開く。元のタブは変わらない`, u1 === u2 && u1.endsWith(`&open=${k}`) && s.n === 0 && s.rail === s0.rail && page.url() === url, { u1, u2, s });
       await enter(page, k);
       const s1 = await st(page);
-      check(`E1 ${at} ${NAME[k]}：本体は4つ目の面で開く。右は辞書のまま、URL は変わらず、横にはみ出さない`, s1.n === 1 && s1.unit === (k === 'use' ? 'lookup' : 'word') && s1.insp === 'dict' && !s1.over && page.url() === url && ctx.pages().length === 1 && s1.title === (k === 'use' ? '用例' : '語の詳細'), s1);
+      check(`E1 ${at} ${NAME[k]}：本体は用例の列で開く。右は辞書のまま、URL は変わらず、横にはみ出さない`, s1.n === 1 && s1.unit === (k === 'use' ? 'lookup' : 'word') && s1.insp === 'dict' && !s1.over && page.url() === url && ctx.pages().length === 1 && s1.title === (k === 'use' ? '用例' : '語の詳細'), s1);
       check(`E3 ${at} ${NAME[k]}：左の面は${wide ? '出したまま' : '畳む'}`, s1.rail === !wide, s1);
       await shot(page, `e-${w}-${k}`);
       await shut(page);
@@ -107,7 +106,10 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     await change(page, 'scope', 'nt'); await settle(page);
     await page.keyboard.press('Escape'); await settle(page);
     s = await st(page);
-    check(`E2 ${at}：Esc で閉じる`, s.n === 0 && s.rail === s0.rail, s);
+    check(`E2 ${at}：Esc では閉じない（#944：列を閉じるのは×だけ）`, s.n === 1, s);
+    await shut(page);
+    s = await st(page);
+    check(`E2 ${at}：× で閉じる`, s.n === 0 && s.rail === s0.rail, s);
     if (!wide) {   /* 手で替えた左の面も、元に戻る */
       await page.click('.cmp-side [data-side-act="toggle"]'); await settle(page);
       const h0 = await st(page);
@@ -117,25 +119,12 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
       check(`E3 ${at}：左の面を手で${h0.rail ? '畳んで' : '開いて'}いたときも、開くと畳まれ、閉じると元に戻る`, h0.rail !== s0.rail && h1.rail && h2.rail === h0.rail && h2.closed === h0.closed, { h0, h1, h2 });
       await page.click('.cmp-side [data-side-act="toggle"]'); await settle(page);
     }
-    if (w !== 1024) {   /* 列モード */
-      await page.click('.cmp-itab[data-itab="cmp"]');
-      await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
-      await page.keyboard.press('Escape');
-      const c0 = await st(page);
-      await page.click('.cmp-itab[data-itab="dict"]'); await settle(page);
-      await enter(page, 'use');
-      await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
-      const c1 = await st(page);
-      await shot(page, `e-${w}-cols`);
-      await shut(page); const c2 = await st(page);
-      check(`E4 ${at}：比較の列モードは左が畳まれたまま。4つ目の面の開閉でも変わらない`, c0.rail && c1.rail && c1.n === 1 && !c1.over && c2.rail && c2.n === 0, { c0, c1, c2 });
-    }
     check(`${at}：スクリプトの失敗なし`, !page.errors.length, page.errors);
     await ctx.close();
   }
 
   {
-    const { ctx, page } = await open(1280, 800, '/prep/mat/25-14');
+    const { ctx, page } = await open(1280, 800, '/prep/MAT/25/14');
     const a = await vidOf(page, 'ἄνθρωπος');
     await press(page, a); await enter(page, 'use');
     await change(page, 'scope', 'nt');
@@ -143,30 +132,30 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     await page.locator('#cmp-lookup [data-lk="open"]').nth(1).click();
     await page.waitForSelector('.cmp-linkback'); await settle(page);
     let s = await st(page);
-    check('E5 用例の行を開くと本文が移り、用例は4つ目の面に残る', s.unit === 'lookup' && s.n === 1 && s.rail && !page.url().endsWith('/25-14'), s);
+    check('E5 用例の行を開くと本文が移り、用例は用例の列に残る', s.unit === 'lookup' && s.n === 1 && s.rail && !page.url().endsWith('/25-14'), s);
     await page.locator('.cmp-linkback').first().click(); await settle(page);
     s = await st(page);
-    check('E5 「← 戻る」で元の箇所と語。用例は残る', new URL(page.url()).pathname === '/prep/mat/25-14' && s.unit === 'lookup' && await page.evaluate(() => window.__compare.state.selVid) === a, s);
-    await page.click('.cmp-pane[data-insp] [data-act="close"]'); await settle(page);
+    check('E5 「← 戻る」で元の箇所と語。用例は残る', new URL(page.url()).pathname === '/prep/MAT/25/14' && s.unit === 'lookup' && await page.evaluate(() => window.__compare.state.selVid) === a, s);
+    await page.click('.cmp-pane[data-insp] [data-act="col-x"]'); await settle(page);
     s = await st(page);
-    check('E5 右の面を閉じると一緒に閉じ、左の面が戻る', s.n === 0 && !s.rail, s);
+    check('E5 タブの列を閉じても用例は残り（#944：列は1つずつ閉じる）、2列になるので左の面が戻る', s.n === 1 && !s.rail && !s.insp, s);
     await page.click('.cmp-toast-b'); await settle(page);
     s = await st(page);
-    check('E5 「取り消す」で用例ごと戻る', s.unit === 'lookup' && await page.locator('#cmp-lookup .cmp-lk-r').count() > 1, s);
+    check('E5 「取り消す」でタブの列も戻る', s.insp === 'dict' && s.unit === 'lookup' && await page.locator('#cmp-lookup .cmp-lk-r').count() > 1, s);
     await page.setViewportSize({ width: 1500, height: 900 }); await settle(page);
     const big = await st(page);
     await page.setViewportSize({ width: 1280, height: 800 }); await settle(page);
     const small = await st(page);
     check('E3 幅を 1440 以上に広げると左の面が出て、狭めると畳まれる', !big.rail && small.rail && small.unit === 'lookup', { big, small });
     /* 箇所を選んで移ると閉じる */
-    await page.goto(base + '/prep/rom/8-1'); await settle(page);
+    await page.goto(base + '/prep/ROM/8/1'); await settle(page);
     s = await st(page);
-    check('E5 開き直しでは4つ目の面は出ない', s.n === 0 && !s.rail, s);
+    check('E5 開き直しでも列は残り（#944：並びを保存）、中身は使い方だけ', s.n === 1 && s.rail && /用例を調べる/.test(await page.innerText('.cmp-pane[data-col="look"] .cmp-body')), s);
     check('E5 スクリプトの失敗なし', !page.errors.length, page.errors);
     await ctx.close();
   }
   {
-    const { ctx, page } = await open(390, 844, '/prep/mat/25-14');
+    const { ctx, page } = await open(390, 844, '/prep/MAT/25/14');
     await press(page, await vidOf(page, 'ἄνθρωπος'));
     const m = await page.evaluate((C) => [...document.querySelectorAll(C + '.cmp-card-a > *')].map((x) => `${x.tagName}|${x.target}|${x.textContent.trim()}`), CARD);
     check('E6 390px：入口は今までどおり（ボタン全体が新しいタブ）', m.join() === 'A|_blank|用例を調べる↗,A|_blank|もう少し見る↗' && !(await page.locator('[data-entry], [data-entry-tab]').count()), m);

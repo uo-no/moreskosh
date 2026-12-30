@@ -12,7 +12,7 @@
  *   S5. 既に構成がある端末：上書き確認が出る。「変えない」で今の並びのまま。「変える」で材料・初期タブだけが替わり、ほかの設定は残る
  *   S6. 再開：完成画面から開き直しても同じ画面（回答キーが残る）。登録せずに離れても構成は残る
  *   S7. 登録後：トライアル未開始なら「2週間無料ではじめる」。押すと start_trial が1回呼ばれ、回答キーが消えて dashboard。構成は残る
- *       #723：行き先は dashboard でなくワークスペース（続きの箇所が無ければ /prep/jhn/1）
+ *       #723：行き先は dashboard でなくワークスペース（続きの箇所が無ければ /prep/JHN/1）
  *   S8. 既に使える状態（契約）で /prep/start を開くと、アンケートを出さず dashboard へ。回答キーは消える
  *   S9. 開いたワークスペースの材料・右の面が回答どおり。Q2「取り込む」の人には取り込みの案内が1回だけ出る（「あとで」には出ない）
  *   S11. #700：進捗バー（3分割・点灯数・位置・読み上げ）・Q2 の確認文・Q3「横に何を置くか」（各選択の最初に開く面・チップ）・旧回答（look）・reduced-motion
@@ -227,11 +227,11 @@ async function stuck(page, n) {
       await shot(p, 'pc-done-signedin');
       await p.click('#st-trial');
       /* #723：登録の後はホームを通さず、ワークスペース（続きの箇所が無ければヨハネ1章）へ */
-      await p.waitForURL('**/prep/jhn/1', { timeout: 15000 });
+      await p.waitForURL('**/prep/JHN/1', { timeout: 15000 });
       await p.waitForSelector('.cmp-pane', { timeout: 20000 });
-      check('S7 押すと start_trial が1回呼ばれ、ワークスペース（/prep/jhn/1）が開く（#723：ホームを通さない）', state.starts === 1 && new URL(p.url()).pathname === '/prep/jhn/1', `starts=${state.starts}`);
+      check('S7 押すと start_trial が1回呼ばれ、ワークスペース（/prep/JHN/1）が開く（#723：ホームを通さない）', state.starts === 1 && new URL(p.url()).pathname === '/prep/JHN/1', `starts=${state.starts}`);
       check('S7 開いたあと：回答キーは消え、構成は残る', (await ansOf(p)) === null && !!(await cfgOf(p)));
-      /* S9 ワークスペース（#723：登録の後に直接開いた /prep/jhn/1 で確かめる。取り込みの案内の帯は #771 で撤去） */
+      /* S9 ワークスペース（#723：登録の後に直接開いた /prep/JHN/1 で確かめる。取り込みの案内の帯は #771 で撤去） */
       await p.waitForFunction(() => window.__compare && window.__compare.state.ref && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
       await p.waitForTimeout(500);
       const ws = await p.evaluate(() => ({ cfg: window.__compare.config, insp: window.__compare.inspector(), hint: document.querySelector('#cmp-hint') && !document.querySelector('#cmp-hint').hidden ? document.querySelector('#cmp-hint').textContent : '' }));
@@ -249,7 +249,7 @@ async function stuck(page, n) {
       const c = await browser.newContext({ viewport: PC });
       await signInContext(c);
       const p = await c.newPage();
-      await p.goto(base + '/prep/jhn/1-1-3', { waitUntil: 'networkidle' });
+      await p.goto(base + '/prep/JHN/1/1-3', { waitUntil: 'networkidle' });
       await p.waitForSelector('.cmp-pane', { timeout: 20000 });
       const h = await p.evaluate(() => { const e = document.querySelector('#cmp-hint'); return e && !e.hidden ? e.textContent : ''; });
       check('S9 印が無ければ（「あとで」・従来）取り込みの案内は出さない（従来の順路の案内のまま）', !/取り込んで、原語と見比べられます/.test(h), h);
@@ -353,7 +353,7 @@ async function stuck(page, n) {
         await signInContext(c3);
         await c3.addInitScript(({ k, panes0 }) => { if (!sessionStorage.getItem('s11w')) { sessionStorage.setItem('s11w', '1'); localStorage.setItem(k, JSON.stringify({ layout: '2h', panes: [panes0, 'insp'], uiv: 615, rv: 666, mats: ['greek', 'tr:JA1955'], read: 'greek', insp: { tab: 'dict', dist: 'author', distPicked: true }, m: { lane: panes0, split: false, lower: 'dict', tr: 'JA1955' } })); } }, { k: CFG, panes0 });
         const w = await c3.newPage();
-        await w.goto(base + '/prep/jhn/1-1-3', { waitUntil: 'networkidle' });
+        await w.goto(base + '/prep/JHN/1/1-3', { waitUntil: 'networkidle' });
         await w.waitForSelector('.cmp-pane', { timeout: 20000 });
         /* #901：中央はいつも「読む」。旧い構成の「1節ずつ比較」は右の「比較」に読み替わる */
         const first = await w.evaluate(() => ({ units: window.__compare.visibleUnits(), tab: (document.querySelector('.cmp-pane[data-insp] .cmp-itab.on') || {}).textContent }));

@@ -232,44 +232,65 @@
   }
 
   /* ───────── 枠1「集めたもの」 ───────── */
-  const COLLECTED_COLS = 'id,kind,book,chapter,verse,verse_end,lemma,strong,sense_no,citation,body,created_at,updated_at';
+  const COLLECTED_COLS_OLD = 'id,kind,book,chapter,verse,verse_end,lemma,strong,sense_no,citation,body,created_at,updated_at';
+  const COLLECTED_COLS = COLLECTED_COLS_OLD + ',place_from,place_to';
+  /* #953：範囲の列（20261230010000_collected_place.sql）の実行前と分かったら、この画面の間は前の形で読み書きする（範囲の分からない記録になる）。
+     run(cols, old)：old が真なら、送る行からも範囲を外す。列が無いときの読み書きは丸ごと失敗しているので、やり直しても二重にはならない */
+  let collectedOld = false;
+  const noPlaceCols = (e) => !!e && ['42703', 'PGRST204'].includes(e.code) && /place_(from|to)/.test(String(e.message || ''));
+  async function collectedQuery(run) {
+    const old = collectedOld;   /* 同時に走った読み書きが先に気づいても、この分もやり直す */
+    let r = await run(old ? COLLECTED_COLS_OLD : COLLECTED_COLS, old);
+    if (noPlaceCols(r.error) && !old) { collectedOld = true; r = await run(COLLECTED_COLS_OLD, true); }
+    if (r.error) throw r.error;
+    return r.data;
+  }
   const collected = {
     async listByPlace(book, chapter, verse) {
       requireUser();
-      let q = getClient().from('collected_items').select(COLLECTED_COLS).eq('book', book).eq('chapter', chapter);
-      if (verse != null) q = q.eq('verse', verse);
-      const { data, error } = await q.order('verse').order('created_at');
-      if (error) throw error;
-      return data;
+      return collectedQuery((cols) => {
+        let q = getClient().from('collected_items').select(cols).eq('book', book).eq('chapter', chapter);
+        if (verse != null) q = q.eq('verse', verse);
+        return q.order('verse').order('created_at');
+      });
     },
     /* 章またぎの箇所（#643）：書の chFrom 章から chTo 章までをまとめて引く */
     async listByChapters(book, chFrom, chTo) {
       requireUser();
-      const { data, error } = await getClient().from('collected_items').select(COLLECTED_COLS).eq('book', book).gte('chapter', chFrom).lte('chapter', chTo)
-        .order('chapter').order('verse').order('created_at');
-      if (error) throw error;
-      return data;
+      return collectedQuery((cols) => getClient().from('collected_items').select(cols).eq('book', book).gte('chapter', chFrom).lte('chapter', chTo)
+        .order('chapter').order('verse').order('created_at'));
     },
     async listAll() {
       requireUser();
-      const { data, error } = await getClient().from('collected_items').select(COLLECTED_COLS).order('book').order('chapter').order('verse').order('created_at');
-      if (error) throw error;
-      return data;
+      return collectedQuery((cols) => getClient().from('collected_items').select(cols).order('book').order('chapter').order('verse').order('created_at'));
+    },
+    /* #953：書き出し専用の関数（export_my_fishgate_records）の結果に、記録の範囲を足す。関数は範囲を返さない（SQL は列の追加だけのため）。
+       利用資格が終わっていると表を読めない（RLS で0件）ので、そのときは範囲なしのまま */
+    async addPlaces(rows) {
+      requireUser();
+      if (collectedOld || !rows || !rows.length) return rows;
+      const at = new Map(), PAGE = 1000;   /* 1回の応答の上限（PostgREST の既定） */
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await getClient().from('collected_items').select('id,place_from,place_to').not('place_from', 'is', null).order('id').range(from, from + PAGE - 1);
+        if (noPlaceCols(error)) { collectedOld = true; return rows; }
+        if (error) throw error;
+        for (const x of data || []) at.set(x.id, { place_from: x.place_from, place_to: x.place_to });
+        if (!data || data.length < PAGE) break;
+      }
+      return rows.map((r) => Object.assign({}, r, at.get(r.id)));
     },
     /* item：{ kind:'word_card', book, chapter, verse, lemma, strong, sense_no, citation, body?（語のメモ。#876） } ／ { kind:'memo'|'translation', book, chapter, verse, body }
-       ／ #685：{ kind:'parallel'|'xref', book, chapter, verse, citation }（citation＝行き先の箇所の表記。本文は持たない） */
+       ／ #685：{ kind:'parallel'|'xref', book, chapter, verse, citation }（citation＝行き先の箇所の表記。本文は持たない）
+       #953：どの種類も place_from・place_to（作ったときに開いていた範囲。CompareData.withPlace）を持てる。無ければ範囲の分からない記録 */
     async add(item) {
       requireUser();
       const row = pick(item, ['kind', 'book', 'chapter', 'verse', 'verse_end', 'lemma', 'strong', 'sense_no', 'citation', 'body']);
-      const { data, error } = await getClient().from('collected_items').insert(row).select(COLLECTED_COLS).single();
-      if (error) throw error;
-      return data;
+      const place = pick(item, ['place_from', 'place_to']);
+      return collectedQuery((cols, old) => getClient().from('collected_items').insert(old ? row : Object.assign({}, row, place)).select(cols).single());
     },
     async update(id, patch) {
       requireUser();
-      const { data, error } = await getClient().from('collected_items').update(pick(patch, ['body', 'sense_no', 'citation', 'verse_end'])).eq('id', id).select(COLLECTED_COLS).single();
-      if (error) throw error;
-      return data;
+      return collectedQuery((cols) => getClient().from('collected_items').update(pick(patch, ['body', 'sense_no', 'citation', 'verse_end'])).eq('id', id).select(cols).single());
     },
     async remove(id) {
       requireUser();
@@ -1057,7 +1078,7 @@
      関数が保存した探し方・履歴・中心命題を返さないとき（#752・#930・#935 の SQL の実行前）は、表もまだ無いので読みに行かない */
   async function fishgateRecords() {
     const { data, error, status } = await getClient().rpc('export_my_fishgate_records');
-    if (!error && data) return [data.collected, data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null, data.place_drafts || null];
+    if (!error && data) return [await collected.addPlaces(data.collected), data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null, data.place_drafts || null];
     if (error && !notDeployed(error, status)) throw error;
     return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get(), savedLookups.list(), prepHistory.list(), placeDrafts.list()]);
   }

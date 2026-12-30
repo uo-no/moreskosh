@@ -99,8 +99,8 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       };
     });
     check('V1 左の面の一番上に「FishGate」（行き先は /prep/home）。左の面は画面の上端から下端まで、ヘッダーはその右（#941）', L.brandText === 'FishGate' && L.brandHref === '/prep/home' && L.side.t === 0 && L.side.b === PC.height && L.bar.l === L.side.r && L.brand.t < 48, JSON.stringify({ t: L.brandText, h: L.brandHref }));
-    check('V1 箇所指定は中央（中心のずれが 40px 以内）', Math.abs(L.place.cx - (L.bar.l + L.bar.r) / 2) <= 40, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
-    check('V1 右は「書き出す」アカウントの順（#901：検索は右の面のタブ・記録は左の面）で、箇所指定より右', L.tools.join() === 'export,settings' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
+    check('V1 箇所指定はヘッダーの左端（#944：1つ目の列にそろえる）', L.place.l - L.bar.l <= 24, JSON.stringify({ place: L.place.cx, bar: (L.bar.l + L.bar.r) / 2 }));
+    check('V1 右は「書き出す」（#944：メモはその左、アカウントは「設定」の中）で、箇所指定より右', L.tools.join() === 'cmp-pn-rec,export' && L.exportText === '書き出す' && L.place.r < L.toolsBox.l, JSON.stringify(L.tools));
     /* V6：初回の案内 */
     const h = await page.evaluate(() => ({ shown: !document.getElementById('cmp-hint').hidden, t: (document.querySelector('#cmp-hint .cmp-hint-t') || {}).textContent, x: (document.querySelector('#cmp-hint .cmp-hint-x') || {}).textContent, rows: Math.round(document.getElementById('cmp-hint').getBoundingClientRect().height) }));
     check('V6 初回は本文の上に順路の案内（凍結文言どおり）と閉じる「×」', h.shown && h.t === FLOW && h.x === '×', JSON.stringify(h));
@@ -114,7 +114,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
       let worst = 0; let at = '';
       for (const e of els) for (const k of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor']) { const v = chroma(cs(e)[k]); if (v > worst) { worst = v; at = (e.className || e.tagName) + ' ' + k + ' ' + cs(e)[k]; } }
       const ex = cs(document.querySelector('[data-act="export"]'));
-      const co = cs(document.querySelector('#cmp-bar [data-act="settings"]'));
+      const co = cs(document.querySelector('#cmp-bar [data-pnrec="memo"]'));
       const card = document.querySelector('.cmp-pane[data-insp="1"] .cmp-card');
       const gk = card && card.querySelector('.cmp-card-gk'); const sum = card && card.querySelector('.cmp-card-ja'); const n = card && card.querySelector('.cmp-card-m dt');
       return {
@@ -130,7 +130,7 @@ const CARD = { id: 'k1', kind: 'word_card', book: 'ROM', chapter: 1, verse: 1, v
     });
     check('V7 上部・案内・面の見出しに差し色以外の有彩色（緑）が無い（RGB の差 14 以下）', V.worst <= 14, `${V.worst} ${V.at}`);
     check('V7 主操作「書き出す」だけ黄土色のピル＋白文字＋薄い影（#744）', V.ex.bg === 'rgb(134, 97, 15)' && V.ex.fg === 'rgb(255, 255, 255)' && V.ex.rad >= 100 && V.ex.shadow !== 'none', JSON.stringify(V.ex));
-    check('V7 その他のボタン（アカウント）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
+    check('V7 その他のボタン（メモ。#944）は罫だけの静かなピル（白地・影なし）', V.co.bg === 'rgb(253, 253, 252)' && V.co.rad >= 100 && V.co.shadow === 'none' && V.co.border === '1px', JSON.stringify(V.co));
     check('V7 上部は白、語の塊は影なし（#930：枠の無い塊の流れ）', V.bar === 'rgb(253, 253, 252)' && V.cardShadow === 'none', JSON.stringify({ bar: V.bar, r: V.cardRad, s: V.cardShadow }));
     check('V7 文字の3段：ギリシャ語はセリフ体、日本語訳はゴシックで同じ大きさ（#930：スマホと同じ）、項目名は灰で小さい', V.gk && /Gentium/.test(V.gk.f) && V.sum && /Noto Sans JP/.test(V.sum.f) && V.n && V.gk.s === V.sum.s && V.sum.s > V.n.s && V.n.c === 'rgb(77, 77, 77)', JSON.stringify({ gk: V.gk, sum: V.sum, n: V.n }));
     /* V8：行長。2面では上限なし、1面では上限 */

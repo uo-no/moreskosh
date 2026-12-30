@@ -44,49 +44,49 @@ const SP = { width: 390, height: 844 };
 
   /* ───── R1：範囲移動 ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-5', PC);
+    const { ctx, page } = await open('/prep/ROM/1/1-5', PC);
     let n = await navState(page);
     check('R1 書の頭（ローマ 1:1–5）：前は無効で理由が名前に出る、次は有効', n[0].dis && /ありません/.test(n[0].t) && !n[1].dis && /次の範囲（ローマ/.test(n[1].t), JSON.stringify(n));
     await shot(page, 'a4-range-start');
     await ctx.close();
   }
   {
-    const { ctx, page } = await open('/prep/rev/22-17-21', PC);
+    const { ctx, page } = await open('/prep/REV/22/17-21', PC);
     const n = await navState(page);
     check('R1 書の末（黙示録 22:17–21）：次は無効で理由が名前に出る、前は有効', n[1].dis && /ありません/.test(n[1].t) && !n[0].dis, JSON.stringify(n));
     await ctx.close();
   }
   {
-    const { ctx, page } = await open('/prep/rom/2-6-10', PC);
+    const { ctx, page } = await open('/prep/ROM/2/6-10', PC);
     await page.click('#cmp-bar [data-act="next"]'); await settle(page);
     const p1 = await loc(page);
     await page.click('#cmp-bar [data-act="prev"]'); await settle(page);
     const p2 = await loc(page);
     await page.click('#cmp-bar [data-act="prev"]'); await settle(page);
     const p3 = await loc(page);
-    check('R1 同じ章：次で 11–15、前で元の 6–10、さらに前で 1–5（どれも5節）', p1 === '/prep/rom/2-11-15' && p2 === '/prep/rom/2-6-10' && p3 === '/prep/rom/2-1-5', [p1, p2, p3].join(' '));
+    check('R1 同じ章：次で 11–15、前で元の 6–10、さらに前で 1–5（どれも5節）', p1 === '/prep/ROM/2/11-15' && p2 === '/prep/ROM/2/6-10' && p3 === '/prep/ROM/2/1-5', [p1, p2, p3].join(' '));
     await ctx.close();
   }
   {
-    const { ctx, page } = await open('/prep/rom/2-27-29', PC);
+    const { ctx, page } = await open('/prep/ROM/2/27-29', PC);
     await page.click('#cmp-bar [data-act="next"]'); await settle(page);
     const q1 = await loc(page);
     await page.click('#cmp-bar [data-act="prev"]'); await settle(page);
     const q2 = await loc(page);
-    check('R1 章をまたぐ：2章の末尾3節から次は3章 1–3、前で 2章の 27–29 へ戻る（前後とも3節）', q1 === '/prep/rom/3-1-3' && q2 === '/prep/rom/2-27-29', [q1, q2].join(' '));
+    check('R1 章をまたぐ：2章の末尾3節から次は3章 1–3、前で 2章の 27–29 へ戻る（前後とも3節）', q1 === '/prep/ROM/3/1-3' && q2 === '/prep/ROM/2/27-29', [q1, q2].join(' '));
     await ctx.close();
   }
   {
-    const { ctx, page } = await open('/prep/rom/2-27-28', PC);
+    const { ctx, page } = await open('/prep/ROM/2/27-28', PC);
     await page.click('#cmp-bar [data-act="next"]'); await settle(page);
     const e1 = await loc(page);
-    check('R1 章の端で幅が足りないとき、短くせず端に寄せる（2:27–28 の次は 2:28–29。前の移動も同じ規則）', e1 === '/prep/rom/2-28-29', e1);
+    check('R1 章の端で幅が足りないとき、短くせず端に寄せる（2:27–28 の次は 2:28–29。前の移動も同じ規則）', e1 === '/prep/ROM/2/28-29', e1);
     await ctx.close();
   }
 
   /* ───── L1・K1・K2：語義面・語のキーボード ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-3', PC);
+    const { ctx, page } = await open('/prep/ROM/1/1-3', PC);
     const tabs = await page.$$eval('#cmp-main .cmp-pane[data-insp] .cmp-itab', (b) => b.map((x) => x.textContent.trim()));
     const txt = await page.evaluate(() => document.querySelector('#cmp-main').textContent);
     check('L1 右の面のタブは［比較｜関連｜辞書］（#901）。内部の呼び名（StudyPanel・NTSJA）が見えない', tabs.join('|').replace(/\d/g, '') === '比較|関連|辞書' && !/StudyPanel|NTSJA/.test(txt), tabs.join('|'));
@@ -134,7 +134,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── E1：空状態 ───── */
   {
-    const { ctx, page } = await open('/prep/mat/27-59', PC);
+    const { ctx, page } = await open('/prep/MAT/27/59', PC);
     await page.click('.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(700);
     const x = await page.evaluate(() => (document.querySelector('.cmp-xr') || {}).textContent || '');
     const sw = await page.evaluate(() => [...document.querySelectorAll('.cmp-relsw-b')].map((b) => b.textContent + (b.disabled ? '(off)' : '') + (b.getAttribute('aria-pressed') === 'true' ? '(on)' : '')).join('|'));
@@ -149,7 +149,7 @@ const SP = { width: 390, height: 844 };
 
   /* ───── M1：スマホ幅 ───── */
   {
-    const { ctx, page } = await open('/prep/rom/1-1-5', SP);
+    const { ctx, page } = await open('/prep/ROM/1/1-5', SP);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (b) => b.map((x) => x.dataset.pnav));
     const n = await navState(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
