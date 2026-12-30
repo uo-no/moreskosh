@@ -254,13 +254,32 @@
     return out;
   }
 
+  /* 書き出しの本文を、節を設定したアウトラインの順の区画に分ける（#962）。書き出しの画面と4つの形が、同じ分け方を使う。
+     list：[{ text, refs, keys（設定した節 ['JHN.3.16', …]） }]（空のものを除いた並び）、parts：[{ ref { book, chapter }, verses, items }]（ワークスペースの箇所の順）
+     戻り値：[{ n, text, refs, vs: [{ p（parts の番号）, v, i（箇所の中の何番目の節か） }] }]。vs は箇所の順・節の順。同じ節が2つのアウトラインにあれば両方に入る。
+       終わりに、どこにも設定していない節 { rest: true, n: 0, text, vs }（無ければ足さない）。本文に番号の無い節に付いた記録・見たものも、落とさずここに入れる（i は -1）。
+     節を設定したものが1つも無ければ null（節の順のまま） */
+  const REST = 'アウトラインに設定していない節';
+  function frame(list, parts) {
+    if (!(list || []).some((x) => (x.keys || []).length)) return null;
+    const all = parts.flatMap((part, p) => {
+      const extra = [...new Set((part.items || []).filter((x) => x.on || x.rec).map((x) => x.v))].filter((v) => !part.verses.includes(v));
+      return part.verses.concat(extra).sort((a, b) => a - b).map((v) => ({ p, v, i: part.verses.indexOf(v), k: `${part.ref.book}.${part.ref.chapter}.${v}` }));
+    });
+    const used = new Set(list.flatMap((x) => x.keys || []));
+    const out = list.map((x, j) => ({ n: j + 1, text: x.text, refs: x.refs, vs: all.filter((y) => (x.keys || []).includes(y.k)) }));
+    const rest = all.filter((y) => !used.has(y.k));
+    return rest.length ? out.concat({ rest: true, n: 0, text: REST, refs: '', vs: rest }) : out;
+  }
+
   /*
    * 組み立て。doc：
    *   place { label, url }、proposition（命題。空なら節ごと出さない）、outline（#960：[{ text, refs（選んだ節の表示。無ければ ''） }]。空のものは出さない）、verses（範囲の節番号）、trs（選んだ翻訳。trCell の形＋id・mine）、
    *   items（選んだ項目。itemsOf の順のまま）、lxxText（CompareLxx.TEXT）
    *   #958：ワークスペースに箇所が2つ以上あるときは parts [{ place, verses, trs, items }] で渡す。題名と命題は1回だけ、箇所ごとに見出しを立て、出典は最後に1つにまとめる
+   *   #962：outline に keys（設定した節）があれば、本文をアウトラインの区画に組み直す（frame）。そのときは箇所ごとに ref { book, chapter } を、箇所が2つ以上なら verseLabel(keys)（節の表示）も渡す
    * 戻り値：並び [{ t, … }]。書き出すものが1つも無ければ null（空の書き出しを成功にしない）。
-   *   title { text, url }｜place { text, url }（#958：箇所の見出し）｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }｜ol { n, lines, refs }（#960）
+   *   title { text, url }｜place { text, url }（#958：箇所の見出し）｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }｜ol { n, lines, refs }（#960）｜sec { n, lines, refs }（#962：区画の見出し。n が 0 なら番号なし）
    */
   function blocks(doc) {
     const prop = typeof doc.proposition === 'string' && doc.proposition.trim() !== '' ? bodyLines(doc.proposition) : null;
@@ -271,7 +290,9 @@
     const B = [{ t: 'title', text: doc.place.label, url: doc.place.url || '' }];
     if (prop) B.push({ t: 'h', text: '命題' }, { t: 'p', lines: prop });
     if (ol.length) B.push({ t: 'h', text: 'アウトライン' }, ...ol.map((x, i) => ({ t: 'ol', n: i + 1, lines: x.text.trim() ? bodyLines(x.text) : [], refs: x.refs })));
-    for (const p of parts) {
+    const secs = trs.length || items.length ? frame(ol, parts) : null;
+    if (secs) sectionBlocks(B, secs, parts, doc);
+    else for (const p of parts) {
       if (doc.parts) { if (!(p.trs || []).length && !(p.items || []).length) continue; B.push({ t: 'place', text: p.place.label, url: p.place.url || '' }); }
       partBlocks(B, p.verses, p.trs || [], p.items || []);
     }
@@ -279,21 +300,39 @@
     if (src.length) B.push({ t: 'h', text: '出典' }, ...src.map((s) => ({ t: 'src', text: s })));
     return B;
   }
-  /* 1つの箇所の分：節ごとに、翻訳と項目 */
-  function partBlocks(B, verses, trs, items) {
-    verses.forEach((v, i) => {
-      const here = items.filter((x) => x.v === v);
-      if (!trs.length && !here.length) return;
-      B.push({ t: 'h', text: `${v}節` });
-      for (const t of trs) B.push(Object.assign({ t: 'tr' }, trCell(t, v, i === 0)));
-      for (const x of here) {
-        const label = x.tag + (x.range ? `（${x.range}）` : '');
-        if (x.body) B.push({ t: 'note', id: x.id, label: label + (x.text ? `（${x.text}）` : ''), lines: x.body });
-        else B.push({ t: 'li', id: x.id, label, text: x.text, link: x.link, post: x.post, sub: x.sub });
+  /* #962：アウトラインの区画ごと。箇所が2つ以上あるときは、節の見出しに箇所名を付け、その箇所が最初に出る所にリンクを置く */
+  function sectionBlocks(B, secs, parts, doc) {
+    const linked = new Set();
+    for (const s of secs) {
+      const V = [];
+      for (const { p, v, i } of s.vs) {
+        const part = parts[p], n = V.length;
+        verseBlocks(V, v, i, i < 0 ? [] : part.trs || [], part.items || [], doc.parts ? doc.verseLabel([`${part.ref.book}.${part.ref.chapter}.${v}`]) : '');
+        if (doc.parts && V.length > n && !linked.has(p)) { linked.add(p); V[n].url = part.place.url || ''; }
       }
-    });
+      if (s.rest && !V.length) continue;
+      B.push({ t: 'sec', n: s.n, lines: s.text.trim() ? bodyLines(s.text) : [], refs: s.refs }, ...V);
+    }
+  }
+  /* 1つの箇所の分：節ごとに、翻訳と項目 */
+  const partBlocks = (B, verses, trs, items) => verses.forEach((v, i) => verseBlocks(B, v, i, trs, items, ''));
+  function verseBlocks(B, v, i, trs, items, label) {
+    const here = items.filter((x) => x.v === v);
+    if (!trs.length && !here.length) return;
+    B.push({ t: 'h', text: label || `${v}節` });
+    for (const t of trs) B.push(Object.assign({ t: 'tr' }, trCell(t, v, i === 0)));
+    for (const x of here) {
+      const tag = x.tag + (x.range ? `（${x.range}）` : '');
+      if (x.body) B.push({ t: 'note', id: x.id, label: tag + (x.text ? `（${x.text}）` : ''), lines: x.body });
+      else B.push({ t: 'li', id: x.id, label: tag, text: x.text, link: x.link, post: x.post, sub: x.sub });
+    }
   }
 
+  /* 区画の見出しの1行と、その下に続く行（文の2行目から・選んだ節）。文の無いものは、一覧と同じく「節：…」を見出しにする */
+  function secLines(b) {
+    const [first, ...rest] = b.lines.length ? b.lines : [`節：${b.refs}`];
+    return { head: (b.n ? `${b.n}. ` : '') + first, rest, refs: b.lines.length && b.refs ? `節：${b.refs}` : '' };
+  }
   /* アウトライン1つの行：文、選んだ節 */
   const olLines = (b) => [...b.lines, ...(b.refs ? [`節：${b.refs}`] : [])];
   const liText = (b) => [b.label, [b.text, b.link ? `（${b.link.text}）` : '', b.post ? `　${b.post}` : ''].join('')].filter(Boolean).join('：');
@@ -311,7 +350,8 @@
       const li = b.t === 'li' || b.t === 'src' ? 'ul' : b.t === 'ol' ? 'ol' : '';
       if (li !== list) { if (list) H.push(`</${list}>`); if (li) H.push(`<${li}>`); list = li; }
       if (b.t === 'title' || b.t === 'place') H.push(`<h2>${a(b.text, b.url)}</h2>`);
-      else if (b.t === 'h') H.push(`<h3>${htmlEsc(b.text)}</h3>`);
+      else if (b.t === 'sec') { const s = secLines(b), l = [...s.rest, ...(s.refs ? [s.refs] : [])]; H.push(`<h2>${htmlEsc(s.head)}</h2>${l.length ? `<p>${br(l)}</p>` : ''}`); }
+      else if (b.t === 'h') H.push(`<h3>${a(b.text, b.url)}</h3>`);
       else if (b.t === 'p') H.push(`<p>${br(b.lines)}</p>`);
       else if (b.t === 'tr') H.push(`<p><strong>${htmlEsc(b.label)}</strong>：${br(b.lines)}</p>`);
       else if (b.t === 'note') H.push(`<p><strong>${htmlEsc(b.label)}</strong></p>`, `<p>${br(b.lines)}</p>`);
@@ -329,7 +369,8 @@
       const li = b.t === 'li' || b.t === 'src' || (b.t === 'ol' && b.n > 1);
       if (M.length && !(li && prev === 'li')) M.push('');
       if (b.t === 'title' || b.t === 'place') M.push(`## ${mdLink(b.text, b.url)}`);
-      else if (b.t === 'h') M.push(`### ${b.text}`);
+      else if (b.t === 'sec') { const s = secLines(b); M.push(`## ${s.head}`, ...(s.rest.length ? ['', ...s.rest] : []), ...(s.refs ? ['', s.refs] : [])); }
+      else if (b.t === 'h') M.push(`### ${mdLink(b.text, b.url)}`);
       else if (b.t === 'p') M.push(...b.lines);
       else if (b.t === 'tr') M.push(`**${b.label}**：${b.lines[0]}`, ...b.lines.slice(1));
       else if (b.t === 'note') M.push(`**${b.label}**`, '', ...b.lines);
@@ -348,7 +389,8 @@
     for (const b of B) {
       if (b.t === 'title') { P.push([b.text, 'Title']); if (b.url) P.push([b.url]); }
       else if (b.t === 'place') { P.push([b.text, 'Title', true]); if (b.url) P.push([b.url]); }
-      else if (b.t === 'h') P.push([b.text, 'Heading1']);
+      else if (b.t === 'sec') { const s = secLines(b); P.push([s.head, 'Title', true], ...s.rest.map((l) => [l]), ...(s.refs ? [[s.refs]] : [])); }
+      else if (b.t === 'h') { P.push([b.text, 'Heading1']); if (b.url) P.push([b.url]); }
       else if (b.t === 'p') P.push(...b.lines.map((l) => [l]));
       else if (b.t === 'tr') P.push([`${b.label}：${b.lines[0]}`], ...b.lines.slice(1).map((l) => [l]));
       else if (b.t === 'note') P.push([b.label, 'Heading2'], ...b.lines.map((l) => [l]));
@@ -370,7 +412,7 @@
     return B ? { label: doc.place.label, blocks: B, html: toHtml(B), text: toText(B), markdown: toMarkdown(B), paras: toParas(B) } : null;
   }
 
-  const api = { itemsOf, picked, choose, cleanChoice, defaultTr, trOf, chooseTr, trCell, build, liText, cleanOutline, verseRuns, OL_BASE, OL_MAX, OL_TEXT_MAX, KINDS, TAG, NTSJA_EDITION };
+  const api = { itemsOf, picked, choose, cleanChoice, defaultTr, trOf, chooseTr, trCell, build, liText, cleanOutline, verseRuns, frame, OL_BASE, OL_MAX, OL_TEXT_MAX, KINDS, TAG, NTSJA_EDITION };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CompareCopy = api;
 })(typeof window !== 'undefined' ? window : globalThis);

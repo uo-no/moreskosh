@@ -17,6 +17,8 @@
  *   入口は足さない。「保存する」は命題と共通。書き出しの一覧では、書いたものを見せるだけ（書く場所は1つ）。
  *   #954：アウトラインがあるときは、書き出しの一覧をアウトライン1件＝1つのチェックに畳む（中の節と項目は、開くと1つずつ選べる）。
  *   保存する選択の形は、これまでと同じ（項目ごと。アウトラインのチェックは、中の項目をまとめて選ぶだけ）。
+ *   #962：畳むのは、節を設定したアウトラインがあるときだけ。区画の分け方は compare-copy.js の frame（書き出した4つの形と同じ）。
+ *   命題の下には、アウトラインだけの一覧をいつも見せる。
  *   列がまだ無い環境（SQL の実行前）では欄を出さず、命題の欄はこれまでの形のまま。
  * 書き出した文はサーバーへ送らない。手元の訳は、訳名だけが選択として保存される（訳文は送らない）。
  *
@@ -99,7 +101,12 @@
       if (D.old === null && d.work().legacy) { loadDraft(); return; }
       const t = propOf(d.work()), ol = CC.cleanOutline(d.work().outline);
       const same = JSON.stringify(ol) === JSON.stringify(D.ol);
-      if (t !== D.prop || !same) { D.prop = t; D.ol = ol; paintProps(); } else if (D.olOn) paintOls();   /* 箇所を加えた・外した */
+      if (t !== D.prop || !same) {
+        const was = JSON.stringify(olDoc());
+        D.prop = t; D.ol = ol;
+        if (E.state === 'ready' && JSON.stringify(olDoc()) !== was) paint();   /* 書き出しの区画も、今のアウトラインにそろえる */
+        paintProps();
+      } else if (D.olOn) paintOls();   /* 箇所を加えた・外した */
     }
 
     let timer = 0, chain = Promise.resolve();
@@ -203,7 +210,7 @@
     const olNow = () => typedOl.get(D.key) || olSaved();
     const olDirty = () => D.olOn && typedOl.has(D.key) && JSON.stringify(CC.cleanOutline(typedOl.get(D.key))) !== JSON.stringify(D.ol);
     /* 書き出しに入れる形。何も書いていないものは入れない */
-    const olDoc = () => (D.state === 'ready' && D.olOn ? olNow().filter((x) => x.t.trim() || x.v.length).map((x) => ({ text: x.t, refs: x.v.length ? d.verseLabel(x.v) : '' })) : []);
+    const olDoc = () => (D.state === 'ready' && D.olOn ? olNow().filter((x) => x.t.trim() || x.v.length).map((x) => ({ text: x.t, refs: x.v.length ? d.verseLabel(x.v) : '', keys: x.v })) : []);
     function olSet(list) { typedOl.set(D.key, list); msgProp = null; }
     const verseName = (x) => (x.v.length ? d.verseLabel(x.v) : '節を選ぶ');
 
@@ -553,7 +560,7 @@
       const on = p.items.filter((x) => x.v === v && x.on), rest = restOf(p, v);
       const open1 = rest.some((x) => CC.picked(x, choiceOf(p)));   /* 自分で入れたものがある節は開いておく */
       const rows = (l) => l.map((x) => rowHtml(p, x)).join('');
-      return `<section class="cmp-pex-v" data-v="${v}" data-pex-part="${E.parts.indexOf(p)}"><h4>${many() ? esc(d.verseLabel([vkey(p, v)])) : `${v}節`}</h4><div data-pex-trs>${trVerseHtml(p, v, i)}</div>`
+      return `<section class="cmp-pex-v" data-v="${v}" data-pex-part="${E.parts.indexOf(p)}"><h4>${many() ? esc(d.verseLabel([vkey(p, v)])) : `${v}節`}</h4><div data-pex-trs>${i < 0 ? '' : trVerseHtml(p, v, i)}</div>`
         + (on.length ? `<ul class="cmp-pex-l">${rows(on)}</ul>` : '')
         + (rest.length ? `<details class="cmp-pex-rest" data-v="${v}"${open1 ? ' open' : ''}><summary>${restHead(p, v)}</summary><ul class="cmp-pex-l">${open1 ? rows(rest) : ''}</ul></details>` : '')
         + '</section>';
@@ -564,16 +571,12 @@
     }
     /* ───── アウトラインごとの選択（#954）─────
        1件＝見出しの1つのチェック。中の節（記録と、見たもの）をまとめて選ぶ・外す。節の無いもの・項目の無いものにはチェックを置かない。
-       どのアウトラインにも入っていない節は、終わりに「そのほかの節」として1つ。同じ節が2つに入っていれば両方に出し、チェックはそろう */
+       どのアウトラインにも設定していない節は、終わりに1つ。同じ節が2つに入っていれば両方に出し、チェックはそろう。
+       節を設定したアウトラインが無ければ null（節の順の一覧のまま。#962） */
     const vkey = (p, v) => `${p.ref.book}.${p.ref.chapter}.${v}`;
     function groups() {
-      const l = olDoc().length ? olNow().filter((x) => x.t.trim() || x.v.length) : [];
-      if (!l.length) return null;
-      const all = E.parts.flatMap((p) => p.verses.map((v, i) => ({ p, v, i, k: vkey(p, v) })));
-      const used = new Set(l.flatMap((x) => x.v)), rest = all.filter((x) => !used.has(x.k));
-      const out = l.map((x) => ({ text: x.t.trim(), keys: x.v, vs: all.filter((y) => x.v.includes(y.k)) }));
-      if (rest.length) out.push({ rest: true, text: 'そのほかの節', keys: rest.map((x) => x.k), vs: rest });
-      return out;
+      const l = CC.frame(olDoc(), E.parts);
+      return l && l.map((g) => Object.assign(g, { refs: g.rest ? d.verseLabel(g.vs.map((x) => vkey(E.parts[x.p], x.v))) : g.refs, vs: g.vs.map((x) => ({ p: E.parts[x.p], v: x.v, i: x.i })) }));
     }
     const groupItems = (g, on) => g.vs.flatMap(({ p, v }) => p.items.filter((x) => x.v === v && (!on || x.on)).map((x) => ({ p, x })));
     /* いまの形：all（記録と見たものが全部入っている）｜some｜none。n＝入っている件数 */
@@ -584,10 +587,10 @@
     }
     function groupHtml(g, i) {
       const st = groupState(g), box = st.base || st.n;
-      const name = `<span class="cmp-pex-gt">${esc(g.text || d.verseLabel(g.keys))}</span>`;
+      const name = `<span class="cmp-pex-gt">${g.n ? `${g.n}. ` : ''}${esc(g.text.trim() || `節：${g.refs}`)}</span>`;
       return `<section class="cmp-pex-g${g.rest ? ' is-rest' : ''}" data-pex-g="${i}">`
         + (box ? `<label class="cmp-pex-gh"><input type="checkbox" data-pex-ol="${i}"${st.on ? ' checked' : ''}>${name}<span class="cmp-pex-gn">${st.n}件</span></label>` : `<p class="cmp-pex-gh is-none">${name}</p>`)
-        + (g.vs.length ? `<details class="cmp-pex-gd"><summary>${esc(d.verseLabel(g.keys))}</summary>${g.vs.map(({ p, v, i: j }) => verseHtml(p, v, j)).join('')}</details>` : g.keys.length ? `<p class="cmp-pex-gr">${esc(d.verseLabel(g.keys))}</p>` : '')
+        + (g.vs.length ? `<details class="cmp-pex-gd"><summary>${esc(g.refs)}</summary>${g.vs.map(({ p, v, i: j }) => verseHtml(p, v, j)).join('')}</details>` : g.refs ? `<p class="cmp-pex-gr">${esc(g.refs)}</p>` : '')
         + '</section>';
     }
     /* 選択が変わった後、画面のチェックと件数を今の選択にそろえる（一覧は描き直さない＝開いた所・送った位置はそのまま） */
@@ -607,14 +610,19 @@
       for (const { p, x } of groupItems(g, on)) if (CC.picked(x, choiceOf(p)) !== on) next.set(p, CC.choose(next.get(p) || choiceOf(p), x.id, on));
       next.forEach((c, p) => setChoice(p, c));
     }
+    /* アウトラインだけの一覧（見せるだけ。書く場所は命題の欄の中の1つ） */
+    function olListHtml() {
+      const l = olDoc();
+      return l.length ? `<section class="cmp-pex-ol" aria-label="アウトライン"><h3 class="cmp-prop-h">アウトライン</h3><ol>${l.map((x) => `<li>${esc(x.text.trim())}${x.refs ? `<small>節：${esc(x.refs)}</small>` : ''}</li>`).join('')}</ol></section>` : '';
+    }
     const partHead = (p) => `${esc(p.label)}<small>翻訳 ${chosenTrs(p).length}件・項目 ${chosenItems(p).length}件</small>`;
     function partHtml(p, i) {
       const inner = `${trsHtml(p)}<div class="cmp-pex-vs">${p.verses.map((v, j) => verseHtml(p, v, j)).join('')}</div>`;
       return many() ? `<details class="cmp-pex-part" data-pex-part="${i}"${p.now ? ' open' : ''}><summary>${partHead(p)}</summary>${inner}</details>` : inner;
     }
     function docNow() {
-      const one = (p) => ({ place: { label: p.label, url: p.url }, verses: p.verses, trs: chosenTrs(p).map((t) => trDoc(p, t)), items: chosenItems(p) });
-      const base = { proposition: D.state === 'ready' ? propText() : '', outline: olDoc(), lxxText: (E.parts.find((p) => p.lxxText) || {}).lxxText || {} };
+      const one = (p) => ({ ref: p.ref, place: { label: p.label, url: p.url }, verses: p.verses, trs: chosenTrs(p).map((t) => trDoc(p, t)), items: chosenItems(p) });
+      const base = { proposition: D.state === 'ready' ? propText() : '', outline: olDoc(), verseLabel: d.verseLabel, lxxText: (E.parts.find((p) => p.lxxText) || {}).lxxText || {} };
       return CC.build(Object.assign(base, many() ? { place: { label: d.workLabel() }, parts: E.parts.map(one) } : one(E.parts[0])));
     }
     function footInner() {
@@ -636,7 +644,8 @@
       return coll + `<section class="cmp-prop" data-prop-box="exp" aria-label="命題">${propInner(false, true)}</section>`
         + (D.state === 'none' ? '<p class="cmp-note">選んだ内容は、この画面を開いている間だけ残ります。</p>' : '')
         + (bad.length ? `<p class="cmp-note" role="status">読み込めなかったもの：${esc(bad.join('、'))}。<button type="button" class="app-btn app-btn--sm" data-pex="reload">読み込み直す</button></p>` : '')
-        + (gs ? E.parts.map((p, i) => `<div data-pex-part="${i}">${trsHtml(p, many() ? p.label : '')}</div>`).join('') + `<section class="cmp-pex-gs" aria-label="アウトライン"><h3 class="cmp-prop-h">アウトライン</h3>${gs.map(groupHtml).join('')}</section>` : E.parts.map(partHtml).join(''))
+        + olListHtml()
+        + (gs ? E.parts.map((p, i) => `<div data-pex-part="${i}">${trsHtml(p, many() ? p.label : '')}</div>`).join('') + `<section class="cmp-pex-gs" aria-label="アウトラインごとの節と記録">${gs.map(groupHtml).join('')}</section>` : E.parts.map(partHtml).join(''))
         + `<p class="cmp-pex-reset"><button type="button" class="app-btn app-btn--sm" data-pex="reset">初期状態に戻す</button><span role="status" data-pex-undo></span></p>`
         + `<div class="cmp-pex-foot" data-pex-foot>${footInner()}</div>`;
     }
@@ -664,7 +673,7 @@
         setChoice(p, CC.chooseTr(p.trs, choiceOf(p), p.shown, t.dataset.pexTr, t.checked));
         const tr = p.trs.find((x) => x.id === t.dataset.pexTr);
         const g = E.gen, k = E.parts.indexOf(p);
-        const draw = () => { if (g === E.gen && panel()) panel().querySelectorAll(`.cmp-pex-v[data-pex-part="${k}"]`).forEach((s) => { const v = Number(s.dataset.v); s.querySelector('[data-pex-trs]').innerHTML = trVerseHtml(p, v, p.verses.indexOf(v)); }); };
+        const draw = () => { if (g === E.gen && panel()) panel().querySelectorAll(`.cmp-pex-v[data-pex-part="${k}"]`).forEach((s) => { const v = Number(s.dataset.v); const i = p.verses.indexOf(v); if (i >= 0) s.querySelector('[data-pex-trs]').innerHTML = trVerseHtml(p, v, i); }); };
         if (t.checked && tr && !p.trData.get(tr.id)) loadTr(p, tr).then(draw); else draw();
       } else return;
       const head = t.closest('.cmp-pex-part');

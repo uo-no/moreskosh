@@ -177,6 +177,41 @@ const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
     && CC.cleanOutline(Array(12).fill({ t: 'a' })).length === 10 && CC.cleanOutline([{ t: 'a'.repeat(2000) }])[0].t.length === 1000);
   check('8c 節のまとめ：続きは1つに、箇所の順に', J(CC.verseRuns(['DEU.2.24', 'JHN.3.10', 'JHN.3.9', 'JHN.3.12', '1CO.1.1'], (b) => ['JHN', 'DEU'].indexOf(b) + 1 || 9).map((r) => `${r.book}${r.ch}:${r.from}-${r.to}`)) === J(['JHN3:9-10', 'JHN3:12-12', 'DEU2:24-24', '1CO1:1-1']));
 
+  /* ───── 8d：アウトラインの区画（#962） ───── */
+  const it = (id, v, o) => Object.assign({ id, v, kind: 'memo', tag: '自分のメモ', range: '', on: true, rec: true, text: '', link: null, post: '', body: [id + ' の文'], sub: [] }, o);
+  const p1 = { ref: { book: 'ROM', chapter: 1 }, place, verses: [16, 17, 18], trs: [trs[0]], items: [it('r16', 16), it('r17', 17), it('r18', 18)] };
+  const p2 = { ref: { book: 'DEU', chapter: 2 }, place: place2, verses: [24, 25], trs: [], items: [it('d24', 24), it('d25', 25)] };
+  const LB = { ROM: 'ローマ', DEU: '申命' }, verseLabel = (ks) => CC.verseRuns(ks, (b) => ['ROM', 'DEU'].indexOf(b)).map((r) => `${LB[r.book]} ${r.ch}:${r.from}${r.to > r.from ? '–' + r.to : ''}`).join('・');
+  const olOf = (l) => l.map(([text, ...keys]) => ({ text, refs: keys.length ? verseLabel(keys) : '', keys }));
+  const mk = (l, parts) => CC.build(Object.assign({ place: parts.length > 1 ? all : place, proposition: PROP, outline: olOf(l), verseLabel, lxxText: LX.TEXT }, parts.length > 1 ? { parts } : parts[0]));
+  /* 本文だけ（アウトラインの一覧の後、出典の前）。区画は番号、節は見出し、記録は id */
+  const bodyOf = (x) => {
+    const B = x.blocks, i = B.findIndex((b) => b.t === 'sec' || b.t === 'place');
+    return B.slice(i, B.findIndex((b) => b.text === '出典')).filter((b) => b.t !== 'tr').map((b) => (b.t === 'sec' ? `#${b.n}` : b.t === 'note' ? b.id : b.text));
+  };
+  const same = (name, x, want) => check(name, J(bodyOf(x)) === J(want), J(bodyOf(x)));
+  const three = mk([['一', 'ROM.1.17'], ['二', 'ROM.1.16'], ['三', 'ROM.1.18']], [p1]);
+  same('8d 3件に節を設定：本文はアウトラインの順。設定していない節が無ければ、最後の区画は出ない', three, ['#1', '17節', 'r17', '#2', '16節', 'r16', '#3', '18節', 'r18']);
+  check('8d アウトラインだけの一覧は残り、範囲が付く', three.blocks.filter((b) => b.t === 'ol').map((b) => b.refs).join() === 'ローマ 1:17,ローマ 1:16,ローマ 1:18');
+  const left = mk([['一\n二行目', 'ROM.1.17'], ['節なし'], ['', 'ROM.1.18']], [p1]);
+  same('8d 設定していない節は最後にまとまる。節の無いアウトラインは見出しだけ', left, ['#1', '17節', 'r17', '#2', '#3', '18節', 'r18', '#0', '16節', 'r16']);
+  check('8d テキスト', left.text.includes('\n◆ 1. 一\n二行目\n節：ローマ 1:17\n\n■ 17節\n') && left.text.includes('\n◆ 2. 節なし\n\n◆ 3. 節：ローマ 1:18\n') && left.text.includes('\n◆ アウトラインに設定していない節\n\n■ 16節\n'), left.text);
+  check('8d Markdown', left.markdown.includes('## 1. 一\n\n二行目\n\n節：ローマ 1:17\n\n### 17節\n') && left.markdown.includes('## 2. 節なし\n\n## 3. 節：ローマ 1:18\n') && left.markdown.includes('## アウトラインに設定していない節\n\n### 16節\n'), left.markdown);
+  check('8d 書式つき・Word', left.html.includes('<h2>1. 一</h2><p>二行目<br>節：ローマ 1:17</p><h3>17節</h3>') && left.html.includes('<h2>アウトラインに設定していない節</h2><h3>16節</h3>') && left.paras.some((x) => x[0] === '1. 一' && x[1] === 'Title'), left.html);
+  const both = mk([['一', 'ROM.1.16', 'ROM.1.17'], ['二', 'ROM.1.17']], [p1]);
+  same('8d 同じ節が2つのアウトラインにあれば、両方の区画に入る', both, ['#1', '16節', 'r16', '17節', 'r17', '#2', '17節', 'r17', '#0', '18節', 'r18']);
+  const multi = mk([['一', 'DEU.2.25', 'ROM.1.18'], ['二', 'ROM.1.16']], [p1, p2]);
+  same('8d 箇所が2つ以上：箇所の順・節の順。見出しに箇所名', multi, ['#1', 'ローマ 1:18', 'r18', '申命 2:25', 'd25', '#2', 'ローマ 1:16', 'r16', '#0', 'ローマ 1:17', 'r17', '申命 2:24', 'd24']);
+  check('8d 箇所のリンクは、その箇所が最初に出る所に1つずつ', [place.url, place2.url].every((u) => [multi.text, multi.markdown, multi.html].every((x) => x.split(u).length === 2)) && multi.markdown.includes(`### [ローマ 1:18](${place.url})`), multi.text);
+  const ids4 = (x) => [x.text, x.markdown, x.html, x.paras.map((y) => y[0]).join('\n')].map((s) => (s.match(/[rd]\d\d の文/g) || []).join());
+  check('8d 4つの形で順がそろい、記録が落ちない', [three, left, both, multi].every((x) => new Set(ids4(x)).size === 1) && [p1, p2].flatMap((x) => x.items).every((x) => multi.text.includes(x.id + ' の文')));
+  const odd = mk([['一', 'ROM.1.16', 'ROM.1.17', 'ROM.1.18']], [Object.assign({}, p1, { items: p1.items.concat(it('r19', 19)) })]);
+  check('8d 本文に番号の無い節の記録は、最後に入る（訳文は付けない）', J(bodyOf(odd).slice(-3)) === J(['#0', '19節', 'r19']) && odd.blocks.filter((b) => b.t === 'tr').length === 3, J(bodyOf(odd)));
+  const none = mk([['一'], ['二']], [p1, p2]), bare = mk([], [p1, p2]);
+  same('8d 節の設定が無ければ、箇所ごと・節の順のまま', none, [place.label, '16節', 'r16', '17節', 'r17', '18節', 'r18', place2.label, '24節', 'd24', '25節', 'd25']);
+  check('8d アウトラインが無いときと、本文は同じ', J(bodyOf(none)) === J(bodyOf(bare)) && !none.text.includes('設定していない節'));
+  check('8d 訳も項目も選んでいなければ、アウトラインの一覧だけ', !mk([['一', 'ROM.1.16']], [Object.assign({}, p1, { trs: [], items: [] })]).blocks.some((b) => b.t === 'sec'));
+
   /* ───── 9：Word ───── */
   const bytes = AE.parasToDocx(d.paras), xml = Buffer.from(bytes).toString('utf8');
   const body = xml.slice(xml.indexOf('<w:body>'), xml.indexOf('</w:body>'));
