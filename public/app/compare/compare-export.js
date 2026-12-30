@@ -178,11 +178,10 @@
     }
     function olInner() {
       const l = olNow(), n = l.length;
-      const tool = (k, i, name, icon, off) => `<button type="button" class="app-btn app-btn--ghost app-btn--icon app-btn--sm" data-prop="${k}" aria-label="アウトライン ${i + 1} を${name}" title="${name}"${off ? ' disabled' : ''}>${d.icon(icon, 18)}</button>`;
       return `<h3 class="cmp-prop-h">アウトライン</h3><ol class="cmp-ol-l">${l.map((x, i) => `<li class="cmp-ol-i" data-ol-i="${i}"><b class="cmp-ol-n" aria-hidden="true">${i + 1}</b>`
         + `<textarea class="cmp-ol-in app-input" data-prop="ol-in" rows="1" maxlength="${CC.OL_TEXT_MAX}" aria-label="アウトライン ${i + 1}">${esc(x.t)}</textarea>`
         + `<div class="cmp-ol-b"><button type="button" class="cmp-ol-vb app-btn app-btn--sm${x.v.length ? ' is-on' : ''}" data-prop="ol-v" aria-expanded="${V.open === i}" aria-label="アウトライン ${i + 1} の節：${esc(x.v.length ? verseName(x) : '選んでいません')}"><span>${esc(verseName(x))}</span>${d.icon(V.open === i ? 'up' : 'down', 16)}</button>`
-        + `<span class="cmp-ol-t">${tool('ol-up', i, '上へ', 'up', !i)}${tool('ol-down', i, '下へ', 'down', i === n - 1)}${n > 1 ? tool('ol-del', i, '消す', 'close') : ''}</span></div>`
+        + `<span class="cmp-ol-t">${n > 1 ? `<button type="button" class="app-btn app-btn--ghost app-btn--icon app-btn--sm" data-prop="ol-del" aria-label="アウトライン ${i + 1} を消す" title="消す">${d.icon('close', 18)}</button>` : ''}</span></div>`
         + (V.open === i ? `<div class="cmp-ol-vs">${versesHtml(x)}</div>` : '') + '</li>').join('')}</ol>`
         + `<p class="cmp-ol-a">${n < CC.OL_MAX ? '<button type="button" class="app-btn app-btn--sm" data-prop="ol-add">＋ 加える</button>' : ''}${V.gone && V.gone.key === D.key && n < CC.OL_MAX ? '<button type="button" class="app-btn app-btn--sm" data-prop="ol-undo">消したものを戻す</button>' : ''}</p>`;
     }
@@ -228,13 +227,7 @@
       } else if (k === 'ol-v') { V.open = V.open === i ? -1 : i; if (V.open >= 0) loadVerses(); focus = at(i, 'ol-v'); }
       else if (k === 'ol-reload') { loadVerses(true); focus = at(i, 'ol-v'); }
       else if (k === 'ol-add') { l.push({ t: '', v: [] }); olSet(l); V.open = -1; focus = at(l.length - 1, 'ol-in'); }
-      else if (k === 'ol-up' || k === 'ol-down') {
-        const j = i + (k === 'ol-up' ? -1 : 1);
-        [l[i], l[j]] = [l[j], l[i]];
-        olSet(l);
-        V.open = V.open === i ? j : V.open === j ? i : V.open;
-        focus = at(j, (k === 'ol-up' ? !j : j === l.length - 1) ? (k === 'ol-up' ? 'ol-down' : 'ol-up') : k);
-      } else if (k === 'ol-del') {
+      else if (k === 'ol-del') {
         const [x] = l.splice(i, 1);
         V.gone = x.t.trim() || x.v.length ? { key: D.key, i, x } : null;
         olSet(l); V.open = -1;
