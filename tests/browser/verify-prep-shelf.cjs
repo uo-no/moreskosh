@@ -84,8 +84,8 @@ const CASES = [
       for (const c of CASES) {
         await ws(page, c[0]);
         if (c === CASES[0]) {
-          const b = await page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => ({ tag: e.tagName, t: e.textContent, tools: !!e.closest('.cmp-bar-tools') })), BTN);
-          check(`B2 ${shelf}：上部バーの道具の並びに開く先の名前のボタンが1つだけ`, b.length === 1 && b[0].tag === 'BUTTON' && b[0].t === (shelf === 'logos' ? 'Logosで開く' : 'Accordanceで開く') && b[0].tools, JSON.stringify(b));
+          const b = await page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => ({ tag: e.tagName, t: e.textContent, tools: !!e.closest('.cmp-bar-place') })), BTN);
+          check(`B2 ${shelf}：箇所名の横に（#944。右端はメモと書き出すだけ）開く先の名前のボタンが1つだけ`, b.length === 1 && b[0].tag === 'BUTTON' && b[0].t === (shelf === 'logos' ? 'Logosで開く' : 'Accordanceで開く') && b[0].tools, JSON.stringify(b));
           await shot(page, `workspace-pc-${shelf}`);
         }
         const before = await state(page);
@@ -131,7 +131,7 @@ const CASES = [
     const m = await newCtx(SP, SHOTS ? 2 : 1);
     const mp = watch(await m.newPage());
     const MORE = '#cmp-dockl [data-act="settings"]';
-    const entries = (pg) => pg.evaluate((q) => [...document.querySelectorAll(q)].map((e) => (e.closest('.cmp-bar-tools') ? 'bar' : e.closest('#cmp-settings') ? 'menu' : 'other')).join(), BTN);
+    const entries = (pg) => pg.evaluate((q) => [...document.querySelectorAll(q)].map((e) => (e.closest('.cmp-bar-place') ? 'bar' : e.closest('#cmp-settings, #cmp-view') ? 'menu' : 'other')).join(), BTN);
     await ws(mp, '/prep/jhn/3-16');
     await mp.click(MORE);
     check('B5 スマホ：使わないなら「…」のメニューに出ない', (await entries(mp)) === '');
@@ -158,8 +158,8 @@ const CASES = [
     }
     await mp.setViewportSize(PC);
     await mp.waitForSelector('.cmp-bar-tools');
-    await mp.click('.cmp-bar-tools [data-act="settings"]');
-    check('B5 PC 幅にすると上部バーだけになる（アカウントのメニューには出ない）', (await entries(mp)) === 'bar', await entries(mp));
+    await mp.click('.cmp-side [data-act="view"]');
+    check('B5 PC 幅にすると上部バーだけになる（「設定」の中には出ない）', (await entries(mp)) === 'bar', await entries(mp));
     await mp.setViewportSize(SP);
     await mp.waitForSelector(MORE);
     check('B5 スマホ幅に戻すと「…」のメニューだけになる', (await entries(mp)) === 'menu', await entries(mp));

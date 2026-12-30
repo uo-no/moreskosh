@@ -114,10 +114,9 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
         check('A 1024：手で開くと履歴まで見られ、横はみ出しなし', !o.rail && o.hist.length === 8 && o.over <= 0 && o.sideOver <= 0, o);
       }
       if (w === 1280) {
-        if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] .cmp-itab[data-itab="cmp"]');
-        await page.click('.cmp-pane[data-insp] input[name="cmp-tl"][value="columns"]'); await settle(page);
+        await page.evaluate(() => window.__compare.addCol('xref')); await settle(page);   /* #944：以前の「比較の列並び」の代わりに、3列 */
         const c = await rows(), cs = await side(page);
-        check('A 比較の列並び：左は畳まれ、アイコンの行は同じ', cs.rail && c.ids === 'rec,diff,par,mine' && c.svg && cs.over <= 0, c);
+        check('A 3列：左は畳まれ、アイコンの行は同じ', cs.rail && c.ids === 'rec,diff,par,mine' && c.svg && cs.over <= 0, c);
         await shot(page, 'columns-1280');
       } else await shot(page, `side-${w}`);
       check(`A ${w}：エラーなし`, !page.errors.length, page.errors);
@@ -280,8 +279,8 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
       check('H 中央・右・左の見出しは黒に近い色', !c.heads.length, c.heads);
       check('H 記録の一覧の間は、茶色の枠のボタンが無い（「メモ」を出さない。#947）', !c.brown.length && c.bar === '0px,0px', c);
       await go(d.page, URL_NT);
-      const memoBrown = await d.page.evaluate(() => { const x = document.createElement('i'); x.style.color = 'var(--fg-y-line-strong)'; document.querySelector('.cmp-main').appendChild(x); const brown = getComputedStyle(x).color; x.remove(); return [...document.querySelectorAll('.cmp-main .app-btn, .cmp-main .app-input')].filter((e) => e.getClientRects().length && getComputedStyle(e).borderTopColor === brown).map((e) => e.textContent.trim()); });
-      check('H 茶色の枠のボタンは「メモ」だけ', memoBrown.join() === 'メモ', memoBrown);
+      const memoBrown = await d.page.evaluate(() => { const x = document.createElement('i'); x.style.color = 'var(--fg-y-line-strong)'; document.querySelector('.cmp-main').appendChild(x); const brown = getComputedStyle(x).color; x.remove(); return [...document.querySelectorAll('.cmp-main .app-btn, .cmp-main .app-input, #cmp-bar .app-btn:not(.app-btn--primary), #cmp-bar .app-input')].filter((e) => e.getClientRects().length && getComputedStyle(e).borderTopColor === brown).map((e) => e.textContent.trim()); });
+      check('H 茶色の枠のボタンは「メモ」だけ（#944：ヘッダーに移した）', memoBrown.join() === 'メモ', memoBrown);
       const star = await d.page.evaluate(() => { const v = document.querySelector('.cmp-pane[data-idx="0"] .cmp-vd'), r = v.getBoundingClientRect(), t = v.closest('.cmp-verse').querySelector('[data-token-id]').getBoundingClientRect(); return [r.right, t.left]; });
       check('H 本文の違いの印「*」が、本文の頭の文字に重ならない', star[0] <= star[1] + 0.5, star);
       await d.ctx.close();

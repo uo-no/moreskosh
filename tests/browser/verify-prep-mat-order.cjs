@@ -75,7 +75,7 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
   /* 一覧の中の名前に重なりが無い・「並べる順」と↑↓が無い */
   const oneList = (page) => page.evaluate((q) => {
     const m = document.querySelector(q), n = [...m.querySelectorAll('.cmp-mat-row .cmp-mat-l')].map((e) => e.textContent.trim());
-    return n.length === new Set(n).size && m.querySelectorAll('.cmp-mat-row').length === m.querySelectorAll('input[type="checkbox"]:not([name="cmp-tl"])').length
+    return n.length === new Set(n).size && m.querySelectorAll('.cmp-mat-row').length === m.querySelectorAll('input[type="checkbox"]').length
       && !m.querySelector('.cmp-ord, [data-act="mats-move"]') && !m.textContent.includes('並べる順');
   }, menuSel);
   const closeMenu = async (page) => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); };
@@ -125,9 +125,6 @@ const mine = (key) => ({ [key]: { entries: [{ label: '試し訳', verses: { 1: '
     await shot(page, 'pc-nt-compare');
     await openMenu(page);
     await page.click(`${menuSel} input[value="mine:試し訳"]`); await settle(page); await openMenu(page);
-    await page.click(`${menuSel} input[name="cmp-tl"][value="columns"]`); await settle(page);
-    const heads = await marked(page, '.cmp-pane[data-unit="text"] .cmp-col-h:not(:empty)');
-    check('A 列並び：順が同じで、内蔵の訳の見出しに印', heads.map((h) => h[0]).join() === '口語訳,SBLGNT,文語訳' && markOk(heads, ''), JSON.stringify(heads));
     check('A エラーなし', !page.errors.length, page.errors.join('|'));
     await ctx.close();
   }

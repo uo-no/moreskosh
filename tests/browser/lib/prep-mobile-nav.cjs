@@ -21,7 +21,7 @@ async function closeTab(page) {
 }
 /* PC：右の面のタブを替える（右の面を閉じていれば開いてから） */
 async function pcTab(page, id) {
-  if (!(await page.locator('.cmp-pane[data-insp]').count())) await page.click('[data-act="add-pane"]');
+  if (!(await page.locator('.cmp-pane[data-insp]').count())) await page.evaluate(() => window.__compare.addCol(window.__compare.config.insp.tab));
   await page.locator(`.cmp-itab[data-itab="${id}"]`).click();
 }
 /* 調べる（辞書タブ）を開く・離れる。結果・組み立ての途中ならそのまま、そうでなければ語の並び */
@@ -31,7 +31,7 @@ async function closeLookup(page) { if (await mob(page)) await closeTab(page); el
 /* ── #903・#918：「調べる」の操作。入口は、開いた語の「用例を調べる」だけ。
    #946：押すと、条件を1問ずつ答える画面が出る。「この条件で検索」で結果へ進む。
    保存した探し方・最近・検索式は、結果の画面の中（スマホ幅は「条件」を開いた中）。利用者と同じように、開いてから押す ── */
-const PC_X = '.cmp-pane[data-unit="lookup"] [data-word="close"]';   /* #930：PC の用例は4つ目の面。辞書へ戻る操作は「×」 */
+const PC_X = '.cmp-pane[data-unit="lookup"] [data-act="col-x"]';   /* #930：PC の用例は4つ目の面。辞書へ戻る操作は「×」 */
 const LK = '#cmp-lookup ', DT = '#cmp-lookup .cmp-dt ', CARD = '.cmp-card.is-open ';
 /* 結果の画面の条件（1行の要約）を開く */
 async function openCond(page) {

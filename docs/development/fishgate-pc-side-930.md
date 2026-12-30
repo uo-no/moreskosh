@@ -2,6 +2,8 @@
 
 対象：`app/compare/compare-page.js`・`app/compare/compare-lookup.js`・`app/prep/place-sync.js`・`app/prep/prep-icons.js`・`assets/js/account.js`・`prep-workbench.html`。PC（761px 以上）だけ。スマホの画面は変えていない。
 
+> **#944 で変えた（PC）**：右の面と4つ目の面は無くし、列ごとに中身（本文・比較・関連・辞書・用例）を選ぶ形にした。[fishgate-pc-columns-944.md](fishgate-pc-columns-944.md) が正。
+
 ## 左の面
 
 - 上：見出しなしの4行。線画のアイコン＋言葉、右に小さく件数（記録・本文の違い・並行箇所・手元の訳）。行全体が押せ、押した先は #901 のまま。茶色は、右の面に今出ているものだけ。

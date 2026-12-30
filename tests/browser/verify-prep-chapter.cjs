@@ -4,7 +4,7 @@
  *
  *   C1. 既定（なし）では出ない
  *   C2. /account の「FishGate の設定」で選ぶと、PC は箇所名の横に1つだけ出る。旧約・新約で章全体の URL が新しいタブで開き、箇所・選んでいる節・URL は変わらない
- *   C3. 本棚も選んでいるときは、PC の「本棚で開く」はアカウントのメニューの中（外へ開くボタンが2つ並ばない）。「なし」に戻すと上部バーに戻る
+ *   C3. 本棚も選んでいるときは、PC の「本棚で開く」は「設定」の中（#944。外へ開くボタンが2つ並ばない）。「なし」に戻すと上部バーに戻る
  *   C4. スマホは下の帯の箇所名の横に1つ。帯は画面内に収まり、タブは 44px を保つ
  *   C5. PC の各幅でヘッダーがはみ出さない
  * 外部（bible.com・prs.app）へは接続しない（要求を止めて URL だけを見る）。
@@ -91,13 +91,13 @@ const CASES = [
     /* C3 */
     await pick(page, '#acct-shelf', 'logos');
     await ws(page, '/prep/jhn/3-16');
-    check('C3 上部バーに「Logosで開く」は並ばない', (await page.locator('.cmp-bar-tools [data-act="shelf"]:visible').count()) === 0);
-    await page.click('.cmp-bar-tools [data-act="settings"]');
-    check('C3 アカウントのメニューに「Logosで開く」がある', await page.isVisible('#cmp-settings [data-act="shelf"]') && (await page.textContent('#cmp-settings [data-act="shelf"]')).trim() === 'Logosで開く');
+    check('C3 上部バーに「Logosで開く」は並ばない', (await page.locator('.cmp-bar [data-act="shelf"]:visible').count()) === 0);
+    await page.click('.cmp-side [data-act="view"]');
+    check('C3 「設定」（#944）に「Logosで開く」がある', await page.isVisible('#cmp-view [data-act="shelf"]') && (await page.textContent('#cmp-view [data-act="shelf"]')).trim() === 'Logosで開く');
     await shot(page, 'pc-menu');
-    const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }), page.click('#cmp-settings [data-act="shelf"]')]);
+    const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 10000 }), page.click('#cmp-view [data-act="shelf"]')]);
     await pop.close();
-    check('C3 押すとメニューが閉じる', !(await page.isVisible('#cmp-settings')));
+    check('C3 押すとメニューが閉じる', !(await page.isVisible('#cmp-view')));
     /* C5 */
     for (const w of [1400, 1280, 1024, 900, 768, 761]) {
       await page.setViewportSize({ width: w, height: 800 });
@@ -113,7 +113,7 @@ const CASES = [
     await page.setViewportSize(PC);
     await pick(page, '#acct-chapter', 'none');
     await ws(page, '/prep/jhn/3-16');
-    check('C3 「なし」に戻すと章全体は消え、「Logosで開く」は上部バーに戻る', (await page.locator(BTN).count()) === 0 && (await page.locator('.cmp-bar-tools [data-act="shelf"]').count()) === 1);
+    check('C3 「なし」に戻すと章全体は消え、「Logosで開く」は箇所名の横に戻る（#944）', (await page.locator(BTN).count()) === 0 && (await page.locator('.cmp-bar-place [data-act="shelf"]').count()) === 1);
     check('PC：ページのエラーなし', page.errs.length === 0, page.errs.join(' / '));
     await ctx.close();
 

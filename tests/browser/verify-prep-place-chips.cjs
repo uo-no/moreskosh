@@ -91,6 +91,7 @@ const shut = async (page) => { await page.click('#cmp-place .cmp-ibtn[data-act="
 async function pick(page, book, ch) {
   await sheet(page);
   await page.click('#cmp-pk-steps [data-v="book"]');
+  if (!(await page.locator(`#cmp-pk-book .cmp-pk-i[data-v="${book}"]`).count())) await page.click('.cmp-pk-part:not(.on)');   /* #944：旧約と新約は切り替え */
   await page.click(`#cmp-pk-book .cmp-pk-i[data-v="${book}"]`);
   await page.click(`#cmp-pk-ch .cmp-pk-i[data-v="${ch}"]`);
   await page.waitForTimeout(400);

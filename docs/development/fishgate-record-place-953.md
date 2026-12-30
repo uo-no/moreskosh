@@ -85,5 +85,5 @@
 
 ## 7. マージ時の注意
 
-- `public/prep/sw.js` の版は 95。#944・#948 と重なったら、後でマージする側で上げる。
+- `public/prep/sw.js` の版は 96（#944 の 95 を取り込んだ後の番号）。#948 と重なったら、後でマージする側で上げる。
 - #948 の PasteL の保存入口（`compare-page.js` の `CD.pastelRow(...)` → `A1.collected.add(row)`）は、マージ後に `CD.withPlace(row, placeNow())` を通し、記録済みの照合に `CD.recordsInPlace(items, placeNow())` を足す。足さなくても壊れないが、その記録は範囲なし（どの範囲でも見える）になる。

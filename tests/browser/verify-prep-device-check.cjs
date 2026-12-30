@@ -300,8 +300,8 @@ const memo = (page) => page.evaluate(() => {
       const s = await page.evaluate(() => ({ t: document.querySelectorAll('.cmp-ltabs').length, chips: localStorage.getItem('prep_place_chips_v1'), back: document.querySelectorAll('.cmp-linkback').length }));
       check('PC：タブ・戻る・自動の箇所チップは出ない（従来どおり）', s.t === 0 && s.chips === null && s.back === 0, JSON.stringify(s));
       await page.locator('.cmp-main .cmp-vh[data-v="1"], .cmp-main .cmp-run-v[data-v="1"]').first().click(); await page.waitForTimeout(500);
-      const m = await page.evaluate(() => { const f = document.querySelector('.cmp-pn-rec [data-pnrec]'); if (!f) return null; const a = f.getBoundingClientRect(), b = f.closest('.cmp-pane').querySelector('.cmp-body').getBoundingClientRect(); return { a: a.bottom, b: b.top, fab: document.querySelectorAll('.cmp-memofab').length }; });
-      check('PC：「＋ 記録する」は右の面の見出しにあり、中身に重ならない（本文の下端には出ない。#901）', !!m && m.a <= m.b + 0.5 && m.fab === 0, JSON.stringify(m));
+      const m = await page.evaluate(() => { const f = document.querySelector('.cmp-pn-rec [data-pnrec]'); if (!f) return null; const a = f.getBoundingClientRect(), b = document.querySelector('.cmp-main').getBoundingClientRect(); return { a: a.bottom, b: b.top, fab: document.querySelectorAll('.cmp-memofab').length }; });
+      check('PC：「メモ」はヘッダーにあり（#944）、中身に重ならない（本文の下端には出ない。#901）', !!m && m.a <= m.b + 0.5 && m.fab === 0, JSON.stringify(m));
       await shot(page, 'pc');
       const o = await page.locator('.cmp-main option[value="greek"]').textContent();
       const pc = await page.evaluate(() => { const c = document.querySelector('.cmp-main input[name="cmp-mat"][value="greek"]'); return { c: c && c.parentElement.textContent.trim(), has: [...document.querySelectorAll('.cmp-pane-h, .cmp-rctl')].some((e) => e.textContent.includes('ギリシャ語')) }; });

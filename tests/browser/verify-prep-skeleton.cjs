@@ -259,21 +259,22 @@ const bodyBox = (page) => page.evaluate(() => {
     await ctx.close();
   }
 
-  /* #951：PC の右上（ワークスペース・ホーム）と、スマホのメニューの「アカウント」の行もアバター */
+  /* #951：PC（ホームは右上、ワークスペースは #944 から「設定」の中のアカウントの行）と、スマホのメニューの「アカウント」の行もアバター */
   {
     const faceOf = (page, sel) => page.evaluate((q) => {
       const b = document.querySelector(q); if (!b) return null;
       const r = b.getBoundingClientRect(); const img = b.querySelector('img');
       return { w: Math.round(r.width), h: Math.round(r.height), av: b.classList.contains('fg-av') || b.classList.contains('cmp-avatar-row'), text: b.textContent.trim(), img: !!img && img.naturalWidth > 0, icon: (b.querySelector('svg') || { getAttribute: () => '' }).getAttribute('class') || '' };
     }, sel);
-    for (const [where, url, sel] of [['ワークスペース', '/prep/JHN/1/1-5', '#cmp-bar .cmp-menu-b'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
+    for (const [where, url, sel] of [['ワークスペース', '/prep/JHN/1/1-5', '#cmp-view .cmp-avatar'], ['ホーム', '/prep/home', '#dsh-menu-b']]) {
       for (const mode of ['ok', 'fail']) {
         const { ctx, page } = await newPage(browser, PC, { avatar: mode });
         await page.goto(base + url);
         if (where === 'ホーム') await page.waitForSelector('#dsh-acct:not([hidden])', { timeout: 30000 }); else await wsReady(page);
+        if (where !== 'ホーム') await page.click('.cmp-side [data-act="view"]');
         await page.waitForTimeout(600);
-        const f = await faceOf(page, sel);
-        check(`#951 PC ${where}：右上が${mode === 'ok' ? 'プロフィール画像' : '名前の頭文字（画像が読めない）'}`, f && f.av && f.w === 32 && f.h === 32 && (mode === 'ok' ? f.img : f.text === 'P' && !f.img), JSON.stringify(f));
+        const f = await faceOf(page, sel), size = where === 'ホーム' ? 32 : 24;
+        check(`#951 PC ${where}：アカウントの入口が${mode === 'ok' ? 'プロフィール画像' : '名前の頭文字（画像が読めない）'}`, f && f.av && f.w === size && f.h === size && (mode === 'ok' ? f.img : f.text === 'P' && !f.img), JSON.stringify(f));
         await shot(page, `pc-avatar-${where === 'ホーム' ? 'home' : 'ws'}-${mode}`);
         allErrors.push(...page.errors, ...page.csp.filter((t) => !/lh3/.test(t)));
         await ctx.close();
