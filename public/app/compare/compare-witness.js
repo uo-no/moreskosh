@@ -1,0 +1,86 @@
+/**
+ * compare-witness.js — 「関連」の「背景と証言」（キュー #948）。window.CompareWitness を公開する。
+ *
+ * 材料は PasteL の抜粋索引だけ（assets/data/pastel/。引き方は app/pastel/pastel-index.js、引用の書き方は pastel-collection.js）。
+ * ここでは訳文も背景の説明も作らない。並べるのは、開いている範囲に当たる抜粋の出典と、索引にある下訳だけ。
+ *
+ *   ・1件の開き方は、この画面の面（パネル）か、新しいタブの単独ページ
+ *   ・2つの見出しに分け、混ぜない：同時代・背景（ヨセフス）／後代の読み（教父）
+ *   ・重なる抜粋は PasteL と同じ規則で畳む（PastelIndex.fold）。/pastel の上位5件の選び方は使わず、当たったものを全部出す
+ *   ・並び：当たった最初の節 → 時代の層 → 抜粋ID。各見出しは LIMIT 件まで出し、残りは「もっと見る」
+ *   ・索引の節番号は口語訳（JA1955）。開いている箇所の節番号とそのまま突き合わせる
+ *
+ * 画面の状態（開いている抜粋・記録済みか）は compare-page.js が持つ。ここは読み込みと HTML だけ。
+ */
+(function (root) {
+  'use strict';
+  const DIR = '/assets/data/pastel/';
+  const LIMIT = 5;
+  const LANES = [['josephus', '同時代・背景', 'bg'], ['fathers', '後代の読み', 'later']];
+  const NOTICE = '抜粋の訳文：GLAUx・First1KGreek の本文からの機械による下訳（CC BY-SA 4.0）';
+
+  function create(d) {
+    const { esc, getJson } = d;
+    const P = root.PastelIndex, C = root.PastelCollection;
+
+    const first = (e) => Math.min(...e.verses);
+    const order = (a, b) => first(a) - first(b) || a.order - b.order || (a.id < b.id ? -1 : 1);
+
+    /* r＝{ book, ch, from, to }。索引を読めないときは null（区画そのものを出さない） */
+    async function load(r) {
+      const index = await getJson(DIR + 'index.json');
+      if (!index || !index.excerpts) return null;
+      const all = P.find(index, r.book, r.ch, r.from, r.to);
+      const lanes = LANES.map(([lane, title, key]) => ({ key, title, items: P.fold(all.filter((e) => e.lane === lane)).sort(order) }));
+      return { lanes, total: lanes.reduce((n, l) => n + l.items.length, 0) };
+    }
+    const find = (data, id) => (data ? data.lanes.flatMap((l) => l.items).find((e) => e.id === id) || null : null);
+
+    /* 「3節」「3–5節」「3・7節」 */
+    function verseText(e) {
+      const v = [...new Set(e.verses)].sort((a, b) => a - b), parts = [];
+      for (const x of v) {
+        const last = parts[parts.length - 1];
+        if (last && x === last[1] + 1) last[1] = x; else parts.push([x, x]);
+      }
+      return parts.map(([a, z]) => (a === z ? String(a) : `${a}–${z}`)).join('・') + '節';
+    }
+    const metaHtml = (e) => `<span class="cmp-wit-meta"><span>${esc(verseText(e))}</span><span>${esc(e.gradeLabel)}</span><span class="app-chip">${esc(e.statusLabel)}</span></span>`;
+
+    /* 開き方は2つ（「用例を調べる」「もう少し見る」と同じ）：本体＝この画面で全文、右端の ↗ と本体の Cmd/Ctrl クリック＝新しいタブ */
+    function itemHtml(e, href) {
+      return `<li class="cmp-link-i app-card app-card--sm" data-wit-item="${esc(e.id)}"><div class="cmp-wit-row">`
+        + `<a class="cmp-link-go" data-wit="open" data-id="${esc(e.id)}" href="${esc(href)}"><span class="cmp-link-head"><span class="cmp-link-l">${esc(C.who(e))}</span></span>${metaHtml(e)}</a>`
+        + `<a class="cmp-btn app-btn app-btn--sm app-btn--ghost app-btn--icon" data-wit-tab href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(C.who(e))}（新しいタブで開く）" title="新しいタブで開く"><span class="cmp-ext" aria-hidden="true">↗</span></a>`
+        + '</div></li>';
+    }
+    /* more＝「もっと見る」を押した見出し（Set の 'bg'｜'later'）。hrefOf＝抜粋ID → 単独ページの URL */
+    function listHtml(data, more, hrefOf) {
+      return data.lanes.filter((l) => l.items.length).map((l) => {
+        const all = more.has(l.key), shown = all ? l.items : l.items.slice(0, LIMIT);
+        return `<div class="cmp-wit-lane" data-lane="${l.key}"><h3 class="cmp-xr-t">${esc(l.title)}（${l.items.length}件）</h3>`
+          + `<ol class="cmp-link-list">${shown.map((e) => itemHtml(e, hrefOf(e.id))).join('')}</ol>`
+          + (shown.length < l.items.length ? `<p class="cmp-link-more-p"><button type="button" class="cmp-btn app-btn app-btn--sm" data-wit="more" data-lane="${l.key}">もっと見る（残り${l.items.length - shown.length}件）</button></p>` : '')
+          + '</div>';
+      }).join('');
+    }
+
+    async function textOf(e) {
+      const f = await getJson(`${DIR}${e.file}.json`);
+      return f && f.ja && f.ja[e.id] ? f.ja[e.id] : null;
+    }
+    function detailHtml(e, ja) {
+      const lane = LANES.find((l) => l[0] === e.lane);
+      return `<article class="cmp-wit-full" data-wit-full="${esc(e.id)}"><p class="cmp-wit-kind">${esc(lane ? lane[1] : '')}</p>`
+        + `<h3 class="cmp-wit-who">${esc(C.who(e))}</h3>${metaHtml(e)}<p class="cmp-wit-era">時代の目安：${esc(e.era)}</p>`
+        + `<p class="cmp-wit-text">${esc(ja)}</p>`
+        + `<p class="cmp-link-src">出典 ${esc(e.source)} ・ ${esc(e.licence)} ／ 日本語は機械による${esc(e.statusLabel)}</p>`
+        + `<p class="cmp-wit-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-wit="rec" data-id="${esc(e.id)}" disabled>記録する</button><span role="status" class="cmp-wit-msg"></span></p></article>`;
+    }
+    const copyText = (e, ja) => C.copyText(e, ja);
+
+    return { load, find, listHtml, detailHtml, textOf, copyText };
+  }
+
+  root.CompareWitness = { create, NOTICE };
+})(typeof window !== 'undefined' ? window : globalThis);

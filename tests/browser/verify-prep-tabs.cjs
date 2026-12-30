@@ -160,6 +160,14 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     check('E：旧約では用例・辞書だけが隠れる', await cols(page) === 'read,insp' && await tabs(page) === 'cmp*', await st(page));
     await add(page, 'read', 'xref');
     await page.click(`${P('xref')} [data-act="tab-x"]`); await settle(page);
+    await page.goto(base + '/prep/DEU/6'); await settle(page);
+    await page.click(`${P('insp')} [data-itab="cmp"]`);
+    await page.keyboard.press('Escape');
+    await add(page, 'read', 'xref');
+    await page.click(`${P('xref')} [data-side="bg"]`); await page.click(`${P('xref')} [data-wit="open"]`); await settle(page);
+    check('E：旧約の「背景と証言」（#948）も、名前と×の1つのタブで出る', (await page.innerText(`${P('look')} .cmp-ctab`)).trim() === '背景と証言' && !!(await page.$(`${P('look')} .cmp-ctab [data-act="tab-x"]`)), await st(page));
+    await page.click(`${P('look')} [data-act="tab-x"]`); await settle(page);
+    await page.click(`${P('xref')} [data-act="tab-x"]`); await settle(page);
     await page.goto(base + NT); await settle(page);
     check('E：旧約で列を足して消した後も、新約へ戻ると同じ並び', await st(page) === s0, [s0, await st(page)]);
     await page.click(`${P('read')} [data-act="role-open"]`); await settle(page);
