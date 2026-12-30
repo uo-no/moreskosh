@@ -108,7 +108,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       check(t('冒頭のコピーは「語るに備える、その側に。」'), info.copy === '語るに備える、その側に。', info.copy);
       check(t('説明は1文。meta description にも同じ文'), info.core === CORE && (info.core.match(/。/g) || []).length === 1 && info.desc.includes(CORE), info.core);
       check(t('流れは4段'), JSON.stringify(info.steps) === JSON.stringify(STEPS), JSON.stringify(info.steps));
-      check(t('中心命題の欄・見たものが自動で残る・書き出し時に最後に選ぶ・ワークスペースごとに分かれる'), ['中心命題の欄', '自動で残ります', '最後に自分で選びます', 'ワークスペースごとに分かれます'].every((w) => info.stepText.includes(w)), info.stepText);
+      check(t('命題の欄・見たものが自動で残る・書き出し時に最後に選ぶ・ワークスペースごとに分かれる'), ['命題の欄', '自動で残ります', '最後に自分で選びます', 'ワークスペースごとに分かれます'].every((w) => info.stepText.includes(w)), info.stepText);
       check(t('引用はスポルジョンの3つだけ。マッカーサーは無い'), JSON.stringify(info.cites) === JSON.stringify(CITES) && info.quotes === 3 && !/マッカーサー|MacArthur/i.test(info.text));
       check(t('ネヘミヤ記 3:3 は口語訳の本文そのまま'), info.neh === NEH, info.neh);
       check(t('しないことの凍結文'), JSON.stringify(info.not) === JSON.stringify(NOT));

@@ -326,7 +326,7 @@
       if (error) throw error;
     },
     /* #768：「記録を全部消す」。自分の訳文（kind = translation）は残す。本人の行だけになるのは RLS（collected_own）が守る。
-       #935：中心命題と書き出しの選択（place_drafts）も一緒に消す。
+       #935：命題と書き出しの選択（place_drafts）も一緒に消す。
        ハイライト・保存した探し方は別の表なので触れない。戻り値＝消した記録の件数。利用資格が無いと RLS で1件も見えず 0 になる */
     async removeAllRecords() {
       const u = requireUser();
@@ -583,7 +583,7 @@
     },
   };
 
-  /* ───────── 中心命題と、この箇所の書き出しの選択（#935。表 place_drafts。箇所＝書・章・開始節・終了節ごとに1行） ─────────
+  /* ───────── 命題と、この箇所の書き出しの選択（#935。表 place_drafts。箇所＝書・章・開始節・終了節ごとに1行） ─────────
      place：{ book, chapter, verse_from, verse_to }。行：place ＋ { proposition, choice: { tr?, on?, off? } }。形は app/compare/compare-copy.js。
      表がまだ無い環境（SQL の実行前）では get()・list() が null、書き込みは false を返す（画面は命題の欄を出さず、選択は開いている間だけになる） */
   const DRAFT_KEYS = ['book', 'chapter', 'verse_from', 'verse_to'];
@@ -690,7 +690,7 @@
       if (error) { if (notDeployed(error, status)) return null; throw error; }
       return data || [];
     },
-    /* 中心命題・アウトラインか、書き出しの選択があるワークスペースの番号（「記録を全部消す」の件数）。表が無ければ空 */
+    /* 命題・アウトラインか、書き出しの選択があるワークスペースの番号（「記録を全部消す」の件数）。表が無ければ空 */
     async withDraft() {
       requireUser();
       const out = new Set();
@@ -716,7 +716,7 @@
       }
       return out;
     },
-    /* 「記録を全部消す」：中心命題・アウトラインと書き出しの選択だけを空にする（ワークスペースと箇所は残る） */
+    /* 「記録を全部消す」：命題・アウトラインと書き出しの選択だけを空にする（ワークスペースと箇所は残る） */
     async clearDrafts() {
       const u = requireUser();
       const { error, status } = await wsTable().update({ outline: null }).eq('user_id', u.id).not('outline', 'is', null);
@@ -1202,9 +1202,9 @@
     return out;
   }
 
-  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方, 開いた箇所の履歴, 中心命題と書き出しの選択, ワークスペース]（#745・#752・#930・#935・#958）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
+  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方, 開いた箇所の履歴, 命題と書き出しの選択, ワークスペース]（#745・#752・#930・#935・#958）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
      約束なので、書き出し専用の関数から読む。関数がまだ無い（SQL の実行前）ときは、従来どおり表から読む。
-     関数が保存した探し方・履歴・中心命題を返さないとき（#752・#930・#935 の SQL の実行前）は、表もまだ無いので読みに行かない */
+     関数が保存した探し方・履歴・命題を返さないとき（#752・#930・#935 の SQL の実行前）は、表もまだ無いので読みに行かない */
   async function fishgateRecords() {
     const { data, error, status } = await getClient().rpc('export_my_fishgate_records');
     if (!error && data) return [await collected.addPlaces(data.collected), data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null, data.place_drafts || null, data.prep_workspaces || null];
@@ -1232,8 +1232,8 @@
     /* #740：続きから・最近の備え（箇所と時刻だけ）。保存したものがある利用者だけに入る */
     if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
     if (history && history.length) out.prep_place_history = history;   /* #930：開いた箇所とピン留め（箇所と時刻だけ） */
-    if (drafts && drafts.length) out.place_drafts = drafts;   /* #935：中心命題（本人の文）と書き出しの選択（項目の識別子と翻訳の名前だけ）。あるときだけ */
-    if (works && works.length) out.prep_workspaces = works;   /* #958：ワークスペース（中の箇所・中心命題・アウトライン・書き出しの選択）。番号は記録の workspace_id と対応する */
+    if (drafts && drafts.length) out.place_drafts = drafts;   /* #935：命題（本人の文）と書き出しの選択（項目の識別子と翻訳の名前だけ）。あるときだけ */
+    if (works && works.length) out.prep_workspaces = works;   /* #958：ワークスペース（中の箇所・命題・アウトライン・書き出しの選択）。番号は記録の workspace_id と対応する */
     if (lookups && lookups.length) out.saved_lookups = lookups;   /* #752：保存した探し方（名前と条件）。保存したものがある利用者だけに入る */
     if (pastes && pastes.length) out.pastel = pastes;   /* #831：PasteL で貼った文・箇所・日時・出会った引用。引用の訳文は画面側（app/pastel/pastel-collection.js の expand）が足す */
     return out;

@@ -74,7 +74,7 @@ const SP = { width: 390, height: 844 };
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
     check('M1 PC：上部の右に常に出るのは「メモ」と「書き出す」だけ（#944）', b.tools.join() === 'cmp-pn-rec,export' && await page.locator('.cmp-bar-tools [data-pnrec="memo"]').count() === 1, JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は 箇所指定（箇所名だけ。前／次は #954 で外した）・中心命題（書ける欄。#944）・メモ・書き出すだけ（配置・表示・保存先・アカウントの常時表示なし）',
+    check('M1 PC：上部の操作は 箇所指定（箇所名だけ。前／次は #954 で外した）・命題（書ける欄。#944）・メモ・書き出すだけ（配置・表示・保存先・アカウントの常時表示なし）',
       b.ctrls.filter((c) => /^(prev|next|place|export|settings|shelf)$/.test(c)).join() === 'place,export' && await page.locator('#cmp-bar .cmp-bar-prop textarea').isVisible() && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
     const rep = (await placeRepeats(page)).filter((c) => !/^SPAN$/.test(c));
     check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));

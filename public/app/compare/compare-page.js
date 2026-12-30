@@ -586,7 +586,7 @@
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
     /* #941：PC のヘッダーは左の面の右側だけ。FishGate（ホームへの戻り）は左の面の一番上（paintSide）。
-       #944：箇所名は1つ目の列の左端、中心命題の欄は2つ目の列の左端にそろえる（--cmp-c1。alignBar）。列が1つのときは箇所名のすぐ右。
+       #944：箇所名は1つ目の列の左端、命題の欄は2つ目の列の左端にそろえる（--cmp-c1。alignBar）。列が1つのときは箇所名のすぐ右。
        #954：前／次の範囲のボタンは置かない。箇所を移る入口は、箇所名を押して開く箇所シートの1つだけ（PC・スマホとも。本文の末尾にも置かない）
        右端は「メモ」（中身は syncPanelRec）と「書き出す」の2つだけ（#954：アイコン。読み上げの名前は「メモ」「書き出す」。書き出しは新しいタブ）。アカウントは左の面の「設定」の中（viewHtml） */
     $('#cmp-bar').innerHTML = `
@@ -721,7 +721,7 @@
     renderChips();   /* #880：箇所シートの中の「残した箇所」 */
   }
   /* ───────── #958：ワークスペース＝説教準備1件 ─────────
-     1つのワークスペースが箇所を1つ以上と中心命題を1つ持ち、記録は作ったワークスペースの番号を持つ（app/prep/workspace-store.js）。
+     1つのワークスペースが箇所を1つ以上と命題を1つ持ち、記録は作ったワークスペースの番号を持つ（app/prep/workspace-store.js）。
        ・開いた箇所を持つワークスペースのうち最後に開いたものを開く。無ければその箇所で作る（作る操作は置かない。入口は、これまでの「箇所を開く」だけ）。
        ・この画面の中で別の箇所へ移っても（箇所シート・前後・相互参照など）同じワークスペースのまま。箇所の一覧に入るのは「＋ この箇所を加える」を押したときと、そこで記録したとき。
        ・番号は URL の ?ws= に持つ（再読み込み・新しいタブ・ブラウザの「戻る」のため）。
@@ -6746,7 +6746,7 @@
   /* ───────── 書き出す（#660）─────────
      #954：「書き出す」は新しいタブで開く（中身だけのページ。S.solo.kind＝export、URL は箇所のパス?ws=…#open=export）。元の画面には一覧を重ねない。
      新しい書き出し方式は作らない。アカウント設定の「データの書き出し」（#601。app/account/account-page.js）のテキスト・Word と同じ処理。
-     #935：範囲は［この箇所｜すべての箇所］の2つ。この箇所＝中心命題・翻訳・記録・見たものから選ぶ一覧（compare-export.js）、すべての箇所＝従来の書き出し。
+     #935：範囲は［この箇所｜すべての箇所］の2つ。この箇所＝命題・翻訳・記録・見たものから選ぶ一覧（compare-export.js）、すべての箇所＝従来の書き出し。
        記録の一覧にあったコピー（書式つき・Markdown）は、この箇所の側へ移した（入口はこの「書き出す」1つ）。
      #771：すべての箇所で書き出すのは読み返せる形（メモ・訳文・記録した箇所）だけ。入るものは項目と件数で見せ、入らないものの説明文は置かない。
      「全部の控え」（JSON。語カード・ハイライトを含む機械用）はアカウント設定だけにあり、ここにはそこへの行を1つ置く。
@@ -6779,7 +6779,7 @@
       h += `<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`;
     }
     if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
-    h += `<a class="cmp-exp-all app-card" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライト・中心命題を含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
+    h += `<a class="cmp-exp-all app-card" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライト・命題を含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
     return h;
   }
   function renderExport() {

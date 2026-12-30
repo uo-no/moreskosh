@@ -1,8 +1,8 @@
 /**
- * compare-export.js — FishGate の「この箇所の書き出し」の一覧と、中心命題の欄（キュー #935・#942）
+ * compare-export.js — FishGate の「この箇所の書き出し」の一覧と、命題の欄（キュー #935・#942）
  *
  * 「書き出す」の画面（#954：新しいタブ）の［この箇所］の面（compare-page.js の exportHtml が枠を作り、中身はここが描く）と、
- * 中心命題の欄を受け持つ。欄は2か所：箇所名の横の入口（#942。PC はヘッダー、スマホは下の帯。押すと PC は欄が広がり、スマホはシート）と、
+ * 命題の欄を受け持つ。欄は2か所：箇所名の横の入口（#942。PC はヘッダー、スマホは下の帯。押すと PC は欄が広がり、スマホはシート）と、
  * 書き出しの一覧の先頭（最後の確認の場）。記録の一覧には置かない。
  * 項目の並べ方・初期チェック・4つの形の組み立ては compare-copy.js（DOM なし）。保存は Account.placeDrafts（表 place_drafts）。
  *
@@ -172,20 +172,20 @@
     root.addEventListener('pagehide', () => { if (queue.size) flush(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && queue.size) flush(); });
 
-    /* ───────── 中心命題の欄 ───────── */
+    /* ───────── 命題の欄 ───────── */
     const propText = () => (typed.has(D.key) ? typed.get(D.key) : D.prop);
     const propDirty = () => typed.has(D.key) && typed.get(D.key) !== D.prop;
     const dirty = () => propDirty() || olDirty();
-    const boxLabel = () => (D.olOn && D.key === keyNow() ? '中心命題とアウトライン' : '中心命題');
+    const boxLabel = () => (D.olOn && D.key === keyNow() ? '命題とアウトライン' : '命題');
     /* bar（#944）：PC のヘッダーの、いつも出ていてそのまま書ける欄。見出しは置かず（読み上げの名前は同じ）、「保存する」は書いているあいだと未保存のときだけ見せる（CSS） */
     function propInner(bar, noOl) {
       if (D.key !== keyNow() || D.state === 'none' || D.state === 'idle') return '';
-      if (D.state === 'loading') return '<h3 class="cmp-prop-h">中心命題</h3><p class="cmp-note">読み込み中…</p>';
-      if (D.state === 'error') return '<h3 class="cmp-prop-h">中心命題</h3><p class="cmp-note" role="status">中心命題を読み込めませんでした。</p><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-prop="reload">読み込み直す</button></span>';
+      if (D.state === 'loading') return '<h3 class="cmp-prop-h">命題</h3><p class="cmp-note">読み込み中…</p>';
+      if (D.state === 'error') return '<h3 class="cmp-prop-h">命題</h3><p class="cmp-note" role="status">命題を読み込めませんでした。</p><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-prop="reload">読み込み直す</button></span>';
       const m = msgProp && msgProp.key === D.key ? msgProp : null;
       const ol = D.olOn && !noOl;
-      return (ol ? '<div class="cmp-prop-sc">' : '') + (bar ? '' : '<h3 class="cmp-prop-h">中心命題</h3>')
-        + `<textarea class="cmp-prop-in app-input" data-prop="in" data-k="${esc(D.key)}" rows="${bar ? 1 : 2}" maxlength="${PROP_MAX}" aria-label="${esc(nowLabel())} の中心命題" placeholder="${bar ? '命題を書く' : D.ws ? '中心を、自分の言葉で' : 'この箇所の中心を、自分の言葉で'}">${esc(propText())}</textarea>`
+      return (ol ? '<div class="cmp-prop-sc">' : '') + (bar ? '' : '<h3 class="cmp-prop-h">命題</h3>')
+        + `<textarea class="cmp-prop-in app-input" data-prop="in" data-k="${esc(D.key)}" rows="${bar ? 1 : 2}" maxlength="${PROP_MAX}" aria-label="${esc(nowLabel())} の命題" placeholder="${bar ? '命題を書く' : D.ws ? '中心を、自分の言葉で' : 'この箇所の中心を、自分の言葉で'}">${esc(propText())}</textarea>`
         + (ol ? `<section class="cmp-ol" aria-label="アウトライン">${olInner()}</section></div>` : '')
         + `<span class="cmp-prop-act">${bar ? '<span class="cmp-propb-d">未保存</span>' : ''}<button type="button" class="app-btn app-btn--sm${bar ? '' : ' app-btn--primary'}" data-prop="save"${dirty() ? '' : ' disabled'}>保存する</button><span class="cmp-prop-msg${m && m.bad ? ' is-bad' : ''}" role="status">${esc(m ? m.text : '')}</span></span>`;
     }
@@ -289,11 +289,11 @@
     const nowLabel = () => (!keyNow() ? '' : wid() ? d.workLabel() : d.label());
     /* 入口の1行。長い文は CSS で省略する（全文は開いた欄で見る）。改行は空白にする */
     function btnState() {
-      if (D.key !== keyNow() || D.state === 'idle' || D.state === 'loading') return { text: '', label: '中心命題を読み込み中' };
+      if (D.key !== keyNow() || D.state === 'idle' || D.state === 'loading') return { text: '', label: '命題を読み込み中' };
       if (D.state === 'none') return { hidden: true, text: '', label: '' };
-      if (D.state === 'error') return { text: '命題を読み込めません', label: '中心命題を読み込めませんでした。開いて読み込み直す', empty: true };
+      if (D.state === 'error') return { text: '命題を読み込めません', label: '命題を読み込めませんでした。開いて読み込み直す', empty: true };
       const t = propText().replace(/\s+/g, ' ').trim(), un = dirty(), ol = D.olOn;
-      return { text: t || '命題を書く', empty: !t, dirty: un, label: (t ? `中心命題${ol ? 'とアウトライン' : ''}：${t}` : `${boxLabel()}を書く`) + (un ? '（未保存）' : '') };
+      return { text: t || '命題を書く', empty: !t, dirty: un, label: (t ? `命題${ol ? 'とアウトライン' : ''}：${t}` : `${boxLabel()}を書く`) + (un ? '（未保存）' : '') };
     }
     const btnInner = (st) => `<span class="cmp-propb-t">${esc(st.text)}</span>${st.dirty ? '<span class="cmp-propb-d">未保存</span>' : ''}`;
     function btnHtml(cls) {
@@ -633,7 +633,7 @@
       if (E.state !== 'ready') return `${coll}<p class="cmp-note" role="status">${here()}の記録と、見たものを読み込んでいます…</p>`;
       const bad = [...new Set(E.parts.flatMap((p) => [...(p.viewedFail ? ['見たものの履歴（見たものにもチェックが付いていません）'] : []), ...p.fails]))];
       const gs = groups();
-      return coll + `<section class="cmp-prop" data-prop-box="exp" aria-label="中心命題">${propInner(false, true)}</section>`
+      return coll + `<section class="cmp-prop" data-prop-box="exp" aria-label="命題">${propInner(false, true)}</section>`
         + (D.state === 'none' ? '<p class="cmp-note">選んだ内容は、この画面を開いている間だけ残ります。</p>' : '')
         + (bad.length ? `<p class="cmp-note" role="status">読み込めなかったもの：${esc(bad.join('、'))}。<button type="button" class="app-btn app-btn--sm" data-pex="reload">読み込み直す</button></p>` : '')
         + (gs ? E.parts.map((p, i) => `<div data-pex-part="${i}">${trsHtml(p, many() ? p.label : '')}</div>`).join('') + `<section class="cmp-pex-gs" aria-label="アウトライン"><h3 class="cmp-prop-h">アウトライン</h3>${gs.map(groupHtml).join('')}</section>` : E.parts.map(partHtml).join(''))

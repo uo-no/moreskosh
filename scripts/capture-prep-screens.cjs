@@ -120,10 +120,10 @@ const ready = async (page) => {
     await page.waitForSelector('#cmp-pex [data-pex-foot]');
     await page.waitForSelector('#cmp-pex [data-pex-ol]');
     await page.waitForTimeout(1200);
-    /* 1つ目のアウトラインの中を開き、「中心命題」の見出しを面の上端にそろえる（上のタブを写し込まない。アウトラインごとのチェックが見える） */
+    /* 1つ目のアウトラインの中を開き、「命題」の見出しを面の上端にそろえる（上のタブを写し込まない。アウトラインごとのチェックが見える） */
     await page.locator('#cmp-pex .cmp-pex-gs summary').first().click();
     await page.waitForTimeout(400);
-    await page.evaluate(() => { const s = document.querySelector('#cmp-export'), v = [...document.querySelectorAll('#cmp-pex .cmp-prop-h, #cmp-pex label, #cmp-pex h3')].find((e) => e.textContent.trim() === '中心命題'); s.scrollTop += v.getBoundingClientRect().top - s.getBoundingClientRect().top - 12; });
+    await page.evaluate(() => { const s = document.querySelector('#cmp-export'), v = [...document.querySelectorAll('#cmp-pex .cmp-prop-h, #cmp-pex label, #cmp-pex h3')].find((e) => e.textContent.trim() === '命題'); s.scrollTop += v.getBoundingClientRect().top - s.getBoundingClientRect().top - 12; });
     await page.waitForTimeout(600);
     await shot(page, 'step-4.png');
   }

@@ -49,7 +49,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-barplace { font-variant-numeric: tabular-nums; }
 .cmp-chapter { white-space: nowrap; text-decoration: none; }   /* #945：章全体 ↗ */
 .cmp-chapter[hidden] { display: none; }
-/* #944：中心命題の欄。いつも出ていて、そのまま書ける。普段は1行（長ければ「…」）、押すと下へ重ねて広がる */
+/* #944：命題の欄。いつも出ていて、そのまま書ける。普段は1行（長ければ「…」）、押すと下へ重ねて広がる */
 .cmp-bar-right { grid-area: right; display: flex; align-items: center; gap: var(--space-md); min-width: 0; }
 .cmp-propf { position: relative; flex: 1 1 0; min-width: 0; height: 32px; }
 .cmp-propf .cmp-prop { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: var(--space-xs); margin: 0; font-size: var(--text-body); }
@@ -297,7 +297,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-exp-msg { margin: var(--space-sm) 0 0; color: var(--color-negative); font-weight: var(--weight-semibold); }
 .cmp-exp-all { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-md) 0 0; }
 .cmp-exp-all small { display: block; color: var(--text-sub); font-size: var(--text-caption); }
-/* #935：範囲の切り替え（この箇所｜すべての箇所）と、この箇所の書き出しの一覧。中心命題の欄（.cmp-prop）は箇所名の横の欄・シートでも使う（#942） */
+/* #935：範囲の切り替え（この箇所｜すべての箇所）と、この箇所の書き出しの一覧。命題の欄（.cmp-prop）は箇所名の横の欄・シートでも使う（#942） */
 .cmp-exp-tabs { display: flex; gap: var(--space-xs); margin: var(--space-md) 0 var(--space-sm) calc(-1 * var(--space-sm)); }
 .cmp-exp-place { margin: 0 0 var(--space-lg); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
 .cmp-prop { margin: 0 0 var(--space-md); }
@@ -962,7 +962,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-avatar-row { flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); line-height: 1; }   /* #951：「アカウント」の行。アイコン（22px）と同じ大きさ */
   .cmp-macct-st { margin: 0; color: var(--text-main); line-height: 1.6; }
   .cmp-export.is-kb .cmp-pex-foot { position: static; }
-  /* #942：中心命題のシート。盤が出ている間は書き出しと同じく見えている範囲へ寄せ、欄を縮めて「保存する」を残す */
+  /* #942：命題のシート。盤が出ている間は書き出しと同じく見えている範囲へ寄せ、欄を縮めて「保存する」を残す */
   .cmp-propx-p { display: flex; flex-direction: column; padding-top: var(--space-sm); }
   .cmp-propx .cmp-prop { display: flex; flex-direction: column; min-height: 0; }
   .cmp-propx .cmp-prop-in { flex: 0 1 auto; }
@@ -1093,7 +1093,7 @@ a.cmp-btn { text-decoration: none; }
   /* 閉じている帯の左端の箇所：幅は画面の44％まで。縮むのは箇所だけで、3つのタブの文字は縮めない */
   .cmp-pn-band .cmp-place-b { flex: 0 1 auto; max-width: 44vw; min-height: 44px; padding: 0 2px 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-body); white-space: nowrap; }
   .cmp-pn-band .cmp-place-b > svg { flex: none; }
-  /* #942：箇所名の横の中心命題。帯の高さは変えず、余った幅に2行まで（全文はシート） */
+  /* #942：箇所名の横の命題。帯の高さは変えず、余った幅に2行まで（全文はシート） */
   .cmp-pn-band .cmp-pn-prop { flex: 1 1 0; min-width: 44px; min-height: 44px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-m); background: transparent; font-size: var(--text-caption); line-height: 1.3; -webkit-tap-highlight-color: transparent; }
   .cmp-pn-band .cmp-pn-prop[hidden] { display: none; }
   .cmp-pn-prop .cmp-propb-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
