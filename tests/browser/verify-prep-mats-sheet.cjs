@@ -46,7 +46,7 @@ async function open(browser, url, opt = {}) {
       const row = Object.assign({ id: 'c' + Date.now(), verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: null, created_at: now, updated_at: now }, Array.isArray(b) ? b[0] : b);
       return route.fulfill(json(201, /vnd\.pgrst\.object/.test(req.headers()['accept'] || '') ? row : [row]));
     }
-    return route.fulfill(json(200, []));
+    return route.fulfill(json(200, /prep_workspaces/.test(route.request().url()) ? null : []));
   });
   await ctx.addInitScript(({ key, s, store }) => {
     try {

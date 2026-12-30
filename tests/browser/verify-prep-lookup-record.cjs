@@ -40,6 +40,7 @@ async function open(browser, url, vp, hls = []) {
       if (m === 'PATCH') { const h = db.hls.find((x) => x.id === q('id')); db.writes.push(['PATCH', 'highlights']); Object.assign(h, req.postDataJSON()); return out(200, h); }
       return route.fulfill(json(200, m === 'GET' ? db.hls : []));
     }
+    if (p === '/rest/v1/prep_workspaces') return route.fulfill(json(200, null));   /* #958：表の無い環境と同じ扱い */
     if (p !== '/rest/v1/collected_items') return route.fulfill(json(200, []));
     if (m === 'GET') return route.fulfill(json(200, db.rows.filter((r) => (!q('book') || r.book === q('book')) && (!q('chapter') || String(r.chapter) === q('chapter')) && (!q('verse') || String(r.verse) === q('verse')))));
     const b = m === 'DELETE' ? null : req.postDataJSON();

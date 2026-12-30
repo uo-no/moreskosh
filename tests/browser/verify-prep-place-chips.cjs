@@ -44,7 +44,7 @@ async function open(browser, url, opt = {}) {
     if (/^\/rest\/v1\/rpc\/is_/.test(p)) return route.fulfill(json(200, false));
     if (p === '/auth/v1/user') return route.fulfill(json(200, JSON.parse(sessionJson()).user));
     if (p === '/rest/v1/user_settings') return route.fulfill(json(406, { code: 'PGRST116' }));
-    return route.fulfill(json(200, []));
+    return route.fulfill(json(200, /prep_workspaces/.test(route.request().url()) ? null : []));
   });
   await ctx.addInitScript(({ key, s, store }) => {
     try {

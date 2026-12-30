@@ -45,7 +45,7 @@
       const place = placeNow();
       if (!place) return Promise.resolve();
       const key = keyNow(), w = d.work();
-      if (!force && D.key === key && D.state !== 'error' && !(D.waiting && w.state !== 'wait') && !(D.old === null && w.legacy)) return D.wait;
+      if (!force && D.key === key && D.state !== 'error' && !(D.waiting && w.state !== 'wait') && !(D.state === 'ready' && D.old === null && w.legacy)) return D.wait;
       const g = ++D.gen;
       Object.assign(D, { key, place, ws: wid(), waiting: w.state === 'wait', state: 'loading', prop: '', old: null, choices: new Map(), raw: new Map() });
       if (D.waiting) return D.wait = Promise.resolve();   /* ワークスペースを読み終わると refresh() */
