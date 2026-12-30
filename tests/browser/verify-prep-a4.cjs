@@ -138,7 +138,7 @@ const SP = { width: 390, height: 844 };
     await page.click('.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(700);
     const x = await page.evaluate(() => (document.querySelector('.cmp-xr') || {}).textContent || '');
     const sw = await page.evaluate(() => [...document.querySelectorAll('.cmp-relsw-b')].map((b) => b.textContent + (b.disabled ? '(off)' : '') + (b.getAttribute('aria-pressed') === 'true' ? '(on)' : '')).join('|'));
-    check('E1 相互参照が無い節：「相互参照 0件」は押せず、並行箇所の一覧だけを出す（#896）', /^並行箇所 \d+件\(on\)\|相互参照 0件\(off\)$/.test(sw) && x.length > 0, `${sw} ${x.slice(0, 80)}`);
+    check('E1 相互参照が無い節：「相互参照 0件」は押せず、並行箇所の一覧だけを出す（#896）', /^並行箇所 \d+件\(on\)\|相互参照 0件\(off\)\|背景と証言 \d+件(\(off\))?$/.test(sw) && x.length > 0, `${sw} ${x.slice(0, 80)}`);
     await shot(page, 'a4-empty-xref');
     await page.click('.cmp-side [data-side-act="rec"]'); await page.waitForTimeout(700);
     const c = await page.evaluate(() => (document.querySelector('.cmp-pane[data-insp="1"] .cmp-body') || {}).textContent || '');

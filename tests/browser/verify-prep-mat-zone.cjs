@@ -91,7 +91,7 @@ async function ready(page) {
           mz: document.querySelectorAll('.cmp-mz').length, inBody: document.querySelectorAll('#cmp-main > .cmp-pane :is(.cmp-pl-note, .cmp-xr-sec, .cmp-na28-note)').length };
       });
       const h1 = await heads();
-      check('Z1 「関連」に切り替え「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名。記録のボタンは無い。#947）', h1.length === 2 && /^並行箇所 \d+件$/.test(h1[0]) && /^相互参照 \d+件（1節）$/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
+      check('Z1 「関連」に切り替え「並行箇所」「相互参照」（折りたたみではない）とカード（箇所名。記録のボタンは無い。#947）', h1.length === 3 && /^背景と証言 \d+件$/.test(h1[2]) && /^並行箇所 \d+件$/.test(h1[0]) && /^相互参照 \d+件（1節）$/.test(h1[1]) && z1.details === 0 && z1.n >= 2 && z1.card && z1.xr >= 2, JSON.stringify({ h1, z1 }));
       check('Z1 本文の下には並行箇所・相互参照・本文の違いを続けない（置き場所も無い）', z1.inBody === 0 && z1.mz === 0, JSON.stringify(z1));
       await shot(page, 'sp-xref');
 
