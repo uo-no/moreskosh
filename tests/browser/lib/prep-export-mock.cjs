@@ -1,5 +1,6 @@
 /**
  * prep-export-mock.cjs — 書き出しの検証（#935）用の Supabase の模擬。記録・見たもの・下書き（place_drafts）を1つの db に持ち、読み書きを実際の表と同じ形で返す。
+ *   works（#958）：{ rows: Map（番号 → 行）, places: Map（番号|箇所 → 行） } を渡すと、ワークスペースの表がある環境になる（無ければ 404＝SQL の実行前）。place：prep_places の1行
  *   db：{ records, viewed, drafts（Map）, noTable（SQL の実行前）, fail（{ drafts, viewed, records } を 500 にする）, log }
  */
 'use strict';
@@ -21,10 +22,44 @@ async function handle(route, db) {
   if (/rpc\/is_/.test(p)) return json(200, false);
   if (p === 'rpc/touch_last_active') return json(200, null);
   if (p === 'subscriptions') return json(200, ACTIVE_SUB());
+  const done = () => route.fulfill({ status: m === 'POST' ? 201 : 204, headers: cors });
+  if (db.works && p === 'prep_places') {
+    if (m === 'GET') return json(200, db.place ? [db.place] : []);
+    db.place = Object.assign({}, db.place, Array.isArray(body) ? body[0] : body);
+    return done();
+  }
+  if (db.works && (p === 'prep_workspaces' || p === 'prep_workspace_places')) {
+    if (db.fail.works && (db.fail.works === true || m !== 'GET')) return json(500, { message: 'down' });
+    const { rows, places } = db.works, main = p === 'prep_workspaces', ids = (/^in\.\((.*)\)$/.exec(u.searchParams.get('id') || '') || [])[1];
+    if (m === 'GET') {
+      if (main && u.searchParams.get('proposition')) return json(200, [...rows.values()].filter((r) => r.proposition != null).map((r) => ({ id: r.id })));
+      if (main) return json(200, [...rows.values()].map((r) => Object.assign({}, r, { prep_workspace_places: [...places.values()].filter((x) => x.workspace_id === r.id).map((x) => ({ path: x.path, added_at: x.added_at })) })));
+      if (u.searchParams.get('workspace_id')) return json(200, [...places.values()].filter((x) => x.workspace_id === eq(u, 'workspace_id')));
+      return json(200, [...places.values()].filter((x) => x.choice != null));
+    }
+    if (m === 'POST') {
+      const row = Array.isArray(body) ? body[0] : body;
+      if (main) {
+        if (!/^[a-z0-9]{10}$/.test(row.id)) return json(400, { code: '23514', message: 'id' });
+        rows.set(row.id, Object.assign({ proposition: null, last_path: null, opened_at: new Date().toISOString(), pinned_at: null, created_at: new Date().toISOString() }, rows.get(row.id), row));
+      } else {
+        if (!rows.has(row.workspace_id)) return json(409, { code: '23503', message: 'fk' });
+        if (!/^\/prep\/[1-3]?[a-z]{2,3}\/[0-9-]+$/.test(row.path)) return json(400, { code: '23514', message: 'path' });
+        const k = `${row.workspace_id}|${row.path}`;
+        places.set(k, Object.assign({ choice: null, added_at: new Date().toISOString() }, places.get(k), row));
+      }
+      return done();
+    }
+    if (m === 'PATCH') { for (const r of (main ? rows : places).values()) Object.assign(r, body); return done(); }
+    if (main) (ids || '').split(',').map((x) => x.replace(/"/g, '')).forEach((id) => { rows.delete(id); [...places.keys()].filter((k) => k.startsWith(id + '|')).forEach((k) => places.delete(k)); });
+    else places.delete(`${eq(u, 'workspace_id')}|${eq(u, 'path')}`);
+    return done();
+  }
   if (p === 'user_settings' || p === 'highlights' || p === 'prep_places' || p === 'prep_place_history' || p === 'saved_lookups' || p === 'pdf_history' || p === 'pastel_pastes') return m === 'GET' ? json(200, []) : json(201, []);
   if (p === 'student_declarations') return json(200, []);
   if (p === 'collected_items') {
     if (db.fail.records) return json(500, { message: 'down' });
+    if (m === 'GET' && u.searchParams.get('workspace_id') === 'not.is.null') return json(200, db.records.filter((r) => r.workspace_id).map((r) => ({ workspace_id: r.workspace_id })));
     if (m === 'GET') return json(200, db.records.filter((r) => (!eq(u, 'book') || r.book === eq(u, 'book')) && (!/^\d/.test(eq(u, 'chapter')) || String(r.chapter) === eq(u, 'chapter'))));
     if (m === 'POST') { const row = Object.assign({ id: `new-${++db.n}`, created_at: `2026-12-30T00:00:${String(db.n).padStart(2, '0')}Z`, updated_at: '2026-12-30T00:00:00Z' }, body); db.records.push(row); return json(201, row); }
     if (m === 'DELETE') {
@@ -81,4 +116,14 @@ async function newPage(browser, db, { viewport = { width: 1400, height: 900 }, m
   page.on('pageerror', (e) => page.errors.push(e.message));
   return page;
 }
-module.exports = { newDb, newPage, keyOf };
+/* ワークスペースの表の中身。list：[{ id, places: ['/prep/jhn/3-16-18', …], proposition?, opened?（ミリ秒前）, pinned? }] */
+function newWorks(list) {
+  const w = { rows: new Map(), places: new Map() }, now = Date.now();
+  for (const x of list || []) {
+    const at = new Date(now - (x.opened || 0)).toISOString();
+    w.rows.set(x.id, { id: x.id, proposition: x.proposition == null ? null : x.proposition, last_path: x.last || x.places[0], opened_at: at, pinned_at: x.pinned ? at : null, created_at: at });
+    x.places.forEach((path, i) => w.places.set(`${x.id}|${path}`, { workspace_id: x.id, path, added_at: new Date(now - 9e8 + i * 1000).toISOString(), choice: (x.choices || {})[path] || null }));
+  }
+  return w;
+}
+module.exports = { newDb, newPage, newWorks, keyOf };

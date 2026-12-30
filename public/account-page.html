@@ -167,7 +167,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             <p class="acct-state" id="acct-clear-msg" role="status" aria-live="polite" hidden></p>
             <div class="acct-row"><button class="acct-btn sub app-btn" id="acct-clear-undo" type="button" hidden>元に戻す</button></div>
             <div class="acct-confirm app-card app-card--danger" id="acct-clear-confirm" hidden>
-                <p>続きからと履歴を消します。記録と手元の訳は消えません。</p>
+                <p>続きからと履歴を消します。記録・中心命題・手元の訳は消えません。中心命題や記録のあるワークスペースは、一覧に出なくなるだけで、その箇所を開くと戻ります。</p>
                 <div class="acct-row">
                     <button class="acct-btn sub app-btn" id="acct-clear-go" type="button">消す</button>
                     <button class="acct-btn sub app-btn" id="acct-clear-cancel" type="button">やめる</button>
@@ -182,9 +182,9 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
             <p class="acct-state" id="acct-rec-msg" role="status" aria-live="polite" hidden></p>
             <div class="acct-confirm app-card app-card--danger" id="acct-rec-confirm" hidden>
                 <p id="acct-rec-count">記録を確かめています…</p>
-                <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節・PasteL の引用）、箇所ごとの中心命題と、書き出しの選択。<br>
+                <p>消えるもの：記録（語カード・メモ・並行箇所／相互参照／検索から記録した箇所・記録した節・PasteL の引用）、中心命題と、書き出しの選択。<br>
                 消えないもの：手元の訳、ハイライト（色の線）、見たもの、保存した探し方、PasteL で貼った文、アカウント、契約。<br>
-                記録だけで残っていた箇所は、ホームの「以前のワークスペース」に出なくなります（開いた箇所の履歴が残っていれば、箇所の行は出ます）。</p>
+                記録だけで残っていた箇所は、ホームの「以前のワークスペース」に出なくなります（開いた履歴が残っていれば、行は出ます）。</p>
                 <p>消すと元に戻せません。先に「全部の控え」で書き出すと、消えるもの（中心命題と書き出しの選択を含む）がすべて残ります。</p>
                 <div class="acct-row" id="acct-rec-export">
                     <button class="acct-btn sub app-btn" type="button" data-export="json">全部の控えを書き出す</button>
@@ -259,6 +259,7 @@ body:has(#acct-signin:not([hidden])) .acct-page { max-width: calc(400px + 2 * va
 <script src="/app/state/book-data.js"></script>
 <script src="/app/pdf/pdf-credit-ui.js"></script>
 <script src="/app/prep/place-sync.js"></script>
+<script src="/app/prep/workspace-store.js"></script>
 <script src="/app/prep/shelf-link.js"></script>
 <script src="/app/prep/chapter-link.js"></script>
 <script src="/app/pastel/pastel-index.js"></script>

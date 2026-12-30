@@ -1091,7 +1091,8 @@
   /* #953：記録を作ったときに開いていた範囲（ワークスペース）。記録の行は place_from・place_to を持つ（書・章は行の book・chapter と同じ）。
        place_from が null … 範囲が分からない（以前の記録・ワークスペースの外で作った記録）。どの範囲でも見える
        place_to だけ null … 章全体（箇所URL /prep/ROM/1 と同じく、終わりの節の番号に頼らない）
-     範囲 place は { book, chapter, place_from, place_to } の形（記録の行そのものも渡せる）。whole＝章全体を開いている */
+     #958：workspace_id（説教準備1件の番号）も持てる。どちらかが番号を持たなければ、番号では分けない（以前の記録は、範囲の合うどのワークスペースでも見える）。
+     範囲 place は { book, chapter, place_from, place_to, workspace_id? } の形（記録の行そのものも渡せる）。whole＝章全体を開いている */
   function recordPlace(ref, whole) {
     if (!ref || !ref.book) return null;
     return { book: String(ref.book), chapter: Number(ref.ch), place_from: whole ? 1 : Number(ref.from), place_to: whole ? null : Number(ref.to) };
@@ -1107,10 +1108,11 @@
     if (!row || !place || place.place_from == null || row.book !== place.book || Number(row.chapter) !== place.chapter) return row;
     const a = Number(row.verse), b = Number(row.verse_end || row.verse);
     if (a < place.place_from || (place.place_to != null && b > place.place_to)) return row;
-    return Object.assign({}, row, { place_from: place.place_from, place_to: place.place_to });
+    return Object.assign({}, row, { place_from: place.place_from, place_to: place.place_to }, place.workspace_id ? { workspace_id: place.workspace_id } : null);
   }
   /* 記録 x が範囲 place で見えるか。どちらかの範囲が分からなければ見える（節の重なりは見ない：collectedForRange） */
   function inRecordPlace(x, place) {
+    if (place && place.workspace_id && x.workspace_id && x.workspace_id !== place.workspace_id) return false;
     if (!place || place.place_from == null || x.place_from == null) return true;
     if (Number(x.place_from) !== place.place_from) return false;
     if (place.place_to === Infinity) return true;

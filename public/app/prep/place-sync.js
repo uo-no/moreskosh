@@ -236,6 +236,23 @@
   /* 置いている間に画面を離れるときは、すぐ残す */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') H.ops.forEach((o) => { if (o.send) o.send(); }); });
 
+  /* #958：「消す」で消すワークスペース＝開いただけのもの（ピン留めなし・箇所1つ・中心命題なし・書き出しの選択なし・記録なし）。
+     ほかのワークスペースは消さず、一覧（続きから・以前のワークスペース）から隠すだけ（消した時刻より前に開いたきりのものを出さない。workspace-store.js） */
+  async function emptyWorkspaces(A, uid) {
+    if (!uid || !A.prepWorkspaces) return [];
+    const list = await A.prepWorkspaces.list();
+    const cand = (list || []).filter((w) => !w.pinned_at && !w.proposition && (w.prep_workspace_places || []).length < 2);
+    if (!cand.length) return [];
+    const used = await A.prepWorkspaces.used();
+    return cand.filter((w) => !used.has(w.id));
+  }
+  async function putWorkspaces(A, list) {
+    for (const w of list || []) {
+      await A.prepWorkspaces.put({ id: w.id, last_path: w.last_path, opened_at: w.opened_at });
+      for (const p of w.prep_workspace_places || []) await A.prepWorkspaces.putPlace(w.id, p.path, { added_at: p.added_at });
+    }
+  }
+
   /* 利用者の「消す」。アカウントの分を先に消し、消せなければ例外（端末の分もそのままにして、知らせる）。
      #930：開いた箇所の履歴も消す（ピン留めした箇所は、利用者が選んで残したものなので消さない）。
      保存先がまだ無い環境では、端末の分だけを消す。戻り値は「元に戻す」（#768）のための、消す前の控え */
@@ -245,15 +262,21 @@
       const at = Date.now();
       const row = uid && A.prepPlaces ? await A.prepPlaces.get() : null;
       const hist = uid && A.prepHistory ? await A.prepHistory.list() : null;
-      const before = { uid, at, row, history: (hist || []).filter((r) => !r.pinned_at), last: read(LAST_KEY), lastAt: read(LAST_AT_KEY), cleared: read(CLEARED_KEY) };
+      const works = await emptyWorkspaces(A, uid);
+      const before = { uid, at, row, works, history: (hist || []).filter((r) => !r.pinned_at), last: read(LAST_KEY), lastAt: read(LAST_AT_KEY), cleared: read(CLEARED_KEY) };
       if (uid && A.prepPlaces) await A.prepPlaces.put({ last_path: null, last_at: null, recent: [], cleared_at: new Date(at).toISOString() });
-      if (before.history.length) {
-        try { await A.prepHistory.clearUnpinned(); } catch (e) {
+      if (before.history.length || works.length) {
+        try {
+          if (works.length) await A.prepWorkspaces.remove(works.map((w) => w.id));
+          if (before.history.length) await A.prepHistory.clearUnpinned();
+        } catch (e) {
+          await putWorkspaces(A, works).catch(() => {});
           if (row) await A.prepPlaces.put({ last_path: row.last_path || null, last_at: row.last_at || null, recent: cleanRecent(row.recent), cleared_at: row.cleared_at || null }).catch(() => {});
           throw e;
         }
       }
       write(CLEARED_KEY, JSON.stringify({ uid, at }));
+      if (root.PrepWorkspaces) root.PrepWorkspaces.reset();
       write(LAST_KEY, null);
       write(LAST_AT_KEY, null);
       return before;
@@ -263,6 +286,7 @@
   function restore(A, before) {
     return queue(async () => {
       if (!before || uidOf(A) !== before.uid) throw new Error('place-sync: 戻せる控えがありません');
+      await putWorkspaces(A, before.works);
       if (before.history.length) {
         /* 消した後に開き直した箇所は、新しい時刻のまま */
         const now = new Set(((await A.prepHistory.list()) || []).map((r) => r.path));
@@ -285,9 +309,16 @@
         });
       }
       write(CLEARED_KEY, before.cleared);
+      if (root.PrepWorkspaces) root.PrepWorkspaces.reset();
       if (!read(LAST_KEY)) { write(LAST_KEY, before.last); write(LAST_AT_KEY, before.lastAt); }
     });
   }
 
-  root.PrepPlaces = { load, save, clear, restore, view, chapterKey, trTimes, markTranslation, history, RECENT_MAX };
+  /* 「消す」を押した時刻（ミリ秒。#958：ワークスペースの一覧も、これより前に開いたきりのものを出さない） */
+  async function clearedAt(A) {
+    const row = await getRow(A).catch(() => null);
+    return Math.max(clearedLocal(uidOf(A)), ms(row && row.cleared_at));
+  }
+
+  root.PrepPlaces = { load, save, clear, restore, view, chapterKey, storePath, urlPath, clearedAt, trTimes, markTranslation, history, RECENT_MAX };
 })(window);

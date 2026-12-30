@@ -315,6 +315,12 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-pex-rest > summary { min-height: 32px; display: flex; align-items: center; color: var(--text-sub); font-size: var(--text-caption); cursor: pointer; }
 .cmp-pex-rest > summary::before { content: '▸'; margin-right: var(--space-xs); }
 .cmp-pex-rest[open] > summary::before { content: '▾'; }
+/* #958：ワークスペースに箇所が2つ以上あるときの、箇所ごとのまとまり */
+.cmp-pex-part { border-top: 1px solid var(--border); }
+.cmp-pex-part > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-xs); font-weight: var(--weight-semibold); color: var(--fg-strong); cursor: pointer; }
+.cmp-pex-part > summary::before { content: '▸'; }
+.cmp-pex-part[open] > summary::before { content: '▾'; }
+.cmp-pex-part > summary small { margin-left: auto; font-weight: normal; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-pex-reset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin: var(--space-sm) 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-pex-foot { position: sticky; bottom: calc(-1 * var(--space-md)); margin: 0 calc(-1 * var(--space-md)) calc(-1 * var(--space-md)); padding: var(--space-sm) var(--space-md) var(--space-md); border-top: 1px solid var(--border-soft); background: var(--bg); }
 .cmp-pex-n { margin: 0 0 var(--space-xs); color: var(--text-main); }
@@ -1188,6 +1194,7 @@ a.cmp-btn { text-decoration: none; }
 .cmp-side-g { padding: var(--space-xs) 40px var(--space-xs) var(--space-sm); }
 .cmp-side-g > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-side-pin { position: absolute; right: 4px; top: 4px; color: var(--text-hint); }
+.cmp-side-add { padding-right: var(--space-sm); color: var(--text-sub); }
 .cmp-side-pin[aria-pressed="true"] { color: var(--fg-btn); }
 .cmp-side :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 /* #941：「設定」は左の面の一番下に固定。開くパネルは左の面の外（右横の下端）へ出す */
@@ -1621,6 +1628,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 <script src="/app/account/account-export.js"></script>
 <!-- 作業台 -->
 <script src="/app/prep/place-sync.js"></script>
+<script src="/app/prep/workspace-store.js"></script>
 <script src="/app/prep/shelf-link.js"></script>
 <script src="/app/prep/chapter-link.js"></script>
 <script src="/app/compare/compare-data.js"></script>

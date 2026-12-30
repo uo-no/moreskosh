@@ -233,16 +233,28 @@
    * 組み立て。doc：
    *   place { label, url }、proposition（中心命題。空なら節ごと出さない）、verses（範囲の節番号）、trs（選んだ翻訳。trCell の形＋id・mine）、
    *   items（選んだ項目。itemsOf の順のまま）、lxxText（CompareLxx.TEXT）
+   *   #958：ワークスペースに箇所が2つ以上あるときは parts [{ place, verses, trs, items }] で渡す。題名と中心命題は1回だけ、箇所ごとに見出しを立て、出典は最後に1つにまとめる
    * 戻り値：並び [{ t, … }]。書き出すものが1つも無ければ null（空の書き出しを成功にしない）。
-   *   title { text, url }｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }
+   *   title { text, url }｜place { text, url }（#958：箇所の見出し）｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }
    */
   function blocks(doc) {
     const prop = typeof doc.proposition === 'string' && doc.proposition.trim() !== '' ? bodyLines(doc.proposition) : null;
-    const trs = doc.trs || [], items = doc.items || [];
+    const parts = doc.parts || [doc];
+    const trs = parts.flatMap((p) => p.trs || []).filter((t, i, a) => a.findIndex((x) => x.id === t.id) === i), items = parts.flatMap((p) => p.items || []);
     if (!prop && !trs.length && !items.length) return null;
     const B = [{ t: 'title', text: doc.place.label, url: doc.place.url || '' }];
     if (prop) B.push({ t: 'h', text: '中心命題' }, { t: 'p', lines: prop });
-    doc.verses.forEach((v, i) => {
+    for (const p of parts) {
+      if (doc.parts) { if (!(p.trs || []).length && !(p.items || []).length) continue; B.push({ t: 'place', text: p.place.label, url: p.place.url || '' }); }
+      partBlocks(B, p.verses, p.trs || [], p.items || []);
+    }
+    const src = sourcesOf(trs, items, doc.lxxText || {});
+    if (src.length) B.push({ t: 'h', text: '出典' }, ...src.map((s) => ({ t: 'src', text: s })));
+    return B;
+  }
+  /* 1つの箇所の分：節ごとに、翻訳と項目 */
+  function partBlocks(B, verses, trs, items) {
+    verses.forEach((v, i) => {
       const here = items.filter((x) => x.v === v);
       if (!trs.length && !here.length) return;
       B.push({ t: 'h', text: `${v}節` });
@@ -253,9 +265,6 @@
         else B.push({ t: 'li', id: x.id, label, text: x.text, link: x.link, post: x.post, sub: x.sub });
       }
     });
-    const src = sourcesOf(trs, items, doc.lxxText || {});
-    if (src.length) B.push({ t: 'h', text: '出典' }, ...src.map((s) => ({ t: 'src', text: s })));
-    return B;
   }
 
   const liText = (b) => [b.label, [b.text, b.link ? `（${b.link.text}）` : '', b.post ? `　${b.post}` : ''].join('')].filter(Boolean).join('：');
@@ -272,7 +281,7 @@
     for (const b of B) {
       const li = b.t === 'li' || b.t === 'src';
       if (li !== list) { H.push(li ? '<ul>' : '</ul>'); list = li; }
-      if (b.t === 'title') H.push(`<h2>${a(b.text, b.url)}</h2>`);
+      if (b.t === 'title' || b.t === 'place') H.push(`<h2>${a(b.text, b.url)}</h2>`);
       else if (b.t === 'h') H.push(`<h3>${htmlEsc(b.text)}</h3>`);
       else if (b.t === 'p') H.push(`<p>${br(b.lines)}</p>`);
       else if (b.t === 'tr') H.push(`<p><strong>${htmlEsc(b.label)}</strong>：${br(b.lines)}</p>`);
@@ -289,7 +298,7 @@
     for (const b of B) {
       const li = b.t === 'li' || b.t === 'src';
       if (M.length && !(li && prev === 'li')) M.push('');
-      if (b.t === 'title') M.push(`## ${mdLink(b.text, b.url)}`);
+      if (b.t === 'title' || b.t === 'place') M.push(`## ${mdLink(b.text, b.url)}`);
       else if (b.t === 'h') M.push(`### ${b.text}`);
       else if (b.t === 'p') M.push(...b.lines);
       else if (b.t === 'tr') M.push(`**${b.label}**：${b.lines[0]}`, ...b.lines.slice(1));
@@ -305,6 +314,7 @@
     const P = [];
     for (const b of B) {
       if (b.t === 'title') { P.push([b.text, 'Title']); if (b.url) P.push([b.url]); }
+      else if (b.t === 'place') { P.push([b.text, 'Title', true]); if (b.url) P.push([b.url]); }
       else if (b.t === 'h') P.push([b.text, 'Heading1']);
       else if (b.t === 'p') P.push(...b.lines.map((l) => [l]));
       else if (b.t === 'tr') P.push([`${b.label}：${b.lines[0]}`], ...b.lines.slice(1).map((l) => [l]));
@@ -316,8 +326,8 @@
   }
   function toText(B) {
     const T = [];
-    for (const [text, style] of toParas(B)) {
-      if (style === 'Heading1') T.push('', `■ ${text}`); else if (style === 'Heading2') T.push(`【${text}】`); else T.push(text);
+    for (const [text, style, place] of toParas(B)) {
+      if (place) T.push('', `◆ ${text}`); else if (style === 'Heading1') T.push('', `■ ${text}`); else if (style === 'Heading2') T.push(`【${text}】`); else T.push(text);
     }
     return T.join('\n') + '\n';
   }
