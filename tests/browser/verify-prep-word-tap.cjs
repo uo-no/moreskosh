@@ -95,7 +95,7 @@ const st = (page) => page.evaluate(() => {
   return { vid: S.selVid, verse: S.selVerse, lemma: t && t.lemma, tid: t && String(Number(t.tokenId)), panel: S.panel || null,
     card: ((document.querySelector('.cmp-card.is-open') || {}).dataset || {}).vid || null,
     mark: [...document.querySelectorAll('.cmp-seg.cmp-sel')].filter(vis).map((x) => x.dataset.seg),
-    rec: [...document.querySelectorAll('[data-pnrec], .cmp-memofab, .cmp-card.is-open .cmp-coll-add')].filter(vis).map((b) => b.textContent.trim().replace(/^＋ /, '')),
+    rec: [...document.querySelectorAll('[data-pnrec], .cmp-memofab, .cmp-card.is-open .cmp-coll-add')].filter(vis).map((b) => (b.textContent.trim() || b.title).replace(/^＋ /, '')),
     memo: !document.getElementById('cmp-memo').hidden, toast: (document.querySelector('#cmp-toast .cmp-toast-t') || {}).textContent || '',
     overX: document.documentElement.scrollWidth - innerWidth };
 });

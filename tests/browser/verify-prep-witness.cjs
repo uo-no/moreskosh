@@ -9,6 +9,7 @@
  * 実行：node tests/browser/verify-prep-witness.cjs（SHOTS=<dir> で画面のスクリーンショットを保存）
  */
 'use strict';
+const { openExport } = require('./lib/export-tab.cjs');   /* #954 */
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -89,10 +90,9 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     check(n('戻ると開いた行に焦点がある'), await page.evaluate((i) => !!document.activeElement && document.activeElement.dataset.id === i, id));
 
     /* 書き出し（#935）に入る */
-    await page.click(mob ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]', T).catch(() => {});
-    if (mob && !(await page.$('#cmp-export:not([hidden])'))) { await page.click('.cmp-pn-b[data-pn="xref"]', T); await page.click('#cmp-mnav [data-pnav="export"]', T); }
-    await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
-    const ex = await page.$$eval('#cmp-pex .cmp-pex-k', (l) => l.map((x) => x.textContent));
+    const tab = await openExport(page);
+    await tab.waitForSelector('#cmp-pex [data-pex-foot]', T);
+    const ex = await tab.$$eval('#cmp-pex .cmp-pex-k', (l) => l.map((x) => x.textContent));
     check(n('書き出し一覧に「PasteL の引用」が1件'), ex.filter((t) => t.startsWith('PasteL の引用')).length === 1, ex);
     check(n('ページのエラーなし'), !page.errors.length, page.errors);
     await page.context().close();

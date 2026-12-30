@@ -336,7 +336,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       seen.push(await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() })));
     }
     const tt = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-toast').length, cur: (document.querySelector('#cmp-mnav [aria-current="page"]') || {}).dataset?.pnav, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
-    check('F #720 ヘブライ語レーンでも記録は押せる（記録の1面→読むでヘブライ語の面へ戻る・理由の知らせは出ない。#718 の無効化は外した）', hebPanes !== 'mine' && Object.keys(offs).length === 0 && seen[0].panes === 'collected' && seen.every((x) => x.n === 0) && tt.cur === 'text' && tt.panes === hebPanes, JSON.stringify({ hebPanes, offs, seen, tt }));
+    check('F #720 ヘブライ語レーンでも記録は押せる（記録の1面→読むでヘブライ語の面へ戻る・理由の知らせは出ない。#718 の無効化は外した）', hebPanes !== 'mine' && Object.keys(offs).length === 0 && seen[0].panes === 'collected' && seen.every((x) => x.n === 0) && tt.cur === 'text' && tt.panes === hebPanes.split(',')[0]   /* #954：書き出しは新しいタブなので、開いていた辞書のパネルは元のタブに残る */, JSON.stringify({ hebPanes, offs, seen, tt }));
     check('F ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
   }
@@ -417,8 +417,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H1 行の札：ヘブライ語・口語訳（#730・内蔵）・訳名', got.every((g) => JSON.stringify(g.tags) === JSON.stringify(['ヘブライ語', '口語訳', '文語訳', '七十人訳（Swete版）', KO, MY])), JSON.stringify(got[0].tags));
     const menuBtn = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     check('H1 見出しに「比較する翻訳（6）」のメニュー（ヘブライ語・口語訳・文語訳・七十人訳（#757）・取り込んだ2訳）', /比較する翻訳（6）/.test(menuBtn), menuBtn);
-    const note = await page.$eval('.cmp-pane[data-unit="otcmp"] .red-note', (p) => p.textContent);
-    check('H1 本文の上に節番号の決まりの1行、下に出典', /節番号は日本語訳（口語訳）の番号です/.test(note) && !!(await page.$('.cmp-pane[data-unit="otcmp"] .red-src')));
+    const note = await page.$eval('.cmp-pane[data-unit="otcmp"] .red-note', (p) => { const b = p.closest('.cmp-body'), t = [...b.querySelectorAll('.cmp-heb-row')].pop(); return b.querySelectorAll('.red-note').length === 1 && (t.compareDocumentPosition(p) & 4) && p.nextElementSibling && p.nextElementSibling.matches('.red-src') ? p.textContent : ''; });
+    check('H1 本文の終わりに節番号の決まりの1行と出典（#954）', /節番号は日本語訳（口語訳）の番号です/.test(note) && !!(await page.$('.cmp-pane[data-unit="otcmp"] .red-src')));
     await shot(page, 'pc-deu-6-compare');
     /* 語の詳細（6:4 の4語目 אֱלֹהֵ֖ינוּ） */
     const v4 = got.find((g) => g.v === 4);

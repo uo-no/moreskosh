@@ -24,6 +24,7 @@
  * 実行：node tests/browser/verify-prep-highlights.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
 'use strict';
+const { openExport, closeExport } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -258,14 +259,14 @@ const LOCAL = [
     await shot(page, 'pc-record-promoted');
 
     /* コピー（Markdown）：記録したものだけ */
-    await page.click('#cmp-bar [data-act="export"]');   /* #935：コピーは「書き出す」→この箇所の一覧から */
-    await page.waitForSelector('#cmp-pex [data-pex="md"]:not([disabled])', { timeout: 20000 });
-    await page.click('#cmp-pex [data-pex="md"]');
-    await page.waitForFunction(() => window.__clip.length > 0, null, { timeout: 5000 }).catch(() => {});
-    const md = await page.evaluate(() => (window.__clip[0] || {})['text/plain'] || '');
+    const tab = await openExport(page);   /* #935：コピーは「書き出す」→この箇所の一覧から */
+    await tab.waitForSelector('#cmp-pex [data-pex="md"]:not([disabled])', { timeout: 20000 });
+    await tab.click('#cmp-pex [data-pex="md"]');
+    await tab.waitForFunction(() => window.__clip.length > 0, null, { timeout: 5000 }).catch(() => {});
+    const md = await tab.evaluate(() => (window.__clip[0] || {})['text/plain'] || '');
     check('H5 コピーに語カード（πληροφορέω）と「記録した節」（3節）', /πληροφορέω/.test(md) && /### 3節\n[\s\S]*\n- 記録した節/.test(md), md.slice(0, 300));
     check('H5 記録していない線（マタイ5:3）はコピーに出ない', !/5:3/.test(md) && !/マタイ/.test(md));
-    await page.keyboard.press('Escape');
+    await closeExport(tab);
     const exp = await page.evaluate(async () => { const d = await Account.exportData(); return { v: d.version, keys: Object.keys(d), n: (d.highlights || []).length }; });
     check('H5 JSON の全データ：version 3・highlights を含む（3本）', exp.v === 3 && exp.keys.includes('highlights') && exp.n === 3, JSON.stringify(exp));
 

@@ -15,6 +15,7 @@
  * 実行：node tests/browser/verify-prep-mobile-handoff.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
 'use strict';
+const { exportHere, recordHere } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -248,7 +249,7 @@ async function mobile(browser, base) {
   check('H3 箇所を移ると語・節の選択は外れ、タブは残る', !i.vid && !i.made && i.on === 'xref', JSON.stringify([i.vid, i.on]));
   check('横にはみ出さない', i.overX <= 0, String(i.overX));
   /* 書き出すから記録の面 */
-  await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(600);
+  await exportHere(page);
   await shot(page, '08-export');
   check('H6 「書き出す」の中に「記録を開く」', await page.locator('#cmp-export [data-exp="coll"]').count() === 1);
   check('エラーなし', page.errors.length === 0, page.errors.join(' / '));
@@ -268,8 +269,7 @@ async function others(browser, base) {
     check('H5 360px 幅でも「5節にメモ」が画面に収まる', g[0] >= 0 && g[1] <= 360 && i.overX <= 0, g.join());
     await shot(page, '09-small');
     /* 記録の面：書いたメモが出る */
-    await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500);
-    await page.click('#cmp-export [data-exp="coll"]'); await page.waitForTimeout(900);
+    await recordHere(page);
     check('H6 記録の面にメモが出る', (await page.locator('.cmp-coll-body').allTextContents()).join() === '5節のメモ');
     check('エラーなし（360px）', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();

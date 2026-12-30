@@ -587,11 +587,11 @@
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
     /* #941：PC のヘッダーは左の面の右側だけ。FishGate（ホームへの戻り）は左の面の一番上（paintSide）。
        #944：箇所名は1つ目の列の左端、中心命題の欄は2つ目の列の左端にそろえる（--cmp-c1。alignBar）。列が1つのときは箇所名のすぐ右。
-       右端は「メモ」（中身は syncPanelRec）と「書き出す」の2つだけ。アカウントは左の面の「設定」の中（viewHtml） */
+       #954：前／次の範囲のボタンは置かない。箇所を移る入口は、箇所名を押して開く箇所シートの1つだけ（PC・スマホとも。本文の末尾にも置かない）
+       右端は「メモ」（中身は syncPanelRec）と「書き出す」の2つだけ（#954：アイコン。読み上げの名前は「メモ」「書き出す」。書き出しは新しいタブ）。アカウントは左の面の「設定」の中（viewHtml） */
     $('#cmp-bar').innerHTML = `
       <div class="cmp-bar-place">
         ${barPlaceHtml()}
-        <span class="cmp-bar-nav">${[-1, 1].map((d) => `<button type="button" class="cmp-btn cmp-nav app-btn app-btn--sm app-btn--ghost app-btn--icon" data-act="${d < 0 ? 'prev' : 'next'}" aria-label="${navTitle(d)}" title="${navTitle(d)}"${navDest(d) ? '' : ' disabled'}>${d < 0 ? '‹' : '›'}</button>`).join('')}</span>
         ${chapterLinkHtml('cmp-chapter-bar app-btn app-btn--sm app-btn--ghost')}
         ${shelfOn() && !chapterLinkUrl() ? '<button type="button" class="cmp-btn app-btn app-btn--sm app-btn--ghost" data-act="shelf">' + shelfLabel() + '</button>' : ''}
         ${S.searchBack ? `<span class="cmp-bar-break" aria-hidden="true"></span><a class="cmp-btn cmp-linkback cmp-searchback app-btn app-btn--sm" href="${esc(S.searchBack)}" data-search-back title="検索結果に戻る（Greekn）" aria-label="検索結果に戻る"><span>← 戻る<span class="cmp-linkback-l">（検索結果）</span></span></a>` : ''}
@@ -601,10 +601,9 @@
         ${PE.fieldHtml('cmp-bar-prop')}
         <div class="cmp-bar-tools">
           <span class="cmp-pn-rec" role="status"></span>
-          <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="${work() ? 'このワークスペース' : 'この箇所'}の中心命題・翻訳・記録を選んで、テキスト・Word・コピーで持ち帰ります">書き出す</button>
+          <a class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--icon app-btn--raised" data-act="export" href="${esc(exportUrl())}" target="_blank" rel="noopener" aria-label="書き出す" title="書き出す">${ICO('export', 20)}</a>
         </div>
       </div>
-      <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
       ${placeSheetHtml()}`;
     syncPanelRec();
     if (S.placeOpen && S.pk) pkRender();
@@ -694,7 +693,6 @@
   function renderMobileBar() {
     $('#cmp-bar').innerHTML = `
       <div class="cmp-settings cmp-sheet cmp-msheet" id="cmp-settings" role="dialog" aria-modal="true" aria-labelledby="cmp-menu-h" hidden><div class="cmp-sheet-bg" data-act="settings-close"></div><div class="cmp-sheet-p">${mobileMenuHtml()}</div></div>
-      <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
       ${placeSheetHtml()}
       ${PE.panelHtml(true)}`;
     if (S.placeOpen && S.pk) pkRender();
@@ -765,7 +763,7 @@
     if (!S.ref || !S.shown || gated || picking) return;
     if (!work() && WS.ready(acct())) {
       pickWork(placePathNow());
-      if (S.ws) { if (!S.solo) WS.open(acct(), S.ws, placePathNow()); writeUrl(); renderBar(); collRefresh(); }
+      if (S.ws) { if (!S.solo) WS.open(acct(), S.ws, placePathNow()); writeUrl(); renderBar(); collRefresh(); if (S.solo && S.solo.kind === 'export') exportTab(); }
     }
     repaintSide(); renderChips(); PE.refresh();
   });
@@ -1299,7 +1297,7 @@
     const pane = m.closest('.cmp-pane');
     return m.parentElement.querySelector('.cmp-tmenu-b') || (pane && pane.querySelector('.cmp-itab[data-itab="cmp"]'));
   }
-  /* #941（PC）：「比較 ▾」のタブを押すと、比較の表示にして、翻訳の選択・並びのシートを出し入れする */
+  /* #941（PC）：比較を出しているときに「比較 ▾」のタブを押すと、翻訳の選択・並びのシートを出し入れする */
   function toggleCmpSheet(pane) {
     const menu = pane && pane.querySelector('.cmp-tmenu');
     if (!menu) return;
@@ -1604,8 +1602,8 @@
       + `<span class="cmp-side-i" aria-hidden="true">${ico}</span><span class="cmp-side-n">${esc(name)}</span><b class="cmp-side-c">${esc(val)}</b>${more}</button>`;
     const kindTxt = kinds.map(([l, n]) => `${l} ${n}`).join('・');
     const tg = `左の面を${open ? '畳む' : '開く'}`;
-    /* #941：一番上は「FishGate」（ホームへの戻り）。畳んだ帯では文字が入らないので、家のアイコンにする */
-    let h = `<div class="cmp-side-h"><a class="cmp-brand" href="/prep/home" title="ホーム：続きの箇所・記録のある箇所" aria-label="FishGate：ホーム">${open ? '<b class="cmp-brand-n">FishGate</b>' : ICO('home', 20)}</a>`
+    /* #941：一番上は「FishGate」（ホームへの戻り）。#954：畳んだ帯には家のアイコンを出さない（ホームへの入口は、開いたときの「FishGate」の1か所だけ） */
+    let h = `<div class="cmp-side-h">${open ? '<a class="cmp-brand" href="/prep/home" title="ホーム：続きの箇所・記録のある箇所" aria-label="FishGate：ホーム"><b class="cmp-brand-n">FishGate</b></a>' : ''}`
       + `<button type="button" class="cmp-side-b" data-side-act="toggle" aria-expanded="${open}" aria-label="${tg}" title="${tg}">${SIDE_ICO}</button></div>`;
     h += row('rec', ICO('record', 20), '記録', ready ? `${recs.length}件` : COLL.state === 'error' ? '読み込めません' : '…',
       kinds.length ? `<span class="cmp-side-k">${kinds.map(([l, n]) => `<span>${esc(l)}<b>${n}</b></span>`).join('')}</span>` : '', `記録 ${ready ? `${recs.length}件` : ''}${kindTxt ? `（${kindTxt}）` : ''}`.trim());
@@ -1828,7 +1826,7 @@
   function pagerHtml() {
     return '<div class="cmp-pager" role="group" aria-label="節の送り">'
       + `<button type="button" class="cmp-pg-b" data-act="pg-prev" aria-label="前の節" title="前の節">${ICO('prev', 18)}</button>`
-      + '<span class="cmp-pg-n" aria-live="polite"></span>'
+      + `<span class="cmp-pg-n" aria-live="polite">${S.ref.ch}:${S.selMade && S.verses.includes(S.selVerse) ? S.selVerse : S.verses[0]}</span>`
       + `<button type="button" class="cmp-pg-b" data-act="pg-next" aria-label="次の節" title="次の節">${ICO('next', 18)}</button></div>`;
   }
   function mobileMatBtnHtml(unit, idx) {
@@ -2394,6 +2392,13 @@
   /* ───────── 表示単位の描画 ───────── */
   async function renderUnit(unit, body, gen) {
     body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
+    /* #954：比較は、並べ終わって選んでいる節の位置に着くまで見せない（途中の形を挟まない。見出しは初めから出来上がりの形。CSS の [data-wait]） */
+    const wait = unit === 'text' || unit === 'otcmp' ? {} : null;
+    body._wait = wait;
+    body.toggleAttribute('data-wait', !!wait);
+    try { await drawUnit(unit, body, gen); } finally { if (wait && body._wait === wait) body.removeAttribute('data-wait'); }
+  }
+  async function drawUnit(unit, body, gen) {
     /* 旧約の箇所の「自分の訳文」の面（unit＝mine、data-view="mine"）。#708：この面は表示だけで、入力（貼る・確認・管理）はポップアップの中 */
     const pane = body.closest('.cmp-pane');
     const inMine = unit === 'mine';
@@ -2430,8 +2435,6 @@
     if (gen === S.gen && isMobile() && !inLayer && !inMine && (unit === 'text' || unit === 'otcmp') && !body.querySelector(':scope > .cmp-empty')) pageify(body, unit);
     /* #726：本文の違い。1節ずつ（比較）＝その節に「本文の違い」、本文＝違いのある節の番号の横に小さい印 */
     if (gen === S.gen && TEXT_UNITS.includes(unit) && !inMine && !inLayer && !S.ot) await naMarks(body, unit, gen);
-    /* #890：前後の範囲（スマホ幅の土台の本文だけ。パネルの中・ページ送り・語の役割のレイヤーには置かない） */
-    if (gen === S.gen && isMobile() && !inLayer && pane && pane.dataset.idx === '0' && !body.classList.contains('cmp-paged')) appendRangeNav(body);
     if (gen === S.gen) {
       markRecVerses();
       applyHighlights();
@@ -4750,6 +4753,7 @@
   const searchCtx = readSearchCtx();
   /* 元の箇所へ戻ったとき（#t=節.語の位置）。起動の1回だけ読む（箇所URLへの書き換えで消える） */
   const tokenHash = /^#t=(\d{1,3}\.\d{1,3})(?:&open=(word|use))?$/.exec(location.hash);
+  const expHash = /^#(?:open=export(?:&tr=([A-Z0-9]{1,12}))?|m=export)$/.exec(location.hash);   /* #954。#m=export は前の形のリンク */
   const witHash = /^#open=wit&id=(PL-[A-Za-z0-9]{1,8}-\d{4})$/.exec(location.hash);   /* #948 */
   /* 見出し語・語形・語義（辞書のカードと、#876 の語のメモのシートで同じもの。#924：辞書では語義を先に出す） */
   function cardInfoHtml(c, { senseFirst = false } = {}) {
@@ -4811,10 +4815,10 @@
      中身は元の画面と同じ部品（renderWord／compare-lookup.js の #cmp-lookup）。閉じる先・戻る先の辞書が無いので「×」「← 戻る」は置かない。
      構成（cfg）は読むだけで変えない。再読み込みしても同じページになるよう、URL の #t=…&open=… は残す（soloHash）。
      用例の節を本文で開いたとき（env.open）だけ、ふつうの画面に替わる。その「← 戻る」でこのページに戻る（linkBackGo） */
-  const soloHash = () => (!S.solo ? '' : S.solo.kind === 'wit' ? `#open=wit&id=${S.solo.key}` : `#t=${S.solo.key}&open=${S.solo.kind}`);
+  const soloHash = () => (!S.solo ? '' : S.solo.kind === 'export' ? exportHash(S.solo.key) : S.solo.kind === 'wit' ? `#open=wit&id=${S.solo.key}` : `#t=${S.solo.key}&open=${S.solo.kind}`);
   /* 開いた範囲にその語があるか確かめて選ぶ。無ければ、ふつうの画面で開く */
   function soloPick() {
-    if (!S.solo) return;
+    if (!S.solo || S.solo.kind === 'export') return;
     if (S.solo.kind === 'wit') { S.wit = S.solo.key; return; }   /* #948：抜粋は箇所の全体に当たるので、語は選ばない */
     const t = tokenByKey(S.solo.key);
     if (!t || !S.verses.includes(Number(t.verse))) { S.solo = null; return; }
@@ -4823,6 +4827,7 @@
   }
   function renderSolo(gen) {
     const use = S.solo.kind === 'use';
+    if (S.solo.kind === 'export' && $('#cmp-export')) return;   /* #954：画面の幅が替わっても、選んでいる途中の一覧は描き直さない */
     panelOff();
     main.innerHTML = '';
     main.className = 'cmp-main';
@@ -4836,6 +4841,7 @@
       syncLook();
       return;
     }
+    if (S.solo.kind === 'export') { openExport(); return; }
     const t = selectedToken();
     document.title = `${t.lemma || t.text}：${use ? '用例' : '語の詳細'}（${placeText({ book: S.ref.book, ch: S.ref.ch, from: Number(t.verse), to: Number(t.verse) })}）｜FishGate`;
     if (use) main.innerHTML = '<p class="cmp-loading" role="status">調べています…</p>';   /* 結果が出るまで（出たら CSS で隠れる） */
@@ -6143,7 +6149,7 @@
     /* #947：スマホは下端のメモのボタンだけ。PC も記録の一覧を出している間は、一覧の先頭の入力欄だけ */
     const off = !g || (!collReady() && COLL.state !== 'error');
     const h = isMobile() || S.recView ? ''
-      : `<button type="button" class="app-btn app-btn--sm" data-pnrec="memo"${g ? ` aria-label="メモ（${esc(g.name)}）"` : ''}${off ? ' disabled' : ''}>メモ</button>`;
+      : `<button type="button" class="app-btn app-btn--sm app-btn--icon" data-pnrec="memo" aria-label="メモ${g ? `（${esc(g.name)}）` : ''}" title="メモ"${off ? ' disabled' : ''}>${ICO('memo', 20)}</button>`;
     if (box.dataset.h === h) return;
     const had = box.contains(document.activeElement);
     box.dataset.h = h;
@@ -6225,7 +6231,7 @@
       st = null;
       el.classList.remove('is-drag');
       if (!PN.moved) return;
-      if (s0.shut) { if (!cancel && s0.y - e.clientY > 24) { closeExport(); setPanel(PN.last); } return; }   /* #776：閉じた帯を上へ払うと、最後に見ていたタブで開く */
+      if (s0.shut) { if (!cancel && s0.y - e.clientY > 24) { setPanel(PN.last); } return; }   /* #776：閉じた帯を上へ払うと、最後に見ていたタブで開く */
       if (cancel) { panelHeight(s0.r); return; }
       /* 離す直前（100ms）の速さで「払った」かを見る */
       const p = s0.pts.filter((x) => e.timeStamp - x[0] <= 100);
@@ -6239,9 +6245,9 @@
     top.addEventListener('touchmove', (e) => { if (st && e.cancelable) e.preventDefault(); }, { passive: false });
     top.addEventListener('click', (e) => {
       if (PN.moved) { PN.moved = false; return; }   /* ドラッグの終わりの click は、押したことにしない */
-      if (e.target.closest('[data-act="place"]')) { closeExport(); setPlaceSheet(!S.placeOpen); return; }   /* 閉じている帯の左端の箇所 */
+      if (e.target.closest('[data-act="place"]')) { setPlaceSheet(!S.placeOpen); return; }   /* 閉じている帯の左端の箇所 */
       const b = e.target.closest('[data-pn]');
-      if (b) { closeExport(); if (b.dataset.pn === S.panel) closePanel(); else setPanel(b.dataset.pn); return; }
+      if (b) { if (b.dataset.pn === S.panel) closePanel(); else setPanel(b.dataset.pn); return; }
       if (e.target === grip) toggle();
     });
     grip.addEventListener('keydown', (e) => {
@@ -6335,15 +6341,12 @@
       else witRecord(wt);
       return;
     }
-    if (e.target.closest('[data-rednote="close"]')) { e.stopPropagation(); e.preventDefault(); redNoteThisLoad = false; main.querySelectorAll('.red-note').forEach((x) => x.remove()); return; }   /* #719 */
     /* #693：ヘブライ語の語チップ・詳細を閉じる */
     const rw = e.target.closest('[data-red-w]');
     if (rw && S.heb && S.heb.data) { e.preventDefault(); tapOtWord('heb', rw.dataset.redW, rw); return; }
     const lw = e.target.closest('[data-lxx-w]');   /* #758：七十人訳の語 */
     if (lw) { e.preventDefault(); e.stopPropagation(); const wid = lw.dataset.lxxW; S.lxxFrom = lw.closest('.cmp-body'); if (tapOtWord('lxx', wid, lw)) recordViewed([CV.lxxWord(S.ref, S.lxx, wid)]); return; }
     if (e.target.closest('[data-lxx-d="close"], [data-red="close"]')) { e.preventDefault(); e.stopPropagation(); closeOtWord(); return; }
-    const rn = e.target.closest('.cmp-range [data-act]');   /* #890：本文の末尾の前後の範囲 */
-    if (rn) { e.preventDefault(); e.stopPropagation(); shift(rn.dataset.act === 'next' ? 1 : -1); return; }
     if (e.target.closest('a, select, .cmp-pane-h, .cmp-insp-2')) {
       /* #723：比較の前・次の節 */
       const pg = e.target.closest('[data-act="pg-prev"], [data-act="pg-next"]');
@@ -6383,7 +6386,7 @@
         if (it.dataset.itab === 'dict') S.otDict = true;   /* #956 */
         recols(c === INSP ? { insp: Object.assign({}, cfg.insp, { tab: it.dataset.itab }) } : null);
         colShow(c);
-        if (sheet) { toggleCmpSheet(colPane(c)); return; }
+        /* #954：ほかのタブから来たときは比較だけを出す（翻訳を選ぶ面は、比較を出しているときにもう一度押すと開く） */
         const p = colPane(c), nb = p && p.querySelector(`.cmp-itab[data-itab="${it.dataset.itab}"]`);
         if (nb) nb.focus({ preventScroll: true });
         return;
@@ -6715,8 +6718,9 @@
   }
 
   /* ───────── 書き出す（#660）─────────
+     #954：「書き出す」は新しいタブで開く（中身だけのページ。S.solo.kind＝export、URL は箇所のパス?ws=…#open=export）。元の画面には一覧を重ねない。
      新しい書き出し方式は作らない。アカウント設定の「データの書き出し」（#601。app/account/account-page.js）のテキスト・Word と同じ処理。
-     #935：パネルは［この箇所｜すべての箇所］の2つ。この箇所＝中心命題・翻訳・記録・見たものから選ぶ一覧（compare-export.js）、すべての箇所＝従来の書き出し。
+     #935：範囲は［この箇所｜すべての箇所］の2つ。この箇所＝中心命題・翻訳・記録・見たものから選ぶ一覧（compare-export.js）、すべての箇所＝従来の書き出し。
        記録の一覧にあったコピー（書式つき・Markdown）は、この箇所の側へ移した（入口はこの「書き出す」1つ）。
      #771：すべての箇所で書き出すのは読み返せる形（メモ・訳文・記録した箇所）だけ。入るものは項目と件数で見せ、入らないものの説明文は置かない。
      「全部の控え」（JSON。語カード・ハイライトを含む機械用）はアカウント設定だけにあり、ここにはそこへの行を1つ置く。
@@ -6735,8 +6739,7 @@
   function exportHtml() {
     const n = EXP.n;
     const items = n ? [['自分のメモ', n.memo], ['手元の訳', n.translation], ['記録した箇所', n.link], ['PasteL の引用', n.pastel]].filter((x) => x[1]) : [];
-    let h = `<button type="button" class="cmp-ibtn cmp-exp-x app-btn app-btn--ghost app-btn--icon" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
-      + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>'
+    let h = '<h1 class="cmp-exp-h" id="cmp-export-h">書き出す</h1>'
       + `<div class="cmp-exp-tabs" role="group" aria-label="書き出す範囲">${[['here', work() ? 'このワークスペース' : 'この箇所'], ['all', 'すべての箇所']].map(([k, l]) => `<button type="button" class="cmp-relsw-b" data-exp-tab="${k}" aria-pressed="${EXP.tab === k}">${l}</button>`).join('')}</div>`;
     if (EXP.tab === 'here') return `${h}<p class="cmp-exp-place">${esc(work() ? workLabel(work()) : placeText(S.ref))}</p><div id="cmp-pex"></div>`;
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
@@ -6757,16 +6760,20 @@
     const p = $('#cmp-export');
     if (p) p.innerHTML = exportHtml();
   }
-  const exportBtn = () => (isMobile() ? $('#cmp-mnav [data-pnav="export"]') : bar.querySelector('[data-act="export"]'));   /* #775：スマホ幅は下部ナビの「書き出す」 */
+  /* #954：入口（PC はヘッダー、スマホは下部ナビ）の行き先。tr＝いま表示している訳（書き出しの翻訳の、はじめのチェック） */
+  const exportHash = (tr) => `#open=export${tr ? `&tr=${tr.slice(3)}` : ''}`;
+  const exportUrl = () => placePathNow() + wsQuery() + exportHash(shownTr());
+  /* 押した時点の行き先にし、消したつもりの記録（取り消し待ち）を確定してから、ブラウザに新しいタブで開かせる */
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-act="export"], a[data-pnav="export"]');
+    if (!a) return;
+    a.href = exportUrl();
+    hideToast('coll');
+  }, true);
   function openExport() {
-    const p = $('#cmp-export');
-    if (!p) return;
-    const sp = $('#cmp-settings');
-    if (sp && !sp.hidden) { sp.hidden = true; const sb = settingsBtn(); if (sb) sb.setAttribute('aria-expanded', 'false'); }
+    document.title = `書き出す（${work() ? workLabel(work()) : placeText(S.ref)}）｜FishGate`;
+    main.innerHTML = '<section class="cmp-export" id="cmp-export" aria-labelledby="cmp-export-h"></section>';
     EXP.tab = 'here';
-    p.hidden = false;
-    const b = exportBtn();
-    if (b) b.setAttribute('aria-expanded', 'true');
     exportTab();
   }
   /* 出している側（この箇所｜すべての箇所）を描き、中身を読む */
@@ -6789,16 +6796,7 @@
       if (g !== EXP.gen) return;
       EXP.state = 'error';
     }
-    if (!p.hidden) renderExport();
-  }
-  function closeExport(focus) {
-    const p = $('#cmp-export');
-    if (!p || p.hidden) return;
-    p.hidden = true;
-    EXP.gen++;
-    PE.close();
-    const b = exportBtn();
-    if (b) { b.setAttribute('aria-expanded', 'false'); if (focus) b.focus(); }
+    renderExport();
   }
   function exportStamp() {
     const d = new Date();
@@ -6831,6 +6829,7 @@
   }
   /* いま表示している内蔵の訳（読んでいる訳。なければ、出ている比較の先頭の訳） */
   function shownTr() {
+    if (S.solo) return S.solo.key;   /* #954：開いた元の画面で出していた訳 */
     const k = S.ot ? otReadNow() : readNow();
     if (k.startsWith('tr:')) return k;
     const cmpOn = isMobile() ? S.panel === 'cmp' : showsUnit('text', 'otcmp');
@@ -6910,7 +6909,7 @@
     };
   }
   const PE = window.CompareExport.create({
-    esc, lib: { CC: window.CompareCopy, CD, CL, CV, LX }, acct, host: $('#cmp-bar'),
+    esc, lib: { CC: window.CompareCopy, CD, CL, CV, LX }, acct, host: main, settled: viewedSettled,
     /* #958：命題と選択を結び付けるワークスペース（compare-export.js） */
     work: () => { const w = work(), st = WS ? WS.state(acct()) : 'none'; return w ? { state: 'ok', id: w.id, prop: w.prop, outline: w.outline, outlineOn: WS.outlineReady(acct()), legacy: w.prop == null && w.places.length === 1 && w.places[0].path === placePathNow() } : { state: st === 'none' || st === 'error' ? st : 'wait' }; },
     workLabel: () => (work() ? workLabel(work()) : ''), workReload: () => WS.load(acct(), 0),
@@ -6924,13 +6923,13 @@
     closeIcon: () => ICO('close', 22),
     collButton: () => (isMobile() && visibleUnits()[0] !== 'collected' ? '<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="coll">記録を開く</button></p>' : ''),
   });
-  $('#cmp-bar').addEventListener('click', async (e) => {
+  main.addEventListener('click', async (e) => {
     const t = e.target.closest('#cmp-export [data-exp-tab]');
     if (t) { if (EXP.tab !== t.dataset.expTab) { EXP.tab = t.dataset.expTab; exportTab(); const n = $(`#cmp-export [data-exp-tab="${EXP.tab}"]`); if (n) n.focus({ preventScroll: true }); } return; }
     const b = e.target.closest('#cmp-export [data-exp]');
     if (!b || b.disabled) return;
     const kind = b.dataset.exp;
-    if (kind === 'coll') { closeExport(); openCollected(); return; }
+    if (kind === 'coll') { history.pushState(null, '', placePathNow() + wsQuery() + '#m=collected'); location.reload(); return; }   /* #954：このタブが作業台の記録の面になる（「戻る」で書き出しへ） */
     EXP.busy = kind; EXP.msg = '';
     renderExport();
     try { await runExportKind(kind); } catch (_) { EXP.msg = '書き出せませんでした。接続を確かめて、もう一度押してください。'; }
@@ -6945,21 +6944,18 @@
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const act = b.dataset.act;
-    if (act === 'prev' || act === 'next') shift(act === 'next' ? 1 : -1);
-    else if (act === 'place') { closeExport(); setPlaceSheet(!S.placeOpen); }   /* #719：スマホの箇所シート */
+    if (act === 'place') { setPlaceSheet(!S.placeOpen); }   /* #719：スマホの箇所シート */
     else if (act === 'place-close') setPlaceSheet(false);
     else if (act === 'pk-part' || act === 'pk-step' || act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725・#808：箇所シート */
     else if (act === 'shelf') { setSettingsOpen(false); openShelf(); }   /* #839（スマホ。PC は左の面の「設定」の中） */
-    else if (act === 'settings') { closeExport(); setSettingsOpen($('#cmp-settings').hidden); }
+    else if (act === 'settings') { setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
     else if (act === 'chip-go') chipGo(b.dataset.path);
     else if (act === 'chip-add') chipKeep();   /* #801：「＋ この箇所を残す」 */
     else if (act === 'chip-x') chipRemove(b.dataset.path, true);
     else if (act === 'm-logout') { const A1 = acct(); b.disabled = true; Promise.resolve(A1 && A1.signOut ? A1.signOut('local') : null).catch(() => {}).then(() => location.reload()); }
-    else if (act === 'export-close') closeExport(true);
     else if (act === 'link-back') linkBackGo();
-    else if (act === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); }
   }
   bar.addEventListener('click', barAct);
   /* #723：ナビの行の左の丸ボタン（戻る・「…」）も同じ処理 */
@@ -6975,11 +6971,6 @@
     root.classList.toggle('cmp-fs-0', cfg.font === 0);
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
   }
-  /* #660：「書き出す」のパネルは、外を押し始めたときに閉じる（click ではなく pointerdown で見る。書き出しの保存に使う一時リンクの
-     click や、パネルの中の描き直しで外れた要素を「外」と取り違えないため） */
-  document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('#cmp-export, [data-act="export"], [data-pnav="export"]')) closeExport();
-  });
   /* #941（PC）：比較のシートは、外を押し始めたときに閉じる（本文の面の中の押下は click が届かないので pointerdown で見る）。
      「比較」のタブはそのタブの処理で出し入れする */
   document.addEventListener('pointerdown', (e) => {
@@ -6997,47 +6988,6 @@
     }
   });
 
-  /* 前／次の範囲の行き先（常時テキスト）。前の章の末尾へ戻るときは節数が非同期でしか分からないので「章末」までとする */
-  function navDest(dir) {
-    if (!S.ref) return '';
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    const last = S.chapterVerses[S.chapterVerses.length - 1];
-    const n = CD.shiftRange(S.ref, dir, last, bk ? bk.chapters : 1);
-    if (!n) return '';
-    const nm = bk ? bk.name : S.ref.book;
-    if (n.fromEnd) return `${nm} ${n.ch}章の終わり`;
-    return `${nm} ${n.ch}:${n.from}${n.to !== n.from ? '–' + n.to : ''}`;
-  }
-  /* #647：箇所名は画面の題（箇所指定）の1か所だけに出す。前／次の行き先は、ボタンの文字にせず、名前（読み上げ）と吹き出しに入れる */
-  const navTitle = (dir) => { const t = navDest(dir); return esc((dir < 0 ? '前の範囲' : '次の範囲') + (t ? '（' + t + '）' : '（ありません。この書の' + (dir < 0 ? '初め' : '終わり') + 'です）')); };
-  async function shift(dir) {
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    const last = S.chapterVerses[S.chapterVerses.length - 1];
-    const n = CD.shiftRange(S.ref, dir, last, bk ? bk.chapters : 1);
-    if (!n) return;
-    if (n.fromEnd) {
-      const vs = S.ot ? await otVerses(n.book, n.ch) : CD.verseNumbers(await getJson(chapterUrl(n.book, n.ch)));
-      const lv = vs[vs.length - 1] || 1;
-      const len = -n.from;
-      navigate({ book: n.book, ch: n.ch, from: Math.max(1, lv - len + 1), to: lv }, { linkBack: S.linkBack, prune: true });
-      return;
-    }
-    navigate(n, { linkBack: S.linkBack, prune: true });   /* #880：続けて読む移動なので戻り先は足さない。持っている戻り先はそのまま（元の箇所へ戻れる） */
-  }
-
-  /* #890：スマホ幅の前後の範囲は、本文の末尾の1か所だけ（箇所シートの中には置かない）。行き先は章と節で出す（書はまたがないので、
-     書名は画面の上の箇所名に任せる）。PC は上部バーの‹ ›のまま */
-  function appendRangeNav(body) {
-    const bk = bookList().find((b) => b.key === S.ref.book);
-    const btn = (dir) => {
-      const t = navDest(dir);
-      const sub = `<span class="cmp-sheet-sub">${esc(t ? t.slice(bk ? bk.name.length : 0).trim() : 'ありません')}</span>`;
-      const label = `<span><b>${dir < 0 ? '前の範囲' : '次の範囲'}</b>${sub}</span>`;
-      return `<button type="button" class="cmp-sbtn cmp-nav app-btn app-btn--row" data-act="${dir < 0 ? 'prev' : 'next'}" aria-label="${navTitle(dir)}"${t ? '' : ' disabled'}>${dir < 0 ? ICO('prev', 20) + label : label + ICO('next', 20)}</button>`;
-    };
-    body.insertAdjacentHTML('beforeend', `<nav class="cmp-sheet-nav cmp-range" aria-label="前後の範囲">${btn(-1)}${btn(1)}</nav>`);
-  }
-
   /* ───────── モバイルの下部ナビ（#775：ホーム／読む／書き出す） ───────── */
   function renderMobileNav() {
     const nav = $('#cmp-mnav');
@@ -7045,7 +6995,7 @@
     nav.hidden = false;
     nav.innerHTML = window.PrepNav.html({
       current: mobileNavOf(visibleUnits()[0]),
-      href: { home: '/prep/home' },
+      href: { home: '/prep/home', export: exportUrl() }, blank: { export: true },   /* #954：書き出しは新しいタブ */
       badge: { export: collInRange().length },
       disabled: {},
     });
@@ -7151,7 +7101,6 @@
   const LKUI = window.CompareLookup.create(lookEnv);
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない */
   function openMobileNav(id) {
-    if (id === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); return; }
     if (S.ot) { setOtColl(false); return; }   /* #720：旧約は記録の面から本文へ */
     if (visibleUnits()[0] === 'read') return;
     setConfig({ m: Object.assign({}, cfg.m, { lane: 'read' }) }, { rerender: 'all' });
@@ -7206,8 +7155,6 @@
     if (e.key === 'Escape') {   /* 本文の面のメニュー・「表示」パネル・「書き出す」を閉じ、開いたボタンへ戻す */
       if (S.placeOpen) { setPlaceSheet(false); return; }   /* #719：箇所シート */
       if (main.querySelector('.cmp-colm')) { colMenuClose(true); return; }   /* #944 */
-      const ep = $('#cmp-export'), epOpen = !!ep && !ep.hidden;
-      if (epOpen) closeExport(true);
       const sp = $('#cmp-settings'), spOpen = !!sp && !sp.hidden;
       if (sp && !sp.hidden) {
         sp.hidden = true;
@@ -7219,7 +7166,7 @@
       const menuOpen = !!main.querySelector('.cmp-tmenu:not([hidden])');
       closeTextMenus();
       if (open) { const b = menuOpener(open); if (b) b.focus(); }
-      else if (S.panel && isMobile() && !menuOpen && !(ep && epOpen) && !(sp && spOpen)) closePanel();   /* #775：シートが開いていれば、先にシートだけを閉じる */
+      else if (S.panel && isMobile() && !menuOpen && !(sp && spOpen)) closePanel();   /* #775：シートが開いていれば、先にシートだけを閉じる */
       return;
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -7538,10 +7485,10 @@
   }
   /* #757：七十人訳を通して読む面。並びは日本語訳の節番号。題字と、七十人訳だけにある節も本文の流れの中に出す */
   function renderLxxRead(body, L) {
-    if (!L || !L.ok) { body.innerHTML = LX.headHtml(S.ref.book) + failHtml(LX.TEXT.fail); return; }
+    if (!L || !L.ok) { body.innerHTML = failHtml(LX.TEXT.fail) + LX.headHtml(S.ref.book); return; }
     const rows = LX.rowsFor(L, S.verses);
-    body.innerHTML = LX.headHtml(L.book) + rows.map((r) => `<section class="cmp-verse" data-v="${r.v}"><button type="button" class="cmp-vh" data-v="${r.v}" aria-label="${r.v}節を選ぶ">${r.v}</button><div class="cmp-verse-b">`
-      + `${LX.extraHtml(L, r.before, r.v)}<div class="cmp-tr cmp-lxx-row" data-v="${r.v}" data-code="LXX">${LX.mainHtml(L, r)}</div>${LX.extraHtml(L, r.after, r.v)}</div></section>`).join('') + LX.creditHtml(L, rows);
+    body.innerHTML = rows.map((r) => `<section class="cmp-verse" data-v="${r.v}"><button type="button" class="cmp-vh" data-v="${r.v}" aria-label="${r.v}節を選ぶ">${r.v}</button><div class="cmp-verse-b">`
+      + `${LX.extraHtml(L, r.before, r.v)}<div class="cmp-tr cmp-lxx-row" data-v="${r.v}" data-code="LXX">${LX.mainHtml(L, r)}</div>${LX.extraHtml(L, r.after, r.v)}</div></section>`).join('') + LX.headHtml(L.book) + LX.creditHtml(L, rows);   /* #954：説明は本文の終わり */
   }
   function renderOtRead(body, lxx) {
     const k = otReadNow(colAt(body));
@@ -7585,14 +7532,11 @@
     const ents = Object.fromEntries(n.labels.map((l) => [l, mineEntry(ch, l)]));
     body.classList.add('cmp-textlike');
     let h = '';
-    if (n.heb) {
-      if (ok) h += RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to));
-      else {
-        const why = S.heb && HEB_FAIL_JA[S.heb.error];
-        h += failHtml(`ヘブライ語本文を読み込めませんでした${why ? `（${why}）` : ''}。時間をおいて開き直してください。ほかの行はそのまま使えます。`);
-      }
+    if (n.heb && !ok) {
+      const why = S.heb && HEB_FAIL_JA[S.heb.error];
+      h += failHtml(`ヘブライ語本文を読み込めませんでした${why ? `（${why}）` : ''}。時間をおいて開き直してください。ほかの行はそのまま使えます。`);
     }
-    if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? '' : failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`));
+    if (lxRows && !lxx.ok) h += failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`);
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
       for (const k of n.seq) {   /* #925：「並べる順」で積む */
@@ -7616,29 +7560,10 @@
       h += '</div></section>';
     }
     /* #959：手元の訳が無い章の案内と持ち込みのボタン（#919）は、新約の比較と同じく本文に置かない。入口は「比較する翻訳」のシートの中の1つ */
-    if (n.heb && ok) h += RR.sourceHtml(d);
-    if (lxRows && lxx.ok) h += LX.creditHtml(lxx, lxRows);
+    /* #954：訳ごとの説明は、本文の終わりに出典と並べる（ヘブライ語の説明と出典 → 七十人訳の説明と出典） */
+    if (n.heb && ok) h += RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to)) + RR.sourceHtml(d);
+    if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? LX.creditHtml(lxx, lxRows) : '');
     body.innerHTML = h;
-    redNotePolicy(body);
-  }
-  /* #719 段階1：ヘブライ語の本文の上の注記（節番号の決まり・語を押すと出るもの。RedReader.noteHtml）は、スマホ幅では初回だけ。
-     初めて出した読み込みの間は出し（「×」で閉じられる）、次に開いたときからは出さない（この端末に残す）。PC 幅は従来どおり */
-  const RED_NOTE_KEY = 'prep_hint_rednote_done_v1';
-  let redNoteThisLoad = null;   /* null＝未判定、true＝この読み込みでは出す、false＝出さない */
-  function redNotePolicy(body) {
-    if (!isMobile()) return;
-    const notes = body.querySelectorAll('.red-note');
-    if (!notes.length) return;
-    if (redNoteThisLoad === null) {
-      let done = false;
-      try { done = localStorage.getItem(RED_NOTE_KEY) === '1'; } catch (_) { /* 静寂 */ }
-      redNoteThisLoad = !done;
-      if (!done) { try { localStorage.setItem(RED_NOTE_KEY, '1'); } catch (_) { /* 静寂 */ } }
-    }
-    if (!redNoteThisLoad) { notes.forEach((x) => x.remove()); return; }
-    notes.forEach((x) => {
-      if (!x.querySelector('[data-rednote]')) x.insertAdjacentHTML('beforeend', `<button type="button" class="cmp-ibtn red-note-x app-btn app-btn--ghost app-btn--icon" data-rednote="close" aria-label="閉じる（次からは出しません）" title="閉じる（次からは出しません）">${ICO('close', 18)}</button>`);
-    });
   }
   function renderHeb(body) {
     const RR = window.RedReader;
@@ -7648,8 +7573,7 @@
       return;
     }
     const d = S.heb.data;
-    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel)}${RR.sourceHtml(d)}</div>`;
-    redNotePolicy(body);
+    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel)}${RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to))}${RR.sourceHtml(d)}</div>`;
   }
   /* ───────── 箇所の読み込み ───────── */
   /* #595：旧約の章の節番号は、物差しのデータ（口語訳1955 の旧約の節ごとの文字数）から取る。原語のデータは読まない */
@@ -7763,7 +7687,6 @@
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
     try { localStorage.setItem(LAST_PLACE_KEY, lastPath(path)); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
     closeMemo({ focus: false });   /* #740：箇所を移ったらシートは閉じる（書きかけは節ごとに残る） */
-    closeExport();   /* #935：書き出しの一覧はその箇所のもの。箇所が変わったら閉じ、次に開いたとき新しい箇所で作る */
     savePlace(path, mineChKey(), true);   /* #740：続きからをアカウントにも（待たない） */
     const bk = bookList().find((b) => b.key === S.ref.book);
     const placeName = `${bk ? bk.name : S.ref.book} ${S.ref.ch}:${S.ref.from}${S.ref.to !== S.ref.from ? '–' + S.ref.to : ''}`;
@@ -7807,7 +7730,7 @@
      #719：ダッシュボードの下部ナビから「語」は降ろした。古いリンクの #m=word は本文で開く（語を選んでいないので語の詳細は開かない＝visibleUnits）。
      読むのは起動の1回だけ（箇所URLへの書き換えで消える）。起動時は構成を保存しない（アカウントとの設定同期の前後関係を変えないため）。
      次に構成を変えたときに、ほかの設定と一緒に保存される */
-  const navHash = /^#m=(text|word|collected|export|cmp)$/.exec(location.hash);
+  const navHash = /^#m=(text|word|collected|cmp)$/.exec(location.hash);
   /* #720：旧約の箇所を開くときの #m=collected は、記録の面で開く（navigate の前に S.otColl だけ立てる。新約の箇所なら navigate が閉じる） */
   if (navHash && navHash[1] === 'collected' && isMobile() && place && isOT(place.book)) S.otColl = true;
   if (navHash && navHash[1] !== 'cmp' && isMobile()) {
@@ -7831,6 +7754,7 @@
   let gateKind = '';  /* 'login'：ログインの案内／'plan'：ご利用プランの案内 */
   async function start() {
     if (!place) { showNotFound(); return; }
+    if (expHash) S.solo = { kind: 'export', key: expHash[1] ? `tr:${expHash[1]}` : '' };   /* #954 */
     if (place.ch2 != null) {
       /* 章またぎ：終わりの章に終わりの節があるかを先に確かめ、始めの章から開く */
       const vs2 = isOT(place.book) ? await otVerses(place.book, place.ch2) : CD.verseNumbers(await getJson(chapterUrl(place.book, place.ch2)));
@@ -7840,6 +7764,7 @@
       loadSpanCollected();
       if (history.state && history.state.lkBack && history.state.lkBack.ref) S.linkBack = history.state.lkBack;   /* #880：再読み込みしても戻れる */
       await navigate(spanSegment(place.ch), { keepSpan: true, strict: true });
+      if (S.solo) return;
     } else {
       /* #695：Greekn の検索結果から開いたとき（?s=…）は、元の箇所（箇所バーの「← 戻る」）と検索結果へ戻る先を持ち、ヒットの語を選ぶ */
       const sc = searchCtx;
@@ -7855,7 +7780,6 @@
     /* #738：ホームの「過去の記録を探す」から来たとき（#m=collected）は、PC 幅でもその箇所の記録の面を開く（スマホ幅は起動前に面を決めてある） */
     if (navHash && navHash[1] === 'collected' && !isMobile() && !gated && S.ref) openCollected();
     if (navHash && navHash[1] === 'cmp' && panelAllowed()) setPanel('cmp');   /* #869：はじめの3問の完成画面が「1節ずつの比較」を見せたとき、スマホは比較を開いた形で始める（PC は構成の左の面） */
-    if (navHash && navHash[1] === 'export' && !gated && S.ref) openExport();   /* #775：ホームの下部ナビの「書き出す」 */
     showArrivalHint();
   }
   function placeLabel() {

@@ -2,7 +2,7 @@
 /* #941：PC の箇所は、ヘッダーの箇所名を押して開くシートで選ぶ。書→章→節の順に押して「開く」。
    指定しないもの（book・ch）は今のまま。from が無ければ章全体、to が無ければ1節 */
 module.exports = async function pickPlace(page, { book, ch, from, to } = {}) {
-  await page.click('#cmp-bar .cmp-barplace');
+  await page.locator('#cmp-bar .cmp-barplace:visible, #cmp-pn [data-act="place"]:visible').first().click();   /* スマホ幅は下の帯の箇所名 */
   const pk = '#cmp-place ';
   if (book) {
     await page.click(pk + '.cmp-pk-step[data-v="book"]');

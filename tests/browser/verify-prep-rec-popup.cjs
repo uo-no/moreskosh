@@ -20,6 +20,7 @@
  * 使い方：node tests/browser/verify-prep-rec-popup.cjs   /  SHOTS=/tmp/shots で写真も出す  /  ONLY=0,3 で場面を選ぶ  /  JOBS=2 で並べる数を変える
  */
 'use strict';
+const { recordHere } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -160,7 +161,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           add: [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.closest('#cmp-lookup, .cmp-coll, [data-unit="collected"]') && /記録する|^記録済み/.test(b.textContent.trim())).map((b) => b.textContent.trim()),
           link: document.querySelectorAll('[data-link="rec"]').length,
           pn: [...document.querySelectorAll('#cmp-pn .cmp-pn-rec button')].length,
-          memo: [...document.querySelectorAll('[data-pnrec], .cmp-memofab')].filter((b) => b.offsetParent).map((b) => b.textContent.trim()),
+          memo: [...document.querySelectorAll('[data-pnrec], .cmp-memofab')].filter((b) => b.offsetParent).map((b) => b.textContent.trim() || b.title),
         }));
         for (const [path, ot] of [['/prep/mat/27-57-61', false], ['/prep/psa/23', true]]) {
           const { ctx, page } = await open(browser, base + path, vp);
@@ -231,7 +232,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
           await openIt();
           const had = await page.inputValue(`${SHEET} textarea`);
           await saveSheet(page, '直した'); await page.waitForTimeout(500);
-          check(`M3 ${W}：開き直すといまのメモが入っていて、直せる（行は増えない）。ボタンは「メモ」のまま`, had === '語のメモ' && db.rows.length === 1 && db.rows[0].body === '直した' && (await page.textContent(btn)) === 'メモ', JSON.stringify([had, db.rows]));
+          check(`M3 ${W}：開き直すといまのメモが入っていて、直せる（行は増えない）。ボタンは「メモ」のまま`, had === '語のメモ' && db.rows.length === 1 && db.rows[0].body === '直した' && /^メモ/.test(await page.getAttribute(btn, 'aria-label')), JSON.stringify([had, db.rows]));
           await page.click('.cmp-side [data-side-act="rec"]'); await page.waitForTimeout(800);
           const off = await page.evaluate(() => ({ btn: document.querySelectorAll('[data-pnrec]').length, form: [...document.querySelectorAll('.cmp-coll-in')].filter((e) => e.offsetParent).length, back: !!document.querySelector('[data-act="rec-back"]') }));
           check(`M4 ${W}：記録の一覧の間は見出しの「メモ」が出ず、入力欄1つ`, off.btn === 0 && off.form === 1 && off.back, JSON.stringify(off));
@@ -246,7 +247,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
         const row = (id, kind, verse, extra) => Object.assign({ id, kind, book: 'MAT', chapter: 27, verse, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: null, created_at: new Date().toISOString() }, extra);
         db.rows.push(row('o1', 'word_card', 57, { lemma: 'ὀψία', strong: 'G3798', body: '以前の語のメモ' }), row('o2', 'passage', 58), row('o3', 'parallel', 61, { citation: 'MRK 15:47' }), row('o4', 'xref', 60, { citation: 'ISA 53:9' }));
         await page.reload(); await ready(page);
-        if (mob) { await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]'); } else await page.click('.cmp-side [data-side-act="rec"]');
+        if (mob) { await recordHere(page); } else await page.click('.cmp-side [data-side-act="rec"]');
         await page.waitForSelector('.cmp-coll-i', { timeout: 15000 }); await page.waitForTimeout(800);
         const t = await page.evaluate(() => [...document.querySelectorAll('.cmp-coll-i')].map((e) => e.textContent).join('|'));
         check(`M5 ${W}：以前の語カード・節・並行箇所・相互参照が一覧に出る`, ['ὀψία', '以前の語のメモ', '15:47', '53:9'].every((x) => t.includes(x)) && (await page.$$eval('.cmp-coll-i', (l) => l.length)) >= 4, t);
@@ -282,7 +283,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
         const { ctx, page, db } = await open(browser, `${base}/prep/luk/1-1-4`, vp, HL());
         await ready(page);
         const show = async () => {
-          if (mob) { await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]'); } else await page.click('.cmp-side [data-side-act="rec"]');
+          if (mob) { await recordHere(page); } else await page.click('.cmp-side [data-side-act="rec"]');
           await page.waitForSelector('.cmp-hl-here', { timeout: 15000 }); await page.waitForTimeout(500);
         };
         await show();
@@ -328,7 +329,7 @@ async function entry(name, { page, db, btn, press, kind, title, verse, tag, toas
     jobs.push(async () => {
       const { ctx, page, db } = await open(browser, `${base}/prep/luk/1-1-4`, SP, [{ id: 'h1', book: 'LUK', chapter: 1, verse: 3, token_start: null, token_end: null, color: 'blue', surface: null, promoted_item_id: null }]);
       await ready(page);
-      await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500); await page.click('#cmp-export [data-exp="coll"]');
+      await recordHere(page);
       const btn = '.cmp-hl-here [data-hl="rec"]';
       await page.waitForFunction((q) => { const b = document.querySelector(q); return b && !b.disabled; }, btn);
       db.fail = 'all';

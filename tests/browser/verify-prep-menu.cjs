@@ -74,12 +74,10 @@ const SP = { width: 390, height: 844 };
     await page.waitForFunction(() => document.querySelector('.cmp-side [data-side-act="rec"]'), null, { timeout: 10000 }).catch(() => {});
     const b = await barVisible(page);
     check('M1 PC：上部の右に常に出るのは「メモ」と「書き出す」だけ（#944）', b.tools.join() === 'cmp-pn-rec,export' && await page.locator('.cmp-bar-tools [data-pnrec="memo"]').count() === 1, JSON.stringify(b.tools));
-    check('M1 PC：上部の操作は 箇所指定（前／箇所名／次）・中心命題（書ける欄。#944）・メモ・書き出すだけ（配置・表示・保存先・アカウントの常時表示なし）',
-      b.ctrls.filter((c) => /^(prev|next|place|export|settings|shelf)$/.test(c)).join() === 'place,prev,next,export' && await page.locator('#cmp-bar .cmp-bar-prop textarea').isVisible() && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
+    check('M1 PC：上部の操作は 箇所指定（箇所名だけ。前／次は #954 で外した）・中心命題（書ける欄。#944）・メモ・書き出すだけ（配置・表示・保存先・アカウントの常時表示なし）',
+      b.ctrls.filter((c) => /^(prev|next|place|export|settings|shelf)$/.test(c)).join() === 'place,export' && await page.locator('#cmp-bar .cmp-bar-prop textarea').isVisible() && await page.locator('#cmp-bar select').count() === 0, JSON.stringify(b.ctrls));
     const rep = (await placeRepeats(page)).filter((c) => !/^SPAN$/.test(c));
-    check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（前／次・案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
-    const nav = await page.$$eval('#cmp-bar .cmp-nav', (bs) => bs.map((x) => ({ t: x.textContent.trim(), title: x.title })));
-    check('M3 前／次のボタンは記号だけで、行き先は吹き出し（名前）にある', nav.length === 2 && nav[0].t === '‹' && nav[1].t === '›' && /前の範囲/.test(nav[0].title) && /次の範囲（ルカの福音書 1:3/.test(nav[1].title), JSON.stringify(nav));
+    check('M3 PC：書名は箇所指定（箇所名のボタン）の1か所だけ（案内・右の面の見出しに出ない）', rep.length === 0, JSON.stringify(rep));
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
     check('M3 辞書の面は語の並びだけ（節の表示・見出しは無い。#918）', await page.$$eval('.cmp-pane[data-insp="1"] :is(.cmp-dict-ref, .cmp-dict-h, .cmp-dt)', (a) => a.length) === 0);
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));

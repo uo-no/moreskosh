@@ -158,8 +158,8 @@
     --fg-n-line-strong: #cccccc;
     --fg-n-text-sub:    #4d4d4d;
     --fg-n-text-hint:   #696969;   /* 白の上で 4.5:1 以上 */
-    --fg-y-glass:       rgba(255,255,255,0.80);   /* 浮くナビ・ピルの半透明 */
-    --fg-y-glass-hover: rgba(243,242,239,0.94);
+    --fg-y-glass:       #ffffff;   /* 浮くナビ・ピル・LP の上の帯（#954：下を通る文字が透けて重なるため、半透明をやめた） */
+    --fg-y-glass-hover: #f3f2ef;
     --fg-y-night:       #262521;   /* LP の濃い面（どんな道具か） */
     --fg-y-night-text:  #f5f4f1;
     --fg-y-night-sub:   #c3c0b8;

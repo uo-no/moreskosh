@@ -4,12 +4,14 @@
  *
  *   A. 箇所を開く → 語を押す → メモを書く → 書き出す（テキストと「全部の控え」）
  *   B. 検索 → 「本文で読む」で箇所へ → 戻る
- *   C. 比較の節送り（スマホ幅：1節ずつのページ送り／PC 幅：前の範囲・次の範囲）
+ *   C. 比較の節送り（スマホ幅：1節ずつのページ送り／PC 幅：箇所シートで範囲を替える。前／次のボタンは #954 で外した）
  *
  * それぞれスマホ幅と PC 幅で確かめる。本番には接続しない（lib/screen-env.cjs の模擬とテストデータだけ）。
  * 実行：npm run test:flows
  */
 'use strict';
+const pickPlace = require('./lib/pick-place.cjs');
+const { openExport } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { serve, openPage, settle, ROWS } = require('./lib/screen-env.cjs');
@@ -27,7 +29,7 @@ const download = async (page, selector) => {
 
 /* A. 箇所を開く → 語を押す → メモを書く → 書き出す */
 async function recordAndExport(browser, base, vp) {
-  const { ctx, page, db } = await openPage(browser, base, vp, { login: true });
+  let { ctx, page, db } = await openPage(browser, base, vp, { login: true });
   const n = (s) => `A ${vp} ${s}`;
   try {
     await page.goto(base + '/prep/home');
@@ -51,7 +53,7 @@ async function recordAndExport(browser, base, vp) {
     const want = 'word_card';
     check(n('語を押してメモを書くと、メモが1件できる'), db.rows.length === before + 1 && saved.kind === want && saved.body === 'この語の気づき' && saved.book === 'JHN' && saved.verse === 16 && saved.lemma === 'ἀγαπάω', JSON.stringify(saved && [saved.kind, saved.lemma, saved.book, saved.chapter, saved.verse]));
 
-    await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]', T);
+    page = await openExport(page);   /* #954：新しいタブ */
     /* #935：書き出しは「この箇所」から始まる。いま記録した語とメモが一覧に入っている */
     await page.waitForSelector('#cmp-pex [data-pex="txt"]:not([disabled])', T);
     const here = await download(page, '#cmp-pex [data-pex="txt"]');
@@ -133,13 +135,13 @@ async function compareStep(browser, base, vp) {
       check(n('前の節へ戻ると17節'), d.label === '3:17' && d.v === '17', JSON.stringify(d));
     } else {
       const at = () => page.evaluate(() => ({ path: location.pathname, v: [...document.querySelectorAll('#cmp-main > .cmp-pane[data-unit="text"] .cmp-verse[data-v]')].map((x) => x.dataset.v).join() }));
-      const step = async (act) => { await page.click(`#cmp-bar [data-act="${act}"]`, T); await workspaceReady(page); await settle(page); return at(); };
+      const step = async (from, to) => { await pickPlace(page, { from, to }); await page.waitForFunction((v) => window.__compare.state.ref.from === v, from, T); await workspaceReady(page); await settle(page); return at(); };
       const a = await at();
-      const b = await step('next');
-      const c = await step('prev');
+      const b = await step(19, 21);
+      const c = await step(16, 18);
       check(n('比較に16–18節が並ぶ'), a.v === '16,17,18', JSON.stringify(a));
-      check(n('次の範囲へ送ると19–21節'), b.path === '/prep/JHN/3/19-21' && b.v === '19,20,21', JSON.stringify(b));
-      check(n('前の範囲で元の16–18節に戻る'), c.path === a.path && c.v === a.v, JSON.stringify(c));
+      check(n('箇所シートで19–21節へ移ると、比較も19–21節'), b.path === '/prep/JHN/3/19-21' && b.v === '19,20,21', JSON.stringify(b));
+      check(n('16–18節を開くと元に戻る'), c.path === a.path && c.v === a.v, JSON.stringify(c));
     }
     check(n('ページのエラーなし'), page.errors.length === 0, page.errors.join(' | '));
   } finally { await ctx.close(); }

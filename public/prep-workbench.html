@@ -45,8 +45,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-bar { position: relative; display: grid; grid-template-columns: minmax(max-content, calc(var(--cmp-c1, 0px) - var(--space-sm))) minmax(0, 1fr); grid-template-areas: "place right"; align-items: center; gap: var(--space-sm) 0; padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-sm); min-height: 48px; box-sizing: border-box; border-bottom: 1px solid var(--border); background: var(--bg); }
 .cmp-bar-place, .cmp-bar-tools { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
 .cmp-bar-place { grid-area: place; box-sizing: border-box; max-width: calc(100vw - var(--cmp-side-w, 208px) - 260px); padding-right: var(--space-sm); }   /* 右側の分を残し、「← 戻る」などで長いときは2段に折り返す */
-.cmp-bar-nav { display: inline-flex; }   /* ‹ › は小さく1つにまとめる（#944） */
-.cmp-bar-nav .cmp-nav { width: 26px; min-width: 0; padding-inline: 0; color: var(--text-sub); }
 .cmp-bar-tools { flex: none; justify-content: flex-end; margin-left: auto; }
 .cmp-barplace { font-variant-numeric: tabular-nums; }
 .cmp-chapter { white-space: nowrap; text-decoration: none; }   /* #945：章全体 ↗ */
@@ -282,13 +280,12 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-settings legend, .cmp-tmenu legend { font-weight: var(--weight-semibold); margin-bottom: var(--space-xs); padding: 0; }
 .cmp-settings label, .cmp-tmenu label { display: block; padding: 2px 0; }
 .cmp-note { color: var(--text-sub); margin: var(--space-xs) 0 0; }
-/* 「書き出す」のパネル（#660）。メニューと同じ重なる面（影はここだけ）。見出し→対象→件数→ボタン→注記の順 */
-.cmp-export { width: min(560px, calc(100vw - 2 * var(--space-md))); max-height: 82vh; padding: var(--space-md); box-sizing: border-box; overflow-wrap: anywhere; }
-.cmp-exp-h { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
-.cmp-exp-lead { margin: var(--space-sm) 0 0; color: var(--text-sub); }
+/* 「書き出す」（#660）。#954：新しいタブの1枚の画面（.is-solo）。幅は中身だけのページと同じ 34rem。件数と書き出しのボタンは下端に残り、一覧はその上で終わる */
+.cmp-export { height: 100%; overflow-y: auto; box-sizing: border-box; padding: var(--space-lg) max(var(--space-md), calc((100% - 34rem) / 2)) 0; background: var(--bg); font-size: var(--text-body); line-height: 1.7; overflow-wrap: anywhere; }
+.cmp-exp-h { margin: 0; font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: 1.4; }
+.cmp-exp-lead { margin: var(--space-md) 0 0; color: var(--text-sub); }
 .cmp-exp-items { list-style: none; margin: var(--space-xs) 0 var(--space-md); padding: 0; border-top: 1px solid var(--border-soft); }
 .cmp-exp-items li { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-xs) 0; border-bottom: 1px solid var(--border-soft); color: var(--text-main); }
-.cmp-exp-x { float: right; margin: -8px -8px 0 0; }
 .cmp-export > .cmp-note { margin-bottom: var(--space-sm); }
 .cmp-exp-act { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; }
 .cmp-exp-empty { margin: var(--space-sm) 0; color: var(--text-main); }
@@ -296,8 +293,8 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-exp-all { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-md) 0 0; }
 .cmp-exp-all small { display: block; color: var(--text-sub); font-size: var(--text-caption); }
 /* #935：範囲の切り替え（この箇所｜すべての箇所）と、この箇所の書き出しの一覧。中心命題の欄（.cmp-prop）は箇所名の横の欄・シートでも使う（#942） */
-.cmp-exp-tabs { display: flex; gap: var(--space-xs); margin: var(--space-xs) 0; }
-.cmp-exp-place { margin: 0 0 var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-exp-tabs { display: flex; gap: var(--space-xs); margin: var(--space-md) 0 var(--space-sm) calc(-1 * var(--space-sm)); }
+.cmp-exp-place { margin: 0 0 var(--space-lg); font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }
 .cmp-prop { margin: 0 0 var(--space-md); }
 .cmp-prop:empty { display: none; }
 .cmp-prop-h { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--fg-strong); }
@@ -305,15 +302,16 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-prop-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-xs); }
 .cmp-prop-msg { font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-prop-msg.is-bad { color: var(--color-negative); }
-.cmp-pex-trs { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); margin: 0 0 var(--space-sm); padding: 0; border: 0; }
-.cmp-pex-trs legend { padding: 0; font-weight: var(--weight-semibold); color: var(--fg-strong); }
+.cmp-pex-trs { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); margin: 0 0 var(--space-lg); padding: 0; border: 0; }
+.cmp-pex-trs legend { padding: 0 0 var(--space-xs); font-weight: var(--weight-semibold); color: var(--text-main); }
+.cmp-pex-trs legend small { margin-left: var(--space-sm); font-weight: normal; }
 .cmp-pex-trs label { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 32px; cursor: pointer; }
 .cmp-pex-trs small { color: var(--text-sub); font-size: var(--text-caption); }
-.cmp-pex-v { padding: var(--space-sm) 0; border-top: 1px solid var(--border-soft); }
-.cmp-pex-v h4 { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--fg-strong); }
+.cmp-pex-v { padding: var(--space-md) 0; border-top: 1px solid var(--border-soft); }
+.cmp-pex-v h4 { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
 .cmp-pex-tr { margin: 0 0 var(--space-xs); line-height: 1.7; }
 .cmp-pex-l { list-style: none; margin: 0; padding: 0; }
-.cmp-pex-i label { display: flex; align-items: flex-start; gap: var(--space-sm); padding: 5px 0; line-height: 1.6; cursor: pointer; }
+.cmp-pex-i label { display: flex; align-items: flex-start; gap: var(--space-sm); padding: var(--space-xs) 0; line-height: 1.6; cursor: pointer; }
 .cmp-pex-i input { flex: none; margin: .35em 0 0; }
 .cmp-pex-t { min-width: 0; }
 .cmp-pex-k { font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--text-sub); }
@@ -328,7 +326,21 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-pex-part[open] > summary::before { content: '▾'; }
 .cmp-pex-part > summary small { margin-left: auto; font-weight: normal; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-pex-reset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin: var(--space-sm) 0; color: var(--text-sub); font-size: var(--text-caption); }
-.cmp-pex-foot { position: sticky; bottom: calc(-1 * var(--space-md)); margin: 0 calc(-1 * var(--space-md)) calc(-1 * var(--space-md)); padding: var(--space-sm) var(--space-md) var(--space-md); border-top: 1px solid var(--border-soft); background: var(--bg); }
+.cmp-pex-foot { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--space-md)); padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); background: var(--bg); }
+/* #954：アウトラインごとの選択。1件＝1つのチェック（行全体が押せる）。中の節は、箇所の行を押すと開く */
+.cmp-pex-g { border-top: 1px solid var(--border); padding-bottom: var(--space-xs); }
+.cmp-pex-gh { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 44px; box-sizing: border-box; margin: 0; padding: var(--space-sm) 0 0; cursor: pointer; }
+.cmp-pex-gh.is-none { padding-left: calc(20px + var(--space-sm)); cursor: default; }
+.cmp-pex-gh input { flex: none; width: 20px; height: 20px; margin: .3em 0 0; accent-color: var(--fg-btn); }
+.cmp-pex-gt { flex: 1 1 auto; min-width: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); white-space: pre-line; }
+.cmp-pex-g:not(.is-rest) .cmp-pex-gt { font-family: var(--font-prose); }
+.cmp-pex-gn { flex: none; padding-top: .2em; color: var(--text-sub); font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.cmp-pex-gd, .cmp-pex-gr { margin: 0 0 0 calc(20px + var(--space-sm)); }
+.cmp-pex-gr { color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-pex-gd > summary { display: flex; align-items: center; min-height: 32px; color: var(--text-sub); font-size: var(--text-caption); cursor: pointer; }
+.cmp-pex-gd > summary::before { content: '▸'; margin-right: var(--space-xs); }
+.cmp-pex-gd[open] > summary::before { content: '▾'; }
+.cmp-export input[type="checkbox"] { accent-color: var(--fg-btn); }
 .cmp-pex-n { margin: 0 0 var(--space-xs); color: var(--text-main); }
 .cmp-pex-msg { margin: var(--space-xs) 0 0; color: var(--text-main); }
 /* #960：アウトライン。1件＝番号・文・選んだ節（押すと節の一覧が開く）・消す */
@@ -351,10 +363,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-prop-sc + .cmp-prop-act { margin-top: var(--space-sm); }
 .cmp-ol-vn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .cmp-ol-a { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); }
-.cmp-pex-ol { margin: 0 0 var(--space-md); }
-.cmp-pex-ol ol { margin: 0; padding-left: 1.6em; }
-.cmp-pex-ol li { white-space: pre-line; font-family: var(--font-prose); }
-.cmp-pex-ol small { display: block; color: var(--text-sub); font-family: var(--font-ui, inherit); font-size: var(--text-caption); }
 .cmp-exp-go { flex: none; display: inline-flex; align-items: center; color: var(--text-sub); }
 /* 本文の材料（#603） */
 .cmp-tmenu .cmp-mat-g { margin: var(--space-xs) 0 0; color: var(--text-sub); }
@@ -427,6 +435,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-gutter.is-v { cursor: col-resize; }
 .cmp-gutter.is-h { cursor: row-resize; }
 .cmp-gutter:hover, .cmp-gutter.dragging { background: var(--accent-mid); }
+/* #954：比較は並べ終わるまで中身を見せない（途中の形を挟まない）。長くかかるときだけ「読み込み中…」を出す */
+.cmp-body[data-wait] > * { visibility: hidden; }
+.cmp-body[data-wait] > .cmp-loading { animation: cmp-late 0s linear 0.6s forwards; }
+@keyframes cmp-late { to { visibility: visible; } }
 .cmp-loading, .cmp-empty { color: var(--text-sub); font-size: var(--text-caption); padding: var(--space-md) 0; }
 .cmp-missing { color: var(--text-sub); font-size: var(--text-caption); }
 
@@ -884,7 +896,7 @@ a.cmp-btn { text-decoration: none; }
   /* ── #725・#808：箇所シート＝［書｜章｜節］で面を切り替える（1面ずつ全幅で縦にスクロール）。書は一覧、章と節は5列・正方形の数字の格子
      （項目の形は css/components.css の .app-menu-item--cell。章数・節数が少なくてもセルの大きさは同じ）。
      シートは画面の下端まで（z-index 45＞下部ナビ・ピル 29〜30。シートの間は下部ナビの上に重なり、ナビに隠れない）。
-     下に「○○を開く」（主操作）。前／次の範囲は本文の末尾（#890） ── */
+     下に「○○を開く」（主操作）。前／次の範囲のボタンは置かない（#954） ── */
   .cmp-pk .cmp-pk-p { display: flex; flex-direction: column; height: 88vh; height: 88dvh; max-height: none; overflow: hidden; }
   .cmp-pk .cmp-sheet-h { flex: none; justify-content: flex-start; margin: 0; }
   .cmp-pk .cmp-sheet-h .cmp-ibtn { margin-left: auto; }
@@ -902,13 +914,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pk-g { margin: var(--space-sm) var(--space-md) var(--space-xs); color: var(--text-sub); font-size: var(--text-caption); line-height: 1.5; }
   .cmp-pk-foot { flex: none; display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
   .cmp-pk-go { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  /* #820：列は minmax(0,1fr)。1fr だけだと行き先の長い書名が列を押し広げ、「次の範囲」が画面の外に出る */
-  .cmp-sheet-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); padding-top: var(--space-sm); }
-  .cmp-sheet-nav [data-act="next"] { justify-content: flex-end; text-align: right; }
-  .cmp-sheet-nav .cmp-sbtn > span { min-width: 0; }
-  .cmp-range { margin-top: var(--space-xl); }   /* #890：本文の末尾の前後の範囲 */
-  .cmp-sheet-nav b { display: block; font-size: var(--text-body); }
-  .cmp-sheet-sub { display: block; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.4; color: var(--text-sub); font-size: var(--text-caption); }
   .cmp-sheet-p .cmp-mats { margin: 0; }
   .cmp-sheet-p .cmp-mats label { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: 0; border-bottom: 1px solid var(--border-soft); font-size: var(--text-body); }
   .cmp-sheet-p .cmp-mats .cmp-mat-row { border-bottom: 1px solid var(--border-soft); }
@@ -951,10 +956,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-macct-who .cmp-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); }   /* 円の形は #719 の .fg-av と同じ（ボタンでなく表示だけ） */
   .cmp-avatar-row { flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--fg-btn); color: var(--fg-y-on-ochre); font-size: var(--text-caption); font-weight: var(--weight-semibold); line-height: 1; }   /* #951：「アカウント」の行。アイコン（22px）と同じ大きさ */
   .cmp-macct-st { margin: 0; color: var(--text-main); line-height: 1.6; }
-  .cmp-settings.cmp-export { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 46; width: auto; max-height: 82vh; overflow: auto; box-sizing: border-box; padding: var(--space-md) max(var(--space-md), env(safe-area-inset-right, 0px)) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)) max(var(--space-md), env(safe-area-inset-left, 0px)); border: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.35); font-size: var(--text-body); }
-  /* #935：盤が出ている間は、見えている範囲（--exp-top・--exp-vh）に収め、下端に Safari のアドレス表示の分を空ける（#933 と同じ）。件数と書き出しの段は、その間は固定しない */
-  .cmp-settings.cmp-export.is-kb { top: var(--exp-top, 0px); bottom: auto; max-height: calc(var(--exp-vh) - 4.5rem); border-radius: 0 0 var(--radius-l) var(--radius-l); }
-  .cmp-export .cmp-pex-foot { bottom: calc(-1 * var(--space-md) - env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-1 * var(--space-md) - env(safe-area-inset-bottom, 0px)); padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); }
   .cmp-export.is-kb .cmp-pex-foot { position: static; }
   /* #942：中心命題のシート。盤が出ている間は書き出しと同じく見えている範囲へ寄せ、欄を縮めて「保存する」を残す */
   .cmp-propx-p { display: flex; flex-direction: column; padding-top: var(--space-sm); }
@@ -966,8 +967,8 @@ a.cmp-btn { text-decoration: none; }
   .cmp-ol-ns { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   .cmp-propx.is-kb .cmp-propx-p { top: var(--exp-top, 0px); bottom: auto; max-height: calc(var(--exp-vh) - 4.5rem); border-radius: 0 0 var(--radius-l) var(--radius-l); }
   .cmp-propx.is-kb .cmp-prop-in { max-height: max(3.6em, calc(var(--exp-vh) - 16rem)); }
-  .cmp-pex-trs label, .cmp-pex-rest > summary { min-height: 44px; }
-  .cmp-pex-i label { padding: 10px 0; min-height: 44px; }
+  .cmp-pex-trs label, .cmp-pex-rest > summary, .cmp-pex-gd > summary, .cmp-exp-tabs .cmp-relsw-b { min-height: 44px; }
+  .cmp-pex-i label { padding: var(--space-sm) 0; min-height: 44px; }
   .cmp-pex-i input, .cmp-pex-trs input { width: 20px; height: 20px; margin-top: .15em; }
   #cmp-pex > .cmp-exp-act { margin-bottom: var(--space-md); }
 
@@ -984,10 +985,10 @@ a.cmp-btn { text-decoration: none; }
 
   /* ── #723 段階2：ナビの行（左の丸ボタン＋下部ナビのピル）。下部ナビのピルは丸ボタンの右から（css/prep-nav.css の左右の位置を上書き） ── */
   .cmp-dockl:not([hidden]) { position: fixed; z-index: 30; left: var(--dock-x); bottom: var(--nav-b); display: flex; gap: var(--dock-gap); }
-  .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .cmp-cbtn { flex: none; width: var(--nav-h); height: var(--nav-h); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; color: var(--text-main); background: var(--fg-y-glass); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .cmp-cbtn:hover, .cmp-cbtn[aria-expanded="true"] { background: var(--fg-y-glass-hover); }
   /* #880：戻れるあいだ「…」の場所に出る「←」。「…」と見分けがつくよう、地を主ボタンと同じ濃い色にする */
-  .cmp-cbtn.is-back, .cmp-cbtn.is-back:hover { background: var(--fg-btn); color: var(--fg-y-on-ochre); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cmp-cbtn.is-back, .cmp-cbtn.is-back:hover { background: var(--fg-btn); color: var(--fg-y-on-ochre); }
   .cmp-cbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-root:has(.cmp-dockl:not([hidden])) .cmp-mnav.pnav:not(:empty) { left: calc(var(--dock-x) + var(--nav-h) + var(--dock-gap)); }
   /* #725：シート（箇所・材料・「…」のメニュー）を開いている間は、ナビの行（丸ボタン・下部ナビ）を隠す。
@@ -1033,12 +1034,12 @@ a.cmp-btn { text-decoration: none; }
   .cmp-place-n.is-short { min-width: 2em; }
   .cmp-place-r { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
   .cmp-pill-h .cmp-mat-b[hidden] { display: none; }
-  .cmp-pane:not(:has(> .cmp-body.cmp-paged)) .cmp-pill-h .cmp-pager { display: none; }   /* #723：ページ送りのときは位置と前後。ページにならないとき（本文が空など）は出さない */
+  .cmp-pane:not(:has(> .cmp-body:is(.cmp-paged, [data-wait]))) .cmp-pill-h .cmp-pager { display: none; }   /* #723：ページ送りのときは位置と前後。ページにならないとき（本文が空など）は出さない */
   /* #724：1節ずつ（ページ送り）のとき、材料ボタンは「比較する翻訳（n）」。それ以外は材料の名前 */
   .cmp-mat-s { display: none; }
-  .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-s { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
-  .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-n, .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b > svg { display: none; }
-  .cmp-pane:has(> .cmp-body.cmp-paged) .cmp-pill-h .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; margin-left: auto; padding: 0 var(--space-sm); }
+  .cmp-pane:has(> .cmp-body:is(.cmp-paged, [data-wait])) .cmp-pill-h .cmp-mat-s { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .cmp-pane:has(> .cmp-body:is(.cmp-paged, [data-wait])) .cmp-pill-h .cmp-mat-n, .cmp-pane:has(> .cmp-body:is(.cmp-paged, [data-wait])) .cmp-pill-h .cmp-mat-b > svg { display: none; }
+  .cmp-pane:has(> .cmp-body:is(.cmp-paged, [data-wait])) .cmp-pill-h .cmp-mat-b { flex: none; min-width: 44px; justify-content: center; margin-left: auto; padding: 0 var(--space-sm); }
   .cmp-mat-c { font-size: var(--text-body); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
   .cmp-pill-h .cmp-mat-n { max-width: 7em; }
   .cmp-pill-h .cmp-mat-b { flex: 0 1 auto; min-width: 0; min-height: 44px; font-size: var(--text-body); background: transparent; padding: 0 var(--space-xs) 0 var(--space-sm); border-radius: var(--radius-pill); }
@@ -1082,7 +1083,7 @@ a.cmp-btn { text-decoration: none; }
      面は画面の下端まで（ナビと「…」は面の上に浮いたまま）。高さは --pn-h（画面の6割が既定。つまみと帯のドラッグで変わる）。
      面には transform・backdrop-filter を付けたままにしない（中の材料シート position: fixed の基準が変わるため。上がる動きの間だけ） ── */
   .cmp-pn { position: fixed; z-index: 28; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); height: var(--pill-h); box-sizing: border-box; }
-  .cmp-pn:not(.is-open)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-pill); pointer-events: none; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  .cmp-pn:not(.is-open)::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-pill); pointer-events: none; background: var(--fg-y-glass); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
   .cmp-pn-band { display: flex; align-items: stretch; gap: 2px; height: var(--pill-h); box-sizing: border-box; padding: 4px; }
   /* 閉じている帯の左端の箇所：幅は画面の44％まで。縮むのは箇所だけで、3つのタブの文字は縮めない */
   .cmp-pn-band .cmp-place-b { flex: 0 1 auto; max-width: 44vw; min-height: 44px; padding: 0 2px 0 var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-body); white-space: nowrap; }
@@ -1117,7 +1118,7 @@ a.cmp-btn { text-decoration: none; }
   .cmp-pn-b:focus-visible, .cmp-pn-grip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   .cmp-pn:not(.is-open) .cmp-pn-h, .cmp-pn:not(.is-open) .cmp-pn-c { display: none; }
   .cmp-pn.is-open { left: 0; right: 0; bottom: 0; height: var(--pn-h, 60vh); display: flex; flex-direction: column; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg); box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.06); animation: cmp-pn-up 0.18s ease-out; }
-  @keyframes cmp-pn-up { from { transform: translateY(24%); opacity: 0.4; } }
+  @keyframes cmp-pn-up { from { transform: translateY(24%); } }   /* #954：透かさない（上がる間に、下の本文の文字と重なって見えるため） */
   @media (prefers-reduced-motion: reduce) { .cmp-pn.is-open { animation: none; } }
   .cmp-pn.is-open > .cmp-pn-top { flex: none; padding: 0 var(--space-sm); border-bottom: 1px solid var(--border-soft); touch-action: none; -webkit-user-select: none; user-select: none; }
   .cmp-pn.is-open .cmp-pn-band { margin-bottom: var(--space-xs); border-radius: var(--radius-pill); background: var(--bg-panel); }
@@ -1143,6 +1144,14 @@ a.cmp-btn { text-decoration: none; }
   /* #947：「用例を調べる」の質問の間は下端のメモのボタンを置かず、その分をパネルに渡す（低くしたパネルを画面の60%まで戻すだけ。320×568 で、選択肢が下端の「検索」の帯の下に隠れないように） */
   .cmp-root.has-pn:has(.cmp-pn.is-open .cmp-lookup-in.is-ask) .cmp-memofab { display: none; }
   .cmp-root:not(.is-pn-full) .cmp-pn.is-open:has(.cmp-lookup-in.is-ask) { height: max(var(--pn-h, 60vh), min(calc(var(--pn-h, 60vh) + var(--memofab-h)), 60dvh)); }
+
+  /* ── #954：選んだ語の印は、スマホも PC（#941）と同じ琥珀色の下線（枠で囲まない＝行の間と字の並びが変わらない）。選んだ節の番号は薄い背景だけ ── */
+  .cmp-root:not(.is-solo) .cmp-pane:not([data-unit="dict"]) :is(.wlv-chip, .wlv-chip.gk-word, .cmp-seg).cmp-sel, .cmp-root:not(.is-solo) .cmp-pane:not([data-unit="dict"]) :is(.red-w, .cmp-lxx-w).on { background: var(--accent-light); outline: 0; color: var(--fg-strong); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .cmp-root:not(.is-solo) .cmp-pane:not([data-unit="dict"]) .wlv-chip.cmp-sel:not(.gk-word) { border-color: var(--border); }
+  .cmp-root:not(.is-solo) .cmp-pane:not([data-unit="dict"]) :is(.wlv-chip.gk-word.cmp-sel, .cmp-seg.cmp-sel):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .cmp-root:not(.is-solo) .cmp-pane .cmp-vh[aria-pressed="true"] { box-shadow: none; background: var(--accent-mid); }
+  /* ── #954：閉じた帯とナビの後ろは、画面の下端まで地の色で塞ぐ（送っている本文が、帯・ナビの間と下に見えない）。上の端だけ薄くぼかして本文を終える ── */
+  .cmp-root:not(.is-solo):not(.has-pn):has(> .cmp-mnav:not(:empty))::after { content: ''; position: fixed; z-index: 27; left: 0; right: 0; bottom: 0; height: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); background: linear-gradient(to bottom, transparent, var(--bg) var(--space-sm)); pointer-events: none; }
 
   /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の翻訳の一覧の上（#898）、本文＝違いのある節の番号の横の「*」（#889。押すと1節ずつのその節へ） ── */
   .cmp-paged .cmp-na28-i.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
@@ -1244,7 +1253,6 @@ a.cmp-btn { text-decoration: none; }
 .cmp-side.is-rail .cmp-view-b { display: flex; justify-content: center; padding: var(--space-xs) 0; }
 .cmp-side.is-rail { padding-left: 0; padding-right: 0; }
 .cmp-side.is-rail .cmp-side-h { flex-direction: column; justify-content: center; padding-top: var(--space-xs); }
-.cmp-side.is-rail .cmp-side-h .cmp-brand { justify-content: center; width: 32px; height: 32px; padding: 0; }
 .cmp-side.is-rail :is(.cmp-side-n, .cmp-side-k) { display: none; }
 .cmp-side.is-rail .cmp-side-r { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: var(--space-xs) 0; text-align: center; }
 /* #930：中央と右の面をスマホの基準にそろえる（PC だけ）。見出しは黒に近い色、罫と副ボタンの枠は灰色。
@@ -1310,7 +1318,6 @@ a.cmp-btn { text-decoration: none; }
 .cmp-memofab:disabled { color: var(--text-hint); cursor: default; }
 .cmp-dockl { display: none; }   /* PC 幅では出さない（スマホの規則は上の @media の中。:not([hidden]) で上書き） */
 .cmp-place-b:focus-visible, .cmp-mat-b:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.red-note-x { float: right; margin: -6px -4px 0 var(--space-xs); }
 
 /* ───── #928：中身だけのページの見せ方（.is-solo の中だけ。元のタブの同じ部品には効かない）─────
    主題（語 → 語義 → 箇所）を先頭に。見出しは黒に近い色で、琥珀色は選んだ語・この書の著者の棒だけ。
@@ -1506,7 +1513,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
 /* 「書き出す」のパネルの中のリンク（#660）。ダッシュボードへの導線は #660 から上部左の .cmp-brand（モバイルは下部ナビの「ホーム」も） */
 /* #693：赤版（ヘブライ語本文。本人のアカウントだけ）。本文の範囲だけを右から左に。語チップは語単位、押すと下に詳細 */
-.red-note { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
+/* #954：訳ごとの説明と出典は、本文の終わりに並べる（同じ大きさ・同じ色・同じ間隔） */
+.red-note, .red-src, .cmp-lxx-guide, .cmp-lxx-credit { margin: 0 0 var(--space-xs); font-size: var(--text-caption); line-height: 1.7; color: var(--text-sub); }
+.red-note, .cmp-lxx-guide { margin-top: var(--space-lg); }
 .red-text { font-family: var(--font-hebrew); font-size: calc(var(--cmp-gk, var(--text-body-lg)) * 1.35); line-height: 2.1; }
 .red-v { margin: 0 0 var(--space-sm); }
 .red-vn { display: inline-block; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); vertical-align: super; line-height: 1; margin-inline-end: 2px; }
@@ -1522,7 +1531,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 /* #707 A4：ギリシャ語の語のキーボードフォーカス（Tab で面に入り、←→で語を移る。選択中の語の色とは別に、輪郭で位置を示す） */
 .cmp-body [data-token-id]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm, 3px); }
 .red-p { color: var(--text-sub); }
-.red-src { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
 /* #956：旧約の語の情報は辞書の面に出す。箱の形は新約の開いた語（.cmp-card-b）と同じ（スマホは枠と影、PC は薄い地だけ） */
 .red-detail { margin: var(--space-xs); padding: var(--space-sm) var(--space-3); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-card); outline: none; }
 @media (min-width: 761px) { .red-detail { background: var(--bg-panel); border: 0; border-radius: var(--radius-s); box-shadow: none; } }
@@ -1570,7 +1578,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 /* #919：比較（新約の text・旧約の otcmp）の本文は、言語ごとに拡大せず訳文の大きさ（--cmp-tr）にそろえる。「読む」面は変えない */
 .cmp-root .cmp-pane:is([data-unit="text"], [data-unit="otcmp"]) :is(.cmp-gk, .red-text, .cmp-lxx-t) { font-size: var(--cmp-tr, var(--text-body)); }
 /* #757：七十人訳（LXX）。本文はギリシャ語の字体、番号・種別・補完の印は小さい文字 */
-.cmp-lxx-guide { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
 .cmp-lxx-t { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); }
 /* #758：七十人訳の語（詳細の箱は .red-detail と共通） */
 .cmp-lxx-w { cursor: pointer; border-radius: var(--radius-s); }
@@ -1588,7 +1595,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-lxx-sup { padding: 0 var(--space-xs); border: 1px solid var(--border); border-radius: var(--radius-s); white-space: nowrap; }
 .cmp-lxx-x { margin-left: var(--space-sm); padding-left: var(--space-sm); border-left: 2px solid var(--border); border-radius: 0; }
 .cmp-lxx-k { font-weight: var(--weight-semibold); }
-.cmp-lxx-credit { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lxx-credit a { color: var(--link); }
 /* ───── #880・#885：ホーム画面から開いたとき（html.is-app。app/compare/compare-prelude.js が付ける）の上下の端 ─────
    iOS 26 は、画面の端に「固定・不透明・全幅」の要素が見つからないと、端にモヤ（スクロールエッジ効果）をかける。モヤは安全域より下（言語のタブの行）まで届く。

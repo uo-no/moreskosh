@@ -32,7 +32,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 
 /* 上部バー：FishGate とアカウントだけ */
 .dsh-top { background: var(--bg); border-bottom: 1px solid var(--border); }
-.dsh-top .in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 60px; padding-top: var(--space-sm); padding-bottom: var(--space-sm); }
+.dsh-top .in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 48px; padding-top: var(--space-xs); padding-bottom: var(--space-xs); }
 .dsh-brand { margin: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; white-space: nowrap; }
 .dsh-acct { position: relative; margin-left: auto; }
 /* #647：アカウントは右上のアイコン1つ（作業台と同じ形）。押すとメニューが出る（#770：保存先の選択はアカウント設定だけ） */
@@ -82,10 +82,10 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-state span { flex-basis: 100%; }
 
 /* #699：Claude の「最近のセッション」に寄せた行形（PC・スマホ共通）。見出し＝小さい灰色の通常の太さ。行は2行（箇所名／灰色の要約）、区切り線なし、間隔広め */
-.dsh-sec > h2 { font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); margin: 0 0 var(--space-xs); }
+.dsh-sec > h2 { font-size: var(--text-caption); font-weight: var(--weight-semibold); margin: 0 0 var(--space-xs); }
 .dsh-list { list-style: none; margin: 0; padding: 0; }
 .dsh-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dsh-item:not(.app-card) { padding: var(--space-md) var(--space-sm); margin: 0 calc(-1 * var(--space-sm)); color: var(--text-main); text-decoration: none; border-radius: var(--radius-s); }
+.dsh-item:not(.app-card) { padding: var(--space-3) var(--space-sm); margin: 0 calc(-1 * var(--space-sm)); color: var(--text-main); text-decoration: none; border-radius: var(--radius-s); }
 .dsh-item:not(.app-card):hover { background: var(--accent-light); }
 .dsh-item:not(.app-card):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .dsh-item-p { display: flex; align-items: baseline; gap: var(--space-sm); min-width: 0; font-size: var(--text-body-lg); font-weight: var(--weight-semibold); }

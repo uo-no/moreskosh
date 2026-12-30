@@ -165,24 +165,19 @@ const bodyBox = (page) => page.evaluate(() => {
   const browser = sameTabEntries(await chromium.launch());
   const allErrors = [];
 
-  /* ───── #820・#890：箇所シートの「開く」と、本文の末尾の前／次の範囲は画面内（行き先を省略しない） ───── */
+  /* ───── #820・#890：箇所シートの「開く」は画面内（行き先を省略しない。前／次の範囲は #954 で外した） ───── */
   for (const width of [390, 360, 320]) {
     const { ctx, page } = await newPage(browser, { width, height: 740 });
     await page.goto(base + '/prep/ROM/8/1-4');
     await wsReady(page);
-    const nav = await page.evaluate(() => [...document.querySelectorAll('#cmp-main .cmp-range .cmp-sbtn')].map((e) => {
-      e.scrollIntoView({ block: 'nearest' });
-      const q = e.getBoundingClientRect(); const t = e.querySelector('.cmp-sheet-sub');
-      return { l: Math.round(q.left), r: Math.round(q.right), cut: !!t && t.scrollWidth > t.clientWidth + 1 };
-    }));
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(200);
     const go = await page.evaluate(() => [...document.querySelectorAll('#cmp-place [data-act="pk-go"]')].map((e) => {
       const q = e.getBoundingClientRect(); const t = e.querySelector('.cmp-sheet-sub');
       return { l: Math.round(q.left), r: Math.round(q.right), cut: !!t && t.scrollWidth > t.clientWidth + 1 };
     }));
-    const r = nav.concat(go);
-    check(`#820 ${width}px：「開く」と前／次の範囲が画面内（ローマ 8:1–4）`, r.length === 3 && r.every((x) => x.l >= 0 && x.r <= width && !x.cut), JSON.stringify(r));
+    const r = go;
+    check(`#820 ${width}px：「開く」が画面内（ローマ 8:1–4）`, r.length === 1 && r.every((x) => x.l >= 0 && x.r <= width && !x.cut), JSON.stringify(r));
     await ctx.close();
   }
 
@@ -196,7 +191,7 @@ const bodyBox = (page) => page.evaluate(() => {
     const cur = nav.find((x) => x.cur);
     check('K1 現在地は「読む」：aria-current・塗りのアイコン（ほかは線画）', cur && cur.id === 'text' && cur.fill && nav.filter((x) => x.fill).length === 1, JSON.stringify(nav));
     const shape = await navShape(page);
-    check('K1 画面下に浮くピル（固定・左右と下に余白・角丸・半透明＋ぼかし・影）', shape.pos === 'fixed' && shape.left >= 8 && shape.right >= 8 && shape.bottom >= 8 && shape.radius >= shape.h / 2 - 1 && shape.blur && /rgba\(255, 255, 255, 0\.\d+\)/.test(shape.bg) && shape.shadow, JSON.stringify(shape));
+    check('K1 画面下に浮くピル（固定・左右と下に余白・角丸・透けない白・影。#954）', shape.pos === 'fixed' && shape.left >= 8 && shape.right >= 8 && shape.bottom >= 8 && shape.radius >= shape.h / 2 - 1 && !shape.blur && shape.bg === 'rgb(255, 255, 255)' && shape.shadow, JSON.stringify(shape));
     check('K1 選択中はカプセルの背景（非選択は背景なし）', shape.onBg && shape.onBg !== 'rgba(0, 0, 0, 0)', shape.onBg);
     check('K1 3項目の文字が切れず、横にあふれない', !shape.overflow);
     const bi = await barInfo(page);
@@ -304,7 +299,7 @@ const bodyBox = (page) => page.evaluate(() => {
       const vis = (id) => { const e = document.getElementById(id) || document.querySelector(id); return !!e && e.offsetParent !== null; };
       return { open: !s.hidden, book: vis('cmp-pk-book'), ch: vis('cmp-pk-ch'), v: vis('cmp-pk-v'), steps: [...document.querySelectorAll('#cmp-pk-steps .cmp-pk-step')].map((e) => e.textContent).join('|'), go: vis('#cmp-place [data-act="pk-go"]'), nav: document.querySelectorAll('#cmp-place [data-act="prev"], #cmp-place [data-act="next"]').length, body: document.querySelectorAll('#cmp-main .cmp-range .cmp-nav').length, sel: !!document.getElementById('cmp-book'), exp: document.querySelector('[data-act="place"]').getAttribute('aria-expanded') };
     });
-    check('K3 箇所名を押すと箇所シート（［書｜章｜節］で切り替え、開くと章の面・開く。前／次の範囲は本文の末尾。ドロップダウンは無い）', sh.open && !sh.book && sh.ch && !sh.v && sh.steps === 'ヨハネ|1章|1–5節' && sh.go && sh.nav === 0 && sh.body === 2 && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
+    check('K3 箇所名を押すと箇所シート（［書｜章｜節］で切り替え、開くと章の面・開く。前／次の範囲のボタンは無い。ドロップダウンは無い）', sh.open && !sh.book && sh.ch && !sh.v && sh.steps === 'ヨハネ|1章|1–5節' && sh.go && sh.nav === 0 && sh.body === 0 && !sh.sel && sh.exp === 'true', JSON.stringify(sh));
     /* 格子の寸法（項目 44px 以上・文字 14.4px 以上、5列・正方形）と、シートが下部ナビに隠れないこと */
     const dim = await page.evaluate(() => {
       const items = [...document.querySelectorAll('#cmp-place .cmp-pk-i')].filter((e) => e.getClientRects().length);
@@ -366,14 +361,6 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.click('#cmp-pk-v [data-v="26"]');
     await page.click('#cmp-place [data-act="pk-go"]');
     await wsReady(page);
-    await page.click('#cmp-main .cmp-range [data-act="next"]');
-    await wsReady(page);
-    st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-    check('K3 本文の末尾の「次の範囲」で移る', st.path !== '/prep/ROM/3/21-26' && /^\/prep\/ROM\//.test(st.path) && !st.open, JSON.stringify(st));
-    await page.click('#cmp-main .cmp-range [data-act="prev"]');
-    await wsReady(page);
-    st = await page.evaluate(() => ({ path: location.pathname, open: !document.getElementById('cmp-place').hidden }));
-    check('K3 本文の末尾の「前の範囲」でも移る', st.path !== '/prep/ROM/3/26-31' && /^\/prep\/ROM\/3\//.test(st.path) && !st.open, JSON.stringify(st));
     await page.click('#cmp-pn [data-act="place"]');
     await page.waitForTimeout(150);
     await page.keyboard.press('Escape');
@@ -547,8 +534,8 @@ const bodyBox = (page) => page.evaluate(() => {
     check('K9 旧約でも上部バーは無く（#723）、箇所名は帯の左端（申命記 6:4–9。#775 追加）', bi.h === 0 && bi.ctrls === 0 && bi.place === '申命記 6:4–9', JSON.stringify(bi));
     const head = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h'); return { mat: (h.querySelector('.cmp-ltab.is-cur .cmp-ltab-n') || {}).textContent || '', seg: [...h.querySelectorAll('.cmp-seg .cmp-rtab')].map((b) => b.textContent).join('|') }; });
     check('K9 旧約の見出しも1行（言語のタブ。いまはヘブライ語。#869）', /ヘブライ語/.test(head.mat) && head.seg === '', JSON.stringify(head));
-    const note1 = await page.evaluate(() => !!document.querySelector('.red-note'));
-    check('K9 ヘブライ語の注記（節番号の決まり）は初回は出る', note1);
+    const notes = () => page.evaluate(() => { const b = document.querySelector('.cmp-pane .cmp-body'), n = b.querySelectorAll('.red-note'), t = [...b.querySelectorAll('[data-red-wid], .red-w')].pop(); return n.length === 1 && !!t && !!(t.compareDocumentPosition(n[0]) & 4) && !n[0].querySelector('button'); });
+    check('K9 ヘブライ語の注記（節番号の決まり）は本文の終わりに1つだけ（#954）', await notes());
     await shot(page, 'm-9-ot-heb');
     await openCollected(page);   /* #720：旧約でも記録の面が開く（#716・#718 の理由の知らせは外した） */
     await page.waitForTimeout(300);
@@ -570,8 +557,7 @@ const bodyBox = (page) => page.evaluate(() => {
     await page.reload();
     await wsReady(page);
     await page.waitForFunction(() => document.querySelector('.red-w'), null, { timeout: 20000 }).catch(() => {});
-    const note2 = await page.evaluate(() => !!document.querySelector('.red-note'));
-    check('K9 開き直すとヘブライ語の注記は出ない（初回のみ）', !note2);
+    check('K9 開き直しても、注記は本文の終わりに1つ（#954）', await notes());
     allErrors.push(...page.errors, ...page.csp);
     await ctx.close();
   }

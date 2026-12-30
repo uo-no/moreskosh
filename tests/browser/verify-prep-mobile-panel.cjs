@@ -8,7 +8,7 @@
  *   P4. 高さ：ドラッグで変わる・ほぼ全画面まで・下へ払うと閉じる・低い位置で離すと閉じる・つまみのタップとキーボード
  *   P5. 閉じると帯が元の位置に戻り、本文は元の読み位置のまま（本文を動かしていれば動かした位置のまま）
  *   P6. 本文の語を押すとパネルの「辞書」が開き、閉じても選択が残る（#776。細目は verify-prep-mobile-handoff.cjs）
- *   P7. 書き出す：シートが開き「記録を開く」から記録の面へ。「読む」で本文へ戻る。#m=export・#m=collected・#m=word
+ *   P7. 書き出す：書き出しの画面（#954：新しいタブ）が開き「記録を開く」から記録の面へ。「読む」で本文へ戻る。#m=export・#m=collected・#m=word
  *   P8. 重複の入口が無い：上の［本文｜調べる］・［本文｜1節ずつ］・関連箇所の置き場所・「…」の書き出す・全画面の語の詳細
  *   P9. 旧約：帯は2項目（辞書のデータが無い。#918）、比較のタブで開く
  *   P11. 閉じている帯の左端に箇所（#775 追加指示）：1行に収まり、長い書名は省略・タブの文字は切れない（390〜320px）。押すと箇所シート。
@@ -19,6 +19,7 @@
  * 実行：node tests/browser/verify-prep-mobile-panel.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
 'use strict';
+const { exportHere, recordHere } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -71,7 +72,7 @@ async function open(browser, url, opt = {}) {
   return { ctx, page };
 }
 async function ready(page) {
-  await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
+  await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body, #cmp-export [data-pex-foot]') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 });
   await page.waitForTimeout(1000);
 }
 const info = (page) => page.evaluate(() => {
@@ -221,10 +222,10 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       check('P8 重複の入口が無い', Object.values(dup).every((n) => n === 0), JSON.stringify(dup));
 
       /* P7 */
-      await page.click('#cmp-mnav [data-pnav="export"]'); await page.waitForTimeout(500);
+      await exportHere(page);
       await shot(page, '09-export');
-      check('P7 書き出すのシートが開く', await page.locator('#cmp-export').isVisible());
-      await page.locator('#cmp-export [data-exp="coll"]').click(); await page.waitForTimeout(900);
+      check('P7 書き出しの画面が開く', await page.locator('#cmp-export').isVisible());
+      await recordHere(page);
       i = await info(page);
       check('P7 「記録を開く」で記録の面（帯は出さない・現在地は書き出す）', i.base === 'collected' && !i.pn && i.cur === 'export', JSON.stringify([i.base, i.pn, i.cur]));
       await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(900);
@@ -276,7 +277,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       errors.push(...page.errors);
       await ctx.close();
     }
-    for (const [h, want] of [['export', (i, x) => x.exp && i.base === 'read'], ['collected', (i) => i.base === 'collected'], ['text', (i) => i.base === 'read' && !i.open]]) {
+    for (const [h, want] of [['export', (i, x) => x.exp && !i.base], ['collected', (i) => i.base === 'collected'], ['text', (i) => i.base === 'read' && !i.open]]) {
       const { ctx, page } = await open(browser, `${base}/prep/eph/1-3-14#m=${h}`);
       const i = await info(page);
       check(`P7 #m=${h}`, want(i, { exp: await page.locator('#cmp-export').isVisible() }), i.base);
@@ -320,7 +321,7 @@ const near = (a, b, d) => Math.abs(a - b) <= (d == null ? 4 : d);
       check('P11 箇所を押すと今の書・章の選択が開く（パネルは開かない）', sh.open && /申命/.test(sh.book) && /3/.test(sh.ch) && !sh.pn, JSON.stringify(sh));
       await page.keyboard.press('Escape'); await page.waitForTimeout(200);
       check('P11 Esc で閉じ、焦点は箇所に戻る', await page.evaluate(() => document.getElementById('cmp-place').hidden && document.activeElement.dataset.act === 'place'));
-      await page.click('#cmp-main .cmp-range [data-act="next"]'); await page.waitForTimeout(1500);
+      await page.click('#cmp-pn [data-act="place"]'); await page.click('#cmp-pk-ch [data-v="4"]'); await page.waitForTimeout(400); await page.click('#cmp-pk-v [data-v="2"]'); await page.click('#cmp-place [data-act="pk-go"]'); await page.waitForTimeout(1500);
       b = await band();
       check('P11 箇所を移ると帯の箇所も替わる', b.label !== '申命記 3:1' && /^申命記 \d+:\d/.test(b.label), b.label);
       for (const [u, want] of [['1th/4-13-18', '第一テサロニケ 4:13–18'], ['psa/119-105-112', '詩篇 119:105–112'], ['eph/1-3-14', 'エペソ 1:3–14']]) {

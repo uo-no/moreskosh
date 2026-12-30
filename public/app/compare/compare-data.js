@@ -166,29 +166,6 @@
     return r.from >= first && r.from <= last && (r.to === Infinity || (r.to >= r.from && r.to <= last));
   }
 
-  /* 前後の範囲（同じ長さ）。章をまたぐときは needChapter を返し、呼び出し側が章の節数を確かめてから決める */
-  /* 前／次の範囲（#707 A4：前後対称）。どちらも「いまの範囲の長さを保ったまま、同じ幅だけ」動く。
-     章の端で幅が足りないときは、短くせず、範囲を章の端に寄せて同じ長さにする（前後とも）。
-     章をまたぐときは、次の章の頭から同じ長さ（前の章は末尾から同じ長さ＝fromEnd。節数は呼び出し側が非同期で求める）。
-     先頭の章の頭・末尾の章の末では null（呼び出し側がボタンを無効にする） */
-  function shiftRange(r, dir, lastVerse, chapters) {
-    const len = r.to - r.from + 1;
-    if (dir > 0) {
-      if (r.to < lastVerse) {
-        const from = Math.min(r.to + 1, Math.max(1, lastVerse - len + 1));
-        return Object.assign({}, r, { from, to: Math.min(from + len - 1, lastVerse) });
-      }
-      if (r.ch < chapters) return Object.assign({}, r, { ch: r.ch + 1, from: 1, to: len });
-      return null;
-    }
-    if (r.from > 1) {
-      const from = Math.max(1, r.from - len);
-      return Object.assign({}, r, { from, to: Math.min(from + len - 1, lastVerse) });
-    }
-    if (r.ch > 1) return Object.assign({}, r, { ch: r.ch - 1, from: -len, to: -1, fromEnd: true });
-    return null;
-  }
-
   /* 「G2822:1」→ { strong:'G2822', id:'1', ids:['1'] }。
      複数割り振り（NTSDB 0.5.0）の「G2822:1|2」は候補の集合 → { strong, id:'1|2', ids:['1','2'] }（どれか1つに決めない） */
   function parseSenseValue(v) {
@@ -1150,7 +1127,7 @@
     indexByStrong, senseLabelsOf, coocFor,
     parseMyText, parseImported, segVerses, resolveBookName, countChars, splitByWeights, BIBLECOM_VERSIONS, BIBLECOM_BOOK_ALIAS,
     TRANSLATIONS, TR_CODES, MAX_TRANSLATIONS,
-    parseRef, parsePlacePath, placePath, canonicalPlacePath, rangeExists, verseNumbers, clampRange, shiftRange,
+    parseRef, parsePlacePath, placePath, canonicalPlacePath, rangeExists, verseNumbers, clampRange,
     morphLabelJa, morphShortJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,

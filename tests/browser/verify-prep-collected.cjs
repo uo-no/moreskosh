@@ -162,7 +162,7 @@ function scriptureSamples() {
       !!post && keys.every((k) => k === 'body' || POINTER_KEYS.includes(k)) && post.body.kind === 'word_card' && post.body.book === 'ROM' && post.body.chapter === 1 && post.body.lemma === card.lemma
         && /^G\d+/.test(post.body.strong) && card.sense === '語義 ' + post.body.sense_no && post.body.citation === null && post.body.body === '語への気づき',
       post ? JSON.stringify(post.body) : 'POST なし');
-    check('B 保存した後もボタンは「メモ」、左の面の件数が 1', (await page.textContent(REC).catch(() => '')) === 'メモ' && (await chipCount(page)) === 1, JSON.stringify([await page.textContent(REC).catch(() => ''), await chipCount(page), await page.evaluate(() => (document.querySelector('.cmp-memo') || {}).textContent)]));
+    check('B 保存した後もボタンは「メモ」、左の面の件数が 1', (await page.getAttribute(REC, 'title').catch(() => '')) === 'メモ' && (await chipCount(page)) === 1, JSON.stringify([await page.textContent(REC).catch(() => ''), await chipCount(page), await page.evaluate(() => (document.querySelector('.cmp-memo') || {}).textContent)]));
 
     /* 「集めたもの」の面を出す（箇所バーのボタン）。2面のときは1面足して辞書の面を残す */
     await openRecord(page);
@@ -212,7 +212,7 @@ function scriptureSamples() {
     const tabN = await page.$$eval('.cmp-pane[data-unit="collected"] .cmp-coll-i', (l) => l.length);
     await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="dict"]'); await settle(page);
     check('D 左の面の件数が 2（記録の一覧も 2件）、右の見出しは「メモ」',
-      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(REC, (b) => b.textContent === 'メモ').catch(() => false)));
+      (await chipCount(page)) === 2 && tabN === 2 && await page.evaluate((v) => { window.__compare.selectToken(v); return true; }, vid) && (await page.waitForTimeout(300), await page.$eval(REC, (b) => b.title === 'メモ').catch(() => false)));
 
     await openRecord(page); await settle(page);   /* 以下は右の面の「集めたもの」で見る（#661：箇所バーのショートカットからも同じタブに着く） */
 

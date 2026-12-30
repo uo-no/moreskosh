@@ -124,8 +124,8 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
   /* ── B. 案内・出典・底本 ── */
   {
     const T = await (async () => { const { ctx, page } = await open('/prep/gen/1-1-3', { store: READ }); const t = await page.evaluate(() => window.CompareLxx.TEXT);
-      const see = await page.evaluate(() => ({ g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent, tab: document.querySelector('.cmp-otread-sel').value, base: !!document.querySelector('.cmp-lxx-base'), href: document.querySelector('.cmp-lxx-credit a').getAttribute('href') }));
-      check('B 創世記：面の上に案内、下に出典の短い形とリンク。プルダウンは七十人訳', see.g === t.guide && see.c.startsWith(t.credit) && see.href === '/about-lxx' && see.tab === 'lxx:swete' && !see.base && /Swete版/.test(see.g), JSON.stringify(see));
+      const see = await page.evaluate(() => ({ g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent, tail: (() => { const b = document.querySelector('.cmp-lxx-guide').closest('.cmp-body'), g = b.querySelectorAll('.cmp-lxx-guide'), t = [...b.querySelectorAll('.cmp-lxx-t')].pop(), n = g[0].nextElementSibling; return g.length === 1 && !!(t.compareDocumentPosition(g[0]) & 4) && !!n && n.matches('.cmp-lxx-credit'); })(), tab: document.querySelector('.cmp-otread-sel').value, base: !!document.querySelector('.cmp-lxx-base'), href: document.querySelector('.cmp-lxx-credit a').getAttribute('href') }));
+      check('B 創世記：本文の終わりに、案内と出典の短い形・リンクが続けて1つずつ（#954）。プルダウンは七十人訳', see.tail && see.g === t.guide && see.c.startsWith(t.credit) && see.href === '/about-lxx' && see.tab === 'lxx:swete' && !see.base && /Swete版/.test(see.g), JSON.stringify(see));
       await shot(page, 'pc-gen-1-read'); await ctx.close(); return t; })();
     const e = await open('/prep/ecc/1-1-5', { store: READ });
     const plain = (page) => page.evaluate(() => ({ g: document.querySelector('.cmp-lxx-guide').textContent, c: document.querySelector('.cmp-lxx-credit').textContent, extra: document.querySelectorAll('.cmp-lxx-base, .cmp-lxx-sup').length }));
@@ -213,7 +213,7 @@ const mapOf = (b) => { const t = {}; for (const [a, z] of vm.lxx[b]) { const y =
     await shot(page, 'phone-psa-51-read');
     await toCmp(page);
     const pg = await page.$$eval('.cmp-page[data-v]', (s) => s.map((x) => x.querySelectorAll('.cmp-lxx-row').length).join());
-    check('F スマホ：1節ずつは各節の頁に七十人訳の行、最初の頁に案内、出典も残る', pg === '1,1,1,1' && !!(await page.$('.cmp-page[data-v="1"] .cmp-lxx-guide')) && !!(await page.$('.cmp-lxx-credit')) && (await over()) <= 0, pg);
+    check('F スマホ：1節ずつは各節の頁に七十人訳の行、案内と出典は終わりに1つ（#954）', pg === '1,1,1,1' && (await page.$$('#cmp-pn .cmp-lxx-guide')).length === 1 && !!(await page.$('.cmp-lxx-credit')) && (await over()) <= 0, pg);
     await shot(page, 'phone-psa-51-compare');
     check('F スマホ：エラーなし', !page.errors.length, page.errors.join('|'));
     await ctx.close();

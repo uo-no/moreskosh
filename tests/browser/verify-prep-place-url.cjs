@@ -153,9 +153,9 @@ const httpGet = (base, p) => new Promise((res) => http.get(base + p, (r) => { le
         await page.waitForFunction(() => window.__compare.state.ref.to === 4, null, { timeout: 15000 }).catch(() => {});
         check('A 箇所バーで終わりの節を 4 にすると、URL が /prep/LUK/1/1-4 に追随する', pathOf(page) === '/prep/LUK/1/1-4', pathOf(page));
         const h0 = await page.evaluate(() => history.length);
-        await page.click('[data-act="next"]');
+        await pickPlace(page, { from: 5, to: 8 });
         await page.waitForFunction(() => window.__compare.state.ref.from === 5, null, { timeout: 15000 }).catch(() => {});
-        check('A 次の範囲へ移ると URL も /prep/LUK/1/5-8 に追随する（履歴は積まない）', pathOf(page) === '/prep/LUK/1/5-8' && (await page.evaluate(() => history.length)) === h0, pathOf(page));
+        check('A 箇所シートで 5–8節を開くと URL も /prep/LUK/1/5-8 に追随する（履歴は積まない）', pathOf(page) === '/prep/LUK/1/5-8' && (await page.evaluate(() => history.length)) === h0, pathOf(page));
         await pickPlace(page, { ch: 2 });
         await page.waitForFunction(() => window.__compare.state.ref.ch === 2, null, { timeout: 15000 }).catch(() => {});
         check('A 章を替えると章のみの形 /prep/LUK/2 になる', pathOf(page) === '/prep/LUK/2', pathOf(page));

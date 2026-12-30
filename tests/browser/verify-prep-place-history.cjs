@@ -279,7 +279,7 @@ const newDb = (rows, o) => Object.assign({ rows: new Map((rows || []).map((r) =>
       check('H 中央・右・左の見出しは黒に近い色', !c.heads.length, c.heads);
       check('H 記録の一覧の間は、茶色の枠のボタンが無い（「メモ」を出さない。#947）', !c.brown.length && c.bar === '0px,0px', c);
       await go(d.page, URL_NT);
-      const memoBrown = await d.page.evaluate(() => { const x = document.createElement('i'); x.style.color = 'var(--fg-y-line-strong)'; document.querySelector('.cmp-main').appendChild(x); const brown = getComputedStyle(x).color; x.remove(); return [...document.querySelectorAll('.cmp-main .app-btn, .cmp-main .app-input, #cmp-bar .app-btn:not(.app-btn--primary), #cmp-bar .app-input')].filter((e) => e.getClientRects().length && getComputedStyle(e).borderTopColor === brown).map((e) => e.textContent.trim()); });
+      const memoBrown = await d.page.evaluate(() => { const x = document.createElement('i'); x.style.color = 'var(--fg-y-line-strong)'; document.querySelector('.cmp-main').appendChild(x); const brown = getComputedStyle(x).color; x.remove(); return [...document.querySelectorAll('.cmp-main .app-btn, .cmp-main .app-input, #cmp-bar .app-btn:not(.app-btn--primary), #cmp-bar .app-input')].filter((e) => e.getClientRects().length && getComputedStyle(e).borderTopColor === brown).map((e) => (e.textContent.trim() || e.title)); });
       check('H 茶色の枠のボタンは「メモ」だけ（#944：ヘッダーに移した）', memoBrown.join() === 'メモ', memoBrown);
       const star = await d.page.evaluate(() => { const v = document.querySelector('.cmp-pane[data-idx="0"] .cmp-vd'), r = v.getBoundingClientRect(), t = v.closest('.cmp-verse').querySelector('[data-token-id]').getBoundingClientRect(); return [r.right, t.left]; });
       check('H 本文の違いの印「*」が、本文の頭の文字に重ならない', star[0] <= star[1] + 0.5, star);

@@ -3,12 +3,12 @@
  * verify-prep-a4.cjs — FishGate Phase A・A4（監査の二次項目、キュー #707）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し、ヘッドレス Chromium（ログイン中）で確かめる。
- *   R1. 範囲の前／次：ボタンは前後とも同じ規則（書の頭・末では無効＋理由が分かる名前）。同じ長さで動き、前→次で元へ戻る。章をまたぐときも長さが同じ
+ *   R1. 前／次の範囲のボタンは無い（#954 で外した。箇所を移る入口は箇所シートの1つだけ）
  *   L1. 右の面のタブ・語義カード・構文候補の注記に、内部の呼び名（StudyPanel・NTSJA）が出ない
  *   K1. ギリシャ語の語：面で Tab の止まり場は1つ。←→で面の中の語を移り、Enter／Space で選ぶ（語義の面に出る）。選んだ後もフォーカスが同じ語に残る
  *   K2. フォーカスの輪郭が見える。クリックでの選択は従来どおり
  *   E1. 空状態：記録・相互参照に次の一手が1行で出る（記録＝語を押して「＋ 記録する」／相互参照＝別の節を押す）
- *   M1. スマホ幅（390px）：下部ナビは5項目のまま（#713 で検索を足した）。範囲の前／次の無効表示で箇所バーが崩れない。語のキーボード操作はスマホ幅でも動く
+ *   M1. スマホ幅（390px）：下部ナビは5項目のまま（#713 で検索を足した）。箇所の操作が崩れない。語のキーボード操作はスマホ幅でも動く
  *
  * 実行：node tests/browser/verify-prep-a4.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -40,47 +40,12 @@ const SP = { width: 390, height: 844 };
   const settle = (page) => page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(500));
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
   const loc = (page) => page.evaluate(() => location.pathname);
-  const navState = (page) => page.evaluate(() => ['prev', 'next'].map((a) => { const b = document.querySelector(`#cmp-bar [data-act="${a}"], #cmp-main .cmp-range [data-act="${a}"]`); return { dis: b.disabled, t: b.getAttribute('title') || b.getAttribute('aria-label') }; }));
 
-  /* ───── R1：範囲移動 ───── */
-  {
-    const { ctx, page } = await open('/prep/ROM/1/1-5', PC);
-    let n = await navState(page);
-    check('R1 書の頭（ローマ 1:1–5）：前は無効で理由が名前に出る、次は有効', n[0].dis && /ありません/.test(n[0].t) && !n[1].dis && /次の範囲（ローマ/.test(n[1].t), JSON.stringify(n));
-    await shot(page, 'a4-range-start');
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open('/prep/REV/22/17-21', PC);
-    const n = await navState(page);
-    check('R1 書の末（黙示録 22:17–21）：次は無効で理由が名前に出る、前は有効', n[1].dis && /ありません/.test(n[1].t) && !n[0].dis, JSON.stringify(n));
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open('/prep/ROM/2/6-10', PC);
-    await page.click('#cmp-bar [data-act="next"]'); await settle(page);
-    const p1 = await loc(page);
-    await page.click('#cmp-bar [data-act="prev"]'); await settle(page);
-    const p2 = await loc(page);
-    await page.click('#cmp-bar [data-act="prev"]'); await settle(page);
-    const p3 = await loc(page);
-    check('R1 同じ章：次で 11–15、前で元の 6–10、さらに前で 1–5（どれも5節）', p1 === '/prep/ROM/2/11-15' && p2 === '/prep/ROM/2/6-10' && p3 === '/prep/ROM/2/1-5', [p1, p2, p3].join(' '));
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open('/prep/ROM/2/27-29', PC);
-    await page.click('#cmp-bar [data-act="next"]'); await settle(page);
-    const q1 = await loc(page);
-    await page.click('#cmp-bar [data-act="prev"]'); await settle(page);
-    const q2 = await loc(page);
-    check('R1 章をまたぐ：2章の末尾3節から次は3章 1–3、前で 2章の 27–29 へ戻る（前後とも3節）', q1 === '/prep/ROM/3/1-3' && q2 === '/prep/ROM/2/27-29', [q1, q2].join(' '));
-    await ctx.close();
-  }
-  {
-    const { ctx, page } = await open('/prep/ROM/2/27-28', PC);
-    await page.click('#cmp-bar [data-act="next"]'); await settle(page);
-    const e1 = await loc(page);
-    check('R1 章の端で幅が足りないとき、短くせず端に寄せる（2:27–28 の次は 2:28–29。前の移動も同じ規則）', e1 === '/prep/ROM/2/28-29', e1);
+  /* ───── R1：前／次の範囲のボタンは無い（#954） ───── */
+  for (const [vp, w] of [[PC, 'PC'], [SP, 'スマホ幅']]) {
+    const { ctx, page } = await open('/prep/ROM/2/6-10', vp);
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('[data-act="prev"], [data-act="next"], .cmp-range, .cmp-bar-nav').length, t: [...document.querySelectorAll('button, a')].filter((b) => /[前次]の範囲/.test((b.getAttribute('aria-label') || '') + b.textContent)).length, place: [...document.querySelectorAll('[data-act="place"]')].filter((b) => b.getClientRects().length).length }));
+    check(`R1 ${w}：前／次の範囲のボタンは無く、箇所を移る入口は箇所名（箇所シート）の1つ`, r.n === 0 && r.t === 0 && r.place === 1, JSON.stringify(r));
     await ctx.close();
   }
 
@@ -151,9 +116,8 @@ const SP = { width: 390, height: 844 };
   {
     const { ctx, page } = await open('/prep/ROM/1/1-5', SP);
     const nav = await page.$$eval('#cmp-mnav [data-pnav]', (b) => b.map((x) => x.dataset.pnav));
-    const n = await navState(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-    check('M1 スマホ：下部ナビは3項目（#775：ホーム／読む／書き出す）。範囲の前が無効でも箇所の操作（前後は本文の末尾。#890）は崩れず、横にあふれない', nav.length === 3 && n[0].dis && !n[1].dis && overflow, JSON.stringify({ nav, n, overflow }));
+    check('M1 スマホ：下部ナビは3項目（#775：ホーム／読む／書き出す）。横にあふれない', nav.length === 3 && overflow, JSON.stringify({ nav, overflow }));
     await page.focus('#cmp-pn [data-act="place"]');   /* #719：スマホのバーにロゴは無い。#723：箇所名は上部バーから本文の面の見出し（ナビの上のピル）へ移った。箇所名から Tab で進む */
     let reached = false;
     for (let i = 0; i < 40 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => !!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.tokenId)); }

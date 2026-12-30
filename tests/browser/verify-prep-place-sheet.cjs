@@ -13,7 +13,7 @@
  *       材料の一覧は #726 で休眠の訳を外した3訳
  *   P6. スマホ（390・360・320）：章と節は5列・正方形の格子（#808）。詩篇150章・119篇176節・オバデヤ書を選んで移れる
  *   P7. スマホ（390・320）：#890。今の箇所はタブ行の1か所だけ（見出しは「箇所」、残した箇所に出ない。保存は残る）、
- *       前／次の範囲は箇所シートに無く、本文の末尾の1か所
+ *       前／次の範囲のボタンは、箇所シートにも本文の末尾にも無い（#954）
  *   あわせて：ページのエラーなし
  *
  * 実行：node tests/browser/verify-prep-place-sheet.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -297,21 +297,11 @@ const matValues = (page) => page.evaluate(() => [...document.querySelectorAll('.
       check(`P7 ${w}px：箇所シートに前／次の範囲は無い`, d.nav === 0, String(d.nav));
       await shot(page, `sp-890-sheet-${w}`);
       await page.keyboard.press('Escape');
-      const r = await page.evaluate(() => {
-        const n = [...document.querySelectorAll('.cmp-range')];
-        const inBody = n.length === 1 && n[0].parentElement.matches('#cmp-main > .cmp-pane > .cmp-body') && n[0] === n[0].parentElement.lastElementChild;
-        if (n[0]) n[0].parentElement.scrollTop = 1e9;   /* 本文を末尾まで送る（下の帯の分の余白がある） */
-        const hit = (b) => { const q = b.getBoundingClientRect(); const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!h && b.contains(h) && q.left >= 0 && q.right <= innerWidth; };
-        return { inBody, text: n[0] ? [...n[0].querySelectorAll('button')].map((b) => b.textContent.trim()) : [], hit: n[0] ? [...n[0].querySelectorAll('button')].map(hit) : [],
-          mobileNav: [...document.querySelectorAll('[data-act="prev"], [data-act="next"]')].length };
-      });
-      check(`P7 ${w}px：前後の範囲の入口は本文の末尾の1か所だけ。行き先が出て、押せる（下の帯に隠れない）`, r.inBody && r.mobileNav === 2 && r.hit.every(Boolean) && /^前の範囲24章の終わり$/.test(r.text[0]) && /^次の範囲26:1–/.test(r.text[1]), JSON.stringify(r));
+      const left = await page.evaluate(() => document.querySelectorAll('.cmp-range, [data-act="prev"], [data-act="next"]').length);
+      check(`P7 ${w}px：本文の末尾にも前／次の範囲は無い（#954）`, left === 0, String(left));
+      const end = await page.evaluate(() => { const b = document.querySelector('#cmp-main > .cmp-pane > .cmp-body'); b.scrollTop = 1e9; const v = [...b.querySelectorAll('[data-token-id]')].pop().getBoundingClientRect(), p = document.querySelector('#cmp-pn').getBoundingClientRect(); return [Math.round(v.bottom), Math.round(p.top)]; });
+      check(`P7 ${w}px：末尾まで送ると、最後の節が下の帯に隠れない`, end[0] <= end[1], end.join(' / '));
       await shot(page, `sp-890-range-${w}`);
-      await page.click('.cmp-range [data-act="next"]');
-      await page.waitForFunction(() => window.__compare.state.ref.ch === 26 && !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).catch(() => {});
-      await page.waitForTimeout(500);
-      const after = await page.evaluate(() => ({ ch: window.__compare.state.ref.ch, top: document.querySelector('#cmp-main > .cmp-pane > .cmp-body').scrollTop, n: document.querySelectorAll('.cmp-range').length }));
-      check(`P7 ${w}px：本文の末尾から次の範囲へ移り、本文は先頭から`, after.ch === 26 && after.top === 0 && after.n === 1, JSON.stringify(after));
       errors.push(...page.errors);
       await ctx.close();
     }

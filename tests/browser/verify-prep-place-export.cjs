@@ -18,6 +18,7 @@
  * 実行：node tests/browser/verify-prep-place-export.cjs（SHOTS=<dir> で画面のスクリーンショットを保存）
  */
 'use strict';
+const { openExport, closeExport } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -35,11 +36,10 @@ const PEX = '#cmp-pex';
 
 const ready = async (page) => { await page.waitForFunction(() => window.__compare && window.__compare.state.ref && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }); await page.waitForTimeout(400); };
 const goto = async (page, url) => { await page.goto(url); await ready(page); };
-const openExp = async (page, mob) => {
-  await page.click(mob ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]', T);
-  await page.waitForSelector(`${PEX} [data-pex-foot]`, T);
-};
-const closeExp = async (page) => { await page.click('#cmp-export [data-act="export-close"]', T); await page.waitForTimeout(600); };
+/* #954：新しいタブで開く。返したタブを使い、閉じると元の画面に戻る */
+const openExp = async (page) => { const tab = await openExport(page); await tab.waitForSelector(`${PEX} [data-pex-foot]`, T); return tab; };
+const again = async (tab) => { await tab.reload(); await tab.waitForSelector(`${PEX} [data-pex-foot]`, T); await tab.waitForTimeout(300); };
+const closeExp = async (tab) => { await tab.waitForTimeout(400); return closeExport(tab); };
 const state = (page) => page.evaluate(() => {
   const q = (s) => [...document.querySelectorAll('#cmp-pex ' + s)];
   return { on: q('[data-pex-item]:checked').map((x) => x.dataset.pexItem), off: q('[data-pex-item]:not(:checked)').map((x) => x.dataset.pexItem),
@@ -85,7 +85,7 @@ const DEU = [
     const n = (s) => `P ${mob ? 'スマホ幅' : 'PC'}：${s}`;
     const db = newDb({ records: DEU.slice(), viewed: [
       { kind: 'lxx_word', book: 'DEU', chapter: 3, verse: 1, lemma: 'ὁδός', pos: 4, target: '3:1' }, { kind: 'parallel', book: 'DEU', chapter: 3, verse: 1, target: 'NUM 21:33-35' }] });
-    const page = await newPage(browser, db, mob ? MOBILE : {});
+    let page = await newPage(browser, db, mob ? MOBILE : {});
     await goto(page, base + '/prep/deu/3-1-5');
     if (!mob) {
       /* 本文の七十人訳の語を押し、履歴に入ることから確かめる */
@@ -93,7 +93,7 @@ const DEU = [
       await page.waitForTimeout(1500);
     }
     const seen = db.viewed.filter((x) => x.kind === 'lxx_word').length;
-    await openExp(page, mob);
+    page = await openExp(page);
     const s0 = await state(page);
     check(n('先頭に箇所名と空の中心命題。範囲外の記録は無い'), s0.prop === '' && /申命記 3:1–5/.test(await page.textContent('#cmp-export')) && !/範囲外のメモ/.test(s0.text));
     check(n('記録と見たものに初期チェック（七十人訳の語・並行箇所）'), ['rec:d1', 'rec:d2', 'rec:d3', 'lxx:3:1/4', 'parallel:NUM 21:33-35'].every((x) => s0.on.includes(x)) && s0.on.length === 4 + seen, s0.on);
@@ -126,7 +126,7 @@ const DEU = [
 
     if (mob) {
       /* 盤：見えている高さを縮めて模擬する（iOS は visualViewport だけが縮む） */
-      await page.evaluate(() => { document.querySelector('#cmp-export').scrollTop = 0; });
+      await page.evaluate(() => { scrollTo(0, 0); });
       await page.tap(`${PEX} [data-prop="in"]`);
       await page.evaluate(() => { for (const [k, v] of [['height', 430], ['offsetTop', 0]]) Object.defineProperty(window.visualViewport, k, { configurable: true, get: () => v }); window.visualViewport.dispatchEvent(new Event('resize')); });
       await page.waitForTimeout(900);
@@ -144,11 +144,11 @@ const DEU = [
     }
     /* #942：記録の一覧には命題の欄を置かない。入口は箇所名の横の1つ */
     const want = drafts(db)[0].proposition;
-    if (mob) await page.click('#cmp-export [data-exp="coll"]', T); else { await closeExp(page); await page.click('.cmp-side [data-side-act="rec"]', T); }
+    if (mob) { await page.click('#cmp-export [data-exp="coll"]', T); await page.waitForSelector('#cmp-export', { state: 'detached', timeout: 40000 }); await ready(page); } else { page = await closeExp(page); await page.click('.cmp-side [data-side-act="rec"]', T); }
     await page.waitForSelector('.cmp-pane[data-unit="collected"] .cmp-coll-i', T);
     const L = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-unit="collected"] .cmp-body'); return { prop: b.querySelectorAll('[data-prop-box], textarea[data-prop]').length, copy: b.querySelectorAll('[data-coll^="copy"]').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
     check(n('記録の一覧に命題の欄は無い。横にはみ出さない'), L.prop === 0 && L.over <= 0, L);
-    check(`E ${mob ? 'スマホ幅' : 'PC'}：記録の一覧にコピーのボタンは無く、「書き出す」は1か所`, L.copy === 0 && await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /^書き出す/.test(b.textContent.trim())).length) === 1, await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /書き出|コピー/.test(b.textContent)).map((b) => b.outerHTML.slice(0, 160))));
+    check(`E ${mob ? 'スマホ幅' : 'PC'}：記録の一覧にコピーのボタンは無く、「書き出す」は1か所`, L.copy === 0 && await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /^書き出す/.test(b.getAttribute('aria-label') || b.textContent.trim())).length) === 1, await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.getClientRects().length && /書き出|コピー/.test(b.textContent)).map((b) => b.outerHTML.slice(0, 160))));
     await shot(page, mob ? 'sp-record' : 'pc-record');
     await page.reload(); await ready(page);
     const ENTRY = mob ? '#cmp-pn .cmp-pn-prop' : '#cmp-bar .cmp-bar-prop textarea', BOX = mob ? '#cmp-prop' : '#cmp-bar .cmp-bar-prop';   /* #944：PC は、いつも出ていてそのまま書ける欄 */
@@ -179,7 +179,7 @@ const DEU = [
     check(n('範囲を変えると、その範囲の命題に替わる（無ければ「命題を書く」）'), true);
     await goto(page, base + '/prep/deu/3-1-5');
     await page.waitForFunction((s) => { const e = document.querySelector(s); return !!e && (e.matches('textarea') ? e.value : e.textContent) === '箇所名の横で直した命題'; }, ENTRY, T);
-    await page.reload(); await ready(page); await openExp(page, mob);
+    await page.reload(); await ready(page); page = await openExp(page);
     const s2 = await state(page);
     check(n('開き直しても命題と選択が残る（書き出しの先頭にも同じ命題）'), s2.prop === '箇所名の横で直した命題' && !s2.on.includes('rec:d2') && s2.on.includes(add), s2);
     /* すべての箇所・全部の控え */
@@ -193,15 +193,15 @@ const DEU = [
   /* ───── R・K：ローマ1:16–17 ───── */
   const romFlow = async () => {
     const db = newDb({ records: [{ id: 'r1', kind: 'memo', book: 'ROM', chapter: 1, verse: 16, body: '福音は神の力', created_at: '2026-12-01T00:00:00Z' }] });
-    const page = await newPage(browser, db);
+    let page = await newPage(browser, db);
     await goto(page, base + '/prep/rom/1-16-17');
-    await openExp(page);
+    page = await openExp(page);
     check('R 何も見ていなければ、初期チェックは記録だけ', (await state(page)).on.join() === 'rec:r1', (await state(page)).on);
-    await closeExp(page);
+    page = await closeExp(page);
     const word = async (w) => { await page.locator('.cmp-pane [data-token-id]', { hasText: w }).first().click(T); await page.waitForTimeout(1200); };
     await word('δύναμις');
     const w1 = db.viewed.find((x) => x.kind === 'word');
-    await openExp(page);
+    page = await openExp(page);
     let s = await state(page);
     const id1 = w1 && `word:${w1.verse}:${w1.pos}`;
     check('R 押した語だけに初期チェックが増える', !!w1 && w1.lemma === 'δύναμις' && s.on.slice().sort().join() === ['rec:r1', id1].sort().join(), [w1, s.on]);
@@ -212,15 +212,15 @@ const DEU = [
     await page.check(item(other[1]), T);
     check('R 見ていないものの見出しに、選んだ数が出る', /うち1件選択/.test(await page.textContent(`${PEX} details[data-v="17"] summary`)));
     await page.waitForTimeout(600);
-    await closeExp(page);
+    page = await closeExp(page);
     /* 後でもう一度見る */
     await word('πίστεως'); await word('δύναμις');
-    await openExp(page);
+    page = await openExp(page);
     s = await state(page);
     const w2 = db.viewed.filter((x) => x.lemma === 'πίστις')[0];
     check('R 外した語は、後で見ても戻らない。入れた語は残る。新しく見た語は入る', !s.on.includes(id1) && s.on.includes(other[1]) && !!w2 && s.on.includes(`word:17:${w2.pos}`), s.on);
     db.records.push({ id: 'r2', kind: 'memo', book: 'ROM', chapter: 1, verse: 17, body: '新しいメモ', created_at: '2026-12-02T00:00:00Z' });
-    await page.reload(); await ready(page); await openExp(page);
+    await again(page);
     s = await state(page);
     check('R 再読み込みしても残り、新しい記録は入っている', !s.on.includes(id1) && s.on.includes(other[1]) && s.on.includes('rec:r2'), s.on);
     /* 初期状態に戻す */
@@ -235,15 +235,17 @@ const DEU = [
     check('R 戻したことを取り消せる', !s.on.includes(id1) && s.on.includes(other[1]) && s.trs.length === 2, s);
     await page.click(`${PEX} [data-pex="reset"]`, T); await page.waitForTimeout(700);
     check('R 初期状態は、空の選択として保存される', JSON.stringify(drafts(db)[0].choice) === '{}', drafts(db));
-    /* K：範囲を変える（書き出しを開いたまま。一覧は閉じる） */
+    /* K：範囲を変える（元の画面で） */
+    page = await closeExp(page);
     await pickPlace(page, { from: 16, to: 18 });
-    await page.waitForFunction(() => /1:16–18/.test(document.title) && document.querySelector('#cmp-export').hidden, null, T); await ready(page); await openExp(page);
+    await page.waitForFunction(() => /1:16–18/.test(document.title), null, T); await ready(page); page = await openExp(page);
     s = await state(page);
     check('K 範囲を変えると命題は空（別の範囲のものを使わない）。一覧も新しい範囲', s.prop === '' && await page.$(`${PEX} [data-v="18"]`) !== null, s.prop);
     check('K 空の命題は、書き出しに節を出さない', !/中心命題/.test(await text(page)));
     await setProp(page, PEX, '16から18の命題');
+    page = await closeExp(page);
     await pickPlace(page, { from: 16, to: 17 });
-    await page.waitForFunction(() => /1:16–17/.test(document.title) && document.querySelector('#cmp-export').hidden, null, T); await ready(page); await openExp(page);
+    await page.waitForFunction(() => /1:16–17/.test(document.title), null, T); await ready(page); page = await openExp(page);
     check('K 元の範囲へ戻すと、元の命題', (await state(page)).prop === '神の義は信仰によって' && drafts(db).length === 2, drafts(db));
     /* 書きかけのまま書き出す */
     await page.fill(`${PEX} [data-prop="in"]`, '書きかけの命題');
@@ -255,9 +257,9 @@ const DEU = [
   /* 本文の違い：ローマ1章にはデータが無いので 10:5 で確かめる */
   const variantFlow = async () => {
     const db = newDb();
-    const page = await newPage(browser, db);
+    let page = await newPage(browser, db);
     await goto(page, base + '/prep/rom/10-5');
-    await openExp(page); await openRest(page, 5);
+    page = await openExp(page); await openRest(page, 5);
     const v0 = await state(page), vid = v0.off.filter((x) => x.startsWith('variant:'));
     check('R ローマ10:5：見ていない本文の違いには、チェックが無い（読みの違いと出典名）', vid.length > 0 && !v0.on.length && /本文の違い SBLGNT：.+／NA28：/.test(v0.text), v0.text.slice(0, 300));
     await page.check(item(vid[0]), T);
@@ -265,7 +267,7 @@ const DEU = [
     await page.waitForTimeout(600); await page.uncheck(item(vid[0]), T); await page.waitForTimeout(600);
     await page.click(`${PEX} [data-pex="reset"]`, T); await page.waitForTimeout(600);
     db.viewed.push({ kind: 'variant', book: 'ROM', chapter: 10, verse: 5, target: vid[0].slice(8) });
-    await closeExp(page); await openExp(page);
+    page = await closeExp(page); page = await openExp(page);
     check('R ローマ10:5：履歴にある本文の違いは、初期チェック', (await state(page)).on.join() === vid[0], (await state(page)).on);
     await page.context().close();
   };
@@ -274,8 +276,8 @@ const DEU = [
   const trFlow = async () => {
     const LANE = JSON.stringify({ 'ROM.1': { entries: [{ label: '私訳', verses: { 16: '私訳の十六節MARK935' } }, { label: '新改訳2017', verses: { 16: '他の訳MARK935', 17: '他の訳の十七節' } }], set: ['新改訳2017', '私訳'] } });
     const db = newDb();
-    const page = await newPage(browser, db, { storage: { compare_texts_v2: LANE } });
-    await goto(page, base + '/prep/rom/1-16-17'); await openExp(page);
+    let page = await newPage(browser, db, { storage: { compare_texts_v2: LANE } });
+    await goto(page, base + '/prep/rom/1-16-17'); page = await openExp(page);
     let s = await state(page);
     check('T はじめは1つ（印の無い手元の訳は、一覧にあるがチェックは無い）', s.trs.length === 1 && s.trs[0].startsWith('tr:') && s.allTrs.includes('mine:私訳') && s.allTrs.includes('mine:新改訳2017'), s);
     await page.check(`${PEX} [data-pex-tr="mine:新改訳2017"]`, T); await page.check(`${PEX} [data-pex-tr="tr:BUN"]`, T); await page.waitForTimeout(800);
@@ -284,7 +286,7 @@ const DEU = [
     check('T 書き出しに「聖書本文は含みません」と書かない（実際に入る）', !/聖書本文/.test(await page.textContent('#cmp-export')) && !/聖書本文は/.test(t));
     check('T 手元の訳の本文はサーバーへ送らない（訳の名前だけ）', !db.log.some((x) => /MARK935/.test(JSON.stringify(x.body))) && drafts(db)[0].choice.tr.includes('mine:新改訳2017'));
     await page.evaluate(() => localStorage.setItem('compare_own_labels_v1', '["私訳"]'));
-    db.drafts.clear(); await page.reload(); await ready(page); await openExp(page);
+    db.drafts.clear(); await again(page);
     s = await state(page);
     check('T 自分の訳の印があれば、はじめはその1つ。本文の無い節はそう書く', s.trs.join() === 'mine:私訳' && /17節[\s\S]*私訳：（この訳に、この節の本文はありません/.test(await text(page)), s.trs);
     await page.context().close();
@@ -294,13 +296,14 @@ const DEU = [
   const noTable = async (mob) => {
     const n = (s) => `N ${mob ? 'スマホ幅' : 'PC'}：${s}`;
     const db = newDb({ records: DEU.slice(), noTable: true });
-    const page = await newPage(browser, db, mob ? MOBILE : {});
-    await goto(page, base + '/prep/deu/3-1-5'); await openExp(page, mob);
+    let page = await newPage(browser, db, mob ? MOBILE : {});
+    await goto(page, base + '/prep/deu/3-1-5'); page = await openExp(page);
     check(n('SQL の実行前：命題の欄を出さず、記録と翻訳の一覧は使える'), !(await page.$('[data-prop="in"]')) && (await state(page)).on.length === 3 && /この画面を開いている間だけ/.test(await page.textContent(PEX)));
     await page.uncheck(item('rec:d2'), T);
     const t = await text(page);
     check(n('SQL の実行前：書き出せる'), /オグとの戦い/.test(t) && !/恐れるな/.test(t));
-    await closeExp(page); await openExp(page, mob);
+    await page.click('#cmp-export [data-exp-tab="all"]', T); await page.waitForSelector('#cmp-export .cmp-exp-all', T);
+    await page.click('#cmp-export [data-exp-tab="here"]', T); await page.waitForSelector(`${PEX} [data-pex-foot]`, T);   /* #954：書き出しの画面（新しいタブ）を開いている間 */
     check(n('SQL の実行前：選択は画面を開いている間だけ残る。書き込みはしない'), !(await state(page)).on.includes('rec:d2') && !db.log.some((x) => x.path === 'place_drafts' && x.method === 'POST'));
     const j = await page.evaluate(() => window.Account.exportData());
     check(n('SQL の実行前：全部の控えも従来どおり'), j.collected.length === 4 && !('place_drafts' in j), Object.keys(j));
@@ -310,9 +313,9 @@ const DEU = [
   const netFail = async () => {
     const db = newDb({ records: DEU.slice(), fail: { drafts: true } });
     db.drafts.set('DEU.3.1.5', { book: 'DEU', chapter: 3, verse_from: 1, verse_to: 5, proposition: '前の命題', choice: { off: ['rec:d1'] } });
-    const page = await newPage(browser, db);
+    let page = await newPage(browser, db);
     await goto(page, base + '/prep/deu/3-1-5');
-    await page.click('#cmp-bar [data-act="export"]', T); await page.waitForSelector(`${PEX} [data-pex="reload"]`, T);
+    page = await openExport(page); await page.waitForSelector(`${PEX} [data-pex="reload"]`, T);
     check('N 命題と選択を読めないとき：一覧を出さず、書き込まない（前の内容を上書きしない）', !(await page.$('[data-pex-item]')) && !db.log.some((x) => x.path === 'place_drafts' && x.method === 'POST'));
     db.fail = {}; await page.click(`${PEX} [data-pex="reload"]`, T); await page.waitForSelector(`${PEX} [data-pex-foot]`, T);
     check('N 読み込み直すと、前の内容が出る', (await state(page)).prop === '前の命題' && !(await state(page)).on.includes('rec:d1'));
@@ -323,7 +326,7 @@ const DEU = [
     check('N 選択の保存に失敗したら、そう伝える', /選択を保存できませんでした/.test(await page.textContent(`${PEX} [data-pex-foot]`)));
     db.fail = {}; await page.click(`${PEX} [data-prop="save"]`, T); await page.check(item('rec:d2'), T); await page.uncheck(item('rec:d2'), T); await page.waitForTimeout(900);
     check('N つながったら保存できる', drafts(db)[0].proposition === '新しい命題' && drafts(db)[0].choice.off.includes('rec:d2'), drafts(db));
-    db.fail = { viewed: true }; await closeExp(page); await openExp(page);
+    db.fail = { viewed: true }; page = await closeExp(page); page = await openExp(page);
     check('N 履歴を読めないときは、そう伝えて残りを出す', /見たものの履歴/.test(await page.textContent(PEX)) && (await state(page)).foot.startsWith('翻訳 1件'));
     await page.context().close();
   };
@@ -332,7 +335,7 @@ const DEU = [
   const removeFlow = async () => {
     const db = newDb({ records: DEU.slice() });
     db.drafts.set('DEU.3.1.5', { book: 'DEU', chapter: 3, verse_from: 1, verse_to: 5, proposition: '消す前の命題', choice: { off: ['rec:d2'] } });
-    const page = await newPage(browser, db);
+    let page = await newPage(browser, db);
     await page.goto(base + '/account'); await page.waitForFunction(() => window.Account && window.Account.user(), null, T); await page.waitForTimeout(800);
     const j = await page.evaluate(() => window.Account.exportData());
     check('D 消す前の全部の控え（JSON）に命題と選択が入る', j.place_drafts && j.place_drafts[0].proposition === '消す前の命題' && j.place_drafts[0].choice.off[0] === 'rec:d2', j.place_drafts);
@@ -340,7 +343,7 @@ const DEU = [
     check('D 何が消え、何が残るかの説明に、中心命題と書き出しの選択がある', /中心命題・アウトラインと書き出しの選択/.test(t));
     await page.evaluate(() => window.Account.collected.removeAllRecords());
     check('D 記録を全部消すと、命題と選択も消える', db.drafts.size === 0 && !db.records.length);
-    await goto(page, base + '/prep/deu/3-1-5'); await openExp(page);
+    await goto(page, base + '/prep/deu/3-1-5'); page = await openExp(page);
     const s = await state(page);
     check('D 消した後に箇所を開くと、命題は空・初期状態', s.prop === '' && !s.on.length && s.trs.length === 1, s);
     await page.context().close();
@@ -351,8 +354,8 @@ const DEU = [
     const BAD = '<img src=x onerror="window.__xss=1"><b>太字</b>&amp;"';
     const db = newDb({ records: [{ id: 'x"><img src=x onerror=window.__xss=1>', kind: 'memo', book: 'ROM', chapter: 1, verse: 16, body: BAD, created_at: '2026-12-01T00:00:00Z' }] });
     db.drafts.set('ROM.1.16.17', { book: 'ROM', chapter: 1, verse_from: 16, verse_to: 17, proposition: '</textarea>' + BAD, choice: { tr: ['mine:' + BAD] } });
-    const page = await newPage(browser, db, { storage: { compare_texts_v2: JSON.stringify({ 'ROM.1': { entries: [{ label: BAD, verses: { 16: BAD } }], set: [BAD] } }) } });
-    await goto(page, base + '/prep/rom/1-16-17'); await openExp(page);
+    let page = await newPage(browser, db, { storage: { compare_texts_v2: JSON.stringify({ 'ROM.1': { entries: [{ label: BAD, verses: { 16: BAD } }], set: [BAD] } }) } });
+    await goto(page, base + '/prep/rom/1-16-17'); page = await openExp(page);
     const s = await state(page), t = await text(page);
     check('X 命題・メモ・訳の名前と本文は、文字のまま出る（要素にならない）', s.prop === '</textarea>' + BAD && s.text.includes(BAD) && t.includes(BAD) && !(await page.$('#cmp-pex img')) && !(await page.evaluate(() => window.__xss)), s.text.slice(0, 300));
     await page.context().close();

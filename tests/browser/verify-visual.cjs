@@ -10,6 +10,7 @@
  * 比較は画素ごと。外部の画像比較ライブラリは使わず、Chromium の canvas で読み比べる（1画面ぶんずつ）。
  */
 'use strict';
+const { exportHere } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -33,8 +34,8 @@ const SCREENS = [
   { id: 'dashboard', url: '/prep/home', login: true, ready: (p) => p.waitForFunction(() => { const r = document.getElementById('dsh-recent'); return r && !r.querySelector('.dsh-loading') && !/確かめています/.test(document.getElementById('dsh-plan').textContent); }, null, { timeout: 60000 }) },
   { id: 'workspace', url: '/prep/jhn/3-16-18', login: true, ready: workspaceReady },
   { id: 'export', url: '/prep/jhn/3-16-18', login: true, ready: workspaceReady, act: async (page, vp) => {
-    await page.click(vp === 'sp' ? '#cmp-mnav [data-pnav="export"]' : '#cmp-bar [data-act="export"]');
-    await page.waitForFunction(() => { const e = document.getElementById('cmp-export'); return !e.hidden && !!e.querySelector('[data-pex-foot] [data-pex="txt"]'); }, null, { timeout: 20000 });
+    await exportHere(page);   /* #954：新しいタブで開く画面 */
+    await page.waitForFunction(() => { const e = document.getElementById('cmp-export'); return !!e && !!e.querySelector('[data-pex-foot] [data-pex="txt"]'); }, null, { timeout: 20000 });
   } },
   { id: 'pdf', url: '/pdf', ready: (p) => p.waitForSelector('body', { timeout: 60000 }) },
 ];
