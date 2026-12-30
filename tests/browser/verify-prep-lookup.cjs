@@ -329,7 +329,7 @@ async function flow(browser, base, w, h) {
 
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
-    ok('L11 旧約：辞書のタブも、調べる入口も無い（#918）', !(await vis(page, '[data-pn="dict"], [data-itab="dict"], [data-lk], [data-lk-find], .cmp-dt')) && !(await vis(page, '#cmp-lookup')));
+    ok('L11 旧約：調べる入口は無い（#918。辞書のタブは語の情報の置き場所として出る。#956）', !(await vis(page, '[data-lk], [data-lk-find], .cmp-dt')) && !(await vis(page, '#cmp-lookup')));
     await sh('09-ot');
     ok('L12 横にはみ出さない（旧約）', !(await wide(page)));
     ok('L12 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));

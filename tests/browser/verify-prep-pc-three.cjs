@@ -180,7 +180,7 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     const { ctx, page } = await open(1280, 800, '/prep/gen/1-1-5', { conf: { uiv: 901, rv: 666, layout: '2h', panes: ['read', 'insp'], insp: { tab: 'dict', dist: 'author' } }, texts: { 'GEN.1': { entries: [{ label: '貼った訳', verses: { 1: 'あ' } }], set: ['貼った訳'] } } });
     const s = await st(page);
     check('T5 旧約：左に「本文の違い」は出ない。手元の訳は「あり」', s.sideText === '記録 0件 並行箇所 0件 手元の訳 あり', s.sideText);
-    check('T5 旧約：右のタブは 比較・関連（#918）。新約で選んでいた辞書は変えずに比較を出す', s.tabs === '比較*|関連' && s.cfg.insp.tab === 'dict' && s.over <= 0, s.tabs);
+    check('T5 旧約：右のタブは 比較・関連・辞書（#956）。新約で選んでいた辞書は変えずに比較を出す', s.tabs === '比較*|関連|辞書' && s.cfg.insp.tab === 'dict' && s.over <= 0, s.tabs);
     await act(page, '.cmp-side [data-side-act="rec"]');
     check('T5 旧約：記録の行 → 右に記録の一覧', (await st(page)).unit === 'collected');
     check('T5 ページのエラーなし', page.errors.length === 0, page.errors);

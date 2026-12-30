@@ -4,10 +4,10 @@
  *
  *   - Y1 トークンの組み合わせ（本文・副文・注記・見出し・ボタン文字 × 各地）のコントラストが 4.5:1 以上。
  *   - Y2 画面（LP・はじめの3問・ホーム・読む本文・調べる・記録する・ログイン案内）の見えている文字すべてが 4.5:1 以上（大きい文字は 3:1）。
- *       LP の見本画面（.fg-panel の中）は実物のまま置くので対象外。
+ *       LP の画面は実写の画像なので、文字の検査の対象にならない。
  *   - Y3 面の大部分は中立色（地・カード・帯を黄色で塗らない）、本文は黒に近い色、見出し・段階番号は濃い琥珀色、主ボタンは黄土色。
  *   - Y4 375・390・1280・1366px で横にはみ出さない。
- *   - Y5 読書画面（/）と Greekn（/search）には黄色版を当てない。LP の見本画面の中の色は無彩色のまま。
+ *   - Y5 読書画面（/）と Greekn（/search）には黄色版を当てない。
  * 使い方: node tests/browser/verify-prep-yellow.cjs [--shots <dir>]
  */
 'use strict';
@@ -102,9 +102,7 @@ function audit() {
       const btn = await s.page.$eval('a.fg-btn', (e) => getComputedStyle(e).backgroundColor);
       check(`Y3 LP ${w}：主ボタンは黄土色`, btn === 'rgb(134, 97, 15)', btn);
       const num = await s.page.$$eval('.fg-step h3', (els) => els.map((e) => getComputedStyle(e, '::before').color));
-      check(`Y3 LP ${w}：段階番号は濃い琥珀色`, num.length === 3 && num.every((c) => c === AMBER), num.join());
-      const mock = await s.page.$eval('.fg-win', (e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color].join(' '));
-      check(`Y5 LP ${w}：見本画面の色は実物のまま（着色しない）`, mock === 'rgb(250, 250, 250) rgb(26, 26, 26)', mock);
+      check(`Y3 LP ${w}：段階番号は濃い琥珀色`, num.length === 4 && num.every((c) => c === AMBER), num.join());
       await s.ctx.close();
 
       s = await open(vp, '/prep/start');

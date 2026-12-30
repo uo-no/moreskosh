@@ -76,8 +76,9 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     await page.click('.cmp-lxx-d [data-lxx-d="close"]');
     check('B 閉じると詳細も語の印も消え、元の語（押した面）へ戻る', !(await see(page)) && !(await page.$('[data-lxx-w].on')) && await page.evaluate(() => !!document.activeElement.dataset.lxxW && document.activeElement.closest('.cmp-pane').dataset.idx === '0'));
     await page.keyboard.press('ArrowRight'); const at = await page.evaluate(() => document.activeElement.dataset.lxxW); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
-    check('B キーボード：→で次の語、Enter で開き、Esc で閉じる。Tab の止まり場は面ごとに1つ', (await see(page)).on === at && (await page.$$('.cmp-pane[data-idx="0"] [data-lxx-w][tabindex="0"]')).length === 1);
-    await page.keyboard.press('Escape'); check('B Esc で閉じる', !(await see(page)));
+    check('B キーボード：→で次の語、Enter で開く。Tab の止まり場は面ごとに1つ', (await see(page)).on === at && (await page.$$('.cmp-pane[data-idx="0"] [data-lxx-w][tabindex="0"]')).length === 1);
+    await page.keyboard.press('Escape'); check('B #956：PC の Esc では語を外さない（新約と同じ）', !!(await see(page)));
+    await page.click('.cmp-lxx-d [data-lxx-d="close"]');
     await tap(page, '1:1/4'); await page.click('[data-lxx-w="1:1/4"]'); check('B 同じ語をもう一度押すと閉じる', !(await see(page)));
     check('A エラーなし', !page.errors.length, page.errors.join('|')); await ctx.close();
   };
@@ -115,7 +116,8 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     }
     const { ctx, page } = await open('/prep/PSA/23'); await tap(page, find('PSA', '22', (w) => w[3] === 'κύριος')); const s = await see(page);
     check('A 詩篇23篇：詳細の番号は七十人訳のもの（22篇）', /^七十人訳 22/.test(s.at), s.at);
-    await page.click('.cmp-vh[data-v="3"]'); check('A 節を選んでも詳細は開いたまま', !!(await see(page)));
+    check('A #956：辞書の欄は「旧約の語義はまだありません」の1行', (await page.$$eval('.cmp-pane[data-unit="dict"] .red-nodict', (x) => x.map((e) => e.textContent))).join() === '旧約の語義はまだありません');
+    await page.click('.cmp-vh[data-v="3"]'); check('A #956：節を選ぶと語が外れ、辞書の面は1行だけになる（新約と同じ）', !(await see(page)) && !(await page.$('[data-lxx-w].on')) && (await page.$eval('.cmp-pane[data-unit="dict"] .cmp-body', (b) => b.textContent.trim())) === '旧約の語義はまだありません');
     await page.evaluate(() => window.scrollTo(0, 0)); await ctx.close();
   };
   const partC = async () => {
@@ -128,39 +130,43 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     }
   };
   const partD = async () => {
-    {   /* #901：右の「比較」に七十人訳があれば詳細は右に1つ、無ければ（ほかのタブのとき）中央に出る。語の印は両方の面に付く */
+    {   /* #956：詳細は「辞書」の列・タブに1つ。語の印は出ている面に付く */
       const { ctx, page } = await open('/prep/GEN/1/1-3');
       await tap(page, '1:1/4');
-      const a = await page.evaluate(() => ({ on: document.querySelectorAll('[data-lxx-w].on').length, at: [...document.querySelectorAll('.cmp-lxx-d')].map((d) => d.closest('.cmp-pane').dataset.unit).join() }));
-      check('D 中央の語を押すと、詳細は右の「比較」に1つ出て、語の印は両方の面に付く', a.on === 2 && a.at === 'otcmp', JSON.stringify(a));
-      await page.click('.cmp-itab[data-itab="xref"]'); await settle(page); await page.waitForSelector('.cmp-pane[data-insp="1"] .cmp-link-i', { timeout: 10000 });
-      await tap(page, '1:1/2');
-      check('D 右が「関連」のときは、詳細は中央の本文の末尾に出る', await page.$eval('.cmp-pane[data-idx="0"] .cmp-body', (b) => b.lastElementChild.matches('.cmp-lxx-d')).catch(() => false));
+      const a = await page.evaluate(() => ({ tab: document.querySelector('.cmp-itab.on[data-itab]').dataset.itab, at: [...document.querySelectorAll('.cmp-lxx-d')].map((d) => d.closest('.cmp-pane').dataset.unit).join(), on: document.querySelectorAll('[data-lxx-w].on').length }));
+      check('D 中央の語を押すと右が「辞書」になり、詳細はそこに1つだけ', a.tab === 'dict' && a.at === 'dict' && a.on === 1, JSON.stringify(a));
+      await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
+      check('D 「比較」に戻すと、比較の面の同じ語にも印。詳細は本文の下には出ない', (await page.$$('[data-lxx-w].on')).length === 2 && !(await page.$('.cmp-lxx-d')));
       await ctx.close();
     }
     const { ctx, page } = await open('/prep/DEU/13/1-5', { owner: true }); await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page);
+    const toCmp = async () => { if (!(await page.$('.cmp-pane[data-unit="otcmp"]'))) { await page.click('.cmp-itab[data-itab="cmp"]'); await settle(page); } if (await page.$('.cmp-tmenu:not([hidden])')) { await page.keyboard.press('Escape'); await page.waitForTimeout(100); } };
+    await toCmp();
     const id = await page.$eval('.cmp-lxx-row[data-v="1"] [data-lxx-w]', (x) => x.dataset.lxxW);
-    await tap(page, id); check('D 1節ずつの面でも同じ詳細が出る', !!(await see(page)));
+    await tap(page, id); check('D 1節ずつの面で押しても「辞書」に同じ詳細', !!(await see(page)));
+    await toCmp();
     await page.click('.cmp-pane[data-unit="otcmp"] .red-w[data-red-w]'); await page.waitForTimeout(150);
     check('D ヘブライ語の語を押すと入れ替わる', !(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('[data-lxx-w].on')));
-    await tap(page, id); check('D 七十人訳の語へ戻すとヘブライ語の詳細は閉じる', !!(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('.red-w.on')));
+    await toCmp(); await tap(page, id); check('D 七十人訳の語へ戻すとヘブライ語の詳細は閉じる', !!(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('.red-w.on')));
     await shot(page, 'pc-deu-13-compare');
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]'); await page.click('input[name="cmp-otmat"][value="tr:BUN"]'); await settle(page);
-    check('D 材料を変えて描き直しても、開いている語はそのまま', (await see(page)).on === id);
+    await toCmp();
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
+    await page.click('input[name="cmp-otmat"][value="tr:BUN"]'); await settle(page);
+    check('D 材料を変えて描き直しても、選んだ語の印はそのまま', (await page.$$eval('.cmp-pane[data-unit="otcmp"] [data-lxx-w].on', (x) => x.map((e) => e.dataset.lxxW))).join() === id);
     if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="lxx:swete"]'); await settle(page);
-    check('D 七十人訳を外すと詳細も消える', !(await see(page)) && !page.errors.length, page.errors.join('|')); await ctx.close();
+    check('D 比較の七十人訳を外しても、中央が七十人訳なので語は残る', !(await page.$('.cmp-pane[data-unit="otcmp"] [data-lxx-w]')) && !!(await page.$('.cmp-pane[data-idx="0"] [data-lxx-w].on')) && !page.errors.length, page.errors.join('|')); await ctx.close();
   };
   const partE = async () => {
     const { ctx, page } = await open('/prep/GEN/1/1-5', { phone: true });
     const last = await page.$$eval('.cmp-lxx-row[data-v="3"] [data-lxx-w]', (x) => x[1].dataset.lxxW);
     await tap(page, last); let s = await see(page);
-    const box = () => page.evaluate((id) => { const d = document.querySelector('.cmp-lxx-d').getBoundingClientRect(), w = document.querySelector(`[data-lxx-w="${id}"]`).getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, dt: Math.round(d.top), db: Math.round(d.bottom), wb: Math.round(w.bottom), vh: innerHeight }; }, last);
+    const box = () => page.evaluate((id) => { const d = document.querySelector('.cmp-lxx-d').getBoundingClientRect(), w = document.querySelector(`[data-lxx-w="${id}"]`).getBoundingClientRect(); return { over: document.documentElement.scrollWidth - innerWidth, pt: Math.round(document.querySelector('#cmp-pn').getBoundingClientRect().top), dt: Math.round(d.top), db: Math.round(d.bottom), wb: Math.round(w.bottom), vh: innerHeight }; }, last);
     const b = await box();
-    check('E スマホ：下に出て、横にはみ出さず、押した語が隠れない', !!s && b.over <= 0 && b.wb <= b.dt && b.db <= b.vh, JSON.stringify(b)); await shot(page, 'phone-gen-1-read');
+    check('E スマホ：パネルの「辞書」に出て、横にはみ出さず、押した語が隠れない', !!s && b.over <= 0 && b.wb <= b.pt && b.dt >= b.pt && b.dt < b.vh, JSON.stringify(b)); await shot(page, 'phone-gen-1-read');
     await page.click('.cmp-lxx-d [data-lxx-d="close"]'); await openTab(page, 'cmp'); await settle(page);
     const f = await page.$eval('.cmp-page[data-v="1"] .cmp-lxx-row [data-lxx-w]', (x) => x.dataset.lxxW); await tap(page, f); s = await see(page);
-    check('E スマホ：パネルの「比較」の頁でも出る（#775）', !!s && !page.errors.length, page.errors.join('|')); await shot(page, 'phone-gen-1-compare'); await ctx.close();
+    check('E スマホ：パネルの「比較」の頁で押しても「辞書」に出て、読み込みが終わる（#956）', !!s && !s.s.includes('wait') && !page.errors.length, page.errors.join('|')); await shot(page, 'phone-gen-1-compare'); await ctx.close();
   };
   const run = (n, f) => f().catch((e) => check(n + '（中断）', false, e.message.slice(0, 200)));
   await Promise.all([run('A', partA), run('A2', partA2), run('C', partC), run('D', partD), run('E', partE)]);
