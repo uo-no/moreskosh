@@ -232,18 +232,24 @@
   }
 
   /* ───────── 枠1「集めたもの」 ───────── */
-  const COLLECTED_COLS_OLD = 'id,kind,book,chapter,verse,verse_end,lemma,strong,sense_no,citation,body,created_at,updated_at';
-  const COLLECTED_COLS = COLLECTED_COLS_OLD + ',place_from,place_to';
-  /* #953：範囲の列（20261230010000_collected_place.sql）の実行前と分かったら、この画面の間は前の形で読み書きする（範囲の分からない記録になる）。
-     run(cols, old)：old が真なら、送る行からも範囲を外す。列が無いときの読み書きは丸ごと失敗しているので、やり直しても二重にはならない */
-  let collectedOld = false;
-  const noPlaceCols = (e) => !!e && ['42703', 'PGRST204'].includes(e.code) && /place_(from|to)/.test(String(e.message || ''));
+  /* 列は後から足したものがある：範囲（#953。20261230010000）とワークスペース（#958。20261230020000）。SQL の実行前と分かったら、この画面の間は足りない列を外して読み書きする
+     （その分の分からない記録になる）。列が無いときの読み書きは丸ごと失敗しているので、やり直しても二重にはならない */
+  const COLLECTED_COLS = 'id,kind,book,chapter,verse,verse_end,lemma,strong,sense_no,citation,body,created_at,updated_at';
+  const COLLECTED_ADDED = [['place_from', 'place_to'], ['workspace_id']];
+  let collectedLv = COLLECTED_ADDED.length;   /* 使える段。足した順に実行するので、前の段が無ければ後の段も無いとみなす */
+  const missingLv = (e) => (e && ['42703', 'PGRST204'].includes(e.code) ? COLLECTED_ADDED.findIndex((cols) => cols.some((c) => String(e.message || '').includes(c))) : -1);
+  /* run(cols, extra)：cols＝読む列、extra＝送る行に入れてよい、足した列 */
   async function collectedQuery(run) {
-    const old = collectedOld;   /* 同時に走った読み書きが先に気づいても、この分もやり直す */
-    let r = await run(old ? COLLECTED_COLS_OLD : COLLECTED_COLS, old);
-    if (noPlaceCols(r.error) && !old) { collectedOld = true; r = await run(COLLECTED_COLS_OLD, true); }
-    if (r.error) throw r.error;
-    return r.data;
+    let lv = collectedLv;
+    for (;;) {
+      const extra = COLLECTED_ADDED.slice(0, lv).flat();
+      const { data, error } = await run([COLLECTED_COLS, ...extra].join(','), extra);
+      if (!error) return data;
+      const miss = missingLv(error);
+      if (miss < 0 || miss >= lv) throw error;
+      lv = miss;
+      collectedLv = Math.min(collectedLv, lv);
+    }
   }
   const collected = {
     async listByPlace(book, chapter, verse) {
@@ -264,15 +270,15 @@
       requireUser();
       return collectedQuery((cols) => getClient().from('collected_items').select(cols).order('book').order('chapter').order('verse').order('created_at'));
     },
-    /* #953：書き出し専用の関数（export_my_fishgate_records）の結果に、記録の範囲を足す。関数は範囲を返さない（SQL は列の追加だけのため）。
+    /* #953：書き出し専用の関数（export_my_fishgate_records）の結果に、記録の範囲を足す。関数が範囲を返すのは #958 の SQL の実行後だけ。
        利用資格が終わっていると表を読めない（RLS で0件）ので、そのときは範囲なしのまま */
     async addPlaces(rows) {
       requireUser();
-      if (collectedOld || !rows || !rows.length) return rows;
+      if (collectedLv < 1 || !rows || !rows.length) return rows;
       const at = new Map(), PAGE = 1000;   /* 1回の応答の上限（PostgREST の既定） */
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await getClient().from('collected_items').select('id,place_from,place_to').not('place_from', 'is', null).order('id').range(from, from + PAGE - 1);
-        if (noPlaceCols(error)) { collectedOld = true; return rows; }
+        if (missingLv(error) === 0) { collectedLv = 0; return rows; }
         if (error) throw error;
         for (const x of data || []) at.set(x.id, { place_from: x.place_from, place_to: x.place_to });
         if (!data || data.length < PAGE) break;
@@ -281,12 +287,15 @@
     },
     /* item：{ kind:'word_card', book, chapter, verse, lemma, strong, sense_no, citation, body?（語のメモ。#876） } ／ { kind:'memo'|'translation', book, chapter, verse, body }
        ／ #685：{ kind:'parallel'|'xref', book, chapter, verse, citation }（citation＝行き先の箇所の表記。本文は持たない）
-       #953：どの種類も place_from・place_to（作ったときに開いていた範囲。CompareData.withPlace）を持てる。無ければ範囲の分からない記録 */
+       #953：どの種類も place_from・place_to（作ったときに開いていた範囲。CompareData.withPlace）を持てる。無ければ範囲の分からない記録
+       #958：workspace_id（作ったワークスペース）も同じ。保存できたら onAdd（画面が入れる）に行を渡す */
+    onAdd: null,
     async add(item) {
       requireUser();
       const row = pick(item, ['kind', 'book', 'chapter', 'verse', 'verse_end', 'lemma', 'strong', 'sense_no', 'citation', 'body']);
-      const place = pick(item, ['place_from', 'place_to']);
-      return collectedQuery((cols, old) => getClient().from('collected_items').insert(old ? row : Object.assign({}, row, place)).select(cols).single());
+      const saved = await collectedQuery((cols, extra) => getClient().from('collected_items').insert(Object.assign({}, row, pick(item, extra))).select(cols).single());
+      if (collected.onAdd) { try { collected.onAdd(saved); } catch (_) { /* 記録は保存できている */ } }
+      return saved;
     },
     async update(id, patch) {
       requireUser();
@@ -303,6 +312,7 @@
     async removeAllRecords() {
       const u = requireUser();
       await placeDrafts.removeAll();
+      await prepWorkspaces.clearDrafts();   /* #958 */
       const { error, count } = await getClient().from('collected_items').delete({ count: 'exact' }).eq('user_id', u.id).neq('kind', 'translation');
       if (error) throw error;
       return Number(count) || 0;
@@ -594,6 +604,89 @@
       const { error, status } = await getClient().from('place_drafts').delete().eq('user_id', u.id);
       if (error) { if (notDeployed(error, status)) return false; throw error; }
       return true;
+    },
+  };
+
+  /* ───────── ワークスペース＝説教準備1件（#958。表 prep_workspaces と、その中の箇所 prep_workspace_places） ─────────
+     表がまだ無い環境（SQL の実行前）では list()・choices() が null、書き込みは false を返す（画面はこれまでどおり箇所ごとに動く）。
+     画面側の持ち方は app/prep/workspace-store.js。どの put も、送った列だけを上書きする */
+  const wsWrite = async (q) => {
+    const { error, status } = await q;
+    if (error) { if (notDeployed(error, status)) return false; throw error; }
+    return true;
+  };
+  const wsTable = () => getClient().from('prep_workspaces');
+  const wsPlaces = () => getClient().from('prep_workspace_places');
+  const prepWorkspaces = {
+    /* 行：{ id, proposition, last_path, opened_at, pinned_at, created_at, prep_workspace_places: [{ path, added_at }] } */
+    async list() {
+      requireUser();
+      const out = [];
+      for (let from = 0; ; from += HISTORY_PAGE) {
+        const { data, error, status } = await wsTable().select('id,proposition,last_path,opened_at,pinned_at,created_at,prep_workspace_places(path,added_at)')
+          .order('opened_at', { ascending: false }).order('id').range(from, from + HISTORY_PAGE - 1);
+        if (error) { if (notDeployed(error, status)) return null; throw error; }
+        if (!Array.isArray(data)) return null;   /* 一覧の形でない応答は、表が無いときと同じに扱う */
+        out.push(...data);
+        if (data.length < HISTORY_PAGE) return out;
+      }
+    },
+    /* row：{ id, proposition?, last_path?, opened_at?, pinned_at? } */
+    async put(row) {
+      const u = requireUser();
+      return wsWrite(wsTable().upsert(Object.assign({ user_id: u.id }, pick(row, ['id', 'proposition', 'last_path', 'opened_at', 'pinned_at'])), { onConflict: 'user_id,id' }));
+    },
+    async remove(ids) {
+      const u = requireUser();
+      for (let i = 0; i < ids.length; i += 100) if (!(await wsWrite(wsTable().delete().eq('user_id', u.id).in('id', ids.slice(i, i + 100))))) return false;
+      return true;
+    },
+    /* patch：{ added_at } か { choice }（章ごとの選択。形は app/compare/compare-copy.js） */
+    async putPlace(id, path, patch) {
+      const u = requireUser();
+      return wsWrite(wsPlaces().upsert(Object.assign({ user_id: u.id, workspace_id: id, path }, pick(patch, ['added_at', 'choice'])), { onConflict: 'user_id,workspace_id,path' }));
+    },
+    async removePlace(id, path) {
+      const u = requireUser();
+      return wsWrite(wsPlaces().delete().eq('user_id', u.id).eq('workspace_id', id).eq('path', path));
+    },
+    /* 書き出しの選択 [{ path, choice }]（choice が null＝まだ変えていない） */
+    async choices(id) {
+      requireUser();
+      const { data, error, status } = await wsPlaces().select('path,choice').eq('workspace_id', id);
+      if (error) { if (notDeployed(error, status)) return null; throw error; }
+      return data || [];
+    },
+    /* 中心命題か、書き出しの選択があるワークスペースの番号（「記録を全部消す」の件数）。表が無ければ空 */
+    async withDraft() {
+      requireUser();
+      const out = new Set();
+      for (const [q, k] of [[wsTable().select('id').not('proposition', 'is', null), 'id'], [wsPlaces().select('workspace_id').not('choice', 'is', null), 'workspace_id']]) {
+        const { data, error, status } = await q;
+        if (error) { if (notDeployed(error, status)) return out; throw error; }
+        (data || []).forEach((x) => out.add(x[k]));
+      }
+      return out;
+    },
+    /* 記録か、書き出しの選択があるワークスペースの番号 */
+    async used() {
+      requireUser();
+      const out = new Set();
+      for (const [q, by] of [[() => wsPlaces().select('workspace_id').not('choice', 'is', null), 'path'], [() => getClient().from('collected_items').select('workspace_id').not('workspace_id', 'is', null), 'id']]) {
+        for (let from = 0; ; from += HISTORY_PAGE) {
+          const { data, error } = await q().order('workspace_id').order(by).range(from, from + HISTORY_PAGE - 1);
+          if (error) throw error;
+          (data || []).forEach((x) => out.add(x.workspace_id));
+          if (!data || data.length < HISTORY_PAGE) break;
+        }
+      }
+      return out;
+    },
+    /* 「記録を全部消す」：中心命題と書き出しの選択だけを空にする（ワークスペースと箇所は残る） */
+    async clearDrafts() {
+      const u = requireUser();
+      return (await wsWrite(wsTable().update({ proposition: null }).eq('user_id', u.id).not('proposition', 'is', null)))
+        && wsWrite(wsPlaces().update({ choice: null }).eq('user_id', u.id).not('choice', 'is', null));
     },
   };
 
@@ -1017,7 +1110,7 @@
      を添える（画面の「2週間無料ではじめる」と「無料トライアルは終了しました。」の出し分け）。
      オフライン（#552）や通信の失敗では、この端末で前に確かめた「使える」の結果を、その期限（モニターの期限日・卒業月の末日・期間の終わり・
      トライアルの期限日）まで使う。
-     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places・prep_place_history・saved_lookups・place_drafts）は DB の has_fishgate_access() が同じ条件で守る（#745）。
+     この結果は画面の出し分けに使う。保存先（collected_items・viewed_items・prep_places・prep_place_history・saved_lookups・place_drafts・prep_workspaces・prep_workspace_places）は DB の has_fishgate_access() が同じ条件で守る（#745）。
      条件を足す・外すときは両方を直す */
   const ACCESS_KEY = 'acct_prep_access_v1';
   async function prepAccess() {
@@ -1073,21 +1166,21 @@
     return out;
   }
 
-  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方, 開いた箇所の履歴, 中心命題と書き出しの選択]（#745・#752・#930・#935）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
+  /* 書き出す FishGate の持ち物 [記録, 見たもの, 続きから, 保存した探し方, 開いた箇所の履歴, 中心命題と書き出しの選択, ワークスペース]（#745・#752・#930・#935・#958）。表は利用資格が無いと読めない（RLS）が、書き出しは利用が終わった後もできる
      約束なので、書き出し専用の関数から読む。関数がまだ無い（SQL の実行前）ときは、従来どおり表から読む。
      関数が保存した探し方・履歴・中心命題を返さないとき（#752・#930・#935 の SQL の実行前）は、表もまだ無いので読みに行かない */
   async function fishgateRecords() {
     const { data, error, status } = await getClient().rpc('export_my_fishgate_records');
-    if (!error && data) return [await collected.addPlaces(data.collected), data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null, data.place_drafts || null];
+    if (!error && data) return [await collected.addPlaces(data.collected), data.viewed, data.prep_places, data.saved_lookups || null, data.prep_place_history || null, data.place_drafts || null, data.prep_workspaces || null];
     if (error && !notDeployed(error, status)) throw error;
-    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get(), savedLookups.list(), prepHistory.list(), placeDrafts.list()]);
+    return Promise.all([collected.listAll(), viewed.list(), prepPlaces.get(), savedLookups.list(), prepHistory.list(), placeDrafts.list(), null]);
   }
 
   /* ───────── 書き出し（#592：自分の持ち物＝枠1・枠2・設定・/pdf の生成履歴のすべて。#692 からハイライトも。機械用の控え（JSON）の中身）
      読み返せる形（.txt・Word）は画面側（app/account/account-export.js）がこの結果から作る。保存した冊子の HTML 自体は /pdf から開く ───────── */
   async function exportData() {
     const u = requireUser();
-    const [[items, seen, places, lookups, history, drafts], sets, pdfs, stu, hls, pastes] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), pastel.listFull()]);
+    const [[items, seen, places, lookups, history, drafts, works], sets, pdfs, stu, hls, pastes] = await Promise.all([fishgateRecords(), settings.listAll(), pdfHistory.list(), student.get(), highlights.list(), pastel.listFull()]);
     const out = {
       format: 'moreskosh-account-export',
       version: 3,
@@ -1104,6 +1197,7 @@
     if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
     if (history && history.length) out.prep_place_history = history;   /* #930：開いた箇所とピン留め（箇所と時刻だけ） */
     if (drafts && drafts.length) out.place_drafts = drafts;   /* #935：中心命題（本人の文）と書き出しの選択（項目の識別子と翻訳の名前だけ）。あるときだけ */
+    if (works && works.length) out.prep_workspaces = works;   /* #958：ワークスペース（中の箇所・中心命題・書き出しの選択）。番号は記録の workspace_id と対応する */
     if (lookups && lookups.length) out.saved_lookups = lookups;   /* #752：保存した探し方（名前と条件）。保存したものがある利用者だけに入る */
     if (pastes && pastes.length) out.pastel = pastes;   /* #831：PasteL で貼った文・箇所・日時・出会った引用。引用の訳文は画面側（app/pastel/pastel-collection.js の expand）が足す */
     return out;
@@ -1133,7 +1227,7 @@
     signInWithGoogle, signInWithGoogleToken, signInWithEmail, signOut, returnUrl,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, prepWorkspaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

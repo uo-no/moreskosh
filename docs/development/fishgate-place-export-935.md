@@ -1,5 +1,7 @@
 # FishGate 中心命題と、この箇所の書き出し一覧（#935、2026-12-29）
 
+> **#958 で変えた（SQL の実行後）**：書き出しと中心命題は、箇所ごとからワークスペースごとになった。[fishgate-workspaces-958.md](fishgate-workspaces-958.md) が正。
+
 仕様の正本：Notion「Claude 実行キュー」#935。前の形のコピーは [fishgate-copy.md](fishgate-copy.md)（#686）、「見たもの」は [fishgate-viewed-934.md](fishgate-viewed-934.md)（#934）。
 
 箇所ごとに「中心命題」を1つ残し、「書き出す」から、その箇所の材料を節ごとに並べて要らないもののチェックを外す。命題・アウトライン・適用は作らない。

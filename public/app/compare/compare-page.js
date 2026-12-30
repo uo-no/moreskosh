@@ -602,7 +602,7 @@
         ${PE.fieldHtml('cmp-bar-prop')}
         <div class="cmp-bar-tools">
           <span class="cmp-pn-rec" role="status"></span>
-          <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="この箇所の中心命題・翻訳・記録を選んで、テキスト・Word・コピーで持ち帰ります">書き出す</button>
+          <button type="button" class="cmp-btn cmp-btn-primary cmp-export-b app-btn app-btn--primary app-btn--sm app-btn--raised" data-act="export" aria-haspopup="dialog" aria-expanded="false" aria-controls="cmp-export" title="${work() ? 'このワークスペース' : 'この箇所'}の中心命題・翻訳・記録を選んで、テキスト・Word・コピーで持ち帰ります">書き出す</button>
         </div>
       </div>
       <div class="cmp-settings cmp-export" id="cmp-export" role="dialog" aria-labelledby="cmp-export-h" hidden></div>
@@ -723,6 +723,78 @@
     document.querySelectorAll('#cmp-pn .cmp-pn-ch').forEach((x) => { x.outerHTML = chapterLinkHtml('cmp-pn-ch'); });
     renderChips();   /* #880：箇所シートの中の「残した箇所」 */
   }
+  /* ───────── #958：ワークスペース＝説教準備1件 ─────────
+     1つのワークスペースが箇所を1つ以上と中心命題を1つ持ち、記録は作ったワークスペースの番号を持つ（app/prep/workspace-store.js）。
+       ・開いた箇所を持つワークスペースのうち最後に開いたものを開く。無ければその箇所で作る（作る操作は置かない。入口は、これまでの「箇所を開く」だけ）。
+       ・この画面の中で別の箇所へ移っても（箇所シート・前後・相互参照など）同じワークスペースのまま。箇所の一覧に入るのは「＋ この箇所を加える」を押したときと、そこで記録したとき。
+       ・番号は URL の ?ws= に持つ（再読み込み・新しいタブ・ブラウザの「戻る」のため）。
+     表が無い（SQL の実行前）・読めないときは S.ws が null のままで、これまでどおり箇所ごとに動く（履歴・残した箇所・箇所ごとの命題） */
+  const WS = window.PrepWorkspaces || null;
+  const WS_WAIT_MS = 4000;
+  let wsWant = new URLSearchParams(location.search).get('ws') || '';   /* 起動時の URL の番号（1回だけ使う） */
+  const work = () => (WS && S.ws ? WS.get(acct(), S.ws) : null);
+  const wsNone = () => !WS || WS.state(acct()) === 'none';
+  const workLabel = (w, max) => WS.label(w.places.map((p) => chipLabel(p.path)), max);
+  const wsQuery = (extra) => { const q = [S.ws ? `ws=${S.ws}` : '', extra || ''].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
+  /* 開いた箇所のワークスペースを決める。1度決まったら、別のワークスペースを選ぶまで変わらない */
+  async function settleWork(path) {
+    const A1 = acct();
+    if (!WS || !A1 || !A1.user()) return;
+    if (!work()) {
+      await Promise.race([WS.load(A1), new Promise((ok) => setTimeout(ok, WS_WAIT_MS))]);
+      pickWork(path);
+    }
+    if (S.ws && !S.solo) WS.open(A1, S.ws, path);
+  }
+  let picking = false;
+  function pickWork(path) {
+    const A1 = acct();
+    if (!WS.ready(A1)) return;
+    picking = true;
+    if (!S.solo) chipsMove();
+    /* Greekn の検索結果から開いたときは、調べ始めた箇所のワークスペースのまま */
+    const back = searchCtx && searchCtx.back && CD.placePath(searchCtx.back, searchCtx.back.to === Infinity);
+    let w = WS.resolve(A1, back || path, wsWant);
+    if (!w && back) w = WS.resolve(A1, path, '');
+    if (!w && !S.solo) w = WS.create(A1, path);   /* 中身だけのページ（#927）では作らない */
+    wsWant = '';
+    S.ws = w ? w.id : null;
+    picking = false;
+  }
+  /* 読み込みが後から終わった・ほかの端末の変更を読み直した・加えた・外した */
+  if (WS) WS.onChange(() => {
+    if (!S.ref || !S.shown || gated || picking) return;
+    if (!work() && WS.ready(acct())) {
+      pickWork(placePathNow());
+      if (S.ws) { if (!S.solo) WS.open(acct(), S.ws, placePathNow()); writeUrl(); renderBar(); collRefresh(); }
+    }
+    repaintSide(); renderChips(); PE.refresh();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && WS && !gated && S.ref && !S.solo) WS.load(acct(), 30000); });
+  /* 記録した箇所は、そのワークスペースの箇所になる（移っただけの箇所で記録したとき） */
+  if (WS && window.Account && window.Account.collected) window.Account.collected.onAdd = (row) => {
+    const w = row && row.workspace_id && WS.get(acct(), row.workspace_id);
+    if (!w || row.place_from == null) return;
+    const same = (r) => r && r.book === row.book && Number(row.chapter) >= r.ch && Number(row.chapter) <= (r.ch2 || r.ch) && CD.inRecordPlace(row, CD.placeInChapter(r, row.chapter));
+    if (w.places.some((p) => same(CD.parsePlacePath(p.path, bookList())))) return;
+    const span = S.span && same(S.span);
+    if (!span && row.place_to == null && Number(row.place_from) !== 1) return;   /* 章またぎの一部で、もうその範囲を開いていない */
+    const path = span ? CD.placePath(S.span)
+      : CD.placePath({ book: row.book, ch: Number(row.chapter), from: Number(row.place_from), to: Number(row.place_to) }, row.place_to == null);
+    WS.add(acct(), w.id, path).catch(() => { /* 記録は保存できている。箇所は「＋ この箇所を加える」で加えられる */ });
+  };
+  const addPlace = () => WS.add(acct(), S.ws, placePathNow()).then(() => true, () => { showToast('箇所を加えられませんでした。接続を確かめて、もう一度お試しください。'); return false; });
+  const dropPlace = (path) => WS.remove(acct(), S.ws, path).then(() => true, () => { showToast('箇所を外せませんでした。接続を確かめて、もう一度お試しください。'); return false; });
+  /* 別のワークスペースを開く。最後に開いていた箇所から */
+  function workGo(id) {
+    const w = WS.get(acct(), id);
+    if (!w || id === S.ws) return;
+    const path = WS.has(w, w.last) ? w.last : w.places[0].path;
+    const back = jumpBack();
+    S.ws = id;
+    placeGo(path, back);
+  }
+
   /* ───────── #727・#880：残した箇所（スマホ幅だけ）─────────
      残しておきたい箇所を、箇所シートの上のほうに［箇所名 ×］のチップで並べる（横スクロール、スクロールバーなし）。
        ・#880（本人指示）：画面の上端の帯はやめて、箇所シート（下の帯の箇所名）の中へ移した。最初の箇所の自動追加（#869）もやめ、
@@ -731,7 +803,18 @@
          並べるものもボタンも無ければ枠ごと出さない。
        ・チップを押すとその箇所へ移ってシートを閉じる（材料・記録の対象は箇所に追随する）。×で外す。
      箇所は箇所URLのパス（/prep/rom/3-21-26・章全体 /prep/jhn/1・章またぎ /prep/luk/1-1-2-3）で持つ。
-     保存はこの端末の localStorage（CHIPS_KEY）だけ。アカウントへは送らない */
+     保存はこの端末の localStorage（CHIPS_KEY）だけ。アカウントへは送らない。
+     #958：ワークスペースがあるときは、同じ場所にこのワークスペースの箇所を並べる（「＋ この箇所を加える」・×で外す）。
+     端末に残してあった箇所は、1度だけ、箇所1つずつのワークスペースにして一覧に加える（chipsMove。端末のデータは消さない） */
+  const CHIPS_MOVED_KEY = 'prep_place_chips_moved_v1';
+  function chipsMove() {
+    let done = null;
+    try { done = localStorage.getItem(CHIPS_MOVED_KEY); } catch (_) { return; }
+    if (done) return;
+    const list = (chipsLoad() || []).filter((p) => !WS.resolve(acct(), p));
+    try { localStorage.setItem(CHIPS_MOVED_KEY, '1'); } catch (_) { return; }
+    if (list.length) WS.adopt(acct(), list);
+  }
   const CHIPS_KEY = 'prep_place_chips_v1';
   /* 残した箇所の一覧。まだ一度も保存していなければ null（最初の1回の判定に使う）。読めないパスは捨てる */
   function chipsLoad() {
@@ -768,41 +851,45 @@
     const el = $('#cmp-chips');
     if (!el || !S.ref) return;
     const now = placePathNow();
-    const saved = chipsLoad() || [];
+    const w = work();
+    const saved = w ? w.places.map((p) => p.path) : chipsLoad() || [];
+    const T = w ? { add: '加える', head: 'このワークスペースの箇所', off: 'このワークスペースから外す' } : { add: '残す', head: '残した箇所', off: '残した箇所から外す' };
     const isKept = saved.includes(now);
     const kept = saved.filter((p) => p !== now);   /* #890：今の箇所は並べない（保存データからは消さない） */
     const sc = el.querySelector('.cmp-chips-l');
     const keepLeft = sc ? sc.scrollLeft : null;
     /* #801：今の箇所を残していない間だけ「＋ この箇所を残す」を出す（残したあとはチップとして並び、×で外せる） */
-    const addBtn = isKept ? '' : `<button type="button" class="cmp-chip-keep app-btn app-btn--sm" data-act="chip-add" aria-label="${esc(chipLabel(now))}を残す">＋ この箇所を残す</button>`;
+    const addBtn = isKept ? '' : `<button type="button" class="cmp-chip-keep app-btn app-btn--sm" data-act="chip-add" aria-label="${esc(chipLabel(now))}を${T.add}">＋ この箇所を${T.add}</button>`;
     const chip = (p) => {
       const l = esc(chipLabel(p));
       return `<span class="cmp-chip" role="listitem"><button type="button" class="cmp-chip-b" data-act="chip-go" data-path="${esc(p)}" title="${l}を開く">${l}</button>`
-        + `<button type="button" class="cmp-chip-x" data-act="chip-x" data-path="${esc(p)}" aria-label="${l}を残した箇所から外す" title="外す">${ICO('close', 16)}</button></span>`;
+        + (w && saved.length < 2 ? '</span>' : `<button type="button" class="cmp-chip-x" data-act="chip-x" data-path="${esc(p)}" aria-label="${l}を${T.off}" title="外す">${ICO('close', 16)}</button></span>`);
     };
-    el.innerHTML = `<div class="cmp-chips-top">${kept.length ? '<span class="cmp-chips-h" id="cmp-chips-h">残した箇所</span>' : ''}${addBtn}</div>`
+    el.innerHTML = `<div class="cmp-chips-top">${kept.length ? `<span class="cmp-chips-h" id="cmp-chips-h">${T.head}</span>` : ''}${addBtn}</div>`
       + (kept.length ? `<div class="cmp-chips-l" role="list" aria-labelledby="cmp-chips-h">${kept.map(chip).join('')}</div>` : '');
+    el.setAttribute('aria-label', T.head);
     el.hidden = !kept.length && !addBtn;   /* #890：出すものが無ければ枠ごと出さない */
     /* 横の位置は描き直しの前を保つ */
     const l2 = el.querySelector('.cmp-chips-l');
     if (l2 && keepLeft != null) l2.scrollLeft = keepLeft;
   }
-  function chipKeep() {
+  async function chipKeep() {
     const now = placePathNow();
-    const list = chipsLoad() || [];
-    if (!list.includes(now)) list.push(now);
-    if (!chipsSave(list)) { showToast('この端末に保存できませんでした。'); return; }
+    if (work()) { if (!(await addPlace())) return; } else {
+      const list = chipsLoad() || [];
+      if (!list.includes(now)) list.push(now);
+      if (!chipsSave(list)) { showToast('この端末に保存できませんでした。'); return; }
+    }
     renderChips();
     const x = $('#cmp-place [data-act="place-close"].cmp-ibtn');
     if (x) x.focus({ preventScroll: true });   /* 押したボタンは消える（今の箇所はチップにも出さない）ので、シートの「閉じる」へ */
-    showToast(`${chipLabel(now)} を残しました`);
+    showToast(`${chipLabel(now)} を${work() ? '加えました' : '残しました'}`);
   }
-  function chipRemove(path, focusAfter) {
-    const list = (chipsLoad() || []).filter((x) => x !== path);
+  async function chipRemove(path, focusAfter) {
     const el = $('#cmp-chips');
     const items = el ? [...el.querySelectorAll('.cmp-chip-b')].map((x) => x.dataset.path) : [];
     const i = items.indexOf(path);
-    chipsSave(list);
+    if (work()) await dropPlace(path); else chipsSave((chipsLoad() || []).filter((x) => x !== path));
     renderChips();
     if (!focusAfter) return;
     /* ×で外したら、同じ並びの位置のチップ（無ければ「＋ この箇所を残す」）へ焦点を移す */
@@ -816,7 +903,11 @@
     if (!p) return;
     const back = jumpBack();   /* シートを閉じる前の画面の状態を控える */
     setPlaceSheet(false);
-    if (path === placePathNow()) return;
+    if (path !== placePathNow()) await placeGo(path, back);
+  }
+  async function placeGo(path, back) {
+    const p = CD.parsePlacePath(path, bookList());
+    if (!p) return;
     if (p.ch2 != null) {
       S.linkBack = back; S.searchBack = null; S.searchHit = '';
       S.span = { book: p.book, ch: p.ch, from: p.from, ch2: p.ch2, to2: p.to2 };
@@ -1447,7 +1538,7 @@
     if (!el || !S.ref) return;
     const g = ++sideGen;
     if (el._h == null) paintSide(el, S.ot ? null : undefined, undefined);   /* 読み終わるまで「…」で枠だけ出す（undefined＝読み込み中） */
-    if (placeHist) placeHist.load(acct());   /* 読み終わると repaintSide */
+    if (placeHist && wsNone()) placeHist.load(acct());   /* 読み終わると repaintSide。#958：ワークスペースがあれば履歴は使わない */
     const [diff, par] = await Promise.all([diffVerses(), linkData('par', S.ref.book)]);
     if (g === sideGen && el.isConnected) paintSide(el, diff, par);
   }
@@ -1466,9 +1557,33 @@
   if (placeHist) {
     placeHist.onChange(() => repaintSide());
     /* 別の端末で開いた箇所・ピン留め：この画面に戻ってきたときに読み直す（30秒に1回まで） */
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !gated && !isMobile() && S.ref) placeHist.load(acct(), 30000); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !gated && !isMobile() && S.ref && wsNone()) placeHist.load(acct(), 30000); });
+  }
+  /* #958：このワークスペースの箇所と、ほかのワークスペース（ピン留め・最近）。履歴の置き場所と形のまま */
+  function workHtml(w) {
+    const now = placePathNow(), at = Date.now(), listed = WS.has(w, now);
+    const go = (attr, l, cur) => `<button type="button" class="cmp-side-g app-menu-item app-menu-item--side" ${attr}${cur ? ' aria-current="page"' : ''} title="${l}"><span>${l}</span></button>`;
+    const place = ({ path }) => {
+      const l = esc(chipLabel(path));
+      return `<li class="cmp-side-p">${go(`data-side-act="go" data-path="${esc(path)}"`, l, path === now)}`
+        + (w.places.length > 1 ? `<button type="button" class="cmp-side-pin" data-side-act="drop" data-path="${esc(path)}" aria-label="${l}をこのワークスペースから外す" title="このワークスペースから外す">${ICO('close', 16)}</button>` : '') + '</li>';
+    };
+    const item = (r) => {
+      const l = esc(workLabel(r)), pin = r.pinned > 0;
+      return `<li class="cmp-side-p">${go(`data-side-act="work" data-id="${esc(r.id)}"`, l, r.id === w.id)}`
+        + `<button type="button" class="cmp-side-pin" data-side-act="pin" data-id="${esc(r.id)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${ICO('pin', 16, { fill: pin })}</button></li>`;
+    };
+    let h = `<h2 class="cmp-side-t">このワークスペースの箇所</h2><ul class="cmp-side-l">${w.places.map(place).join('')}</ul>`;
+    if (!listed) h += `<button type="button" class="cmp-side-g cmp-side-add app-menu-item app-menu-item--side" data-side-act="add" aria-label="${esc(chipLabel(now))}をこのワークスペースに加える"><span>＋ この箇所を加える</span></button>`;
+    const { pins, days } = placeHist.sections(WS.view(acct()) || [], at);
+    if (pins.length) h += `<h2 class="cmp-side-t">ピン留め済み</h2><ul class="cmp-side-l">${pins.map(item).join('')}</ul>`;
+    if (days.length) h += '<h2 class="cmp-side-t">最近のワークスペース</h2>' + days.map((d) => `<h3 class="cmp-side-d">${d.label}</h3><ul class="cmp-side-l">${d.rows.map(item).join('')}</ul>`).join('');
+    return h;
   }
   function histHtml() {
+    const w = work();
+    if (w && placeHist) return workHtml(w);
+    if (!wsNone()) return WS.state(acct()) === 'error' ? '<h2 class="cmp-side-t">このワークスペースの箇所</h2><p class="cmp-side-e">読み込めませんでした。</p>' : '';
     const rows = placeHist && placeHist.view(acct());
     if (!rows) return placeHist && placeHist.state(acct()) === 'error' ? '<h2 class="cmp-side-t">最近開いた箇所</h2><p class="cmp-side-e">読み込めませんでした。</p>' : '';
     const now = placePathNow(), at = Date.now(), books = bookList();
@@ -1512,14 +1627,15 @@
     if (el._h === h) return;
     const wasView = viewOpen();
     const path = placePathNow(), top = el._path === path ? el.scrollTop : sidePos.path === path ? sidePos.top : 0;
-    const f = el.contains(document.activeElement) ? document.activeElement : null, had = f && f.dataset.sideAct ? { cls: f.classList[0], act: f.dataset.sideAct, v: f.dataset.v, path: f.dataset.path } : null;
+    const f = el.contains(document.activeElement) ? document.activeElement : null, had = f && f.dataset.sideAct ? { cls: f.classList[0], act: f.dataset.sideAct, v: f.dataset.v, path: f.dataset.path, id: f.dataset.id } : null;
     el._h = h;
     el._path = path;
     el.innerHTML = h;
     el.scrollTop = top;
     if (wasView) setViewOpen(true);
     if (had) {
-      const b = [...el.querySelectorAll('.' + had.cls)].find((x) => x.dataset.sideAct === had.act && x.dataset.v === had.v && x.dataset.path === had.path);
+      const b = [...el.querySelectorAll('.' + had.cls)].find((x) => x.dataset.sideAct === had.act && x.dataset.v === had.v && x.dataset.path === had.path && x.dataset.id === had.id)
+        || (['add', 'drop'].includes(had.act) && el.querySelector('.cmp-side-g[aria-current="page"]'));   /* 押したボタンが消えたら、今の箇所へ */
       if (b) b.focus({ preventScroll: true });
     }
   }
@@ -1536,8 +1652,12 @@
     else if (act === 'par') { S.relSide = ''; openInspector({ tab: 'xref' }); const p = paneOf('xref'); if (p) relSideShow($('.cmp-body', p)); }
     else if (act === 'mine') openInspector({ tab: 'cmp' });
     else if (act === 'go') chipGo(b.dataset.path);
+    else if (act === 'work') workGo(b.dataset.id);
+    else if (act === 'add') addPlace();
+    else if (act === 'drop') dropPlace(b.dataset.path);
     else if (act === 'pin') {
-      placeHist.pin(acct(), b.dataset.path, b.getAttribute('aria-pressed') !== 'true')
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      (b.dataset.id ? WS.pin(acct(), b.dataset.id, on) : placeHist.pin(acct(), b.dataset.path, on))
         .catch(() => showToast('ピン留めを保存できませんでした。接続を確かめて、もう一度お試しください。'));
     }
   });
@@ -4373,7 +4493,7 @@
      #953：見るのは開いている範囲の記録と、範囲の分からない記録（/pastel の記録はこちら） */
   const WIT = window.CompareWitness.create({ esc, getJson });
   /* 単独ページ（#927 の形）：同じ箇所の URL に #open=wit&id=（抜粋ID） */
-  const witHref = (id) => `${CD.placePath(S.ref, wholeChapterNow())}#open=wit&id=${id}`;
+  const witHref = (id) => `${CD.placePath(S.ref, wholeChapterNow())}${wsQuery()}#open=wit&id=${id}`;
   const witMoreNow = () => { const [at, keys] = S.witMore.split('|'); return new Set(at === rangeKey() && keys ? keys.split(',') : []); };
   function witMore(lane) {
     const more = witMoreNow().add(lane);
@@ -4521,7 +4641,7 @@
   /* #880：箇所シート・残した箇所・取り込みの知らせ（その箇所を開く）から別の箇所へ移るときの戻り先。
      並行箇所・相互参照と同じ S.linkBack に載せ、前の戻り先は prev でつなぐ。同じ箇所は1つだけ持つ（往復しても溜まらない）。
      移った先と同じ箇所は、移った後に pruneBacks で外す */
-  const placeKeyOf = (b) => CD.placePath(b.span || b.ref);
+  const placeKeyOf = (b) => `${CD.placePath(b.span || b.ref)}|${b.ws || ''}`;
   function dropBacks(b, off) {
     if (!b) return null;
     const prev = dropBacks(b.prev, off);
@@ -4532,7 +4652,7 @@
     return c;
   }
   function jumpBack() {
-    const here = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null };
+    const here = { ws: S.ws, ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null };
     const body = baseBody(), key = placeKeyOf(here);
     return Object.assign(here, {
       jump: true, path: placePathNow(), label: placeNameOf(S.span || S.ref),
@@ -4542,14 +4662,14 @@
   }
   /* 今いる箇所と同じ戻り先は外す（調べた結果の戻り先 lk は、箇所を選んで移ったとき（all）だけ） */
   function pruneBacks(all) {
-    const key = placeKeyOf({ ref: S.ref, span: S.span });
+    const key = placeKeyOf({ ws: S.ws, ref: S.ref, span: S.span });
     S.linkBack = dropBacks(S.linkBack, (b) => (all || !b.lk) && placeKeyOf(b) === key);
   }
   /* 箇所を開く（この画面で）。元の箇所を控えて、箇所バーの「← 戻る」で戻れるようにする */
   function linkGo(label) {
     const r = CL && CL.placeOf(label);
     if (!r || !bookList().some((b) => b.key === r.book)) return;
-    const back = { ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, label: placeText(S.ref), view: viewNow() };
+    const back = { ws: S.ws, ref: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, label: placeText(S.ref), view: viewNow() };
     if (S.linkBack && (S.linkBack.lk || lookBacks().some((b) => b.jump))) back.prev = S.linkBack;   /* #739：調べた結果の節から相互参照を開いても、調べ始めた箇所まで戻れる。#880：箇所シートなどで移る前の箇所も同じ */
     navigate(r, { linkBack: back });
   }
@@ -4559,6 +4679,7 @@
     const wd = !isMobile() && wordShown();
     S.linkBack = null;
     S.searchBack = null; S.searchHit = '';
+    if (b.ws && WS && WS.get(acct(), b.ws)) S.ws = b.ws;   /* #958：移る前のワークスペースへ */
     if (b.solo) {   /* #927：中身だけのページから本文を開いていた。そのページに戻る */
       S.solo = b.solo;
       if (S.placeOpen) setPlaceSheet(false);
@@ -4599,11 +4720,11 @@
   }
   const selectedToken = () => (S.selVid && !S.ot ? S.byVid.get(S.selVid) || null : null);
   function searchCtxQuery() {
-    if (!S.searchBack) return '';
+    if (!S.searchBack) return wsQuery();
     const q = new URLSearchParams();
     q.set('s', S.searchBack);
     if (S.searchHit) q.set('w', S.searchHit);
-    return '?' + q.toString();
+    return wsQuery(q.toString());
   }
   /* 元の箇所の表示名（「ヨハネの福音書 1:1」「ルカの福音書 1章」「ルカの福音書 1:1–2:3」） */
   function placeNameOf(r) {
@@ -4684,7 +4805,7 @@
      スマホ幅はボタン全体が新しいタブ（#923 のまま） */
   const entryLinkHtml = (vid, open, attr, icon, label) => {
     const t = S.byVid.get(vid);
-    const href = `${CD.placePath(S.ref, wholeChapterNow())}#t=${tokenKeyOf(t)}&open=${open}`;
+    const href = `${CD.placePath(S.ref, wholeChapterNow())}${wsQuery()}#t=${tokenKeyOf(t)}&open=${open}`;
     if (!isMobile()) {
       return `<span class="cmp-entry"><a class="cmp-btn app-btn app-btn--sm app-btn--ghost" ${attr} data-entry="${open}" data-vid="${esc(vid)}" href="${esc(href)}">${ICO(icon, 16)}<span>${label}</span></a>`
         + `<a class="cmp-btn app-btn app-btn--sm app-btn--ghost app-btn--icon" data-entry-tab="${open}" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${label}（新しいタブで開く）" title="新しいタブで開く"><span class="cmp-ext" aria-hidden="true">↗</span></a></span>`;
@@ -4945,8 +5066,9 @@
   const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
   const collReady = () => COLL.state === 'ready' && COLL.key === collKey();
   /* #953：いま開いている範囲（記録に付ける・照らし合わせる）。章全体は終わりの節を持たない形にする */
-  const placeNow = () => (S.ref ? CD.recordPlace(S.ref, wholeChapterNow()) : null);
-  const placeKey = () => { const p = placeNow(); return p ? `${p.book}.${p.chapter}.${p.place_from}-${p.place_to == null ? '' : p.place_to}` : ''; };
+  const withWs = (p) => (p && S.ws ? Object.assign(p, { workspace_id: S.ws }) : p);   /* #958：作ったワークスペースの番号も */
+  const placeNow = () => (S.ref ? withWs(CD.recordPlace(S.ref, wholeChapterNow())) : null);
+  const placeKey = () => { const p = placeNow(); return p ? `${p.book}.${p.chapter}.${p.place_from}-${p.place_to == null ? '' : p.place_to}|${p.workspace_id || ''}` : ''; };
   const collInRange = () => (collReady() ? CD.collectedForRange(COLL.items, S.ref, placeNow()) : []);
   async function loadCollected(force) {
     const A1 = acct();
@@ -5112,7 +5234,8 @@
       const l = senseOf(x, ids[0]);
       return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
-    const vtext = (x) => esc(CD.collectedVerseText(x)) + (place && x.place_from != null ? `<small class="cmp-coll-from">${esc(CD.recordPlaceText(x))}で作成</small>` : '');
+    const vtext = (x) => esc(CD.collectedVerseText(x)) + (place && x.place_from != null ? `<small class="cmp-coll-from">${esc(CD.recordPlaceText(x))}で作成</small>` : '')
+      + (S.ws && x.workspace_id && x.workspace_id !== S.ws ? '<small class="cmp-coll-from">別のワークスペース</small>' : '');   /* #958 */
     /* #921：「調べる」の用例に付けたメモは、どの用例のメモかを添える */
     const lookupMemoHtml = (x) => {
       const u = window.AccountExport && window.AccountExport.lookupOfMemo(items, x);
@@ -5831,13 +5954,15 @@
   /* ───────── 続きから・最近の備えのアカウント保存（#740。app/prep/place-sync.js） ─────────
      開くたびに上書き。自分の訳文は本文を上げず、訳文のある章と直した時刻だけ */
   /* #930：開いた箇所の履歴 */
+  /* #958：「続きから」に残す箇所。移っただけの箇所は残さず、ワークスペースの最後の箇所のままにする */
+  const lastPath = (path) => { const w = work(); return !w || WS.has(w, path) ? path : w.last || path; };
   function savePlace(path, key, opened) {
     const P = window.PrepPlaces;
     const A1 = acct();
     if (!P || !A1 || !A1.user()) return;
     const has = mineChapter(key).entries.some((e) => Object.keys(e.verses).length);
-    if (opened) P.history.open(A1, path);
-    P.save(A1, { last: opened ? { path, at: Date.now() } : null, tr: { path, has, at: P.trTimes()[key] || 0 } });
+    if (opened && wsNone()) P.history.open(A1, path);   /* #958：ワークスペースがあれば、開いたことはワークスペースに残る（settleWork） */
+    P.save(A1, { last: opened ? { path: lastPath(path), at: Date.now() } : null, tr: { path, has, at: P.trTimes()[key] || 0 } });
   }
 
   /* ───────── 切り替えの帯とパネル（スマホ幅、キュー #775）─────────
@@ -6618,8 +6743,8 @@
     const items = n ? [['自分のメモ', n.memo], ['手元の訳', n.translation], ['記録した箇所', n.link], ['PasteL の引用', n.pastel]].filter((x) => x[1]) : [];
     let h = `<button type="button" class="cmp-ibtn cmp-exp-x app-btn app-btn--ghost app-btn--icon" data-act="export-close" aria-label="閉じる" title="閉じる">${ICO('close', 22)}</button>`
       + '<h2 class="cmp-exp-h" id="cmp-export-h">書き出す</h2>'
-      + `<div class="cmp-exp-tabs" role="group" aria-label="書き出す範囲">${[['here', 'この箇所'], ['all', 'すべての箇所']].map(([k, l]) => `<button type="button" class="cmp-relsw-b" data-exp-tab="${k}" aria-pressed="${EXP.tab === k}">${l}</button>`).join('')}</div>`;
-    if (EXP.tab === 'here') return `${h}<p class="cmp-exp-place">${esc(placeText(S.ref))}</p><div id="cmp-pex"></div>`;
+      + `<div class="cmp-exp-tabs" role="group" aria-label="書き出す範囲">${[['here', work() ? 'このワークスペース' : 'この箇所'], ['all', 'すべての箇所']].map(([k, l]) => `<button type="button" class="cmp-relsw-b" data-exp-tab="${k}" aria-pressed="${EXP.tab === k}">${l}</button>`).join('')}</div>`;
+    if (EXP.tab === 'here') return `${h}<p class="cmp-exp-place">${esc(work() ? workLabel(work()) : placeText(S.ref))}</p><div id="cmp-pex"></div>`;
     if (EXP.state === 'loading') h += '<p class="cmp-note" role="status">書き出せるものを数えています…</p>';
     else if (EXP.state === 'error') h += '<p class="cmp-note" role="status">件数を確かめられませんでした。書き出しはそのまま試せます。</p>';
     if (EXP.state === 'ready' && !items.length) {
@@ -6717,22 +6842,49 @@
     const cmpOn = isMobile() ? S.panel === 'cmp' : showsUnit('text', 'otcmp');
     return (cmpOn && (S.ot ? otLanesNow().seq : shownMats()).find((x) => x.startsWith('tr:'))) || '';
   }
-  async function exportGather() {
-    const ref = Object.assign({}, S.ref), place = placeNow(), ot = S.ot, tokens = S.tokens, verses = S.verses.slice(), names = bookNames(), A1 = acct();
-    const ch = mineChapter(), own = ownLabels();
-    const trs = (ot ? otTrsNow().map((c) => ({ id: otTrKey(c), name: otTrName(otTrKey(c)) })) : trChoices(shownMats()).map((t) => ({ id: 'tr:' + t.code, name: t.short })))
+  /* #958：ワークスペースの箇所のぶんだけ並べる（章をまたぐ箇所は章ごと）。ワークスペースが無ければ、開いている箇所だけ */
+  async function exportParts() {
+    const w = work(), now = placePathNow();
+    if (!w) return [await exportGather(partNow('', ''))];
+    const list = [];
+    for (const { path } of w.places) {
+      const p = CD.parsePlacePath(path, bookList());
+      for (let c = p ? p.ch : 1; p && c <= (p.ch2 || p.ch); c++) list.push({ path, ch: c, key: `${path}|${c}`, ref: { book: p.book, ch: c, from: c === p.ch ? p.from : 1, to: c === p.ch2 ? p.to2 : p.ch2 ? Infinity : p.to } });
+    }
+    return Promise.all(list.map(async (x) => exportGather(x.path === now && x.ch === S.ref.ch ? partNow(x.key, x.path) : await partAt(x))));
+  }
+  const partNow = (key, path) => ({ key, path, now: true, ref: Object.assign({}, S.ref), whole: wholeChapterNow(), ot: S.ot, tokens: S.tokens, verses: S.verses.slice(), otTrs: S.ot ? otTrsNow() : [], records: collRowsNow(), lxx: S.ot ? loadLxx() : null });
+  /* 開いていない箇所の材料 */
+  async function partAt({ key, path, ref: r }) {
+    const ot = isOT(r.book), tokens = ot ? [] : await getJson(chapterUrl(r.book, r.ch));
+    const vs = ot ? await otVerses(r.book, r.ch) : CD.verseNumbers(tokens);
+    if (!vs.length) throw new Error('chapter');
+    const ref = CD.clampRange(r, vs), data = ot ? await loadOtTr(r.book, r.ch) : null;
+    return {
+      key, path, now: path === placePathNow(), ref, whole: ref.from === vs[0] && ref.to === vs[vs.length - 1], ot, tokens, verses: vs.filter((v) => v >= ref.from && v <= ref.to),
+      otTrs: OT_TRS.filter((t) => data && data[t.code]).map((t) => t.code),
+      records: acct().collected.listByPlace(ref.book, ref.ch).then((l) => l.filter((x) => !COLL.pendingDel.has(x.id))),
+      lxx: ot ? LX.load(getJson, ref.book, ref.ch, vs) : null,
+    };
+  }
+  async function exportGather(part) {
+    const { ref, ot, tokens, verses } = part, place = withWs(CD.recordPlace(ref, part.whole)), names = bookNames(), A1 = acct();
+    const ch = mineChapter(`${ref.book}.${ref.ch}`), own = ownLabels();
+    const trs = (ot ? part.otTrs.map((c) => ({ id: otTrKey(c), name: otTrName(otTrKey(c)) })) : trChoices(shownMats()).map((t) => ({ id: 'tr:' + t.code, name: t.short })))
       .concat(mineKnownLabels(ch).filter((l) => mineHave(mineEntry(ch, l)).length).map((l) => ({ id: 'mine:' + l, name: l, mine: true, own: own.has(l), verses: mineEntry(ch, l).verses, spans: mineEntry(ch, l).spans })));
     const shown = shownTr();
     const safe = (p) => Promise.resolve(p).catch(() => null);
     const [records, viewed, index, senses, na, par, xr, lxx, lxxIndex] = await Promise.all([
-      collRowsNow(),
+      part.records,
       safe(viewedSettled().then(() => A1.viewed.listByRange(ref.book, ref.ch, ref.from, ref.to))),
       safe(dictData.index()), ot ? null : safe(dictData.senseMap()), ot ? null : safe(dictData.na28()),
       safe(linkData('par', ref.book)), safe(linkData('xr', ref.book)),
-      ot ? safe(loadLxx()) : null, ot ? safe(LX.loadSenseIndex(getJson)) : null,
+      ot ? safe(part.lxx) : null, ot ? safe(LX.loadSenseIndex(getJson)) : null,
     ]);
     const byStrong = CD.indexByStrong(index);
     return {
+      key: part.key, path: part.path, now: !!part.now, label: placeText(ref), url: location.origin + CD.placePath(ref, part.whole),
+      ref: { book: ref.book, chapter: Number(ref.ch), verse_from: Number(ref.from), verse_to: Number(ref.to) },
       trs, shown, verses, viewedFail: !viewed,
       fails: [!ot && !(index && senses) ? '語義' : ot && !index ? '語義の名前' : '', !ot && !na ? '本文の違い' : '', par ? '' : '並行箇所', xr ? '' : '相互参照', ot && !(lxx && lxx.ok) ? '七十人訳の語' : '', ot && lxx && lxx.ok && !lxxIndex ? '七十人訳の語の Strong 番号' : ''].filter(Boolean),
       input: {
@@ -6747,10 +6899,14 @@
   }
   const PE = window.CompareExport.create({
     esc, lib: { CC: window.CompareCopy, CD, CL, CV, LX }, acct, host: $('#cmp-bar'),
-    ref: () => (S.ref && !gated ? S.ref : null), label: () => placeText(S.ref), url: () => location.origin + CD.placePath(S.ref, wholeChapterNow()),
-    gather: exportGather, trLoad: (code) => getJson(trUrl(code, S.ref.book, S.ref.ch)),
+    /* #958：命題と選択を結び付けるワークスペース（compare-export.js） */
+    work: () => { const w = work(), st = WS ? WS.state(acct()) : 'none'; return w ? { state: 'ok', id: w.id, prop: w.prop, legacy: w.prop == null && w.places.length === 1 && w.places[0].path === placePathNow() } : { state: st === 'none' || st === 'error' ? st : 'wait' }; },
+    workLabel: () => (work() ? workLabel(work()) : ''), workReload: () => WS.load(acct(), 0),
+    workProp: (id, text) => WS.setProp(acct(), id, text), workChoices: (id) => WS.choices(acct(), id), workChoice: (id, path, map) => WS.putChoice(acct(), id, path, map),
+    ref: () => (S.ref && !gated ? S.ref : null), label: () => placeText(S.ref),
+    gather: exportParts, trLoad: (code, r) => getJson(trUrl(code, r.book, r.chapter)),
     copy: collCopyWrite, download: exportDownload, toDocx: (rows) => window.AccountExport.parasToDocx(rows),
-    fileName: () => `moreskosh-${S.ref.book}-${S.ref.ch}-${S.ref.from}${S.ref.to > S.ref.from ? '-' + S.ref.to : ''}-${exportStamp()}`,
+    fileName: (parts) => { const r = parts[0].ref; return `moreskosh-${r.book}-${r.chapter}-${r.verse_from}${r.verse_to > r.verse_from ? '-' + r.verse_to : ''}${parts.length > 1 ? `-plus${parts.length - 1}` : ''}-${exportStamp()}`; },
     /* #775：スマホ幅では、記録の面への入口はここだけ（下部ナビの「記録する」を外した） */
     closeIcon: () => ICO('close', 22),
     collButton: () => (isMobile() && visibleUnits()[0] !== 'collected' ? '<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="coll">記録を開く</button></p>' : ''),
@@ -6915,7 +7071,7 @@
   function lookPlace() {
     const bk = bookList().find((b) => b.key === S.ref.book);
     const ref = S.span || S.ref, name = bk ? bk.name : S.ref.book, label = placeNameOf(ref);
-    return { ref: Object.assign({}, ref), place: placeNow(), seg: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, ch: S.ref.ch, verse: S.selVerse, sel: tokenKeyOf(selectedToken()), key: placePathNow(), label, short: label.slice(name.length + 1), bookName: name };
+    return { ws: S.ws, ref: Object.assign({}, ref), place: placeNow(), seg: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, ch: S.ref.ch, verse: S.selVerse, sel: tokenKeyOf(selectedToken()), key: placePathNow(), label, short: label.slice(name.length + 1), bookName: name };
   }
   const lookBacks = () => { const a = []; for (let b = S.linkBack; b; b = b.prev) a.push(b); return a; };
   const LREC = { key: '', items: [], state: 'idle' };   /* 調べ始めた箇所の章が、いま開いている章と違うときの記録（記録済みの判定だけに使う） */
@@ -6934,7 +7090,7 @@
     async open(r, o, snap) {
       /* 結果の節にいるあいだに別の行を開いても、戻り先は調べ始めた箇所のまま */
       const back = lookBacks().find((b) => b.key === o.key)
-        || { lk: true, key: o.key, ref: o.seg, span: o.span, label: o.label, sel: o.sel, unit: TEXT_UNITS.find((u) => visibleUnits().includes(u)) || '', prev: S.linkBack, sb: S.searchBack, sh: S.searchHit };
+        || { lk: true, ws: o.ws, key: o.key, ref: o.seg, span: o.span, label: o.label, sel: o.sel, unit: TEXT_UNITS.find((u) => visibleUnits().includes(u)) || '', prev: S.linkBack, sb: S.searchBack, sh: S.searchHit };
       if (snap && isMobile()) {
         /* #777：「この箇所を読む」は本文を移すだけ（パネルは閉じる）。「← 戻る」で、元の箇所とパネルの状態に戻る。
            戻り先をもう持っているとき（移った先で調べ直した等）は、語・節と本文の位置は最初に離れたときのもの、パネルは今のもの */
@@ -7564,11 +7720,14 @@
     const path = placePathNow();
     /* #695：検索結果から開いている間は、検索結果へ戻る先（?s=）とヒットの語（&w=）を URL に残す（再読み込み・ブラウザの「戻る」でも保つ） */
     /* #739：調べた結果から開いている間は、元の箇所を履歴の項目に持たせる（再読み込みしても戻れる。URL には出さない） */
-    pruneBacks(prune);   /* #880 */
     soloPick();   /* #927 */
-    history.replaceState(Object.assign({ ws: 1 }, lookBacks().some((b) => b.lk || b.jump) ? { lkBack: S.linkBack } : null), '', path + searchCtxQuery() + soloHash());
+    await settleWork(path);   /* #958：ワークスペースを決める（読み終わるまで待つのは最初の1回だけ） */
+    if (gated || path !== placePathNow()) return;
+    pruneBacks(prune);   /* #880 */
+    writeUrl();
+    S.shown = true;
     /* #646：最後に開いた箇所（端末だけ）。ダッシュボードの下部ナビの「本文・語・集めたもの」が、ここへ戻る先に使う */
-    try { localStorage.setItem(LAST_PLACE_KEY, path); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
+    try { localStorage.setItem(LAST_PLACE_KEY, lastPath(path)); localStorage.setItem(LAST_PLACE_AT_KEY, String(Date.now())); } catch (_) { /* 静寂 */ }
     closeMemo({ focus: false });   /* #740：箇所を移ったらシートは閉じる（書きかけは節ごとに残る） */
     closeExport();   /* #935：書き出しの一覧はその箇所のもの。箇所が変わったら閉じ、次に開いたとき新しい箇所で作る */
     savePlace(path, mineChKey(), true);   /* #740：続きからをアカウントにも（待たない） */
@@ -7584,6 +7743,9 @@
     renderSpan();
     renderLayout();
     loadCollected();
+  }
+  function writeUrl() {
+    history.replaceState(Object.assign({ ws: 1 }, lookBacks().some((b) => b.lk || b.jump) ? { lkBack: S.linkBack } : null), '', placePathNow() + searchCtxQuery() + soloHash());
   }
   function showError(msg) {
     panelOff();
@@ -7712,7 +7874,7 @@
     const seg = spanSegment(c);
     /* 開いている章は、追加・削除がすぐ映る「集めたもの」の読み込み分を使う */
     if (S.ref && S.ref.ch === c && collReady()) return collInRange().length;
-    return SPAN.items ? CD.collectedForRange(SPAN.items, seg, CD.placeInChapter(S.span, c)).length : 0;
+    return SPAN.items ? CD.collectedForRange(SPAN.items, seg, withWs(CD.placeInChapter(S.span, c))).length : 0;
   }
   function renderSpan() {
     const el = $('#cmp-span');
@@ -7814,6 +7976,7 @@
   } else {
     A.init().then(async (st) => {
       if (st && st.user) {
+        if (WS) WS.load(A);   /* #958：本文の読み込みと並べて読んでおく */
         const acc = await A.prepAccess();
         if (acc.allowed) { start(); hlStartup(); } else showPlanGate(acc);
       } else showLoginGate(window.LoginMethods.notice());

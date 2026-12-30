@@ -44,7 +44,7 @@ async function open(browser, width, read, place) {
     const obj = /\/storage\/v1\/object\/red-edition\/(.+)$/.exec(p);
     if (obj) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(DIST, path.basename(obj[1])), 'utf8') });
     if (p === '/rest/v1/user_settings') return route.fulfill(json(406, { code: 'PGRST116' }));
-    return route.fulfill(json(200, []));
+    return route.fulfill(json(200, /prep_workspaces/.test(route.request().url()) ? null : []));
   });
   const sel = read === 'mine' ? 'mine:' + MINE : read;
   const verses = {};

@@ -46,7 +46,7 @@
      戻り値 { rec, changed, split }：changed＝既にある記録のメモが変わった、split＝語のメモを節のメモとして保存した */
   async function save({ collected, items, row, was, text, put, drop, made }) {
     /* #953：メモの行の範囲は、付ける相手の記録 of と同じにする（記録だけ見えてメモが見えない範囲を作らない） */
-    const note = (of, extra) => collected.add(Object.assign(CD().noteRow('memo', { book: row.book, ch: row.chapter }, row.verse, row.verse, text), of.place_from == null ? {} : { place_from: of.place_from, place_to: of.place_to }, extra));
+    const note = (of, extra) => collected.add(Object.assign(CD().noteRow('memo', { book: row.book, ch: row.chapter }, row.verse, row.verse, text), of.place_from == null ? {} : { place_from: of.place_from, place_to: of.place_to }, of.workspace_id ? { workspace_id: of.workspace_id } : {}, extra));
     const add = async (p) => { const x = await p; put(x); made.push(x); return x; };
     text = trim(text);
     if (text === textOf(items, was) && was) return { rec: was, changed: false, split: false };

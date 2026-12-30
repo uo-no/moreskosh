@@ -5,6 +5,8 @@
  *   ① 続きから：最後の箇所（この端末の prep_last_place_v1 と、アカウントの prep_places の新しい方。#740）。箇所名・記録の内訳（種類ごと。ハイライトは数えない）・
  *      自分の訳文の有無と置き場所（アカウント／この端末）・最後に触れた日。カード全体でそのワークスペースを開く。
  *      最後の箇所が無く記録はあるとき（別の端末で備えた等）は、履歴の先頭をここに大きく出す。
+ *   #958：ワークスペース＝説教準備1件（箇所を1つ以上持つ。app/prep/workspace-store.js）。①は最後に開いたワークスペース、②はそのほかのワークスペースで、行は中の箇所をつないだ名前。
+ *      ③に入れた箇所を持つワークスペースがあればそれを開き、無ければ新しく作る（作業台が決める）。下の②の説明は、表がまだ無いとき（SQL の実行前）の出し方。
  *   ② 以前のワークスペース（#950）：開いた箇所の履歴（表 prep_place_history）と、記録・自分の訳文のある箇所を、最近触った順に1つの一覧で全部出す。
  *      履歴の範囲に入る記録はその行に数え、どの範囲にも入らない記録・訳文は章ごとの行にする。続きからと同じ箇所は出さない。
  *      スマホ幅だけ、行の右端にピン留め（#938 の「…」→「履歴」にあった操作。ピン留めした行は上の「ピン留め済み」に出す）。
@@ -257,6 +259,27 @@
   }
   /* 開いた箇所の履歴の行（#950）。記録の数と最後に触れた時刻は、その範囲に入る記録から。skip（続きから）と同じ箇所は出さない */
   const histStore = window.PrepPlaces ? window.PrepPlaces.history : null;
+  /* #958：ワークスペース（説教準備1件）の行。記録の数は、番号がこのワークスペースのものと、番号の分からない記録（以前の記録・ワークスペースの外で作った記録）のうち中の箇所の範囲に入るもの。
+     行き先は最後に開いた箇所。番号（?ws=）を付けて、同じ箇所を持つ別のワークスペースと取り違えないようにする */
+  const WS = window.PrepWorkspaces || null;
+  const wsOn = () => !!WS && WS.ready(A);
+  const wsHref = (path, id) => (id ? path.replace(/(#|$)/, `?ws=${id}$1`) : path);
+  function workGroups(items, local, places) {
+    const all = new Set(WS.all(A).map((w) => w.id));
+    const out = [];
+    for (const w of WS.view(A)) {
+      const ps = w.places.map((x) => ({ path: x.path, p: CD.parsePlacePath(x.path, BOOKS) })).filter((x) => x.p && bookOf(x.p.book));
+      if (!ps.length) continue;
+      const cur = ps.find((x) => x.path === w.last) || ps[0];
+      const g = Object.assign({ id: w.id, book: cur.p.book, ch: cur.p.ch, href: wsHref(cur.path, w.id), text: WS.label(ps.map((x) => refText(x.p)), 3), places: ps.map((x) => x.p), pinned: w.pinned }, blank());
+      for (const x of items) if (x && bookOf(x.book) && (all.has(x.workspace_id) ? x.workspace_id === w.id : g.places.some((p) => itemIn(p, x)))) tally(g, x);
+      for (const p of g.places) { const t = blank(); markTr(t, p, local, places); g.tr.device = g.tr.device || t.tr.device; g.tr.remote = g.tr.remote || t.tr.remote; }
+      if (g.tr.device) g.tr.remote = false;
+      g.last = Math.max(g.last, w.opened);
+      out.push(g);
+    }
+    return out;
+  }
   function historyGroups(items, local, places, skip) {
     const rows = histStore ? histStore.view(A) : null;
     if (!rows) return [];
@@ -298,7 +321,7 @@
       + (meta ? `<span class="dsh-item-m">${esc(meta)}</span>` : '') + '</a>';
     if (g.pinned === undefined || !window.PrepIcons) return `<li class="dsh-row">${link}</li>`;
     const l = esc(g.text), pin = g.pinned > 0;
-    return `<li class="dsh-row has-pin">${link}<button type="button" class="dsh-pin" data-path="${esc(g.href)}" aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${window.PrepIcons.svg('pin', { size: 20, fill: pin })}</button></li>`;
+    return `<li class="dsh-row has-pin">${link}<button type="button" class="dsh-pin" data-path="${esc(g.href)}" ${g.id ? `data-id="${esc(g.id)}" ` : ''}aria-pressed="${pin}" aria-label="${l}をピン留め" title="${pin ? 'ピン留めを外す' : 'ピン留めする'}">${window.PrepIcons.svg('pin', { size: 20, fill: pin })}</button></li>`;
   }
   const rowList = (rows, state) => `<ul class="dsh-list">${rows.map((g) => workRow(g, state)).join('')}</ul>`;
   /* 棚の下の短い注記：別の端末の訳文があるときだけ、置き場所と保存先の設定への入口を添える（#770：常時の注記2文は本人の判断で削除） */
@@ -334,7 +357,13 @@
     const place = lp ? CD.parsePlacePath(lp, BOOKS) : null;
     let cont = null;
     let groups = [];
-    if (place) {
+    const works = state !== 'loading' && wsOn() ? workGroups(list, local, places) : null;
+    if (works && works.length) {
+      /* 続きから＝最後に開いたワークスペース。残りは以前のワークスペース。どのワークスペースにも入らない記録・訳文は、これまでどおりその下に箇所の行で出す */
+      cont = works[0];
+      const ids = new Set(works.map((g) => g.id)), rest = list.filter((x) => !(x && ids.has(x.workspace_id)));
+      groups = works.slice(1).concat(recentGroups(rest, local, [null].concat(works.flatMap((g) => g.places)), places)).sort(byRecent);
+    } else if (place) {
       cont = Object.assign({ href: lp, text: refText(place) }, blank());
       for (const x of list) if (x && itemIn(place, x)) tally(cont, x);
       markTr(cont, place, local, places);
@@ -342,7 +371,7 @@
     } else if (state !== 'loading') {
       cont = recentGroups(list, local, [null], places)[0] || null;
     }
-    if (state !== 'loading') {
+    if (state !== 'loading' && !(works && works.length)) {
       const contPlace = place || (cont ? CD.parsePlacePath(cont.href, BOOKS) : null);
       const hist = historyGroups(list, local, places, contPlace);
       groups = hist.concat(recentGroups(list, local, [contPlace].concat(hist.map((g) => g.place)), places)).sort(byRecent);
@@ -354,15 +383,15 @@
 
     const recentSec = $('dsh-recent-sec');
     const failed = state === 'failed';
-    const histFailed = state !== 'loading' && !!histStore && histStore.state(A) === 'error';
+    const histFailed = state !== 'loading' && ((!!histStore && histStore.state(A) === 'error') || (!!WS && WS.state(A) === 'error'));
     /* スマホ幅だけ、ピン留めした箇所を上にまとめる（ピン留めの操作があるのはこの幅だけ） */
     const pins = mob ? groups.filter((g) => g.pinned > 0) : [];
     const rest = groups.filter((g) => !pins.includes(g));
     const box = $('dsh-recent');
     const f = box.contains(document.activeElement) ? document.activeElement.closest('.dsh-pin') : null, had = f && f.dataset.path;
     box.innerHTML = (pins.length ? `<div class="dsh-pins"><h3>ピン留め済み</h3>${rowList(pins, state)}</div>` : '')
-      + (rest.length ? (pins.length ? '<h3>最近開いた箇所</h3>' : '') + rowList(rest, state) : '')
-      + (failed && !cont ? failP : '') + (histFailed ? emptyP('開いた箇所の履歴を読み込めませんでした。') : '');
+      + (rest.length ? (pins.length ? `<h3>${works ? '最近のワークスペース' : '最近開いた箇所'}</h3>` : '') + rowList(rest, state) : '')
+      + (failed && !cont ? failP : '') + (histFailed ? emptyP(WS && WS.state(A) === 'error' ? '以前のワークスペースを読み込めませんでした。' : '開いた箇所の履歴を読み込めませんでした。') : '');
     if (had) { const btn = [...box.querySelectorAll('.dsh-pin')].find((x) => x.dataset.path === had); if (btn) btn.focus({ preventScroll: true }); }
     $('dsh-shelf-notes').innerHTML = state === 'loading' ? '' : shelfNotes((cont ? [cont] : []).concat(mob ? [] : groups));   /* スマホ幅の行には訳文の置き場所を書かないので、注記は続きからの分だけ */
     recentSec.hidden = !groups.length && !(failed && !cont) && !histFailed;
@@ -419,7 +448,7 @@
       const asPlace = PI ? PI.parse(q, BOOKS, CD) : null;   /* 「ルカ1章」「ロマ 3:23」のように箇所として読める入力は、重なる記録も拾う */
       const hit = rows.filter((r) => (asPlace ? overlaps(asPlace, r.x) : false) || terms.every((t) => r.hay.includes(t)));
       el.innerHTML = hit.length
-        ? `<ul class="dsh-list">${hit.slice(0, PAST_MAX).map((r) => rowHtml(recordHref(r.x) + '#m=collected', r.text,
+        ? `<ul class="dsh-list">${hit.slice(0, PAST_MAX).map((r) => rowHtml(wsHref(recordHref(r.x), wsOn() && WS.get(A, r.x.workspace_id) ? r.x.workspace_id : '') + '#m=collected', r.text,
           [KIND_LABEL[labelKey(r.x)], r.detail, timeOf(r.x) ? md(timeOf(r.x)) : ''].filter(Boolean).join('・'))).join('')}</ul>`
           + (hit.length > PAST_MAX ? emptyP(`ほかに ${hit.length - PAST_MAX} 件あります。言葉を足すと絞れます。`) : '')
         : emptyP('記録の中には見つかりませんでした。記録のない箇所（手元の訳だけの箇所など）は、ここには出ません。');
@@ -492,7 +521,8 @@
       if (!b) return;
       const msg = $('dsh-pin-msg');
       msg.textContent = '';
-      histStore.pin(A, b.dataset.path, b.getAttribute('aria-pressed') !== 'true')
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      (b.dataset.id ? WS.pin(A, b.dataset.id, on) : histStore.pin(A, b.dataset.path, on))
         .catch(() => { msg.textContent = 'ピン留めを保存できませんでした。接続を確かめて、もう一度お試しください。'; });
     });
   }
@@ -546,6 +576,11 @@
     if (canLogin !== false && !methodsOn) { methodsOn = true; window.LoginMethods.mount($('dsh-login'), { returnTo: '/prep/home', prefix: 'dsh' }); }
     document.title = 'FishGate：ログイン';
   }
+  /* #958：ワークスペースの表が無い（SQL の実行前）ときだけ、開いた箇所の履歴を読む */
+  async function loadWorks() {
+    if (WS) await WS.load(A);
+    if (histStore && (!WS || WS.state(A) === 'none')) await histStore.load(A);
+  }
   async function showDashboard() {
     $('dsh-loading').hidden = true;
     $('dsh-gate').hidden = true;
@@ -563,11 +598,12 @@
     const draw = () => renderHome(items, local, places);
     redraw = draw;
     if (histStore) histStore.onChange(() => { if (items !== undefined) draw(); });   /* ピン留めの付け外し */
+    if (WS) WS.onChange(() => { if (items !== undefined) draw(); });
     draw();   /* 端末の最後の箇所は、記録を待たずに先に出す */
     const loadPlaces = window.PrepPlaces ? window.PrepPlaces.load(A).then((v) => { places = v; }) : Promise.resolve();
     await Promise.all([
       /* 記録と保存した箇所の両方がそろってから並べる（順番が後で入れ替わらないように） */
-      Promise.all([A.collected.listAll().then((r) => (Array.isArray(r) ? r : []), () => null), loadPlaces, histStore ? histStore.load(A) : null]).then(([list]) => { items = list; draw(); }),
+      Promise.all([A.collected.listAll().then((r) => (Array.isArray(r) ? r : []), () => null), loadPlaces, loadWorks()]).then(([list]) => { items = list; draw(); }),
       /* 保存した探し方の件数。表が無い・読めないときは、状態の1行に出さない */
       (A.savedLookups ? A.savedLookups.list() : Promise.resolve(null)).then((r) => { PAST.lookups = Array.isArray(r) ? r.length : null; if (!$('dsh-past-sec').hidden) renderState(recordsOf(items || [])); }, () => {}),
       renderPlan(),

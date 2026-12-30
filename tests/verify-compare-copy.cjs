@@ -153,6 +153,15 @@ const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
   const s2 = src({ items: on(dd, {}).concat(pars.slice(0, 1)) });
   check('8 出典：七十人訳・並行箇所（UBS、CC BY-SA）', pars.length > 0 && /Swete版/.test(s2) && /UBS Parallel Passage Database/.test(s2) && /「七十人訳の語」の項目だけ/.test(s2));
 
+  /* ───── 8b：ワークスペースの箇所が2つ以上（#958） ───── */
+  const place2 = { label: '申命記 2:24–37', url: 'https://moreskosh.com/prep/DEU/2/24-37' }, all = { label: 'ローマ 1:16–17・申命 2:24–37', url: '' };
+  const one = { place, verses: [16, 17], trs: [trs[0]], items: on(a, c1) }, two = { place: place2, verses: [24], trs: [trs[0]], items: [] };
+  const m = CC.build({ place: all, proposition: PROP, parts: [one, two], lxxText: LX.TEXT });
+  check('8b 題名 → 中心命題 → 箇所ごとの見出しと節 → 出典（最後に1つ）', J(m.blocks.filter((b) => ['title', 'place', 'h'].includes(b.t)).map((b) => b.text)) === J([all.label, '中心命題', place.label, '16節', '17節', place2.label, '24節', '出典']), J(m.blocks.filter((b) => ['title', 'place', 'h'].includes(b.t)).map((b) => b.text)));
+  check('8b 同じ訳の出典は1回。命題も1回', m.text.split('聖書 口語訳（日本聖書協会').length === 2 && m.text.split('福音は <神の力>').length === 2);
+  check('8b 4つの形に箇所の見出し（リンクつき）', m.text.includes(`◆ ${place2.label}`) && m.markdown.includes(`## [${place2.label}](${place2.url})`) && m.html.includes(`<h2><a href="${place2.url}">`) && m.paras.some((x) => x[0] === place2.label && x[1] === 'Title'));
+  check('8b 選んだものが無い箇所は、見出しも出さない。どこにも無ければ null', !CC.build({ place: all, proposition: '', parts: [one, Object.assign({}, two, { trs: [] })], lxxText: LX.TEXT }).text.includes(place2.label) && CC.build({ place: all, proposition: '', parts: [Object.assign({}, two, { trs: [] })], lxxText: LX.TEXT }) === null);
+
   /* ───── 9：Word ───── */
   const bytes = AE.parasToDocx(d.paras), xml = Buffer.from(bytes).toString('utf8');
   const body = xml.slice(xml.indexOf('<w:body>'), xml.indexOf('</w:body>'));

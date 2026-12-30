@@ -1,5 +1,7 @@
 # FishGate PC：左の面と、画面の強弱（#930）
 
+> **#958 で変えた（SQL の実行後）**：「最近開いた箇所」は「最近のワークスペース」になり、その上に「このワークスペースの箇所」を置いた。[fishgate-workspaces-958.md](fishgate-workspaces-958.md) が正。
+
 対象：`app/compare/compare-page.js`・`app/compare/compare-lookup.js`・`app/prep/place-sync.js`・`app/prep/prep-icons.js`・`assets/js/account.js`・`prep-workbench.html`。PC（761px 以上）だけ。スマホの画面は変えていない。
 
 > **#944 で変えた（PC）**：右の面と4つ目の面は無くし、列ごとに中身（本文・比較・関連・辞書・用例）を選ぶ形にした。[fishgate-pc-columns-944.md](fishgate-pc-columns-944.md) が正。

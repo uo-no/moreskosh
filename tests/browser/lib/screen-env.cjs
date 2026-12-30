@@ -47,6 +47,7 @@ function mockSupabase(ctx, db, login) {
       const q = (k) => (u.searchParams.get(k) || '').replace('eq.', '');
       return json(route, 200, db.rows.filter((r) => (!q('book') || r.book === q('book')) && (!q('chapter') || String(r.chapter) === q('chapter'))));
     }
+    if (/prep_workspaces/.test(route.request().url())) return json(route, 200, null);   /* #958：表の無い環境（SQL の実行前）と同じ扱い */
     return m === 'GET' ? json(route, 200, []) : json(route, 201, {});
   });
 }

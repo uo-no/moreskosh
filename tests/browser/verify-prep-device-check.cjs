@@ -45,6 +45,7 @@ async function context(browser, { vp = SP, store = {}, remote = null, hint = fal
       const b = JSON.parse(req.postData()); ctx.puts.push(b); remote = b.value;
       return route.fulfill(json(200, { key: b.key, updated_at: '2026-01-02T00:00:00Z' }));
     }
+    if (p === '/rest/v1/prep_workspaces') return route.fulfill(json(200, null));   /* #958：表の無い環境と同じ扱い（この検証は、これまでの画面を見る。ワークスペースは verify-prep-workspaces.cjs） */
     return route.fulfill(json(200, []));
   });
   await ctx.addInitScript(({ key, s, st, h }) => {

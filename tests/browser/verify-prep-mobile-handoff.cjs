@@ -57,7 +57,7 @@ async function open(browser, url, opt = {}) {
       const q = (k) => (u.searchParams.get(k) || '').replace('eq.', '');
       return route.fulfill(json(200, db.rows.filter((r) => (!q('book') || r.book === q('book')) && (!q('chapter') || String(r.chapter) === q('chapter')))));
     }
-    return route.fulfill(json(200, []));
+    return route.fulfill(json(200, /prep_workspaces/.test(route.request().url()) ? null : []));
   });
   await ctx.addInitScript(({ key, s }) => {
     try {
