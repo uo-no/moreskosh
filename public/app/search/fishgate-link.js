@@ -334,10 +334,10 @@
       if (!was) flash(host, t.okText(!!text) + tail);
       else if (split) flash(host, tail);
       else if (changed) flash(host, text ? 'メモを保存しました。' : 'メモを消しました。記録は残っています。');
-    } catch (_) {
+    } catch (err) {
       if (made.length) mark();
       if (here()) {
-        msg.textContent = made.length ? '記録しました。メモは保存できませんでした。もう一度お試しください。' : '記録できませんでした。接続を確かめて、もう一度お試しください。';
+        msg.textContent = (made.length ? '記録しました。メモは保存できませんでした。' : '記録できませんでした。') + A.saveFailText(err);
         msg.hidden = false; btn.disabled = false;
       }
     }

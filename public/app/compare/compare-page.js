@@ -4552,10 +4552,10 @@
       if (COLL.key === key) await loadCollected(true);   /* 別の画面で記録済みだった */
       delete btn.dataset.busy;
       witMark();
-    } catch (_) {
+    } catch (err) {
       delete btn.dataset.busy;
       witMark();
-      say('記録できませんでした。接続を確かめて、もう一度お試しください。');
+      say('記録できませんでした。' + A1.saveFailText(err));
     }
   }
   function openWitness(id) {
@@ -5453,9 +5453,9 @@
         collRefresh(what);
         showToast(what, { kind: 'coll', undo: () => collUndoDelete(x.id), onExpire: () => collCommitDelete(x.id) });
       }
-    } catch (_) {
+    } catch (err) {
       btn.disabled = false;
-      collMsg(btn, '保存できませんでした。接続を確かめて、もう一度お試しください。');
+      collMsg(btn, '保存できませんでした。' + A1.saveFailText(err));
     }
   }
 
@@ -5906,11 +5906,11 @@
         else if (already) showToast(already);
       } else if (split) showToast(`${R.name}を記録しました。${note}`, { kind: 'coll', undo });
       else showToast(R.made ? R.made(!!text) : `${R.name}${text ? 'とメモ' : ''}を記録しました。`, { kind: 'coll', undo });
-    } catch (_) {
+    } catch (err) {
       if (made.length) collRefresh();
       if (here()) {
         msg.textContent = linked ? '記録は保存しました。ハイライトに記録済みの印を付けられませんでした。もう一度お試しください。'
-          : made.length ? `${word ? '語は' : ''}記録しました。メモは保存できませんでした。もう一度お試しください。` : '保存できませんでした。接続を確かめて、もう一度お試しください。';
+          : made.length ? `${word ? '語は' : ''}記録しました。メモは保存できませんでした。${A1.saveFailText(err)}` : '保存できませんでした。' + A1.saveFailText(err);
         msg.hidden = false; btn.disabled = false;
       }
     }
@@ -5937,8 +5937,8 @@
       if (MEMO.open && memoKey() === draftKey) closeMemo();
       collRefresh();
       showToast(`${verse}節にメモを保存しました。`, { kind: 'coll', undo: () => collUndoAdd(saved, key) });
-    } catch (_) {
-      if (MEMO.open && memoKey() === draftKey) { say('保存できませんでした。接続を確かめて、もう一度お試しください。'); btn.disabled = false; }
+    } catch (err) {
+      if (MEMO.open && memoKey() === draftKey) { say('保存できませんでした。' + A1.saveFailText(err)); btn.disabled = false; }
     }
     MEMO.saving = false;
   }
