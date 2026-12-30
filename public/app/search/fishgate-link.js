@@ -86,6 +86,22 @@
     if (origin.n.length === 3) return `${name} ${ch}:${a}${b !== a ? '–' + b : ''}`;
     return b === ch ? `${name} ${ch}:${a}–${c}` : `${name} ${ch}:${a}–${b}:${c}`;
   }
+  /* #953：記録を入れる範囲（元の箇所で開いていた範囲）。章またぎの途中から始まる箇所は、始めの章の終わりの節を検索の索引から数える。
+     元の箇所が無いとき・終わりの節が分からないときは null（範囲の分からない記録になる＝どの範囲でも見える） */
+  function originPlace() {
+    if (!origin) return null;
+    const n = origin.n, ref = { book: origin.book, ch: origin.ch, from: n[1] || 1, to: n.length === 4 && n[2] === n[0] ? n[3] : n.length === 3 ? n[2] : n[1] };
+    if (n.length === 1 || (n.length === 4 && n[2] > n[0])) {
+      if (ref.from === 1) return root.CompareData.recordPlace(ref, true);
+      const all = typeof ALL_TOKENS !== 'undefined' ? ALL_TOKENS : null;   // eslint-disable-line no-undef
+      ref.to = 0;
+      for (const t of all || []) if (t && t.corpusId !== 'LXX' && t.bookKey === origin.book && Number(t.ch) === origin.ch) ref.to = Math.max(ref.to, Number(t.verse));
+      if (ref.to < ref.from) return null;
+    }
+    return root.CompareData.recordPlace(ref);
+  }
+  /* 記録 rows のうち、その範囲で見えるもの（「記録済み」の判定とメモの照らし合わせ） */
+  const rowsHere = (rows) => root.CompareData.recordsInPlace(rows, originPlace());
   const placeLabel = (book, ch, v) => `${bookName(book)} ${ch}:${v}`;
   const originHref = () => (origin ? origin.path + (origin.key ? '#t=' + origin.key : '') : '');
 
@@ -233,7 +249,7 @@
     try {
       const A = await ensureAccount();
       if (!A.user()) return;
-      const rows = await rowsOf(A, place.book, place.ch);
+      const all = await rowsOf(A, place.book, place.ch), rows = all && rowsHere(all);
       const rec = rows && rows.find(same);
       if (rec) setRecorded(btn, rows, rec);
     } catch (_) { /* 静寂 */ }
@@ -286,12 +302,12 @@
       if (!row) return;
       const rows = await rowsOf(A, row.book, row.chapter);
       if (!rows) { flash(host, '記録を読み込めませんでした。接続を確かめて、もう一度お試しください。'); return; }
-      const mark = () => { const rec = rows.find(t.same); if (rec) for (const b of new Set([btn, ...btns(row)])) setRecorded(b, rows, rec); };
+      const mark = () => { const here = rowsHere(rows), rec = here.find(t.same); if (rec) for (const b of new Set([btn, ...btns(row)])) setRecorded(b, here, rec); };
       mark();
-      const was = rows.find(t.same);
+      const now = rowsHere(rows), was = now.find(t.same);
       openSheet({
         key: `${row.book}.${row.chapter}.${row.verse}|${row.kind}|${row.citation || row.lemma}`,
-        title: `${t.title}${was ? 'のメモ' : 'を記録'}`, info: t.info, note: RM.destNote(row), place: was ? RM.PLACE_DONE : RM.PLACE_NEW, text: RM.textOf(rows, was), back,
+        title: `${t.title}${was ? 'のメモ' : 'を記録'}`, info: t.info, note: RM.destNote(row), place: was ? RM.PLACE_DONE : RM.PLACE_NEW, text: RM.textOf(now, was), back,
         onSave: () => save(A, rows, t, mark, host),
       });
     } finally {
@@ -303,11 +319,11 @@
     if (me.saving) return;
     const btn = sheetEl.querySelector('[data-memo="save"]'), msg = sheetEl.querySelector('.cmp-memo-msg');
     const text = sheetEl.querySelector('textarea').value.trim();
-    const was = rows.find(t.same), made = [], word = t.row.kind === 'word_card';
+    const now = rowsHere(rows), was = now.find(t.same), made = [], word = t.row.kind === 'word_card';
     me.saving = true; btn.disabled = true; msg.hidden = true;
     try {
       const { changed, split } = await root.RecordMemo.save({
-        collected: A.collected, items: rows, row: t.row, was, text, made,
+        collected: A.collected, items: now, row: t.row, was, text, made,
         put: (x) => rows.push(x), drop: (id) => rows.splice(rows.findIndex((x) => x.id === id), 1),
       });
       drafts.delete(me.key);
@@ -329,7 +345,7 @@
   }
 
   const sameLinkAs = (row) => (x) => root.CompareData.sameLink(x, row);
-  const hitRow = (hit) => root.CompareData.searchRow(anchorFor(hit), hitCitation(hit), summary());
+  const hitRow = (hit) => root.CompareData.withPlace(root.CompareData.searchRow(anchorFor(hit), hitCitation(hit), summary()), originPlace());
   async function markHit(btn, hit) {
     const a = anchorFor(hit);
     await markDone(btn, a, (x) => root.CompareData.sameLink(x, { kind: 'search', book: a.book, chapter: a.ch, verse: a.verse, citation: hitCitation(hit) }));
@@ -460,7 +476,7 @@
     rec.addEventListener('click', () => record(rec, {
       host: box, want: 'word', back: rec, btns: () => [],
       target: () => ({
-        row, same, title: `${placeLabel(origin.book, origin.ch, origin.verse)} の語`,
+        row: root.CompareData.withPlace(row, originPlace()), same, title: `${placeLabel(origin.book, origin.ch, origin.verse)} の語`,
         info: `<div class="cmp-memo-w is-place"><p class="cmp-memo-pl" lang="grc">${esc(t.lemma)}</p><p class="cmp-memo-from">見出し語${t.strong ? `（${esc(t.strong)}）` : ''}</p></div>`,
         okText: (memo) => `${where}を、${originLabel()} の記録に語カード${memo ? 'とメモ' : ''}として入れました。`,
       }),

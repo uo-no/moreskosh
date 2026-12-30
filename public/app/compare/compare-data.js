@@ -1088,9 +1088,44 @@
       .sort((a, b) => a.verse - b.verse || (a.tokenStart == null ? 0 : a.tokenStart) - (b.tokenStart == null ? 0 : b.tokenStart));
   }
 
-  /* 集めたもの（章の一覧）のうち、範囲 r（{ book, ch, from, to }）と節が重なるもの。節順→種類（語カード・メモ・訳文）→作成順 */
-  function collectedForRange(items, r) {
+  /* #953：記録を作ったときに開いていた範囲（ワークスペース）。記録の行は place_from・place_to を持つ（書・章は行の book・chapter と同じ）。
+       place_from が null … 範囲が分からない（以前の記録・ワークスペースの外で作った記録）。どの範囲でも見える
+       place_to だけ null … 章全体（箇所URL /prep/ROM/1 と同じく、終わりの節の番号に頼らない）
+     範囲 place は { book, chapter, place_from, place_to } の形（記録の行そのものも渡せる）。whole＝章全体を開いている */
+  function recordPlace(ref, whole) {
+    if (!ref || !ref.book) return null;
+    return { book: String(ref.book), chapter: Number(ref.ch), place_from: whole ? 1 : Number(ref.from), place_to: whole ? null : Number(ref.to) };
+  }
+  /* 箇所（parsePlacePath の形。章またぎ・章全体を含む）のうち、章 ch の分の範囲。終わりの節が分からないところは Infinity、
+     章の途中で終わるか章末までかが分からない（章またぎの最後の章）ときは open を付ける */
+  function placeInChapter(r, ch) {
+    const seg = r.ch2 == null || Number(ch) === Number(r.ch) ? [r.from, r.to] : Number(ch) === Number(r.ch2) ? [1, r.to2] : [1, Infinity];
+    return { book: r.book, chapter: Number(ch), place_from: seg[0], place_to: seg[0] === 1 && seg[1] === Infinity ? null : seg[1], open: r.ch2 != null && Number(ch) === Number(r.ch2) };
+  }
+  /* 作る記録の行に範囲を付ける。別の章の行・範囲の外の節の行には付けない（付けると、どの範囲でも見えない記録になる） */
+  function withPlace(row, place) {
+    if (!row || !place || place.place_from == null || row.book !== place.book || Number(row.chapter) !== place.chapter) return row;
+    const a = Number(row.verse), b = Number(row.verse_end || row.verse);
+    if (a < place.place_from || (place.place_to != null && b > place.place_to)) return row;
+    return Object.assign({}, row, { place_from: place.place_from, place_to: place.place_to });
+  }
+  /* 記録 x が範囲 place で見えるか。どちらかの範囲が分からなければ見える（節の重なりは見ない：collectedForRange） */
+  function inRecordPlace(x, place) {
+    if (!place || place.place_from == null || x.place_from == null) return true;
+    if (Number(x.place_from) !== place.place_from) return false;
+    if (place.place_to === Infinity) return true;
+    if (x.place_to == null || place.place_to == null) return x.place_to == null && (place.place_to == null || !!place.open);
+    return Number(x.place_to) === place.place_to;
+  }
+  const recordsInPlace = (items, place) => (items || []).filter((x) => inRecordPlace(x, place));
+  /* 範囲の表示（「1–7節」「章全体」）。範囲が分からなければ '' */
+  const recordPlaceText = (x) => (x.place_from == null ? '' : x.place_to == null ? '章全体' : collectedVerseText({ verse: x.place_from, verse_end: x.place_to }));
+
+  /* 集めたもの（章の一覧）のうち、範囲 r（{ book, ch, from, to }）と節が重なるもの。節順→種類（語カード・メモ・訳文）→作成順。
+     place（#953）を渡すと、その範囲で作った記録と、範囲の分からない記録だけにする */
+  function collectedForRange(items, r, place) {
     if (!Array.isArray(items) || !r) return [];
+    if (place) items = items.filter((x) => x && inRecordPlace(x, place));
     const order = (k) => COLLECT_KINDS.indexOf(k);
     return items
       .filter((x) => x && x.book === r.book && Number(x.chapter) === Number(r.ch) && COLLECT_KINDS.includes(x.kind))
@@ -1117,6 +1152,7 @@
     morphLabelJa, morphShortJa, parseSenseValue, canonicalStrong, isProperNoun, verseRefText,
     buildCards, lemmaStrongsFor, expandCandidates, SENSE_CANDIDATES_NOTE,
     COLLECT_KINDS, COLLECT_BODY_MAX, wordCardPointer, sameWordCard, noteRow, collectedForRange, collectedVerseText,
+    recordPlace, placeInChapter, withPlace, inRecordPlace, recordsInPlace, recordPlaceText,
     LINK_KINDS, linkRow, sameLink, pastelRow, samePastel, searchRow, isLookupRow, lookupRow, memoTag, SEARCH_SUMMARY_MAX,
     highlightRecordRow, sameHighlightRecord, highlightsForRange,
   };

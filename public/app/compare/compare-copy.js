@@ -102,7 +102,7 @@
     const taken = new Set();   /* 語カードにまとめた語 */
 
     /* 記録 */
-    const records = CD.collectedForRange(input.records || [], ref);
+    const records = CD.collectedForRange(input.records || [], ref, input.place)   /* #953：開いている範囲で作った記録と、範囲の分からない記録 */;
     const recLinks = { parallel: new Set(), xref: new Set() };
     records.forEach((r, i) => {
       const at = (kind, o) => push(kind, r.verse, r.verse_end, Object.assign({ id: `rec:${r.id}`, on: true, rec: true, ord: i }, o));

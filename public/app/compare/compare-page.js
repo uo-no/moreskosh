@@ -4552,16 +4552,21 @@
      保存する中身：語カードはポインタだけ（見出し語・Strong 番号・語義番号・箇所。CompareData.wordCardPointer）。聖書の本文・訳文・
        語義の定義は保存しない。語義の名前は表示のたびに今の辞書（lemmas/<Strong>.json）から引き直す。メモ・自分の訳文は本人が書いたもの。
      束ね方：箇所（書・章・節の範囲）。取得は章ごとに1回（listByPlace）で、表示は開いている範囲と節が重なるもの（CompareData.collectedForRange）。
+       #953：記録は作ったときに開いていた範囲（placeNow）を持ち、その範囲の一覧・件数・印・書き出しにだけ出る。範囲の分からない記録（以前の記録など）は
+       どの範囲でも出る。同じ章のほかの記録は、一覧の終わりの畳み（collOthers）から見られる。「記録済み」かどうかも範囲ごと（CompareData.recordsInPlace）。
        同じ箇所を開き直すと、箇所バーの「集めたもの」に件数が出て、この面（置いてあれば）に戻ってくる。
      「自分の訳文」レーン（#550。貼った訳文を端末内だけに置く）とは別のもの。あのレーンは「どこにも送信されません」と約束しているので、
        中身をアカウントへ移すことはしない（移行なし）。この面の注記でそのことを断る。
      失敗の扱い：読み込めない・保存できないときは、その旨を出すだけ（画面の他の面は止めない）。 */
-  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, draft: { text: '', locked: false, from: null, to: null }, pendingDel: new Map() };   /* pendingDel（#664）：取り消しを待っている削除（id → { x, idx, key }） */   /* state：idle｜loading｜ready｜error */
+  const COLL = { key: null, items: [], state: 'idle', gen: 0, editing: null, draft: { text: '', locked: false, from: null, to: null }, pendingDel: new Map(), out: '' };   /* out（#953）：「この章のほかの記録」を開いている範囲（placeKey） */   /* pendingDel（#664）：取り消しを待っている削除（id → { x, idx, key }） */   /* state：idle｜loading｜ready｜error */
   const _dictCards = new Map();   /* 辞書の面に出しているカード（verseId → カード）。「集める」のポインタを作るため */
   const acct = () => window.Account || null;
   const collKey = () => (S.ref ? `${S.ref.book}.${S.ref.ch}` : null);
   const collReady = () => COLL.state === 'ready' && COLL.key === collKey();
-  const collInRange = () => (collReady() ? CD.collectedForRange(COLL.items, S.ref) : []);
+  /* #953：いま開いている範囲（記録に付ける・照らし合わせる）。章全体は終わりの節を持たない形にする */
+  const placeNow = () => (S.ref ? CD.recordPlace(S.ref, wholeChapterNow()) : null);
+  const placeKey = () => { const p = placeNow(); return p ? `${p.book}.${p.chapter}.${p.place_from}-${p.place_to == null ? '' : p.place_to}` : ''; };
+  const collInRange = () => (collReady() ? CD.collectedForRange(COLL.items, S.ref, placeNow()) : []);
   async function loadCollected(force) {
     const A1 = acct();
     const key = collKey();
@@ -4660,11 +4665,56 @@
       } else body.innerHTML = '<p class="cmp-loading">読み込み中…</p>';
       return;
     }
-    const items = collInRange();
-    const cards = items.filter((x) => x.kind === 'word_card');
-    /* 語義の名前は今の辞書から引く（保存していない） */
-    await ensureLemmas([...new Set(cards.filter((x) => x.strong && x.sense_no != null).map((x) => x.strong))]);
+    const items = collInRange(), others = collOthers(items);
+    const out = others.length > 0 && COLL.out === placeKey();
+    await collLemmas(out ? items.concat(others) : items);
     if (gen !== S.gen) return;
+    /* #771：メモの入力欄を先頭に置く。対象は見出し1つ（collTargetHtml）、保存先は保存ボタンの横の1行だけ */
+    const tgt = collTarget();
+    let h = `<div class="cmp-coll-form"><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
+      + `<textarea class="cmp-mine-in cmp-coll-in app-input" rows="3" maxlength="${CD.COLLECT_BODY_MAX}" aria-labelledby="cmp-coll-tgt-h">${esc(COLL.draft.text)}</textarea>`
+      + (S.verses.length > 1 ? '<details class="cmp-coll-widen"><summary>節の範囲を選ぶ</summary><div class="cmp-coll-frow">'
+        + `<select class="cmp-coll-f app-input app-input--sm" aria-label="開始節">${collVerseOpts(tgt.from)}</select><span>–</span><select class="cmp-coll-t app-input app-input--sm" aria-label="終了節">${collVerseOpts(tgt.to)}</select><span>節</span></div></details>` : '')
+      + '<div class="cmp-coll-save"><span class="cmp-mine-act"><button type="button" class="is-primary app-btn app-btn--primary app-btn--sm" data-coll="save">保存する</button>'
+      + `<button type="button" class="app-btn app-btn--sm" data-coll="cancel"${COLL.draft.text || COLL.draft.locked ? '' : ' hidden'}>キャンセル</button></span><span class="cmp-coll-dest">${esc(COLL_DEST)}</span></div>`
+      + `<p class="cmp-mine-msg cmp-coll-msg" role="status"${msg ? '' : ' hidden'}>${esc(msg || '')}</p></div>`;
+    h += `<p class="cmp-coll-lead">${items.length ? `この箇所の記録（${items.length}件）` : '記録はまだありません。'}</p>`;
+    h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
+    h += collListsHtml(items);
+    /* #953：同じ章の、ここに出ていない記録（ほかの範囲で作ったもの・範囲の外の節のもの）。畳んでおき、開いたときに中身を作る */
+    if (others.length) h += `<details class="cmp-coll-about cmp-coll-out"${out ? ' open' : ''}><summary>この章のほかの箇所の記録：${others.length}件</summary><div class="cmp-coll-outb">${out ? collListsHtml(others, true) : ''}</div></details>`;
+    h += '<p class="cmp-coll-tr"><button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="mine">手元の訳を持ち込む</button></p>';   /* #771：自分の訳文の取り込み・管理の入口（この端末だけ。アカウントへは送らない） */
+    h += hlAllHtml();   /* #692：ハイライトの一覧（記録の箇所の束には混ぜない） */
+    /* #741：保存する中身の説明は初めて知りたいときだけ開く（常時は見出し1行）。#771：語カードが無いときは出さない */
+    if (items.some((x) => x.kind === 'word_card')) h += `<details class="cmp-coll-about"><summary>語カードに保存するもの</summary>${COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</details>`;
+    body.innerHTML = h;
+    hlFillTexts(body.querySelector('.cmp-hl-here'), gen);
+    const outEl = body.querySelector('.cmp-coll-out');
+    if (outEl) outEl.addEventListener('toggle', async () => {
+      if (!outEl.isConnected) return;
+      COLL.out = outEl.open ? placeKey() : '';
+      const box = outEl.querySelector('.cmp-coll-outb');
+      if (!outEl.open || box.firstChild) return;
+      await collLemmas(others);
+      if (outEl.isConnected && !box.firstChild) box.innerHTML = collListsHtml(others, true);
+    });
+    const all = body.querySelector('.cmp-hl-d');
+    if (all) {
+      if (all.open) hlFillTexts(all, gen);
+      all.addEventListener('toggle', () => { HLS.open = all.open; if (all.open) hlFillTexts(all, S.gen); });
+    }
+  }
+  /* 開いている章の記録のうち、一覧（shown）に出ていないもの。節の順 */
+  function collOthers(shown) {
+    const on = new Set(shown);
+    return CD.collectedForRange(COLL.items, { book: S.ref.book, ch: S.ref.ch, from: 1, to: Infinity }).filter((x) => !on.has(x));
+  }
+  /* 語カードの語義の名前は今の辞書から引く（保存していない） */
+  const collLemmas = (items) => ensureLemmas([...new Set(items.filter((x) => x.kind === 'word_card' && x.strong && x.sense_no != null).map((x) => x.strong))]);
+  /* 記録の並び（種類ごと）。place（#953）：節の横に、作ったときの範囲も出す */
+  function collListsHtml(items, place) {
+    const cards = items.filter((x) => x.kind === 'word_card');
+    let h = '';
     /* #638：sense_no は「3」（確定）または「1|2」（候補の集合）。null は語義の割り当てなし／旧い保存（そのまま表示できる） */
     const idsOf = (x) => (x.sense_no == null || x.sense_no === '' ? [] : String(x.sense_no).split('|'));
     const senseOf = (x, id) => {
@@ -4679,23 +4729,12 @@
       const l = senseOf(x, ids[0]);
       return `<span class="cmp-badge">語義 ${esc(ids[0])}</span>${l ? `<b class="cmp-sense-l">${esc(l)}</b>` : ''}`;
     };
-    const vtext = (x) => esc(CD.collectedVerseText(x));
+    const vtext = (x) => esc(CD.collectedVerseText(x)) + (place && x.place_from != null ? `<small class="cmp-coll-from">${esc(CD.recordPlaceText(x))}で作成</small>` : '');
     /* #921：「調べる」の用例に付けたメモは、どの用例のメモかを添える */
     const lookupMemoHtml = (x) => {
       const u = window.AccountExport && window.AccountExport.lookupOfMemo(items, x);
       return u ? `<span class="cmp-coll-src">用例 ${esc(CL ? CL.displayLabel(u.citation, bookNames()) : u.citation)} のメモ</span>` : '';
     };
-    /* #771：メモの入力欄を先頭に置く。対象は見出し1つ（collTargetHtml）、保存先は保存ボタンの横の1行だけ */
-    const tgt = collTarget();
-    let h = `<div class="cmp-coll-form"><div class="cmp-coll-tgt" role="status">${collTargetHtml()}</div>`
-      + `<textarea class="cmp-mine-in cmp-coll-in app-input" rows="3" maxlength="${CD.COLLECT_BODY_MAX}" aria-labelledby="cmp-coll-tgt-h">${esc(COLL.draft.text)}</textarea>`
-      + (S.verses.length > 1 ? '<details class="cmp-coll-widen"><summary>節の範囲を選ぶ</summary><div class="cmp-coll-frow">'
-        + `<select class="cmp-coll-f app-input app-input--sm" aria-label="開始節">${collVerseOpts(tgt.from)}</select><span>–</span><select class="cmp-coll-t app-input app-input--sm" aria-label="終了節">${collVerseOpts(tgt.to)}</select><span>節</span></div></details>` : '')
-      + '<div class="cmp-coll-save"><span class="cmp-mine-act"><button type="button" class="is-primary app-btn app-btn--primary app-btn--sm" data-coll="save">保存する</button>'
-      + `<button type="button" class="app-btn app-btn--sm" data-coll="cancel"${COLL.draft.text || COLL.draft.locked ? '' : ' hidden'}>キャンセル</button></span><span class="cmp-coll-dest">${esc(COLL_DEST)}</span></div>`
-      + `<p class="cmp-mine-msg cmp-coll-msg" role="status"${msg ? '' : ' hidden'}>${esc(msg || '')}</p></div>`;
-    h += `<p class="cmp-coll-lead">${items.length ? `この箇所の記録（${items.length}件）` : '記録はまだありません。'}</p>`;
-    h += hlHereHtml();   /* #692：この箇所のハイライト（再浮上）。無い箇所では節ごと出さない */
     /* 本文と「書き直す」の欄（メモ・手元の訳と、#876 の語カードのメモで共通） */
     const editHtml = (x, title) => `<div class="cmp-coll-ed"><textarea class="cmp-mine-in cmp-coll-in app-input" rows="4" maxlength="${CD.COLLECT_BODY_MAX}" aria-label="${title}を書き直す">${esc(x.body)}</textarea><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-coll="update" data-id="${esc(x.id)}">保存する</button><button type="button" class="app-btn app-btn--sm" data-coll="edit-cancel">やめる</button></span></div>`;
     const editBtn = (x) => `<button type="button" class="app-btn app-btn--sm" data-coll="edit" data-id="${esc(x.id)}">書き直す</button>`;
@@ -4762,19 +4801,7 @@
       }
       h += '</ul>';
     }
-    const outside = COLL.items.length - items.length;
-    if (outside > 0) h += `<p class="cmp-mine-note">この章のほかの節の記録：${outside}件</p>`;
-    h += '<p class="cmp-coll-tr"><button type="button" class="cmp-btn app-btn app-btn--sm" data-coll="mine">手元の訳を持ち込む</button></p>';   /* #771：自分の訳文の取り込み・管理の入口（この端末だけ。アカウントへは送らない） */
-    h += hlAllHtml();   /* #692：ハイライトの一覧（記録の箇所の束には混ぜない） */
-    /* #741：保存する中身の説明は初めて知りたいときだけ開く（常時は見出し1行）。#771：語カードが無いときは出さない */
-    if (cards.length) h += `<details class="cmp-coll-about"><summary>語カードに保存するもの</summary>${COLL_NOTES.map((t) => `<p class="cmp-mine-note">${esc(t)}</p>`).join('')}</details>`;
-    body.innerHTML = h;
-    hlFillTexts(body.querySelector('.cmp-hl-here'), gen);
-    const all = body.querySelector('.cmp-hl-d');
-    if (all) {
-      if (all.open) hlFillTexts(all, gen);
-      all.addEventListener('toggle', () => { HLS.open = all.open; if (all.open) hlFillTexts(all, S.gen); });
-    }
+    return h;
   }
   /* クリップボードへ書く。成功したら true。拒否・非対応は false（成功にしない）。
      書式つき：text/html と text/plain の両方。Markdown：text/plain だけ。
@@ -4894,7 +4921,7 @@
         /* #662：対象は画面に示している対象（collTarget）。節欄の値を読み直さない */
         const tg = collTarget();
         /* 自分の訳文はアカウントへ送らない（本人決定 2026-12-10）。種類はメモに固定する */
-        const row = CD.noteRow('memo', S.ref, tg.from, tg.to, form.querySelector('.cmp-coll-in').value);
+        const row = CD.withPlace(CD.noteRow('memo', S.ref, tg.from, tg.to, form.querySelector('.cmp-coll-in').value), placeNow());
         if (!row) { collMsg(btn, '本文を書いてから保存してください。'); btn.disabled = false; return; }
         const saved = await A1.collected.add(row);
         if (COLL.key === key) COLL.items.push(saved);
@@ -4981,13 +5008,19 @@
   }
   /* 範囲の中の記録に、この線の昇格先と同じものがあるか（印が付いていない古い記録・別の入口から作った記録を含む） */
   /* 戻り値：記録の行。昇格の印はあるが行をまだ読んでいない（別の章）ときは true。無ければ null */
+  /* #953：開いている範囲の中の線は、その範囲（と範囲の分からない）記録とだけ照らし合わせる。ほかの範囲で記録した線は、ここではまだ記録していないものとして扱う */
+  const hlPlace = (h) => { const p = placeNow(); return CD.withPlace({ book: h.book, chapter: h.chapter, verse: h.verse }, p).place_from == null ? null : p; };
   function hlRecorded(h) {
     const here = collReady() && COLL.key === `${h.book}.${h.chapter}`;
-    if (h.promotedItemId) return (here && COLL.items.find((x) => x.id === h.promotedItemId)) || true;
+    if (h.promotedItemId) {
+      const x = here ? COLL.items.find((y) => y.id === h.promotedItemId) : null;
+      if (!x) return true;
+      if (CD.inRecordPlace(x, hlPlace(h))) return x;
+    }
     if (!here) return null;
     const one = h.tokenStart != null && Number(h.tokenEnd) === Number(h.tokenStart);
     if (one) return null;   /* 1語の線は語（見出し語）が分かってから照らし合わせる（押したとき） */
-    return COLL.items.find((x) => x.kind === 'passage' && Number(x.verse) === Number(h.verse)) || null;
+    return CD.recordsInPlace(COLL.items, hlPlace(h)).find((x) => x.kind === 'passage' && Number(x.verse) === Number(h.verse)) || null;
   }
   function hlItemHtml(h, here) {
     const names = bookNames();
@@ -5003,7 +5036,7 @@
       ? `<span class="cmp-coll-v">${esc(h.verse)}節</span>`
       : (nt ? `<button type="button" class="cmp-link-go" data-hl="go" data-key="${esc(k)}" ><span class="cmp-link-l">${esc(place)}</span>${GO_ICO}</button>` : `<span class="cmp-coll-v">${esc(place)}</span><span class="cmp-badge">七十人訳</span>`);
     const rec = !nt ? ''
-      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-hl="rec" data-key="${esc(k)}"${busy ? ' disabled' : ''}>${!done ? '＋ 記録する' : done === true ? '記録済み・メモ' : RM.doneLabel(COLL.items, done)}</button>`;
+      : `<button type="button" class="cmp-coll-add cmp-hl-rec${done ? ' is-done' : ''} app-btn app-btn--sm" data-hl="rec" data-key="${esc(k)}"${busy ? ' disabled' : ''}>${!done ? '＋ 記録する' : done === true ? '記録済み・メモ' : RM.doneLabel(CD.recordsInPlace(COLL.items, hlPlace(h)), done)}</button>`;
     return `<li class="cmp-hl-i app-card app-card--sm app-card--dashed" data-key="${esc(k)}" data-color="${esc(h.color)}"><div class="cmp-hl-h">`
       + `<span class="cmp-hl-dot is-${esc(h.color)}" role="img" aria-label="${esc(HL_COLOR_JA[h.color] || '')}" title="${esc(HL_COLOR_JA[h.color] || '')}"></span>`
       + `${head}${target}${rec}</div>`
@@ -5100,9 +5133,10 @@
       if (S.ref !== ref) return;   /* 読み込み中に箇所を移った（ボタンはもう無い） */
       const word = row.kind === 'word_card';
       const place = placeText({ book: h.book, ch: h.chapter, from: h.verse, to: h.verse });
+      const marked = h.promotedItemId && CD.recordsInPlace(open() ? COLL.items : box, hlPlace(h)).some((x) => x.id === h.promotedItemId);   /* 線の印の記録が、この範囲にある */
       const what = word ? `語カード（${row.lemma}）` : `${place}（記録した節）`;
       openRec({
-        id: `hl|${k}`, row, same: (x) => (h.promotedItemId ? x.id === h.promotedItemId : CD.sameHighlightRecord(x, row)), items: () => (open() ? COLL.items : box), box,
+        id: `hl|${k}`, row, same: (x) => (marked ? x.id === h.promotedItemId : CD.sameHighlightRecord(x, row)), items: () => (open() ? COLL.items : box), box,
         name: what, snip: `${h.book} ${h.chapter}:${h.verse}`, from: 'ハイライトから',
         title: word ? `${place} の語` : place,
         info: word ? `<div class="cmp-memo-w is-place"><p class="cmp-card-gk" lang="grc">${esc(h.surface || tok.text)}</p><dl class="cmp-card-m"><dt>見出し語</dt><dd><span class="cmp-gk-l">${esc(row.lemma)}</span>${row.strong ? `（${esc(row.strong)}）` : ''}</dd></dl><p class="cmp-memo-snip"></p></div>` : '',
@@ -5233,7 +5267,7 @@
        #947：語・節を「記録する」だけの入口は無い（見たもの #934 に自動で残る）。メモの入口は画面ごとに1つ：
          PC はヘッダーの右上の「メモ」（語を選んでいれば語のメモ、なければ節のメモ。記録の一覧を出している間は一覧の入力欄だけ）、
          スマホは本文の下端の1つのボタン（語を選んでいれば「この語にメモ」、なければ「N節にメモ」）。どちらも空では保存できない。 */
-  const MEMO = { open: false, book: null, ch: null, verse: null, rec: null, saving: false, drafts: new Map() };
+  const MEMO = { open: false, book: null, ch: null, verse: null, place: null, rec: null, saving: false, drafts: new Map() };
   const memoEl = () => $('#cmp-memo');
   const memoKey = () => `${MEMO.book}.${MEMO.ch}.${MEMO.verse}${MEMO.rec ? `|${MEMO.rec.id}` : ''}`;
   const memoCanUse = () => !gated && !!S.ref && !!(acct() && acct().user());
@@ -5264,7 +5298,7 @@
     const v = Number(verse);
     const el = memoEl();
     if (!el || !memoCanUse() || !S.verses.includes(v)) return;
-    Object.assign(MEMO, { open: true, book: S.ref.book, ch: Number(S.ref.ch), verse: v, rec: null, saving: false });
+    Object.assign(MEMO, { open: true, book: S.ref.book, ch: Number(S.ref.ch), verse: v, place: placeNow(), rec: null, saving: false });
     memoShow(el, { title: `${memoPlace()} にメモ`, place: '気づいたことを書く', save: '保存する' });
     el.querySelector('textarea').focus({ preventScroll: true });
   }
@@ -5289,17 +5323,19 @@
        id（書きかけの鍵）・row（作る記録の行）・same(x)（同じ記録か）・items()（照らし合わせる一覧。既定は開いている章。読めていなければ null）・box（手元の一覧に無い章の行）
        name（知らせに出す名前）・title（見出しの対象。既定は name）・info（情報の HTML。既定は箇所名と from）・snip（冒頭を出す箇所の表記）・from（どこから記録するか）
        made(memo)（記録した知らせの文）・after(rec)（保存の後の処理。戻り値＝記録済みだったときの知らせ）・back（閉じた後に焦点を戻すボタン）
-       memoOnly（#947：メモを書くためのシート。メモが空のままでは保存できず、対象だけの記録を作らない） */
+       memoOnly（#947：メモを書くためのシート。メモが空のままでは保存できず、対象だけの記録を作らない）
+       place（#953：記録を入れる範囲。既定は開いている範囲。範囲の外の節・別の章の行には付かない＝範囲の分からない記録）。照らし合わせる記録も、その範囲のものだけ */
   function openRec(R) {
-    const el = memoEl(), row = R.row;
-    if (!R.items) R.items = () => (collReady() && COLL.key === `${row.book}.${row.chapter}` ? COLL.items : null);
+    const el = memoEl(), row = R.row = CD.withPlace(R.row, R.place === undefined ? placeNow() : R.place);
+    const all = R.items || (() => (collReady() && COLL.key === `${row.book}.${row.chapter}` ? COLL.items : null));
+    R.items = () => { const list = all(); return list && CD.recordsInPlace(list, row); };
     const items = R.items();
     if (!el || !items) return;
     Object.assign(MEMO, { open: true, book: row.book, ch: Number(row.chapter), verse: Number(row.verse), rec: R, saving: false });
     const was = items.find(R.same);
     memoShow(el, {
       title: `${R.title || R.name}${was || R.memoOnly ? 'のメモ' : 'を記録'}`, info: R.info || RM.placeInfoHtml(R.name, R.from), note: RM.destNote(row),
-      place: was ? RM.PLACE_DONE : R.place || RM.PLACE_NEW, save: '保存', text: RM.textOf(items, was),
+      place: was ? RM.PLACE_DONE : R.hint || RM.PLACE_NEW, save: '保存', text: RM.textOf(items, was),
     });
     /* スマホでは入力の盤で対象の情報が隠れるので、欄は押したときに開く */
     el.querySelector(isMobile() ? '.cmp-memo-p' : 'textarea').focus({ preventScroll: true });
@@ -5321,7 +5357,7 @@
       id: vid, row, same: (x) => CD.sameWordCard(x, row), name: `語カード（${row.lemma}）`, memoOnly: true,
       title: `${placeText({ book: ref.book, ch: ref.ch, from: t.verse, to: t.verse })} の語`,
       info: `<div class="cmp-memo-w"><p class="cmp-card-gk" lang="grc">${esc(c.text)}</p>${cardInfoHtml(c)}</div>`,
-      place: RM.PLACE_DONE, made: () => '語のメモを保存しました。', back: '.cmp-memofab, [data-pnrec]',
+      hint: RM.PLACE_DONE, made: () => '語のメモを保存しました。', back: '.cmp-memofab, [data-pnrec]',
     });
   }
   function closeMemo({ focus = true } = {}) {
@@ -5386,7 +5422,7 @@
     if (!MEMO.open || MEMO.saving || !el || !A1) return;
     const msg = el.querySelector('.cmp-memo-msg');
     const say = (t) => { msg.textContent = t; msg.hidden = false; };
-    const row = CD.noteRow('memo', { book: MEMO.book, ch: MEMO.ch }, MEMO.verse, MEMO.verse, el.querySelector('textarea').value);
+    const row = CD.withPlace(CD.noteRow('memo', { book: MEMO.book, ch: MEMO.ch }, MEMO.verse, MEMO.verse, el.querySelector('textarea').value), MEMO.place);
     if (!row) { say('本文を書いてから保存してください。'); return; }
     const draftKey = memoKey();
     const key = `${MEMO.book}.${MEMO.ch}`;
@@ -6277,7 +6313,7 @@
     return (cmpOn && (S.ot ? otLanesNow().seq : shownMats()).find((x) => x.startsWith('tr:'))) || '';
   }
   async function exportGather() {
-    const ref = Object.assign({}, S.ref), ot = S.ot, tokens = S.tokens, verses = S.verses.slice(), names = bookNames(), A1 = acct();
+    const ref = Object.assign({}, S.ref), place = placeNow(), ot = S.ot, tokens = S.tokens, verses = S.verses.slice(), names = bookNames(), A1 = acct();
     const ch = mineChapter(), own = ownLabels();
     const trs = (ot ? otTrsNow().map((c) => ({ id: otTrKey(c), name: otTrName(otTrKey(c)) })) : trChoices(shownMats()).map((t) => ({ id: 'tr:' + t.code, name: t.short })))
       .concat(mineKnownLabels(ch).filter((l) => mineHave(mineEntry(ch, l)).length).map((l) => ({ id: 'mine:' + l, name: l, mine: true, own: own.has(l), verses: mineEntry(ch, l).verses, spans: mineEntry(ch, l).spans })));
@@ -6295,7 +6331,7 @@
       trs, shown, verses, viewedFail: !viewed,
       fails: [!ot && !(index && senses) ? '語義' : ot && !index ? '語義の名前' : '', !ot && !na ? '本文の違い' : '', par ? '' : '並行箇所', xr ? '' : '相互参照', ot && !(lxx && lxx.ok) ? '七十人訳の語' : '', ot && lxx && lxx.ok && !lxxIndex ? '七十人訳の語の Strong 番号' : ''].filter(Boolean),
       input: {
-        ref, records, viewed: viewed || [], tokens, par, xr, lxx, lxxIndex,
+        ref, place, records, viewed: viewed || [], tokens, par, xr, lxx, lxxIndex,
         variants: na ? CD.na28ForRange(na, ref) : [],
         senseOf: (t) => (senses ? CD.parseSenseValue(senses[t.verseId]) : null),
         senseLabel: (strong, id) => { const e = byStrong.get(strong), x = e && (e.senses || []).find((y) => String(y.id) === String(id)); return x ? x.label || '' : ''; },
@@ -6473,7 +6509,7 @@
   function lookPlace() {
     const bk = bookList().find((b) => b.key === S.ref.book);
     const ref = S.span || S.ref, name = bk ? bk.name : S.ref.book, label = placeNameOf(ref);
-    return { ref: Object.assign({}, ref), seg: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, ch: S.ref.ch, verse: S.selVerse, sel: tokenKeyOf(selectedToken()), key: placePathNow(), label, short: label.slice(name.length + 1), bookName: name };
+    return { ref: Object.assign({}, ref), place: placeNow(), seg: Object.assign({}, S.ref), span: S.span ? Object.assign({}, S.span) : null, ch: S.ref.ch, verse: S.selVerse, sel: tokenKeyOf(selectedToken()), key: placePathNow(), label, short: label.slice(name.length + 1), bookName: name };
   }
   const lookBacks = () => { const a = []; for (let b = S.linkBack; b; b = b.prev) a.push(b); return a; };
   const LREC = { key: '', items: [], state: 'idle' };   /* 調べ始めた箇所の章が、いま開いている章と違うときの記録（記録済みの判定だけに使う） */
@@ -6521,16 +6557,16 @@
       const c = lookRec(o);
       if (!c || !row || c.state === 'loading' || c.state === 'idle') return 'wait';
       if (c.state === 'error') return 'error';
-      return c.items.some((x) => CD.sameLink(x, row)) ? 'done' : 'ready';
+      return CD.recordsInPlace(c.items, o.place).some((x) => CD.sameLink(x, row)) ? 'done' : 'ready';
     },
-    recordLabel(o, row) { const c = lookRec(o), x = c && c.items.find((y) => CD.sameLink(y, row)); return x ? RM.doneLabel(c.items, x) : ''; },
+    recordLabel(o, row) { const c = lookRec(o), items = c ? CD.recordsInPlace(c.items, o.place) : [], x = items.find((y) => CD.sameLink(y, row)); return x ? RM.doneLabel(items, x) : ''; },
     /* #883：ポップアップを経由する（起点は調べ始めた箇所の節） */
     record(row, label, o, back) {
       const c = lookRec(o);
       if (!acct() || !c || c.state !== 'ready') return;
       openRec({
         id: `search|${RM.tagOf(row)}`, row, same: (x) => CD.sameLink(x, row), items: () => { const n = lookRec(o); return n && n.state === 'ready' ? n.items : null; },
-        place: 'この用例が根拠になる理由（空のままでも記録できます）',   /* #921 */
+        place: o.place || null, hint: 'この用例が根拠になる理由（空のままでも記録できます）',   /* #921 */
         name: label, snip: row.citation, from: `${o.bookName} ${o.ch}:${row.verse}の記録へ：${row.body}`,
         made: (memo) => `${label}${memo ? 'とメモ' : ''}を、${o.bookName} ${o.ch}:${row.verse}の記録に加えました。`, back,
       });
@@ -7278,8 +7314,8 @@
   function spanSegmentCount(c) {
     const seg = spanSegment(c);
     /* 開いている章は、追加・削除がすぐ映る「集めたもの」の読み込み分を使う */
-    if (S.ref && S.ref.ch === c && collReady()) return CD.collectedForRange(COLL.items, seg).length;
-    return SPAN.items ? CD.collectedForRange(SPAN.items, seg).length : 0;
+    if (S.ref && S.ref.ch === c && collReady()) return collInRange().length;
+    return SPAN.items ? CD.collectedForRange(SPAN.items, seg, CD.placeInChapter(S.span, c)).length : 0;
   }
   function renderSpan() {
     const el = $('#cmp-span');
