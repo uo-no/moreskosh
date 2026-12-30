@@ -96,4 +96,7 @@ SQL を先に実行してしまったときは、公開の後にもう一度実�
 - `tests/browser/verify-prep-workspaces.cjs`：PC・記録・書き出し・切り替え・スマホ幅・ホーム・消す・SQL の実行前と失敗。
 - `tests/verify-compare-copy.cjs` 8b：複数の箇所の組み立て。
 
+- 既存の検証の Supabase の模擬は、「表が無い環境」の応答にそろえた（書けるのに読むと常に空、という実在しない環境になるのを避けるため）。
+- 基準画像：SQL の実行前の見た目は変わらない。撮り直していない。
+
 未確認：iPhone 実機、本番の Supabase。
