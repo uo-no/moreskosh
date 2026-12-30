@@ -62,7 +62,7 @@ const NAME = { use: '用例を調べる', word: 'もう少し見る' };
     await page.waitForSelector(FOUR[k] + (k === 'use' ? ' .cmp-lk-r' : ' .cmp-use'), { timeout: 60000 });
     await settle(page);
   };
-  const shut = async (page) => { await page.click('.cmp-pane[data-col="look"] [data-act="col-x"]'); await settle(page); };
+  const shut = async (page) => { await page.click('.cmp-pane[data-col="look"] [data-act="tab-x"]'); await settle(page); };
   const newTab = async (ctx, act) => { const [p] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }), act()]); await p.waitForLoadState(); await p.waitForSelector('.cmp-root.is-solo', { timeout: 40000 }); const u = new URL(p.url()); await p.close(); return u.pathname + u.hash; };
 
   for (const [w, h] of [[1440, 900], [1280, 800], [1024, 768]]) {

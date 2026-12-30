@@ -263,7 +263,7 @@ async function flow(browser, base, w, h) {
     else await openLookup(page);
     await page.waitForSelector('.cmp-lk-r'); await page.waitForTimeout(300);
     ok('L8 結果に戻ると続きから', (await page.$eval('#cmp-lookup', (e) => e.scrollTop)) > 100, String(await page.$eval('#cmp-lookup', (e) => e.scrollTop)));
-    if (!mob) ok('L8 PC：閉じるのは用例の列の「×」1つ（#944）', !(await page.$('#cmp-lookup [data-lk="home"]')) && (await page.getAttribute('.cmp-pane[data-unit="lookup"] [data-act="col-x"]', 'aria-label')) === '用例の列を閉じる' && !(await page.$('[data-lk="back"]')));
+    if (!mob) ok('L8 PC：閉じるのは用例のタブの「×」1つ（#944・#955）', !(await page.$('#cmp-lookup [data-lk="home"]')) && (await page.getAttribute('.cmp-pane[data-unit="lookup"] [data-act="tab-x"]', 'aria-label')) === '「用例」のタブを消す' && !(await page.$('[data-lk="back"]')));
     else ok('L8 結果の「← 戻る」は辞書へ', (await text(page, '#cmp-lookup [data-lk="home"]')).trim() === '← 戻る' && (await page.getAttribute('#cmp-lookup [data-lk="home"]', 'aria-label')) === '辞書へ戻る' && !(await page.$('[data-lk="back"]')));
     await openRow(2);
     await tap(page, '[data-act="link-back"]');   /* 元の箇所へ戻るのは、ナビ（PC は箇所バー）の「←」1つ */

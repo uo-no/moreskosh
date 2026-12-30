@@ -3,10 +3,10 @@
  * verify-prep-columns.cjs — FishGate の PC の列（列ごとに中身を選ぶ。キュー #944）のブラウザ検証
  *
  *   T1. 既定＝本文＋［比較｜関連｜辞書］の2列。ヘッダー：箇所名は1つ目、命題の欄は2つ目の列の左端。右端はメモと書き出す。人のアイコンは無い
- *   T2. ＋ で列を足す・× で閉じる。タブの列から独立し、閉じるとタブへ戻る。4つまで。同じ中身は1か所だけ
+ *   T2. ＋ で列を足す・× で閉じる。＋は4列まで。同じ中身も足せる（#955。タブ・移動・複数の列の詳しい検査は verify-prep-tabs.cjs）
  *   T3. 本文を閉じて 比較＋辞書 の2列にできる。語・節の選択は残った列で連動し、メモの入口は1つ残る。最後の1列は閉じられない
  *   T4. 列の並びと幅は再読み込みの後も同じ。以前の構成（layout・sizes・textLayout）は読み替える
- *   T5. 用例の列：入口から開く・4列のときは入れ替えて取り消せる・＋から開くと使い方か選んだ語の用例
+ *   T5. 用例の列：入口から開く・4列のときも入れ替えずに足す（#955）・＋から開くと使い方か選んだ語の用例
  *   T6. 命題の欄：そのまま書ける・未保存が見える・Esc で外れる・保存できる
  *   T7. 「設定」にアカウントの入口。箇所シートの旧約・新約（PC・スマホ）。比較のシート
  *   T8. 旧約：辞書・用例の列は出ない（並びは残る）。スマホ幅には列の部品が出ない
@@ -53,7 +53,7 @@ const NT = '/prep/MAT/3/1-17';
     };
   });
   const add = async (page, from, id) => { await page.click(`[data-act="col-add"][data-col="${from}"]`); await page.click(`[data-act="col-pick"][data-v="${id}"]`); await settle(page); };
-  const close = async (page, id) => { await page.click(`[data-act="col-x"][data-col="${id}"]`); await settle(page); };
+  const close = async (page, id) => { await page.click(`.cmp-pane[data-col="${id}"] ${id === 'insp' ? '[data-act="col-x"]' : '[data-act="tab-x"]'}`); await settle(page); };   /* #955：タブが1つの列は、タブの×で閉じる */
   const word = async (page, sel) => { await page.click(sel); await settle(page); await page.waitForTimeout(300); };
   const GK = '.cmp-pane[data-col="read"] :is(.wlv-chip, .cmp-seg)[data-vid], .cmp-pane[data-col="read"] .cmp-verse :is(.wlv-chip, .cmp-seg)';
 
@@ -63,23 +63,23 @@ const NT = '/prep/MAT/3/1-17';
     check('T1：既定は本文＋［比較｜関連｜辞書］', s.cols.join() === 'read,insp' && s.heads[1] === '比較|関連|辞書' && Math.abs(s.ws[0] - s.ws[1]) <= 2, s);
     check('T1：箇所名は1つ目、命題の欄は2つ目の列の左端', s.place - s.lefts[0] >= 0 && s.place - s.lefts[0] <= 24 && Math.abs(s.prop - s.lefts[1]) <= 12, s);
     check('T1：右端はメモと書き出す。人のアイコンは無い', s.memo === 1 && s.memoIn && s.exp > s.prop && !(await page.$('.cmp-bar .cmp-avatar, .cmp-bar [data-act="settings"]')), s);
-    check('T1：各列に＋と×。列を開閉する別の入口は無い', s.x === 2 && s.plus === 2 && !(await page.$('.cmp-panel-b, [data-act="add-pane"], [data-four], [name="cmp-tl"]')), s);
+    check('T1：各列に＋。列を閉じるボタンはタブが2つ以上の列だけ。別の入口は無い', s.x === 1 && s.plus === 2 && !(await page.$('.cmp-panel-b, [data-act="add-pane"], [data-four], [name="cmp-tl"]')), s);
 
     await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-col="read"] .cmp-body'); b.scrollTop = 200; b.dataset.keep = '1'; });
     await add(page, 'insp', 'dict');
     s = await st(page);
-    check('T2：＋で辞書を選ぶと押した列の右に増え、タブからは外れる', s.cols.join() === 'read,insp,dict' && s.heads[1] === '比較|関連' && s.heads[2] === '辞書', s);
+    check('T2：＋で辞書を選ぶと押した列の右に増え、開いているタブはそのまま', s.cols.join() === 'read,insp,dict' && s.heads[1] === '比較|関連|辞書' && s.heads[2] === '辞書', s);
     check('T2：中央の本文は描き直さず位置も保つ', await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-col="read"] .cmp-body'); return b.dataset.keep === '1' && Math.abs(b.scrollTop - 200) < 80; }));
     await add(page, 'dict', 'xref');
     s = await st(page);
-    check('T2：4つまで。どの中身も1か所だけ', s.cols.join() === 'read,insp,dict,xref' && s.heads[1] === '比較' && new Set(s.units).size === 4, s);
+    check('T2：4つまで足せる', s.cols.join() === 'read,insp,dict,xref' && s.heads[1] === '比較|関連|辞書', s);
     await page.click('[data-act="col-add"][data-col="xref"]');
     check('T2：4列のときは、＋の一覧から足せない', await page.evaluate(() => { const b = [...document.querySelectorAll('.cmp-colm button')]; return b.length === 5 && b.every((x) => x.disabled); }));
     await page.keyboard.press('Escape');
     check('T2：一覧は Esc で閉じ、＋に戻る', await page.evaluate(() => !document.querySelector('.cmp-colm') && document.activeElement.dataset.act === 'col-add'));
     await close(page, 'dict');
     s = await st(page);
-    check('T2：×で閉じると、タブの列に戻る', s.cols.join() === 'read,insp,xref' && s.heads[1] === '比較|辞書', s);
+    check('T2：×で閉じても、ほかの列とタブは変わらない', s.cols.join() === 'read,insp,xref' && s.heads[1] === '比較|関連|辞書', s);
     await page.click('.cmp-toast button:has-text("取り消す")'); await settle(page);
     check('T2：取り消すと元の並び', (await st(page)).cols.join() === 'read,insp,dict,xref');
 
@@ -142,10 +142,10 @@ const NT = '/prep/MAT/3/1-17';
     await word(page, '.cmp-pane[data-col="read"] .cmp-verse[data-v="2"] :is(.wlv-chip, .cmp-seg)');
     await page.click('.cmp-pane[data-col="dict"] [data-entry="word"]'); await settle(page);
     s = await st(page);
-    check('T5：4列のときは右端の列と入れ替える', s.cols.join() === 'read,dict,cmp,look' && s.units[3] === 'word', s);
-    await page.click('.cmp-toast button:has-text("取り消す")'); await settle(page);
+    check('T5：4列のときも、開いている列を閉じずに足す（#955）', s.cols.length === 5 && ['read', 'dict', 'cmp', 'xref', 'look'].every((c) => s.cols.includes(c)) && s.units[s.cols.indexOf('look')] === 'word' && s.over <= 0, s);
+    await close(page, 'look');
     s = await st(page);
-    check('T5：取り消すと元の4列', s.cols.join() === 'read,dict,cmp,xref', s);
+    check('T5：×で閉じると元の4列', s.cols.join() === 'read,dict,cmp,xref', s);
     await ctx.close();
   }
   async function head() {
@@ -184,7 +184,7 @@ const NT = '/prep/MAT/3/1-17';
     check(`T7（${n}）：旧約の章まで開ける`, /GEN\/2/.test(page.url()), page.url());
     await page.locator('[data-act="place"]:visible').first().click(); await page.waitForTimeout(300);
     check(`T7（${n}）：旧約の箇所では旧約の側で開く`, (await on()).part === 'ot');
-    if (mobile) check('T8：スマホ幅に列・命題の欄の部品が出ない', await page.evaluate(() => !document.querySelector('[data-act^="col-"], .cmp-gutter, .cmp-bar-prop, .cmp-side')));
+    if (mobile) check('T8：スマホ幅に列・命題の欄の部品が出ない', await page.evaluate(() => !document.querySelector('[data-act^="col-"], [data-act="tab-x"], .cmp-ctab, .cmp-gutter, .cmp-bar-prop, .cmp-side')));
     await ctx.close();
   }
   async function ot() {
