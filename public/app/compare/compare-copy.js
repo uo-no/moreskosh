@@ -229,21 +229,48 @@
     return out;
   }
 
+  /* ───────── アウトライン（#960。1件＝{ t: 文, v: 選んだ節 ['JHN.3.16', …] }） ─────────
+     基本は3つ。目安は2〜5で、そこでは止めない。OL_MAX は、1件の保存の大きさを決めておくための上限 */
+  const OL_BASE = 3, OL_MAX = 10, OL_TEXT_MAX = 1000;
+  const VERSE_RE = /^[1-3]?[A-Z]{2,3}\.\d{1,3}\.\d{1,3}$/;
+  const blankOl = (x) => !x.t.trim() && !x.v.length;
+  /* 保存する形にそろえる。どれも空なら null（まだ書いていないのと同じ）。空の行は、数を保つために残す */
+  function cleanOutline(list) {
+    const out = (Array.isArray(list) ? list : []).filter((x) => x && typeof x === 'object').slice(0, OL_MAX).map((x) => ({
+      t: typeof x.t === 'string' ? x.t.slice(0, OL_TEXT_MAX) : '',
+      v: [...new Set((Array.isArray(x.v) ? x.v : []).filter((k) => typeof k === 'string' && VERSE_RE.test(k)))].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+    }));
+    return out.some((x) => !blankOl(x)) ? out : null;
+  }
+  /* 選んだ節を、続いている節ごとにまとめる。rank(book, ch, v)＝ワークスペースの箇所の順（小さいほど先）。[{ book, ch, from, to }] */
+  function verseRuns(keys, rank) {
+    const l = keys.map((k) => { const [book, ch, v] = k.split('.'); return { book, ch: Number(ch), v: Number(v), r: rank(book, Number(ch), Number(v)) }; })
+      .sort((a, b) => a.r - b.r || (a.book === b.book ? a.ch - b.ch || a.v - b.v : a.book < b.book ? -1 : 1));
+    const out = [];
+    for (const x of l) {
+      const p = out[out.length - 1];
+      if (p && p.book === x.book && p.ch === x.ch && p.to + 1 === x.v) p.to = x.v; else out.push({ book: x.book, ch: x.ch, from: x.v, to: x.v });
+    }
+    return out;
+  }
+
   /*
    * 組み立て。doc：
-   *   place { label, url }、proposition（中心命題。空なら節ごと出さない）、verses（範囲の節番号）、trs（選んだ翻訳。trCell の形＋id・mine）、
+   *   place { label, url }、proposition（中心命題。空なら節ごと出さない）、outline（#960：[{ text, refs（選んだ節の表示。無ければ ''） }]。空のものは出さない）、verses（範囲の節番号）、trs（選んだ翻訳。trCell の形＋id・mine）、
    *   items（選んだ項目。itemsOf の順のまま）、lxxText（CompareLxx.TEXT）
    *   #958：ワークスペースに箇所が2つ以上あるときは parts [{ place, verses, trs, items }] で渡す。題名と中心命題は1回だけ、箇所ごとに見出しを立て、出典は最後に1つにまとめる
    * 戻り値：並び [{ t, … }]。書き出すものが1つも無ければ null（空の書き出しを成功にしない）。
-   *   title { text, url }｜place { text, url }（#958：箇所の見出し）｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }
+   *   title { text, url }｜place { text, url }（#958：箇所の見出し）｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }｜ol { n, lines, refs }（#960）
    */
   function blocks(doc) {
     const prop = typeof doc.proposition === 'string' && doc.proposition.trim() !== '' ? bodyLines(doc.proposition) : null;
     const parts = doc.parts || [doc];
     const trs = parts.flatMap((p) => p.trs || []).filter((t, i, a) => a.findIndex((x) => x.id === t.id) === i), items = parts.flatMap((p) => p.items || []);
-    if (!prop && !trs.length && !items.length) return null;
+    const ol = (doc.outline || []).filter((x) => x.text.trim() || x.refs);
+    if (!prop && !ol.length && !trs.length && !items.length) return null;
     const B = [{ t: 'title', text: doc.place.label, url: doc.place.url || '' }];
     if (prop) B.push({ t: 'h', text: '中心命題' }, { t: 'p', lines: prop });
+    if (ol.length) B.push({ t: 'h', text: 'アウトライン' }, ...ol.map((x, i) => ({ t: 'ol', n: i + 1, lines: x.text.trim() ? bodyLines(x.text) : [], refs: x.refs })));
     for (const p of parts) {
       if (doc.parts) { if (!(p.trs || []).length && !(p.items || []).length) continue; B.push({ t: 'place', text: p.place.label, url: p.place.url || '' }); }
       partBlocks(B, p.verses, p.trs || [], p.items || []);
@@ -267,6 +294,8 @@
     });
   }
 
+  /* アウトライン1つの行：文、選んだ節 */
+  const olLines = (b) => [...b.lines, ...(b.refs ? [`節：${b.refs}`] : [])];
   const liText = (b) => [b.label, [b.text, b.link ? `（${b.link.text}）` : '', b.post ? `　${b.post}` : ''].join('')].filter(Boolean).join('：');
   const htmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   /* Markdown のリンクの表示文字で崩れる記号だけを逃がす（利用者の本文には使わない） */
@@ -277,35 +306,39 @@
     const a = (text, url) => (url ? `<a href="${htmlEsc(url)}">${htmlEsc(text)}</a>` : htmlEsc(text));
     const br = (ls) => ls.map(htmlEsc).join('<br>');
     const H = [];
-    let list = false;
+    let list = '';
     for (const b of B) {
-      const li = b.t === 'li' || b.t === 'src';
-      if (li !== list) { H.push(li ? '<ul>' : '</ul>'); list = li; }
+      const li = b.t === 'li' || b.t === 'src' ? 'ul' : b.t === 'ol' ? 'ol' : '';
+      if (li !== list) { if (list) H.push(`</${list}>`); if (li) H.push(`<${li}>`); list = li; }
       if (b.t === 'title' || b.t === 'place') H.push(`<h2>${a(b.text, b.url)}</h2>`);
       else if (b.t === 'h') H.push(`<h3>${htmlEsc(b.text)}</h3>`);
       else if (b.t === 'p') H.push(`<p>${br(b.lines)}</p>`);
       else if (b.t === 'tr') H.push(`<p><strong>${htmlEsc(b.label)}</strong>：${br(b.lines)}</p>`);
       else if (b.t === 'note') H.push(`<p><strong>${htmlEsc(b.label)}</strong></p>`, `<p>${br(b.lines)}</p>`);
+      else if (b.t === 'ol') H.push(`<li>${br(olLines(b))}</li>`);
       else if (b.t === 'src') H.push(`<li>${htmlEsc(b.text)}</li>`);
       else H.push(`<li>${htmlEsc(b.label)}${b.text ? '：' + htmlEsc(b.text) : ''}${b.link ? `（${a(b.link.text, b.link.url)}）` : ''}${b.post ? '　' + htmlEsc(b.post) : ''}${b.sub.length ? `<br>メモ：${br(b.sub)}` : ''}</li>`);
     }
-    if (list) H.push('</ul>');
+    if (list) H.push(`</${list}>`);
     return H.join('');
   }
   function toMarkdown(B) {
     const M = [];
     let prev = '';
     for (const b of B) {
-      const li = b.t === 'li' || b.t === 'src';
+      const li = b.t === 'li' || b.t === 'src' || (b.t === 'ol' && b.n > 1);
       if (M.length && !(li && prev === 'li')) M.push('');
       if (b.t === 'title' || b.t === 'place') M.push(`## ${mdLink(b.text, b.url)}`);
       else if (b.t === 'h') M.push(`### ${b.text}`);
       else if (b.t === 'p') M.push(...b.lines);
       else if (b.t === 'tr') M.push(`**${b.label}**：${b.lines[0]}`, ...b.lines.slice(1));
       else if (b.t === 'note') M.push(`**${b.label}**`, '', ...b.lines);
-      else if (b.t === 'src') M.push(`- ${b.text}`);
+      else if (b.t === 'ol') {
+        const head = `${b.n}. `, pad = ' '.repeat(head.length), [first, ...rest] = b.lines.length ? b.lines : [`節：${b.refs}`];
+        M.push(head + first, ...rest.map((l) => (l ? pad + l : '')), ...(b.lines.length && b.refs ? [`${pad}- 節：${b.refs}`] : []));
+      } else if (b.t === 'src') M.push(`- ${b.text}`);
       else M.push(`- ${b.label}${b.text ? '：' + b.text : ''}${b.link ? `（${mdLink(b.link.text, b.link.url)}）` : ''}${b.post ? '　' + b.post : ''}`, ...b.sub.map((l, i) => (i ? (l ? `    ${l}` : '') : `  - メモ：${l}`)));
-      prev = li ? 'li' : b.t;
+      prev = li || b.t === 'ol' ? 'li' : b.t;
     }
     return M.join('\n') + '\n';
   }
@@ -319,6 +352,7 @@
       else if (b.t === 'p') P.push(...b.lines.map((l) => [l]));
       else if (b.t === 'tr') P.push([`${b.label}：${b.lines[0]}`], ...b.lines.slice(1).map((l) => [l]));
       else if (b.t === 'note') P.push([b.label, 'Heading2'], ...b.lines.map((l) => [l]));
+      else if (b.t === 'ol') P.push(...olLines(b).map((l, i) => [i ? `　　${l}` : `${b.n}. ${l}`]));
       else if (b.t === 'src') P.push([`・${b.text}`]);
       else P.push([`・${liText(b)}`], ...b.sub.map((l, i) => [`　${i ? '　　　' : 'メモ：'}${l}`]));
     }
@@ -336,7 +370,7 @@
     return B ? { label: doc.place.label, blocks: B, html: toHtml(B), text: toText(B), markdown: toMarkdown(B), paras: toParas(B) } : null;
   }
 
-  const api = { itemsOf, picked, choose, cleanChoice, defaultTr, trOf, chooseTr, trCell, build, liText, KINDS, TAG, NTSJA_EDITION };
+  const api = { itemsOf, picked, choose, cleanChoice, defaultTr, trOf, chooseTr, trCell, build, liText, cleanOutline, verseRuns, OL_BASE, OL_MAX, OL_TEXT_MAX, KINDS, TAG, NTSJA_EDITION };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CompareCopy = api;
 })(typeof window !== 'undefined' ? window : globalThis);

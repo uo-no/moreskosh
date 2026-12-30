@@ -162,6 +162,21 @@ const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
   check('8b 4つの形に箇所の見出し（リンクつき）', m.text.includes(`◆ ${place2.label}`) && m.markdown.includes(`## [${place2.label}](${place2.url})`) && m.html.includes(`<h2><a href="${place2.url}">`) && m.paras.some((x) => x[0] === place2.label && x[1] === 'Title'));
   check('8b 選んだものが無い箇所は、見出しも出さない。どこにも無ければ null', !CC.build({ place: all, proposition: '', parts: [one, Object.assign({}, two, { trs: [] })], lxxText: LX.TEXT }).text.includes(place2.label) && CC.build({ place: all, proposition: '', parts: [Object.assign({}, two, { trs: [] })], lxxText: LX.TEXT }) === null);
 
+  /* ───── 8c：アウトライン（#960） ───── */
+  const OL = [{ text: '神は世を愛された\n二行目', refs: 'ローマ 1:16' }, { text: ' ', refs: '' }, { text: '', refs: 'ローマ 1:17・申命 2:24' }, { text: '信じる者', refs: '' }];
+  const o = CC.build({ place: all, proposition: PROP, outline: OL, parts: [one, two], lxxText: LX.TEXT });
+  check('8c 中心命題の次に、空でないものだけを番号を詰めて出す', J(o.blocks.filter((b) => ['title', 'h', 'ol'].includes(b.t)).slice(0, 6).map((b) => (b.t === 'ol' ? [b.n, b.refs] : b.text))) === J([all.label, '中心命題', 'アウトライン', [1, 'ローマ 1:16'], [2, 'ローマ 1:17・申命 2:24'], [3, '']]), J(o.blocks.slice(0, 7)));
+  check('8c テキスト・Word', o.text.includes('■ アウトライン\n1. 神は世を愛された\n　　二行目\n　　節：ローマ 1:16\n2. 節：ローマ 1:17・申命 2:24\n3. 信じる者\n'), o.text.slice(0, 300));
+  check('8c Markdown', o.markdown.includes('### アウトライン\n\n1. 神は世を愛された\n   二行目\n   - 節：ローマ 1:16\n2. 節：ローマ 1:17・申命 2:24\n3. 信じる者\n\n'), o.markdown.slice(0, 300));
+  check('8c 書式つき', o.html.includes('<h3>アウトライン</h3><ol><li>神は世を愛された<br>二行目<br>節：ローマ 1:16</li><li>節：ローマ 1:17・申命 2:24</li><li>信じる者</li></ol><h2>'), o.html.slice(0, 400));
+  const cut = (x) => J(x.blocks.filter((b) => b.t !== 'ol' && b.text !== 'アウトライン'));
+  check('8c 無ければ、これまでと1字も変わらない。あっても、ほかの並びは同じ', J(CC.build({ place: all, proposition: PROP, outline: [{ text: '', refs: '' }], parts: [one, two], lxxText: LX.TEXT })) === J(m) && cut(o) === J(m.blocks));
+  check('8c アウトラインだけでも書き出せる', !!CC.build({ place, outline: [{ text: 'a', refs: '' }], verses: [16], trs: [], items: [] }));
+  check('8c 保存の形：空だけなら null、空の行は残す、読めない節・多すぎる件数・長すぎる文を落とす', CC.cleanOutline([{ t: ' ', v: [] }]) === null && CC.cleanOutline(null) === null
+    && J(CC.cleanOutline([{ t: 'a', v: ['JHN.3.17', 'JHN.3.16', 'JHN.3.16', 'x', 3], z: 1 }, { t: '' }])) === J([{ t: 'a', v: ['JHN.3.16', 'JHN.3.17'] }, { t: '', v: [] }])
+    && CC.cleanOutline(Array(12).fill({ t: 'a' })).length === 10 && CC.cleanOutline([{ t: 'a'.repeat(2000) }])[0].t.length === 1000);
+  check('8c 節のまとめ：続きは1つに、箇所の順に', J(CC.verseRuns(['DEU.2.24', 'JHN.3.10', 'JHN.3.9', 'JHN.3.12', '1CO.1.1'], (b) => ['JHN', 'DEU'].indexOf(b) + 1 || 9).map((r) => `${r.book}${r.ch}:${r.from}-${r.to}`)) === J(['JHN3:9-10', 'JHN3:12-12', 'DEU2:24-24', '1CO1:1-1']));
+
   /* ───── 9：Word ───── */
   const bytes = AE.parasToDocx(d.paras), xml = Buffer.from(bytes).toString('utf8');
   const body = xml.slice(xml.indexOf('<w:body>'), xml.indexOf('</w:body>'));

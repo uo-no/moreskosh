@@ -342,6 +342,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-record-place-953.md](fishgate-record-place-953.md)（FishGate、#953：記録を作ったときの範囲ごとに分ける。列の意味・保存入口ごとの範囲・保存の安全網と失敗の理由・ホームや書き出しへの影響・本番 SQL の適用と戻し方）
 - [fishgate-workspaces-958.md](fishgate-workspaces-958.md)（FishGate、#958：ワークスペースを説教準備1件の単位にし、箇所を複数持つ。保存の形・決まり・入口の置き換え・移行・本番 SQL の適用と戻し方）
 - [fishgate-parity-959.md](fishgate-parity-959.md)（FishGate、#959：旧約と新約、PC とスマホの表示の違いの表。そろえた点・そろえられない点と理由・取り除いた置き場所）
+- [fishgate-outline-960.md](fishgate-outline-960.md)（FishGate、#960：命題とは別のアウトラインの欄。3つが基本・節の選択・書き出し・保存の形・本番 SQL の適用と戻し方）
 - [fishgate-lp-957.md](fishgate-lp-957.md)（FishGate、#957：入口ページを今の画面と4段の流れに改修。外した節・画像の撮り直し・公開前の条件）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）

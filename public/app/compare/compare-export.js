@@ -13,6 +13,9 @@
  *   ・選択は変えるたびに保存（まとめて送る）。手で変えたものだけを送り、初期チェックは送らない
  *   ・表がまだ無い（SQL の実行前）：命題の欄を出さず、選択はこの画面を開いている間だけ
  *   ・読み込めなかった：前に保存したものを上書きしないよう、一覧を出さずに読み直しを促す
+ * アウトライン（#960）：命題と同じ単位（ワークスペース）に1組。欄は命題の欄の中（PC はヘッダーの欄を押して広がった中、スマホは命題のシートの中）に畳み、
+ *   入口は足さない。「保存する」は命題と共通。書き出しの一覧では、書いたものを見せるだけ（書く場所は1つ）。
+ *   列がまだ無い環境（SQL の実行前）では欄を出さず、命題の欄はこれまでの形のまま。
  * 書き出した文はサーバーへ送らない。手元の訳は、訳名だけが選択として保存される（訳文は送らない）。
  *
  * 使い方：const PE = window.CompareExport.create(deps)（compare-page.js）
@@ -33,8 +36,9 @@
     const keyNow = () => { const p = placeNow(); return !p ? '' : wid() ? `ws:${wid()}` : keyOf(p); };
 
     /* ───────── 箇所ごとの下書き（命題と選択） ───────── */
-    const D = { key: '', place: null, ws: '', state: 'idle', prop: '', old: null, choices: new Map(), raw: new Map(), wait: null, gen: 0 };   /* state：loading｜ready｜none（表がまだ無い）｜error。choices：書き出しの箇所（part.key）→ 選択。raw（#958）：箇所のパス → { "<章>": 選択 } */
+    const D = { key: '', place: null, ws: '', state: 'idle', prop: '', ol: null, olOn: false, old: null, choices: new Map(), raw: new Map(), wait: null, gen: 0 };   /* state：loading｜ready｜none（表がまだ無い）｜error。choices：書き出しの箇所（part.key）→ 選択。raw（#958）：箇所のパス → { "<章>": 選択 } */
     const typed = new Map();    /* 箇所（ワークスペース） → 書きかけの命題 */
+    const typedOl = new Map();  /* ワークスペース → 書きかけのアウトライン（#960） */
     const local = new Map();    /* 箇所 → 選択（表がまだ無いとき） */
     const queue = new Map();    /* 箇所 → まだ送っていない選択 { choice, run } */
     let msgProp = null, msgErr = '';     /* 命題の欄の知らせ { key, text, bad } ／ 選択の保存の失敗 */
@@ -47,7 +51,8 @@
       const key = keyNow(), w = d.work();
       if (!force && D.key === key && D.state !== 'error' && !(D.waiting && w.state !== 'wait') && !(D.state === 'ready' && D.old === null && w.legacy)) return D.wait;
       const g = ++D.gen;
-      Object.assign(D, { key, place, ws: wid(), waiting: w.state === 'wait', state: 'loading', prop: '', old: null, choices: new Map(), raw: new Map() });
+      if (D.key !== key) Object.assign(V, { open: -1, gone: null });
+      Object.assign(D, { key, place, ws: wid(), waiting: w.state === 'wait', state: 'loading', prop: '', ol: null, olOn: false, old: null, choices: new Map(), raw: new Map() });
       if (D.waiting) return D.wait = Promise.resolve();   /* ワークスペースを読み終わると refresh() */
       const A = d.acct();
       const still = () => D.gen === g;
@@ -67,6 +72,7 @@
             if (!still()) return;
             if (now.legacy) D.old = (row && row.proposition) || '';
             D.prop = propOf(now);
+            Object.assign(D, { olOn: now.outlineOn, ol: CC.cleanOutline(now.outline) });
             if (now.legacy && D.old.trim()) d.workProp(D.ws, D.old).catch(() => {});   /* 保存できなくても文は出ている。次に開いたときにもう一度引き継ぐ */
             D.raw = map;
             queue.forEach((q) => { if (q.ws === D.ws) D.raw.set(q.path, q.choice); });
@@ -89,8 +95,9 @@
     function refresh() {
       if (D.key !== keyNow() || D.state !== 'ready' || !D.ws) { if (keyNow()) loadDraft(D.state === 'error'); return; }
       if (D.old === null && d.work().legacy) { loadDraft(); return; }
-      const t = propOf(d.work());
-      if (t !== D.prop) { D.prop = t; paintProps(); }
+      const t = propOf(d.work()), ol = CC.cleanOutline(d.work().outline);
+      const same = JSON.stringify(ol) === JSON.stringify(D.ol);
+      if (t !== D.prop || !same) { D.prop = t; D.ol = ol; paintProps(); } else if (D.olOn) paintOls();   /* 箇所を加えた・外した */
     }
 
     let timer = 0, chain = Promise.resolve();
@@ -128,21 +135,120 @@
     /* ───────── 中心命題の欄 ───────── */
     const propText = () => (typed.has(D.key) ? typed.get(D.key) : D.prop);
     const propDirty = () => typed.has(D.key) && typed.get(D.key) !== D.prop;
+    const dirty = () => propDirty() || olDirty();
+    const boxLabel = () => (D.olOn && D.key === keyNow() ? '中心命題とアウトライン' : '中心命題');
     /* bar（#944）：PC のヘッダーの、いつも出ていてそのまま書ける欄。見出しは置かず（読み上げの名前は同じ）、「保存する」は書いているあいだと未保存のときだけ見せる（CSS） */
-    function propInner(bar) {
+    function propInner(bar, noOl) {
       if (D.key !== keyNow() || D.state === 'none' || D.state === 'idle') return '';
       if (D.state === 'loading') return '<h3 class="cmp-prop-h">中心命題</h3><p class="cmp-note">読み込み中…</p>';
       if (D.state === 'error') return '<h3 class="cmp-prop-h">中心命題</h3><p class="cmp-note" role="status">中心命題を読み込めませんでした。</p><span class="cmp-mine-act"><button type="button" class="app-btn app-btn--sm" data-prop="reload">読み込み直す</button></span>';
       const m = msgProp && msgProp.key === D.key ? msgProp : null;
-      return (bar ? '' : '<h3 class="cmp-prop-h">中心命題</h3>')
-        + `<textarea class="cmp-prop-in app-input" data-prop="in" rows="${bar ? 1 : 2}" maxlength="${PROP_MAX}" aria-label="${esc(nowLabel())} の中心命題" placeholder="${bar ? '命題を書く' : D.ws ? '中心を、自分の言葉で' : 'この箇所の中心を、自分の言葉で'}">${esc(propText())}</textarea>`
-        + `<span class="cmp-prop-act">${bar ? '<span class="cmp-propb-d">未保存</span>' : ''}<button type="button" class="app-btn app-btn--sm${bar ? '' : ' app-btn--primary'}" data-prop="save"${propDirty() ? '' : ' disabled'}>保存する</button><span class="cmp-prop-msg${m && m.bad ? ' is-bad' : ''}" role="status">${esc(m ? m.text : '')}</span></span>`;
+      const ol = D.olOn && !noOl;
+      return (ol ? '<div class="cmp-prop-sc">' : '') + (bar ? '' : '<h3 class="cmp-prop-h">中心命題</h3>')
+        + `<textarea class="cmp-prop-in app-input" data-prop="in" data-k="${esc(D.key)}" rows="${bar ? 1 : 2}" maxlength="${PROP_MAX}" aria-label="${esc(nowLabel())} の中心命題" placeholder="${bar ? '命題を書く' : D.ws ? '中心を、自分の言葉で' : 'この箇所の中心を、自分の言葉で'}">${esc(propText())}</textarea>`
+        + (ol ? `<section class="cmp-ol" aria-label="アウトライン">${olInner()}</section></div>` : '')
+        + `<span class="cmp-prop-act">${bar ? '<span class="cmp-propb-d">未保存</span>' : ''}<button type="button" class="app-btn app-btn--sm${bar ? '' : ' app-btn--primary'}" data-prop="save"${dirty() ? '' : ' disabled'}>保存する</button><span class="cmp-prop-msg${m && m.bad ? ' is-bad' : ''}" role="status">${esc(m ? m.text : '')}</span></span>`;
     }
     /* PC のヘッダーの欄（#944）。1行で出し、押すと下へ広がる（重ねるだけで、列は動かない）。長い文は1行目と「…」、全文は title と開いた欄 */
     function fieldHtml(cls) {
       if (!keyNow()) return '';
       loadDraft();
-      return `<div class="cmp-propf ${cls}"><section class="cmp-prop${propDirty() ? ' is-dirty' : ''}" data-prop-box="bar" aria-label="中心命題">${propInner(true)}</section></div>`;
+      return `<div class="cmp-propf ${cls}"><section class="cmp-prop${dirty() ? ' is-dirty' : ''}" data-prop-box="bar"${D.olOn ? ' tabindex="-1"' : ''} aria-label="${boxLabel()}">${propInner(true)}</section></div>`;
+    }
+    /* ───────── アウトライン（#960）─────────
+       並び [{ t, v }]。書きかけは typedOl、保存してあるものは D.ol（null＝まだ書いていない → 空の3つを出す）。
+       節の面（V.open＝開いている行）は1度に1つ。節の一覧は、開いたときに箇所の分だけ読む */
+    const V = { open: -1, key: '', state: '', list: [], gone: null };   /* gone：直前に消したもの { key, i, x } */
+    const olSaved = () => D.ol || Array.from({ length: CC.OL_BASE }, () => ({ t: '', v: [] }));
+    const olNow = () => typedOl.get(D.key) || olSaved();
+    const olDirty = () => D.olOn && typedOl.has(D.key) && JSON.stringify(CC.cleanOutline(typedOl.get(D.key))) !== JSON.stringify(D.ol);
+    /* 書き出しに入れる形。何も書いていないものは入れない */
+    const olDoc = () => (D.state === 'ready' && D.olOn ? olNow().filter((x) => x.t.trim() || x.v.length).map((x) => ({ text: x.t, refs: x.v.length ? d.verseLabel(x.v) : '' })) : []);
+    function olSet(list) { typedOl.set(D.key, list); msgProp = null; }
+    const verseName = (x) => (x.v.length ? d.verseLabel(x.v) : '節を選ぶ');
+
+    function versesHtml(x) {
+      if (V.state === 'error') return '<p class="cmp-note" role="status">節を読み込めませんでした。</p><button type="button" class="app-btn app-btn--sm" data-prop="ol-reload">読み込み直す</button>';
+      if (V.state !== 'ready') return '<p class="cmp-note">読み込み中…</p>';
+      const on = new Set(x.v), listed = new Set(V.list.flatMap((g) => g.keys)), out = x.v.filter((k) => !listed.has(k));
+      const num = (k) => `<button type="button" class="cmp-ol-vn" data-prop="ol-vn" data-key="${esc(k)}" aria-pressed="${on.has(k)}" aria-label="${esc(d.verseLabel([k]))}">${esc(k.split('.')[2])}</button>`;
+      /* 後から外した箇所の節も、選んだままなら並べる（ここで外せる） */
+      return V.list.concat(out.length ? [{ label: `${d.verseLabel(out)}（外した箇所）`, keys: out, out: true }] : [])
+        .map((g, i) => `<div class="cmp-ol-g" role="group" aria-label="${esc(g.label)}"><p><span>${esc(g.label)}</span>${g.out ? '' : `<button type="button" class="app-btn app-btn--sm" data-prop="ol-all" data-g="${i}" aria-pressed="${g.keys.every((k) => on.has(k))}">すべて</button>`}</p><div class="cmp-ol-ns">${g.keys.map(num).join('')}</div></div>`).join('');
+    }
+    function olInner() {
+      const l = olNow(), n = l.length;
+      const tool = (k, i, name, icon, off) => `<button type="button" class="app-btn app-btn--ghost app-btn--icon app-btn--sm" data-prop="${k}" aria-label="アウトライン ${i + 1} を${name}" title="${name}"${off ? ' disabled' : ''}>${d.icon(icon, 18)}</button>`;
+      return `<h3 class="cmp-prop-h">アウトライン</h3><ol class="cmp-ol-l">${l.map((x, i) => `<li class="cmp-ol-i" data-ol-i="${i}"><b class="cmp-ol-n" aria-hidden="true">${i + 1}</b>`
+        + `<textarea class="cmp-ol-in app-input" data-prop="ol-in" rows="1" maxlength="${CC.OL_TEXT_MAX}" aria-label="アウトライン ${i + 1}">${esc(x.t)}</textarea>`
+        + `<div class="cmp-ol-b"><button type="button" class="cmp-ol-vb app-btn app-btn--sm${x.v.length ? ' is-on' : ''}" data-prop="ol-v" aria-expanded="${V.open === i}" aria-label="アウトライン ${i + 1} の節：${esc(x.v.length ? verseName(x) : '選んでいません')}"><span>${esc(verseName(x))}</span>${d.icon(V.open === i ? 'up' : 'down', 16)}</button>`
+        + `<span class="cmp-ol-t">${tool('ol-up', i, '上へ', 'up', !i)}${tool('ol-down', i, '下へ', 'down', i === n - 1)}${n > 1 ? tool('ol-del', i, '消す', 'close') : ''}</span></div>`
+        + (V.open === i ? `<div class="cmp-ol-vs">${versesHtml(x)}</div>` : '') + '</li>').join('')}</ol>`
+        + `<p class="cmp-ol-a">${n < CC.OL_MAX ? '<button type="button" class="app-btn app-btn--sm" data-prop="ol-add">＋ 加える</button>' : ''}${V.gone && V.gone.key === D.key && n < CC.OL_MAX ? '<button type="button" class="app-btn app-btn--sm" data-prop="ol-undo">消したものを戻す</button>' : ''}</p>`;
+    }
+    const olSig = () => JSON.stringify([D.key, olNow(), V.open, V.open < 0 ? 0 : [V.state, V.list], !!V.gone, d.placesKey()]);
+    /* 中身が変わったところだけ描き直す。書いている最中の欄は描き直さない（force：押した操作の結果を出す） */
+    function paintOl(el, force) {
+      if (!el || !D.olOn || D.state !== 'ready') return;
+      const sig = olSig();
+      if (!force && (el.olSig === sig || el.contains(document.activeElement))) return;
+      el.innerHTML = olInner();
+      el.olSig = sig;
+      el.querySelectorAll('[data-prop="ol-in"]').forEach(growOl);
+    }
+    const paintOls = () => { if (V.open >= 0) loadVerses(); document.querySelectorAll('.cmp-ol').forEach((el) => paintOl(el)); };
+    function olType(ta) {
+      const i = Number(ta.closest('[data-ol-i]').dataset.olI);
+      olSet(olNow().map((x, j) => (j === i ? { t: ta.value, v: x.v } : x)));
+      ta.closest('.cmp-ol').olSig = olSig();
+      syncProps(); paintFoot();
+      growOl(ta);
+    }
+    async function loadVerses(force) {
+      const key = `${D.key}|${d.placesKey()}`;
+      if (V.key === key && !force && V.state !== 'error') return;
+      Object.assign(V, { key, state: 'loading', list: [] });
+      let list = null;
+      try { list = await d.workVerses(); } catch (_) { /* 下で知らせる */ }
+      if (V.key !== key) return;
+      Object.assign(V, { state: list ? 'ready' : 'error', list: list || [] });
+      document.querySelectorAll('.cmp-ol-vs').forEach((el) => { const x = olNow()[V.open]; if (x) el.innerHTML = versesHtml(x); });
+    }
+    function olAct(b) {
+      if (D.key !== keyNow() || D.state !== 'ready' || !D.olOn) return;
+      const k = b.dataset.prop, el = b.closest('.cmp-ol'), li = b.closest('[data-ol-i]'), i = li ? Number(li.dataset.olI) : -1;
+      const l = olNow().slice();
+      let focus = '';   /* 描き直した後に戻す場所 */
+      const at = (j, p) => `[data-ol-i="${j}"] [data-prop="${p}"]`;
+      if (k === 'ol-vn' || k === 'ol-all') {
+        const keys = k === 'ol-vn' ? [b.dataset.key] : V.list[Number(b.dataset.g)].keys, add = b.getAttribute('aria-pressed') !== 'true';
+        l[i] = { t: l[i].t, v: add ? [...new Set([...l[i].v, ...keys])] : l[i].v.filter((x) => !keys.includes(x)) };
+        olSet(l);
+        focus = at(i, k) + (k === 'ol-vn' ? `[data-key="${b.dataset.key}"]` : `[data-g="${b.dataset.g}"]`);
+      } else if (k === 'ol-v') { V.open = V.open === i ? -1 : i; if (V.open >= 0) loadVerses(); focus = at(i, 'ol-v'); }
+      else if (k === 'ol-reload') { loadVerses(true); focus = at(i, 'ol-v'); }
+      else if (k === 'ol-add') { l.push({ t: '', v: [] }); olSet(l); V.open = -1; focus = at(l.length - 1, 'ol-in'); }
+      else if (k === 'ol-up' || k === 'ol-down') {
+        const j = i + (k === 'ol-up' ? -1 : 1);
+        [l[i], l[j]] = [l[j], l[i]];
+        olSet(l);
+        V.open = V.open === i ? j : V.open === j ? i : V.open;
+        focus = at(j, (k === 'ol-up' ? !j : j === l.length - 1) ? (k === 'ol-up' ? 'ol-down' : 'ol-up') : k);
+      } else if (k === 'ol-del') {
+        const [x] = l.splice(i, 1);
+        V.gone = x.t.trim() || x.v.length ? { key: D.key, i, x } : null;
+        olSet(l); V.open = -1;
+        focus = V.gone ? '[data-prop="ol-undo"]' : at(Math.min(i, l.length - 1), 'ol-v');
+      } else if (k === 'ol-undo') { const g = V.gone; V.gone = null; l.splice(Math.min(g.i, l.length), 0, g.x); olSet(l); V.open = -1; focus = at(Math.min(g.i, l.length - 1), 'ol-v'); }
+      else return;
+      const sc = el.closest('.cmp-prop-sc'), top = sc.scrollTop;
+      el.closest('[data-prop-box]').focus({ preventScroll: true });   /* 描き直す間も、PC の広げた欄に焦点を残す（外れると欄が閉じ、戻す先が隠れる） */
+      paintOl(el, true);
+      sc.scrollTop = top;
+      const f = el.querySelector(focus) || el.querySelector('[data-prop="ol-v"]');
+      f.focus({ preventScroll: k !== 'ol-add' });
+      if (k === 'ol-v' && V.open === i) f.closest('.cmp-ol-i').scrollIntoView({ block: 'nearest' });
+      syncProps(); paintFoot();
     }
     /* ───────── スマホの、箇所名の横の入口とそのシート（#942）───────── */
     let openKey = '';    /* シートを開いている箇所（閉じていれば ''） */
@@ -153,8 +259,8 @@
       if (D.key !== keyNow() || D.state === 'idle' || D.state === 'loading') return { text: '', label: '中心命題を読み込み中' };
       if (D.state === 'none') return { hidden: true, text: '', label: '' };
       if (D.state === 'error') return { text: '命題を読み込めません', label: '中心命題を読み込めませんでした。開いて読み込み直す', empty: true };
-      const t = propText().replace(/\s+/g, ' ').trim(), dirty = propDirty();
-      return { text: t || '命題を書く', empty: !t, dirty, label: (t ? `中心命題：${t}` : '中心命題を書く') + (dirty ? '（未保存）' : '') };
+      const t = propText().replace(/\s+/g, ' ').trim(), un = dirty(), ol = D.olOn;
+      return { text: t || '命題を書く', empty: !t, dirty: un, label: (t ? `中心命題${ol ? 'とアウトライン' : ''}：${t}` : `${boxLabel()}を書く`) + (un ? '（未保存）' : '') };
     }
     const btnInner = (st) => `<span class="cmp-propb-t">${esc(st.text)}</span>${st.dirty ? '<span class="cmp-propb-d">未保存</span>' : ''}`;
     function btnHtml(cls) {
@@ -180,7 +286,7 @@
       if (openKey && !isOpen()) openKey = '';
       return `<div class="cmp-sheet cmp-propx" id="cmp-prop" role="dialog" aria-modal="true" aria-labelledby="cmp-prop-h"${openKey ? '' : ' hidden'}><div class="cmp-sheet-bg" data-prop="close"></div><div class="cmp-sheet-p cmp-propx-p">`
         + `<div class="cmp-propx-h"><b id="cmp-prop-h">${esc(nowLabel())}</b><button type="button" class="cmp-ibtn app-btn app-btn--ghost app-btn--icon" data-prop="close" aria-label="閉じる" title="閉じる">${d.closeIcon()}</button></div>`
-        + `<section class="cmp-prop" data-prop-box aria-label="中心命題">${propInner()}</section></div></div>`;
+        + `<section class="cmp-prop" data-prop-box aria-label="${boxLabel()}">${propInner()}</section></div></div>`;
     }
     /* 欄の高さを文に合わせる（上限は CSS） */
     function grow() {
@@ -194,6 +300,11 @@
       }
       const ta = document.querySelector('#cmp-prop:not([hidden]) [data-prop="in"]');
       if (!ta) return;
+      ta.style.height = 'auto';
+      ta.style.height = `${ta.scrollHeight + 2}px`;
+    }
+    function growOl(ta) {
+      if (!ta.offsetParent) return;
       ta.style.height = 'auto';
       ta.style.height = `${ta.scrollHeight + 2}px`;
     }
@@ -219,10 +330,13 @@
     function paintProps() {
       document.querySelectorAll('[data-prop-box]').forEach((box) => {
         const ta = box.querySelector('textarea');
-        if (ta && ta === document.activeElement && D.state === 'ready') { syncProp(box); return; }
-        box.innerHTML = propInner(box.dataset.propBox === 'bar');
-        box.classList.toggle('is-dirty', propDirty());
+        if (ta && D.state === 'ready' && (ta === document.activeElement || (box.contains(document.activeElement) && ta.dataset.k === D.key))) { syncProp(box); return; }
+        box.innerHTML = propInner(box.dataset.propBox === 'bar', box.dataset.propBox === 'exp');
+        if (box.dataset.propBox !== 'exp') box.setAttribute('aria-label', boxLabel());
+        if (box.dataset.propBox === 'bar' && D.olOn) box.tabIndex = -1;   /* 押しても焦点の移らないボタン（Safari）でも、広げた欄を閉じない */
+        box.classList.toggle('is-dirty', dirty());
       });
+      document.querySelectorAll('.cmp-ol [data-prop="ol-in"]').forEach(growOl);
       paintBtns();
       grow();
     }
@@ -230,27 +344,37 @@
       const ta = box.querySelector('textarea'), b = box.querySelector('[data-prop="save"]'), m = box.querySelector('.cmp-prop-msg');
       if (!ta) return;
       if (ta !== document.activeElement && ta.value !== propText()) ta.value = propText();
-      b.disabled = !propDirty();
-      box.classList.toggle('is-dirty', propDirty());
+      b.disabled = !dirty();
+      box.classList.toggle('is-dirty', dirty());
+      paintOl(box.querySelector('.cmp-ol'));
       const x = msgProp && msgProp.key === D.key ? msgProp : null;
       m.textContent = x ? x.text : ''; m.classList.toggle('is-bad', !!(x && x.bad));
     }
     const syncProps = () => { document.querySelectorAll('[data-prop-box]').forEach(syncProp); paintBtns(); };
     async function saveProp() {
-      if (D.state !== 'ready' || !propDirty()) return true;
-      const key = D.key, place = D.place, ws = D.ws, text = typed.get(key);
+      if (D.state !== 'ready' || !dirty()) return true;
+      const key = D.key, place = D.place, ws = D.ws, text = propDirty() ? typed.get(key) : null, ol = olDirty() ? typedOl.get(key) : null;
       msgProp = { key, text: '保存しています…' }; syncProps();
-      let ok = false;
-      try { ok = await (ws ? d.workProp(ws, text) : d.acct().placeDrafts.put(place, { proposition: text })); } catch (_) { /* 下で知らせる */ }
-      if (ok) {
+      /* 命題とアウトラインは別々に送る。片方だけ届かなかったときは、届いた方だけを保存済みにする */
+      const sent = async (p) => { try { return await p(); } catch (_) { return false; } };   /* 下で知らせる */
+      const okProp = text === null || await sent(() => (ws ? d.workProp(ws, text) : d.acct().placeDrafts.put(place, { proposition: text })));
+      if (okProp && text !== null) {
         if (typed.get(key) === text) typed.delete(key);
         if (D.key === key) D.prop = text;
       }
+      const clean = ol && CC.cleanOutline(ol), okOl = !ol || await sent(() => d.workOutline(ws, clean));
+      if (okOl && ol) {
+        if (typedOl.get(key) === ol && clean) typedOl.delete(key);   /* 空にしたときは、並べた数をこの画面の間だけ残す */
+        if (D.key === key) D.ol = clean;
+      }
+      const ok = okProp && okOl;
       msgProp = { key, text: ok ? '保存しました。' : '保存できませんでした。接続を確かめて、もう一度押してください。', bad: !ok };
       syncProps();
       return ok;
     }
     document.addEventListener('input', (e) => {
+      const oi = e.target.closest && e.target.closest('[data-prop="ol-in"]');
+      if (oi && D.key === keyNow()) { olType(oi); return; }
       const ta = e.target.closest && e.target.closest('[data-prop="in"]');
       if (!ta || D.key !== keyNow()) return;
       if (ta.value === D.prop) typed.delete(D.key); else typed.set(D.key, ta.value);
@@ -265,6 +389,7 @@
       else if (b.dataset.prop === 'open') setOpen(!isOpen());
       else if (b.dataset.prop === 'close') setOpen(false, true);
       else if (b.dataset.prop === 'reload') { loadDraft(true); paintProps(); }
+      else if (b.dataset.prop.startsWith('ol-')) olAct(b);
     }, true);   /* 先に受け取る：スマホ幅の本文の側では、クリックが document まで上がってこない */
     /* PC のヘッダーの欄：書いているあいだだけ広げる（書きかけは残り、「未保存」と「保存する」が見えたままになる） */
     const inBar = (t) => !!(t && t.closest && t.closest('[data-prop-box="bar"]'));
@@ -283,6 +408,7 @@
        iOS Safari は盤のすぐ上にアドレス表示を重ね、その分は visualViewport から引かれないので、下を BAR_GAP だけ空ける） */
     const vv = root.visualViewport;
     const BAR_GAP = 72;
+    const FIELDS = '[data-prop="in"], [data-prop="ol-in"]';
     function fit() {
       if (!vv) return;
       const kb = vv.height * (vv.scale || 1) < Math.max(root.innerHeight, document.documentElement.clientHeight) - 120;
@@ -293,7 +419,13 @@
         p.style.setProperty('--exp-vh', `${Math.round(vv.height)}px`);
       }
       const ta = document.activeElement;
-      if (!kb || !ta || !ta.matches('[data-prop="in"]')) return;
+      if (!kb || !ta || !ta.matches(FIELDS)) return;
+      const sc = ta.closest('.cmp-prop-sc');
+      if (sc) {   /* #960：「保存する」は送る面の外にいつも出ている。書いている欄だけを見えるところへ */
+        const a = ta.getBoundingClientRect(), r = sc.getBoundingClientRect();
+        if (a.bottom > r.bottom) sc.scrollTop += Math.min(a.bottom - r.bottom, a.top - r.top); else if (a.top < r.top) sc.scrollTop -= r.top - a.top;
+        return;
+      }
       const act = ta.closest('[data-prop-box]').querySelector('.cmp-prop-act').getBoundingClientRect();
       const over = act.bottom - (vv.offsetTop + vv.height - BAR_GAP);
       if (over <= 0) return;
@@ -303,7 +435,7 @@
     }
     if (vv) {
       vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
-      const refit = (e) => { if (e.target.matches && e.target.matches('[data-prop="in"]')) [120, 350, 700].forEach((ms) => setTimeout(fit, ms)); };
+      const refit = (e) => { if (e.target.matches && e.target.matches(FIELDS)) [120, 350, 700].forEach((ms) => setTimeout(fit, ms)); };
       document.addEventListener('focusin', refit); document.addEventListener('focusout', refit);
     }
 
@@ -400,12 +532,12 @@
     }
     function docNow() {
       const one = (p) => ({ place: { label: p.label, url: p.url }, verses: p.verses, trs: chosenTrs(p).map((t) => trDoc(p, t)), items: chosenItems(p) });
-      const base = { proposition: D.state === 'ready' ? propText() : '', lxxText: (E.parts.find((p) => p.lxxText) || {}).lxxText || {} };
+      const base = { proposition: D.state === 'ready' ? propText() : '', outline: olDoc(), lxxText: (E.parts.find((p) => p.lxxText) || {}).lxxText || {} };
       return CC.build(Object.assign(base, many() ? { place: { label: d.workLabel() }, parts: E.parts.map(one) } : one(E.parts[0])));
     }
     function footInner() {
       const n = new Set(E.parts.flatMap((p) => chosenTrs(p).map((t) => t.id))).size, m = E.parts.reduce((k, p) => k + chosenItems(p).length, 0);
-      const none = !n && !m && !(D.state === 'ready' && propText().trim());
+      const none = !n && !m && !(D.state === 'ready' && propText().trim()) && !olDoc().length;
       const btn = (k, label) => `<button type="button" class="cmp-btn app-btn app-btn--sm" data-pex="${k}"${none || E.busy ? ' disabled' : ''}${E.busy === k ? ' aria-busy="true"' : ''}>${label}</button>`;
       return `<p class="cmp-pex-n" role="status">翻訳 <b>${n}件</b>・項目 <b>${m}件</b></p>`
         + `<div class="cmp-exp-act">${btn('txt', 'テキスト')}${btn('docx', 'Word')}${btn('html', '書式つきでコピー')}${btn('md', 'Markdownでコピー')}</div>`
@@ -418,7 +550,9 @@
       if (E.state === 'error') return `${coll}<p class="cmp-note" role="status">${here()}の記録を読み込めませんでした。接続を確かめてください。</p><p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-pex="reload">読み込み直す</button></p>`;
       if (E.state !== 'ready') return `${coll}<p class="cmp-note" role="status">${here()}の記録と、見たものを読み込んでいます…</p>`;
       const bad = [...new Set(E.parts.flatMap((p) => [...(p.viewedFail ? ['見たものの履歴（見たものにもチェックが付いていません）'] : []), ...p.fails]))];
-      return coll + `<section class="cmp-prop" data-prop-box aria-label="中心命題">${propInner()}</section>`
+      const ol = olDoc();
+      return coll + `<section class="cmp-prop" data-prop-box="exp" aria-label="中心命題">${propInner(false, true)}</section>`
+        + (ol.length ? `<section class="cmp-pex-ol" aria-label="アウトライン"><h3 class="cmp-prop-h">アウトライン</h3><ol>${ol.map((x) => `<li>${esc(x.text.trim())}${x.refs ? `<small>${esc(x.refs)}</small>` : ''}</li>`).join('')}</ol></section>` : '')
         + (D.state === 'none' ? '<p class="cmp-note">選んだ内容は、この画面を開いている間だけ残ります。</p>' : '')
         + (bad.length ? `<p class="cmp-note" role="status">読み込めなかったもの：${esc(bad.join('、'))}。<button type="button" class="app-btn app-btn--sm" data-pex="reload">読み込み直す</button></p>` : '')
         + E.parts.map(partHtml).join('')
@@ -487,7 +621,7 @@
       }
       const doc = docNow();
       if (!doc) return;
-      if (propDirty()) saveProp();
+      if (dirty()) saveProp();
       try {
         if (kind === 'txt') d.download(`${d.fileName(E.parts)}.txt`, '\uFEFF' + doc.text.replace(/\n/g, '\r\n'), 'text/plain;charset=utf-8');
         else if (kind === 'docx') d.download(`${d.fileName(E.parts)}.docx`, d.toDocx(doc.paras), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');

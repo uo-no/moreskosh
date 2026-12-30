@@ -635,15 +635,22 @@
     return true;
   };
   const wsTable = () => getClient().from('prep_workspaces');
+  /* #960：アウトラインの列は後から足した（20261230030000）。SQL の実行前と分かったら、この画面の間は列を外して読む（画面は欄を出さない） */
+  let wsOutline = true;
+  const noOutline = (e) => !!e && ['42703', 'PGRST204'].includes(e.code) && /outline/.test(String(e.message || ''));
   const wsPlaces = () => getClient().from('prep_workspace_places');
   const prepWorkspaces = {
-    /* 行：{ id, proposition, last_path, opened_at, pinned_at, created_at, prep_workspace_places: [{ path, added_at }] } */
+    /* アウトラインの列があるか（list() で読んだ後に決まる） */
+    hasOutline: () => wsOutline,
+    /* 行：{ id, proposition, outline?, last_path, opened_at, pinned_at, created_at, prep_workspace_places: [{ path, added_at }] } */
     async list() {
       requireUser();
       const out = [];
       for (let from = 0; ; from += HISTORY_PAGE) {
-        const { data, error, status } = await wsTable().select('id,proposition,last_path,opened_at,pinned_at,created_at,prep_workspace_places(path,added_at)')
+        const read = () => wsTable().select(`id,proposition,${wsOutline ? 'outline,' : ''}last_path,opened_at,pinned_at,created_at,prep_workspace_places(path,added_at)`)
           .order('opened_at', { ascending: false }).order('id').range(from, from + HISTORY_PAGE - 1);
+        let { data, error, status } = await read();
+        if (wsOutline && noOutline(error)) { wsOutline = false; ({ data, error, status } = await read()); }
         if (error) { if (notDeployed(error, status)) return null; throw error; }
         if (!Array.isArray(data)) return null;   /* 一覧の形でない応答は、表が無いときと同じに扱う */
         out.push(...data);
@@ -654,6 +661,13 @@
     async put(row) {
       const u = requireUser();
       return wsWrite(wsTable().upsert(Object.assign({ user_id: u.id }, pick(row, ['id', 'proposition', 'last_path', 'opened_at', 'pinned_at'])), { onConflict: 'user_id,id' }));
+    },
+    /* アウトライン（#960）：[{ t: 文, v: ['JHN.3.16', …] }]｜null。列が無いときも例外にする（ワークスペースの表が無い、と取り違えない） */
+    async putOutline(id, outline) {
+      const u = requireUser();
+      const { error } = await wsTable().upsert({ user_id: u.id, id, outline }, { onConflict: 'user_id,id' });
+      if (error) throw error;
+      return true;
     },
     async remove(ids) {
       const u = requireUser();
@@ -676,12 +690,13 @@
       if (error) { if (notDeployed(error, status)) return null; throw error; }
       return data || [];
     },
-    /* 中心命題か、書き出しの選択があるワークスペースの番号（「記録を全部消す」の件数）。表が無ければ空 */
+    /* 中心命題・アウトラインか、書き出しの選択があるワークスペースの番号（「記録を全部消す」の件数）。表が無ければ空 */
     async withDraft() {
       requireUser();
       const out = new Set();
-      for (const [q, k] of [[wsTable().select('id').not('proposition', 'is', null), 'id'], [wsPlaces().select('workspace_id').not('choice', 'is', null), 'workspace_id']]) {
+      for (const [q, k] of [[wsTable().select('id').not('proposition', 'is', null), 'id'], [wsPlaces().select('workspace_id').not('choice', 'is', null), 'workspace_id'], [wsTable().select('id').not('outline', 'is', null), 'id']]) {
         const { data, error, status } = await q;
+        if (noOutline(error)) continue;
         if (error) { if (notDeployed(error, status)) return out; throw error; }
         (data || []).forEach((x) => out.add(x[k]));
       }
@@ -701,9 +716,11 @@
       }
       return out;
     },
-    /* 「記録を全部消す」：中心命題と書き出しの選択だけを空にする（ワークスペースと箇所は残る） */
+    /* 「記録を全部消す」：中心命題・アウトラインと書き出しの選択だけを空にする（ワークスペースと箇所は残る） */
     async clearDrafts() {
       const u = requireUser();
+      const { error, status } = await wsTable().update({ outline: null }).eq('user_id', u.id).not('outline', 'is', null);
+      if (error && !noOutline(error)) { if (notDeployed(error, status)) return false; throw error; }
       return (await wsWrite(wsTable().update({ proposition: null }).eq('user_id', u.id).not('proposition', 'is', null)))
         && wsWrite(wsPlaces().update({ choice: null }).eq('user_id', u.id).not('choice', 'is', null));
     },
@@ -1216,7 +1233,7 @@
     if (places && (places.last_path || (places.recent || []).length)) out.prep_places = places;
     if (history && history.length) out.prep_place_history = history;   /* #930：開いた箇所とピン留め（箇所と時刻だけ） */
     if (drafts && drafts.length) out.place_drafts = drafts;   /* #935：中心命題（本人の文）と書き出しの選択（項目の識別子と翻訳の名前だけ）。あるときだけ */
-    if (works && works.length) out.prep_workspaces = works;   /* #958：ワークスペース（中の箇所・中心命題・書き出しの選択）。番号は記録の workspace_id と対応する */
+    if (works && works.length) out.prep_workspaces = works;   /* #958：ワークスペース（中の箇所・中心命題・アウトライン・書き出しの選択）。番号は記録の workspace_id と対応する */
     if (lookups && lookups.length) out.saved_lookups = lookups;   /* #752：保存した探し方（名前と条件）。保存したものがある利用者だけに入る */
     if (pastes && pastes.length) out.pastel = pastes;   /* #831：PasteL で貼った文・箇所・日時・出会った引用。引用の訳文は画面側（app/pastel/pastel-collection.js の expand）が足す */
     return out;

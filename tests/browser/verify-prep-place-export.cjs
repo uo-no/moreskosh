@@ -337,7 +337,7 @@ const DEU = [
     const j = await page.evaluate(() => window.Account.exportData());
     check('D 消す前の全部の控え（JSON）に命題と選択が入る', j.place_drafts && j.place_drafts[0].proposition === '消す前の命題' && j.place_drafts[0].choice.off[0] === 'rec:d2', j.place_drafts);
     const t = await page.textContent('body');
-    check('D 何が消え、何が残るかの説明に、中心命題と書き出しの選択がある', /中心命題と書き出しの選択/.test(t));
+    check('D 何が消え、何が残るかの説明に、中心命題と書き出しの選択がある', /中心命題・アウトラインと書き出しの選択/.test(t));
     await page.evaluate(() => window.Account.collected.removeAllRecords());
     check('D 記録を全部消すと、命題と選択も消える', db.drafts.size === 0 && !db.records.length);
     await goto(page, base + '/prep/deu/3-1-5'); await openExp(page);
