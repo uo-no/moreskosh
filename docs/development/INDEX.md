@@ -339,8 +339,9 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-viewed-934.md](fishgate-viewed-934.md)（FishGate 閲覧履歴を全期間の「見たもの」に、#934：データの形・見たとするとき／しないとき・消し方・本番 SQL の適用と確認・戻し方）
 - [fishgate-place-export-935.md](fishgate-place-export-935.md)（FishGate 中心命題と、この箇所の書き出し一覧、#935：入口・項目と初期チェック・選択の残り方・データと権限・本番 SQL の適用と確認・戻し方）
 - [fishgate-record-entries-943.md](fishgate-record-entries-943.md)（FishGate の記録入口の棚卸し、#943：入口ごとの代替可否と失うもの・重複・メモの置き場所・案A〜Dと推奨。§8 が案D の実装、#947）
-- [fishgate-record-place-953.md](fishgate-record-place-953.md)（FishGate、#953：記録を作ったときの範囲ごとに分ける。列の意味・保存入口ごとの範囲・ホームや書き出しへの影響・本番 SQL の適用と戻し方）
+- [fishgate-record-place-953.md](fishgate-record-place-953.md)（FishGate、#953：記録を作ったときの範囲ごとに分ける。列の意味・保存入口ごとの範囲・保存の安全網と失敗の理由・ホームや書き出しへの影響・本番 SQL の適用と戻し方）
 - [fishgate-workspaces-958.md](fishgate-workspaces-958.md)（FishGate、#958：ワークスペースを説教準備1件の単位にし、箇所を複数持つ。保存の形・決まり・入口の置き換え・移行・本番 SQL の適用と戻し方）
+- [fishgate-parity-959.md](fishgate-parity-959.md)（FishGate、#959：旧約と新約、PC とスマホの表示の違いの表。そろえた点・そろえられない点と理由・取り除いた置き場所）
 - [fishgate-lp-957.md](fishgate-lp-957.md)（FishGate、#957：入口ページを今の画面と4段の流れに改修。外した節・画像の撮り直し・公開前の条件）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）

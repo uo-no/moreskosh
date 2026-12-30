@@ -690,7 +690,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await page.click('.cmp-pane input[name="cmp-otread"][value="tr:JA1955"]');
     await settle(page);
     const ja = JA(1);
-    const rd = await trRows(page, 'otread');
+    const rd = await page.$$eval('.cmp-pane[data-unit="otread"] .cmp-run-v', (ss) => ss.map((s) => { const c = s.cloneNode(true); c.querySelectorAll('.cmp-vh-in').forEach((x) => x.remove()); return { v: Number(s.querySelector('.cmp-vh-in').dataset.v), t: [c.textContent.trim()] }; }));   /* #959：スマホ幅は新約と同じ続けて読む段落 */
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check('J7 スマホ幅：口語訳を選ぶと今のタブは「口語訳」、9節が口語訳のとおり出て、横にはみ出さない', (await page.$eval('.cmp-pane .cmp-ltab.is-cur .cmp-ltab-n', (b) => b.textContent.trim())) === '口語訳' && rd.length === 9 && rd.every((r) => r.t[0] === ja[String(r.v)]) && over <= 0, `${over}px`);
     await shot(page, 'phone-deu-1-read-ja1955');
