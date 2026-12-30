@@ -7,6 +7,7 @@
  *   B. 記録は番号を持ち、同じ箇所を持つ別のワークスペースには混ざらない。以前の記録（番号なし）はどちらにも出る。移っただけの箇所で記録すると、その箇所が入る
  *   C. 書き出し：ワークスペースの箇所をすべて並べ、題名と命題は1回。選択は箇所ごとに残る。箇所が1つなら、これまでと同じ形
  *   D. ほかのワークスペースへの切り替え・ピン留め・「← 戻る」・再読み込み。知らない番号・番号なしの URL
+ *   H. #955 の列（本文2列）が、箇所・ワークスペースの切り替えと再読み込みで残る
  *   E. スマホ幅：箇所シートの中の箇所。端末に残した箇所の引き継ぎ（1度だけ）。横にはみ出さない
  *   F. ホーム：行はワークスペースごと。続きから・以前のワークスペース・件数・過去の記録の行き先。箇所を入れて開くと、あるものを開き直す
  *   G. 「続きからと履歴を消す」：開いただけのものは消え、中身のあるものは隠れるだけ。元に戻せる。「記録を全部消す」で命題も空になる
@@ -179,6 +180,30 @@ const PARTS = {
     await goto(page, '/prep/LUK/15/1-7'); await settle(page);
     check('D13 箇所が2つ以上あるワークスペースには引き継がない（どれの命題か決められない）', wsOf(page) === 'bbbbbbbbbb' && await page.inputValue('.cmp-bar-prop [data-prop="in"]') === '' && db.works.rows.get('bbbbbbbbbb').proposition === null);
     check('D10 画面のエラーは無い', !page.errors.length, page.errors);
+    await page.context().close();
+  },
+  /* H：#955（列のタブ・同じ中身の列）と合わせて使う */
+  async cols() {
+    const db = newDb({ works: newWorks([{ id: 'aaaaaaaaaa', places: [JHN, LUK], opened: 1000 }, { id: 'bbbbbbbbbb', places: ['/prep/rom/1-16-17'], opened: 9000 }]) });
+    const page = await newPage(browser, db, { viewport: { width: 1720, height: 900 } });
+    const cols = () => page.evaluate(() => [...document.querySelectorAll('.cmp-pane')].map((x) => x.dataset.col).join());
+    await goto(page, '/prep/JHN/3/16-18');
+    await page.click('[data-act="col-add"] >> nth=0', T); await page.click('[data-act="col-pick"][data-v="read"]', T); await ready(page);
+    const c0 = await cols();
+    check('H1 本文を2列にできる（#955）', /read~2/.test(c0) && wsOf(page) === 'aaaaaaaaaa', c0);
+    await shot(page, 'pc-cols');
+    await page.click('.cmp-side [data-side-act="go"][data-path="/prep/LUK/15/1-7"]', T); await ready(page);
+    const c1 = await cols();
+    await page.click('.cmp-side [data-side-act="work"][data-id="bbbbbbbbbb"]', T); await ready(page);
+    const c2 = await cols(), u2 = page.url();
+    check('H2 箇所を切り替えても、ワークスペースを切り替えても、列は同じ', c1 === c0 && c2 === c0 && u2.endsWith('/prep/ROM/1/16-17?ws=bbbbbbbbbb'), [c0, c1, c2, u2]);
+    const body = await page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-unit="read"], .cmp-pane[data-col^="read"]')].map((x) => /16/.test(x.textContent) && !/15:1/.test(x.textContent)));
+    check('H3 どちらの本文の列も、切り替えた先の箇所になる', body.length === 2 && body.every(Boolean), body);
+    await page.click('[data-act="link-back"]', T); await ready(page);
+    await page.reload(); await ready(page);
+    check('H4 戻る・再読み込みでも、箇所とワークスペースと列が残る', page.url().endsWith('/prep/LUK/15/1-7?ws=aaaaaaaaaa') && await cols() === c0, [page.url(), await cols()]);
+    await page.click('#cmp-bar [data-act="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
+    check('H5 書き出しは箇所ごとのまま。はみ出しとエラーは無い', await page.evaluate(() => document.querySelectorAll('.cmp-pex-part').length === 2 && document.documentElement.scrollWidth <= innerWidth + 1) && !page.errors.length, page.errors);
     await page.context().close();
   },
   async sp() {

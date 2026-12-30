@@ -83,7 +83,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     const rec = db.records.filter((r) => r.kind === 'pastel');
     check(n('記録は PasteL と同じ形の1行（kind＝pastel・抜粋ID・状態つきの訳文）'), rec.length === 1 && rec[0].citation === id && rec[0].book === 'MAT' && rec[0].chapter === 11 && rec[0].verse >= 1 && rec[0].body.startsWith('【未確認の下訳】'), rec);
 
-    await page.click(mob ? `${full} [data-word="close"]` : `${full} [data-act="col-x"]`, T);
+    await page.click(mob ? `${full} [data-word="close"]` : `${full} [data-act="tab-x"]`, T);
     await page.waitForSelector(`${root} [data-wit="open"][data-id="${id}"]`, T);
     check(n('戻ると同じ箇所・同じ側・「もっと見る」のまま・選択も同じ'), (await page.evaluate(() => location.pathname)) === place && (await verseSel()) === before && (await lanes())[1].ids.length === want[1].length);
     check(n('戻ると開いた行に焦点がある'), await page.evaluate((i) => !!document.activeElement && document.activeElement.dataset.id === i, id));
@@ -143,7 +143,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
       await p2.focus(`${full} .cmp-body`);
       await p2.keyboard.press('Escape');
       check(n('Esc では閉じない（列を閉じるのは×。#944）'), !!(await p2.$(full)));
-      await p2.click(`${full} [data-act="col-x"]`, T);
+      await p2.click(`${full} [data-act="tab-x"]`, T);
       check(n('×で列ごと閉じ、「取り消す」で全文が戻る'), !(await p2.$(full)) && !(await p2.$('.cmp-pane[data-col="look"]')));
       await p2.click('.cmp-toast-b', T);
       await p2.waitForSelector(`${full} .cmp-wit-text`, T);
@@ -181,7 +181,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     await p6.waitForSelector(`${full} .cmp-wit-text`, T);
     check(n('旧約でも全文が開く'), !!(await p6.$(`${full} .cmp-wit-text`)));
     if (!mob) {
-      await p6.click(`${full} [data-act="col-x"]`, T);
+      await p6.click(`${full} [data-act="tab-x"]`, T);
       check(n('旧約：閉じると「用例」の列は残らない'), !(await p6.$('.cmp-pane[data-col="look"]')) && !!(await p6.$(root)));
     }
     check(n('ページのエラーなし（旧約）'), !p6.errors.length, p6.errors);
@@ -203,7 +203,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
       const cols = await p7.$$eval('.cmp-pane[data-col]', (l) => l.map((x) => x.dataset.col));
       check(n('列表示：本文・タブ・関連・全文の4列が並び、横にはみ出さない'), cols.length === 4 && cols.includes('look') && cols.includes('xref'), cols);
       if (SHOTS) await p7.screenshot({ path: path.join(SHOTS, `${label}-cols.png`) });
-      await p7.click('.cmp-pane[data-col="read"] [data-act="col-x"]', T);
+      await p7.click('.cmp-pane[data-col="read"] [data-act="tab-x"]', T);
       check(n('列表示：本文を閉じても関連と全文が残る'), await p7.isVisible(`${rel} .cmp-wit-lane`) && await p7.isVisible(`${full} .cmp-wit-text`));
       check(n('ページのエラーなし（列表示）'), !p7.errors.length, p7.errors);
       await p7.context().close();

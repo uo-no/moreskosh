@@ -113,7 +113,7 @@ const SIX = ['構文の候補', '著者ごと', '一緒に出る語', '役割ご
         check(`W3 ${at}：別の語を選ぶと、その語に替わる`, (await detail(page)).v === other);
         await press(page, vid);
       }
-      await page.click(WD + ' [data-act="col-x"]'); await settle(page);
+      await page.click(WD + ' [data-act="tab-x"]'); await settle(page);
       const z = await page.evaluate(() => ({ open: (document.querySelector('.cmp-card.is-open') || { dataset: {} }).dataset.vid, f: document.activeElement.dataset.entry, top: document.querySelector('#cmp-main > .cmp-pane[data-idx="0"] .cmp-body').scrollTop, vis: getComputedStyle(document.querySelector('.cmp-pane[data-insp]')).visibility }));
       check(`W3 ${at}：閉じると元の枠・語・本文の位置に戻り、押したボタンへフォーカス`, JSON.stringify(await areas(page)) === JSON.stringify(before) && z.open === vid && z.f === 'word' && Math.abs(z.top - top0) < 3 && z.vis === 'visible', { z, top0, before, now: await areas(page) });
       if (w === 1280) {   /* #944：タブの列を閉じても、語の詳細の列は残る */

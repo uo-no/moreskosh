@@ -31,7 +31,7 @@ async function closeLookup(page) { if (await mob(page)) await closeTab(page); el
 /* ── #903・#918：「調べる」の操作。入口は、開いた語の「用例を調べる」だけ。
    #946：押すと、条件を1問ずつ答える画面が出る。「この条件で検索」で結果へ進む。
    保存した探し方・最近・検索式は、結果の画面の中（スマホ幅は「条件」を開いた中）。利用者と同じように、開いてから押す ── */
-const PC_X = '.cmp-pane[data-unit="lookup"] [data-act="col-x"]';   /* #930：PC の用例は4つ目の面。辞書へ戻る操作は「×」 */
+const PC_X = '.cmp-pane[data-unit="lookup"] [data-act="tab-x"]';   /* #930：PC の用例は4つ目の面。辞書へ戻る操作はタブの「×」（#955） */
 const LK = '#cmp-lookup ', DT = '#cmp-lookup .cmp-dt ', CARD = '.cmp-card.is-open ';
 /* 結果の画面の条件（1行の要約）を開く */
 async function openCond(page) {

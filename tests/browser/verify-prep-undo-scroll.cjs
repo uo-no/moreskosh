@@ -11,7 +11,7 @@
  *   S3. ＋で足し直しでも 16節を失わない。面を足した後に「面を閉じました」の知らせが残らない
  *   S4. 分割幅の変更（区切りのドラッグ）でも 16節が面の中にある
  *   S5. 節を選んでいないときは、操作の前に面の上端に見えていた節を保つ
- *   L1. 閉じる操作はラベルで区別できる：列＝×（aria-label「比較・関連・辞書の列を閉じる」。#944）、語の情報＝「×」
+ *   L1. 閉じる操作はラベルで区別できる：列＝右端のアイコン（aria-label「この列を閉じる（比較・関連・辞書）」。#944・#955）、語の情報＝「×」
  *   U1. 「集める」の直後に「取り消す」付きの知らせ。取り消すと、いま加えた行だけを消し、ボタンは「集める」に戻る
  *   U2. 語カードの「外す」：確認なしで画面から消え、「取り消す」で同じ行（id・内容）が元の位置に戻る。サーバーへは何も送らない
  *   U3. メモの「削除」：確認ダイアログなしで画面から消え（無反応にならない）、「取り消す」で対象範囲・並び順ごと戻る。
@@ -139,7 +139,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     if (tok) await tok.click();
     await page.waitForFunction(() => { return !!document.querySelector('.cmp-card.is-open .cmp-card-x'); }, null, { timeout: 10000 }).catch(() => {});
     const wl = await page.$eval('.cmp-card.is-open .cmp-card-x', (b) => b.getAttribute('aria-label')).catch(() => '');
-    check('L1 閉じる操作はラベルで区別できる：列＝×（aria-label「比較・関連・辞書の列を閉じる」。#944）、語の情報＝「×」（aria-label「…の情報を閉じる」。#924）', xl && xl.text === '' && xl.label === '比較・関連・辞書の列を閉じる' && /^\S+の情報を閉じる$/.test(wl), JSON.stringify({ xl, wl }));
+    check('L1 閉じる操作はラベルで区別できる：列＝右端のアイコン（aria-label「この列を閉じる（比較・関連・辞書）」。#944・#955）、語の情報＝「×」（aria-label「…の情報を閉じる」。#924）', xl && xl.text === '' && xl.label === 'この列を閉じる（比較・関連・辞書）' && /^\S+の情報を閉じる$/.test(wl), JSON.stringify({ xl, wl }));
     await page.click('.cmp-card.is-open .cmp-card-x');
     await page.waitForTimeout(300);
     const b1 = await verseInfo(page, 16);

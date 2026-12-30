@@ -77,7 +77,9 @@
   ];
   /* #944：PC の画面は「左の面｜列1｜…｜列4」。列の並びは cfg.cols（左から）で、中身は COLS の5つ。
        'insp' は、比較・関連・辞書のうち、自分の列を持っていないものを入れるタブの列（既定の右の面。いま出しているタブは cfg.insp.tab）。
-       どの中身も画面に出る場所は1か所だけ：タブの列にある中身を「新しい列」で選ぶと、そのタブが独立した列になる（addCol）。その列を閉じると、タブの列に戻る。
+       #955：同じ中身の列をいくつでも置ける。2つ目からの id は「中身~番号」（read~2 など。colKind で中身に戻す）。本文は列ごとに読むものを選べる（cfg.cv）。
+         比較の訳の選択・関連の側・語と節の選択は共通。用例は列ごとに別の結果を持つ（xLook）。語の詳細と「語の役割で読む」は1つ目だけ
+       #955：タブの列に入っているタブと並びは cfg.grp。タブの×はそのタブだけを消し（grp から外す）、列を閉じると grp は残る（開き直すと同じタブで戻る）
        用例の列（look）には、用例の結果・条件の質問と、語の詳細（「もう少し見る」。S.wd）のどちらか1つが入る。
        幅の比は cfg.colw（列の id → 重み）。左の面は幅と列の数で細い帯になる（sideAuto）。
      記録の一覧はタブではなく、左の「記録」の行からタブの列に開く一時の表示（S.recView。保存しない） */
@@ -86,7 +88,9 @@
   const INSP_TABS = [{ id: 'cmp', label: '比較' }, { id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }];
   const DIST_UNITS = ['author', 'cooc', 'syntax', 'domains'];   /* 以前の「用例」の4つ。保存済みの構成（insp.dist）の形を保つためだけに残す（#922 から画面では使わない） */
   const COLS = [{ id: 'read', label: '本文', ico: 'read' }, { id: 'cmp', label: '比較', ico: 'compare' }, { id: 'xref', label: '関連', ico: 'layers' }, { id: 'dict', label: '辞書', ico: 'sense' }, { id: 'look', label: '用例', ico: 'search' }];
+  const colKind = (c) => String(c).split('~')[0];
   const COL_OF = Object.fromEntries(COLS.map((c) => [c.id, c]));
+  const isCol = (c) => typeof c === 'string' && (c === 'insp' || (!!COL_OF[colKind(c)] && /^[a-z]+(~[2-9]\d*)?$/.test(c)));
   const COL_MAX = 4;
   const COL_DEF = ['read', INSP];
   const COL_W = { look: 0.72 };   /* 幅の重みの既定（無いものは1） */
@@ -127,6 +131,9 @@
   const DEFAULT_CONFIG = {
     cols: COL_DEF,            /* #944：PC の列の並び（左から） */
     colw: {},                 /* #944：列の幅の比（列の id → 重み）。区切りをドラッグしたときに保存する */
+    grp: ['cmp', 'xref', 'dict'],   /* #955：タブの列に入っているタブ（左から） */
+    cv: {},                   /* #955：2つ目からの本文の列で読むもの（列の id → { nt, ot }） */
+    role: false,              /* #955：PC の本文で「語の役割で読む」を選んでいる（スマホは使わない） */
     insp: { tab: 'cmp', dist: 'author' },   /* タブの列（比較・関連・辞書）で出しているタブ */
     sideClosed: false,        /* #901：左の面を利用者が閉じた（広い幅で開いているはずのときだけ効く） */
     uiv: UI_VERSION,
@@ -176,6 +183,9 @@
     if (threeMig) Object.assign(out, migrateThree(c, out));
     const colMig = !Array.isArray(c.cols);
     out.cols = colMig ? PANES[out.layout === '1' ? '1' : '2h'].slice() : normCols(c.cols);
+    out.grp = normGrp(c.grp, out.cols);
+    out.role = c.role === true;
+    out.cv = normCv(c.cv, out.cols);
     out.colw = colMig ? colwFromSizes(c.sizes) : normColw(c.colw);
     delete out.sizes;
     delete out.textLayout;   /* #944：「訳文の並べ方」は無くした。横に並べる（columns）を選んでいた構成も、縦に重ねる */
@@ -190,12 +200,24 @@
     return out;
   }
   function normCols(a) {
-    const out = a.filter((x, i) => (x === INSP || !!COL_OF[x]) && a.indexOf(x) === i).slice(0, COL_MAX);
+    const out = a.filter((x, i) => isCol(x) && a.indexOf(x) === i);
     return out.length ? out : COL_DEF.slice();
+  }
+  /* #955：タブの列のタブ。保存が無い（#944 までの）構成は、自分の列を持たないものすべて */
+  const normGrp = (g, cols) => (Array.isArray(g) ? g : INSP_TABS.map((t) => t.id).filter((x) => !cols.includes(x))).filter((x, i, a) => isTab(x) && a.indexOf(x) === i);
+  function normCv(o, cols) {
+    const out = {};
+    for (const [c, v] of Object.entries(o && typeof o === 'object' ? o : {})) {
+      if (!cols.includes(c) || colKind(c) !== 'read' || !v || typeof v !== 'object') continue;
+      out[c] = {};
+      if (validRead(v.nt)) out[c].nt = v.nt;
+      if (typeof v.ot === 'string' && v.ot) out[c].ot = v.ot;
+    }
+    return out;
   }
   function normColw(o) {
     const out = {};
-    for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if ((k === INSP || COL_OF[k]) && Number.isFinite(v) && v > 0) out[k] = v;
+    for (const [k, v] of Object.entries(o && typeof o === 'object' ? o : {})) if (isCol(k) && Number.isFinite(v) && v > 0) out[k] = v;
     return out;
   }
   /* #944 より前の、中央と右の幅の比（sizes['2h']）を列の重みに写す。#647：0.55:0.45 は旧い既定値なので使わない（同じ幅で開く） */
@@ -223,28 +245,35 @@
     return { layout: c.uiv === 615 && c.layout === '1' ? '1' : '2h', insp, uiv: UI_VERSION };
   }
   /* ───────── 列（PC、#944） ───────── */
-  /* タブの列に入っているタブ（自分の列を持っているものは除く。旧約には語義のデータが無く「辞書」のタブを出さない。#918） */
-  const groupTabs = () => INSP_TABS.filter((t) => !cfg.cols.includes(t.id));
+  /* タブの列に入っているタブ（cfg.grp の順） */
+  const groupTabs = () => cfg.grp.map((id) => INSP_TABS.find((t) => t.id === id));
   /* #956：新約で選んでいた「辞書」は、旧約を開いただけでは出さず比較のまま。旧約で語か「辞書」のタブを押してから出す（S.otDict。保存しない） */
-  const inspTab = () => { const ts = groupTabs(), want = S.ot && !S.otDict && cfg.insp.tab === 'dict' ? '' : cfg.insp.tab; return (ts.find((t) => t.id === want) || ts[0] || INSP_TABS[0]).id; };
-  /* いま画面に出す列。旧約では、データの無い辞書・用例の列と、中身の無くなったタブの列を出さない（保存した並びは変えない） */
+  const inspTab = () => { const ts = groupTabs(), want = S.ot && !S.otDict && cfg.insp.tab === 'dict' ? '' : cfg.insp.tab; return (ts.find((t) => t.id === want) || (!want && ts.find((t) => t.id !== 'dict')) || ts[0] || INSP_TABS[0]).id; };
+  /* いま画面に出す列。旧約では、データの無い用例の列を出さない（保存した並びは変えない）。辞書は旧約でも出す（#956） */
   function colsNow() {
-    const a = cfg.cols.filter((c) => (c === INSP ? groupTabs().length > 0 : !(S.ot && c === 'look' && !S.wit)));   /* #948：旧約でも、背景と証言の全文は「用例」の列に出す */
+    const a = cfg.cols.filter((c) => (c === INSP ? groupTabs().length > 0 : !(S.ot && colKind(c) === 'look' && !(c === 'look' && S.wit))));   /* #948：旧約でも、背景と証言の全文は「用例」の列（1つ目）に出す */
     return a.length ? a : ['read'];
   }
-  /* その中身が入っている列（無ければ null。タブの列では、別のタブを出していることもある） */
-  const colOf = (id) => { const a = colsNow(); return a.includes(id) ? id : isTab(id) && a.includes(INSP) && groupTabs().some((t) => t.id === id) ? INSP : null; };
+  /* その中身が入っている列（無ければ null。タブの列では、別のタブを出していることもある）。2つ以上あれば、1つ目（番号の無い列）を優先する。
+     用例は番号の無い列だけ（語の詳細も入る列。2つ目からは xLook） */
+  const colOf = (id) => { const a = colsNow(); return a.includes(id) ? id : isTab(id) && a.some((c) => colKind(c) === id) ? a.find((c) => colKind(c) === id) : isTab(id) && a.includes(INSP) && groupTabs().some((t) => t.id === id) ? INSP : null; };
   const colPane = (c) => (c ? main.querySelector(`:scope > .cmp-pane[data-col="${c}"]`) : null);
   const paneOf = (id) => (isMobile() ? null : colPane(colOf(id)));
   /* 記録の一覧を出す列：タブの列、無ければ比較・関連・辞書のいちばん右の列 */
-  const recCol = () => { const a = colsNow(); return a.includes(INSP) ? INSP : a.filter(isTab).pop() || null; };
+  const recCol = () => { const a = colsNow(); return a.includes(INSP) ? INSP : a.filter((c) => isTab(colKind(c))).pop() || null; };
+  /* 主となる本文の列（書き出し・「語の役割で読む」の対象）：番号の無い列、無ければいちばん左の本文 */
+  const readCol = () => { const a = colsNow(); return a.includes('read') ? 'read' : a.find((c) => colKind(c) === 'read') || 'read'; };
+  const readCols = () => (isMobile() ? 1 : colsNow().filter((c) => colKind(c) === 'read').length);
+  /* 描いている本文の面の列（スマホ幅は1つだけ） */
+  const colAt = (el) => { const p = el && el.closest('.cmp-pane'), c = p && p.dataset.col; return c && colKind(c) === 'read' ? c : 'read'; };
   const tabUnit = (t) => (t === 'cmp' ? (S.ot ? 'otcmp' : 'text') : t);
   /* その列にいま出す中身（表示単位） */
   function colUnit(c) {
     if (S.recView && c === recCol()) return 'collected';
-    if (c === 'read') return S.ot ? otFace() : 'read';
+    if (colKind(c) === 'read') return S.ot ? otFace(c) : 'read';
+    if (colKind(c) === 'look' && c !== 'look') return 'lookup';
     if (c === 'look') return wordShown() ? 'word' : witShown() ? 'witness' : 'lookup';
-    return tabUnit(c === INSP ? inspTab() : c);
+    return tabUnit(c === INSP ? inspTab() : colKind(c));
   }
   /* 旧単位 → 新単位（本文の統合で消えた単位は text） */
   function legacyUnit(u) {
@@ -469,10 +498,37 @@
   }
   /* #666：「○○を読む」でいま出すもの。取り込んだ訳はこの章に取り込んだものだけ。
      出せないときはギリシャ語を出す（保存した選択 cfg.read は変えない。出せる箇所へ移れば戻る） */
-  function readNow() {
-    const k = cfg.read;
+  function readNow(c = isMobile() ? 'read' : readCol()) {
+    const k = c === 'read' ? cfg.read : (cfg.cv[c] && cfg.cv[c].nt) || readDef(c, readNow('read'), [MAT_GREEK, 'tr:JA1955', 'tr:WEB', MAT_WO]);
     if (isMineMat(k) && !mineChapterLabels().includes(k.slice(5))) return isMobile() ? ntTabs()[0] : MAT_GREEK;   /* #869：スマホはタブにあるものへ */
     return validRead(k) ? k : MAT_GREEK;
+  }
+  /* #955：2つ目からの本文の列の、まだ選んでいないときに読むもの：1つ目と違うものを順に（原文と日本語が並ぶ） */
+  function readDef(c, first, list) { const a = list.filter((k) => k !== first); return a[(Number(c.split('~')[1]) - 2) % a.length] || first; }
+  /* 1つ目の読むものを替える前に、2つ目からの列がいま出しているものを覚える（つられて替わらないように） */
+  function readKeep() {
+    const k = S.ot ? 'ot' : 'nt', cv = Object.assign({}, cfg.cv);
+    for (const c of cfg.cols) if (colKind(c) === 'read' && c !== 'read' && !(cv[c] && cv[c][k])) cv[c] = Object.assign({}, cv[c], { [k]: S.ot ? otReadNow(c) : readNow(c) });
+    return cv;
+  }
+  /* 本文の列 c（2つ目から）の読むものを替える。ほかの列は描き直さず、読んでいた節を保つ */
+  function setReadCol(c, v) {
+    const k = S.ot ? 'ot' : 'nt', now = S.ot ? otReadNow(c) : readNow(c);
+    if (v === now || (!S.ot && !validRead(v))) return;
+    const at = captureAnchor($('.cmp-body', colPane(c)));
+    cfg = Object.assign({}, cfg, { cv: Object.assign({}, cfg.cv, { [c]: Object.assign({}, cfg.cv[c], { [k]: v }) }) });
+    anchorNext(c, at);
+    recols({});
+    const f = colPane(c).querySelector('.cmp-readtab > select');
+    if (f) f.focus({ preventScroll: true });
+  }
+  /* これから作る列 c を、位置 at（別の本文の位置）で開く */
+  function anchorNext(c, at) {
+    if (!at || at.top != null) return;
+    if (!S.anchors || S.anchors.gen !== S.gen) S.anchors = { gen: S.gen, map: {} };
+    const u = colUnit(c);
+    S.anchors.map[`${u}@${c}`] = at;
+    if (S.anchors.used) S.anchors.used.delete(`${u}@${c}`);
   }
   function readName(k) {
     if (READ_NAMES[k]) return READ_NAMES[k];
@@ -510,8 +566,8 @@
     return colsNow().map(colUnit);
   }
   /* #730：口語訳を材料に足したので、ヘブライ語の有無（赤版）に関わらずタブ［○○を読む｜1節ずつ］を出す。読む面の中身は otReadNow() で決まる */
-  function otFace() {
-    const rn = otReadNow();
+  function otFace(c) {
+    const rn = otReadNow(c);
     return rn === 'heb' ? 'heb' : rn.startsWith('tr:') || rn === LXX_KEY ? 'otread' : 'mine';
   }
   /* PC で、その中身がいま見えているか */
@@ -1182,8 +1238,8 @@
   }
   /* #666：「○○を読む」の選択（1つだけ）。選択肢：ギリシャ語／語順／文の構造／各翻訳／この章に取り込んだ訳（自分の訳文）。
      取り込み・管理（どの訳を使えるか・取り込み・削除）への入口も同じプルダウンの末尾に置く（選ぶと管理の画面を開く） */
-  function readSelectHtml() {
-    const cur = readNow();
+  function readSelectHtml(c) {
+    const cur = readNow(c);
     const opt = (k, label) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(label)}</option>`;
     const gk = [MAT_GREEK, MAT_WO, READ_DA].map((k) => opt(k, READ_NAMES[k])).join('');
     const trs = trChoices([cur]).map((t) => opt('tr:' + t.code, t.label)).join('');   /* #726：休眠の訳は出さない（選んでいるものは残す） */
@@ -1240,8 +1296,8 @@
     if (mob) refreshLangTabs();   /* #869：手元の訳の増減に追随 */
     if (mob) return;   /* #719：スマホのタブは［読む｜比較］の固定の名前（選んでいるものは材料のボタンに出す） */
     /* 取り込んだ訳が増減したら「読むもの」の選択肢も写し直す */
-    document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(); });
-    document.querySelectorAll('.cmp-pane .cmp-otread-sel').forEach((x) => { x.outerHTML = otReadSelectHtml(); });
+    document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(colAt(x)); });
+    document.querySelectorAll('.cmp-pane .cmp-otread-sel').forEach((x) => { x.outerHTML = otReadSelectHtml(colAt(x)); });
   }
   /* メニューを開くもの：スマホは材料のボタン、PC の比較は「比較」のタブ（#941） */
   function menuOpener(m) {
@@ -1249,8 +1305,8 @@
     return m.parentElement.querySelector('.cmp-tmenu-b') || (pane && pane.querySelector('.cmp-itab[data-itab="cmp"]'));
   }
   /* #941（PC）：「比較 ▾」のタブを押すと、比較の表示にして、翻訳の選択・並びのシートを出し入れする */
-  function toggleCmpSheet() {
-    const pane = paneOf('cmp'), menu = pane && pane.querySelector('.cmp-tmenu');
+  function toggleCmpSheet(pane) {
+    const menu = pane && pane.querySelector('.cmp-tmenu');
     if (!menu) return;
     closeTextMenus(menu);
     setViewOpen(false);
@@ -1306,6 +1362,7 @@
     if (lrow) langLeft = lrow.scrollLeft;
     if (!isMobile()) panelOff();
     lookHome();
+    xLookHide();
     sideKeep();
     [...main.childNodes].forEach((x) => { if (x !== PN.el) x.remove(); });   /* #775：パネルの器（スマホ幅）は残す */
     main.className = 'cmp-main' + (isMobile() ? ' is-mobile' : '');
@@ -1326,6 +1383,7 @@
     }
     $('#cmp-mnav').innerHTML = '';
     syncFlowHint();
+    S.roleLayer = cfg.role && !S.ot && roleAvailableHere();   /* #955 */
     /* #901・#944：左の面と、列（cfg.cols） */
     const side = document.createElement('aside');
     side.className = 'cmp-side';
@@ -1370,6 +1428,7 @@
       const c = p.dataset.col;
       if (cols.includes(c) && p.dataset.sig === colSig(c)) return;
       if (p.contains(lookEl)) lookHome();
+      xLookHide(p.dataset.col);
       p.remove();
     });
     let next = null;
@@ -1378,7 +1437,7 @@
       let p = colPane(c);
       if (!p) {
         const sig = colSig(c);
-        p = c === 'look' ? buildLookPane(gen) : buildPane(colUnit(c), c, gen);
+        p = colKind(c) === 'look' ? buildLookPane(gen, c) : buildPane(colUnit(c), c, gen);
         p.dataset.col = c;
         p.dataset.sig = sig;
         main.insertBefore(p, next);
@@ -1400,6 +1459,8 @@
   /* 列を作り直す必要があるかの印：中身と、帯に並ぶタブ */
   function colSig(c) {
     if (c === 'look') return wordShown() ? `word|${S.wd}` : witShown() ? `wit|${S.wit}` : lookOn() ? 'look' : '';
+    if (colKind(c) === 'look') return `look|${xLookOn(c)}`;
+    if (colKind(c) === 'read') return `${colUnit(c)}|${S.ot ? otReadNow(c) : readNow(c)}|${c === readCol()}`;
     return `${colUnit(c)}|${c === INSP ? groupTabs().map((t) => t.id).join() : ''}`;
   }
   /* 列の構成を変えて（change）、枠・左の面・ヘッダーをそろえる。中央の本文は描き直さない */
@@ -1434,7 +1495,7 @@
     syncFrame();
     if (redraw) renderSide();
     main.querySelectorAll(':scope > .cmp-pane').forEach((p) => {
-      const a = anc[p.dataset.view === 'mine' ? 'mine' : p.dataset.unit], body = $('.cmp-body', p);
+      const a = anchorFor(anc, p), body = $('.cmp-body', p);
       if (a && body) applyAnchor(body, a);
     });
   }
@@ -1631,14 +1692,17 @@
   /* #941（PC）：本文の帯は右の面と同じ形のタブ［読むもの｜語の役割で読む］。下線が付くのが今の読み方。
      読むもののタブは、名前の上に透明なプルダウン（選択肢は従来のまま）を重ね、押すと中身が出る。
      語の役割を読んでいる間は、読むもののタブを押すと本文に戻る（以前の「← 戻る」と同じ） */
-  function readTabHtml(layer) {
-    const name = esc(readName(readNow()));
+  /* #955：PC では、選んでいる読み方を構成に残す（再読み込み・別の箇所から戻ったときも同じ。出せない章では選択を残したまま本文を出す） */
+  function roleKeep() { if (!isMobile() && cfg.role !== S.roleLayer) { cfg = Object.assign({}, cfg, { role: S.roleLayer }); saveConfig(); } }
+  function readTabHtml(layer, c) {
+    const name = esc(readName(readNow(c)));
     if (layer) return `<button type="button" class="cmp-itab cmp-layer-back" data-act="role-back" title="本文に戻る">${name}</button>`;
-    return `<span class="cmp-itab cmp-readtab on"><span aria-hidden="true">${name}</span>${readSelectHtml()}</span>`;
+    return `<span class="cmp-itab cmp-readtab on"><span aria-hidden="true">${name}</span>${readSelectHtml(c)}</span>`;
   }
   function setRoleLayer(on) {
     if (S.roleLayer === on) return;
     S.roleLayer = on;
+    roleKeep();
     renderLayout();
   }
 
@@ -1783,22 +1847,24 @@
     const pane = document.createElement('section');
     pane.className = 'cmp-pane';
     pane.dataset.unit = unit;
-    const isInsp = !!col && col !== 'read', idx = isInsp ? 1 : 0;
+    if (col) pane.dataset.col = col;
+    const isInsp = !!col && colKind(col) !== 'read', idx = isInsp ? 1 : 0;
+    const role = isInsp || !col || col === readCol();   /* #955：「語の役割で読む」は主となる本文の列だけ */
     pane.dataset.idx = String(idx);
     if (isInsp) pane.dataset.insp = '1';
     if (!col) { pane.style.gridArea = 'a'; pane.dataset.area = 'a'; }
     const isText = !isInsp && TEXT_UNITS.includes(unit);
     const mob = isMobile();
     /* #682：「語の役割で読む」の独立レイヤー。先頭の本文の面を、図だけの面に差し替える（本文のタブ・選択・材料は変えない。右の面はそのまま） */
-    const layerOn = layerFor(unit, idx);
+    const layerOn = role && layerFor(unit, idx);
     if (layerOn) pane.dataset.layer = 'role';
     const head = layerOn && mob
       ? '<button type="button" class="cmp-layer-back app-btn app-btn--sm" data-act="role-back" title="本文に戻る">← 戻る</button><span class="cmp-pane-t cmp-layer-t">語の役割で読む</span>'
-      : layerOn ? `<div class="cmp-rctl">${readTabHtml(true)}${roleOpenHtml(idx)}</div>${colEndHtml('read')}`
+      : layerOn ? `<div class="cmp-rctl">${ctabHtml(col, readTabHtml(true, col), false)}${roleOpenHtml(idx)}</div>${colEndHtml(col)}`
       : isInsp ? inspHeadHtml(col, unit)
       : unit === 'collected' ? '<span class="cmp-pane-t">記録</span>'   /* スマホ幅の記録の面 */
       : mob ? mobileMatBtnHtml(unit, idx)
-      : `<div class="cmp-rctl">${S.ot ? `<span class="cmp-itab cmp-readtab on"><span aria-hidden="true">${esc(otReadName(otReadNow()))}</span>${otReadSelectHtml()}</span>` : readTabHtml(false) + roleOpenHtml(idx)}</div>${colEndHtml('read')}`;
+      : `<div class="cmp-rctl">${ctabHtml(col, S.ot ? `<span class="cmp-itab cmp-readtab on"><span aria-hidden="true">${esc(otReadName(otReadNow(col)))}</span>${otReadSelectHtml(col)}</span>` : readTabHtml(false, col), true)}${S.ot || !role ? '' : roleOpenHtml(idx)}</div>${colEndHtml(col)}`;
     /* #775：スマホの本文の見出し（材料）は、画面の上の1行（cmp-pill-h。#723 では画面下のピルだったが、その位置は切り替えの帯に譲った） */
     const pill = mob && !layerOn && (TEXT_UNITS.includes(unit) || (S.ot && unit !== 'collected'));
     pane.innerHTML = `<header class="cmp-pane-h${layerOn ? ' cmp-layer-h' : ''}${isText || (S.ot && !isInsp && unit !== 'collected') ? ' cmp-text-h' : ' cmp-insp-h'}${pill ? ' cmp-pill-h' : ''}">${head}</header><div class="cmp-body" tabindex="-1"></div>`;
@@ -1811,22 +1877,27 @@
     return pane;
   }
 
-  /* ───────── 列を増やす・閉じる（PC、#944）─────────
-     入口はこの2つだけ：どの列の帯も、タブのすぐ右に「×」（その列を閉じる。列が1つだけのときは出さない）、右端に「＋」（新しい列）。
-     ＋を押すと中身の一覧が出て、選ぶとその中身の列が、押した列の右に増える（本文はいつも左端）。
-     タブの列が無いときに比較・関連・辞書を選ぶと、残りも入ったタブの列（既定の形）で開く */
-  const colName = (c) => (c === INSP ? groupTabs().map((t) => t.label).join('・') : COL_OF[c].label);
-  function colEndHtml(c) {
-    const x = `${colName(c)}の列を閉じる`;
-    return `<button type="button" class="cmp-col-x app-btn app-btn--ghost app-btn--icon" data-act="col-x" data-col="${c}" aria-label="${x}" title="${x}">${ICO('close', 14)}</button>`
-      + `<button type="button" class="cmp-col-add app-btn app-btn--ghost app-btn--icon" data-act="col-add" data-col="${c}" aria-haspopup="menu" aria-expanded="false" aria-label="新しい列" title="新しい列">${ICO('plus', 18)}</button>`;
+  /* ───────── 列を増やす・閉じる（PC、#944・#955）─────────
+     どの列の帯も、左からタブ（名前と×で1つ。ctabHtml）、そのすぐ右に＋（新しい列）。
+       ・タブの×：そのタブだけを消す（closeTab）。タブが1つの列では、列もなくなる。列もタブも最後の1つのときは出さない
+       ・列を閉じる：タブが2つ以上ある列の右端だけに出す（closeCol）。タブが1つの列では×と同じ結果になるので置かない
+     ＋を押すと中身の一覧が出て、選ぶとその中身の列が、押した列の右に増える（本文は左端に入る。並びはドラッグで変えられる）。
+     タブの列を閉じた後に、その列にあった中身を選ぶと、閉じたときのタブのまま開く */
+  const colName = (c) => (c === INSP ? groupTabs().map((t) => t.label).join('・') : colKind(c) === 'read' ? (S.ot ? otReadName(otReadNow(c)) : readName(readNow(c))) : COL_OF[colKind(c)].label);
+  /* タブ1つ分：中身（inner）と×。only＝その列のただ1つのタブ */
+  function ctabHtml(id, inner, on, only = true, name = only ? colName(id) : COL_OF[id].label) {
+    const x = `「${name}」のタブを消す`;
+    return `<span class="cmp-ctab${on ? ' on' : ''}${only ? ' is-only' : ''}" role="presentation" data-tab="${id}">${inner}<button type="button" class="cmp-tab-x" data-act="tab-x" data-tab="${id}" aria-label="${x}" title="${x}">${ICO('close', 14)}</button></span>`;
   }
-  /* その中身を、新しい列として足せない理由（足せるなら ''） */
+  function colEndHtml(c) {
+    const x = `この列を閉じる（${colName(c)}）`;
+    return `<button type="button" class="cmp-col-add app-btn app-btn--ghost app-btn--icon" data-act="col-add" data-col="${c}" aria-haspopup="menu" aria-expanded="false" aria-label="新しい列" title="新しい列">${ICO('coladd', 20)}</button>`
+      + (c === INSP && groupTabs().length > 1 ? `<button type="button" class="cmp-col-x app-btn app-btn--ghost app-btn--icon" data-act="col-x" data-col="${c}" aria-label="${x}" title="${x}">${ICO('colclose', 20)}</button>` : '');
+  }
+  /* その中身を、新しい列として足せない理由（足せるなら ''）。#955：表示中の中身も、もう1つ足せる */
   function colOff(id) {
-    const a = colsNow();
     if (S.ot && id === 'look') return '旧約にはありません';
-    if (a.includes(id) || (isTab(id) && colOf(id) === INSP && groupTabs().length === 1)) return '表示中';
-    return a.length >= COL_MAX ? `列は${COL_MAX}つまで` : '';
+    return colsNow().length >= COL_MAX ? `列は${COL_MAX}つまで` : '';
   }
   function colMenuOpen(btn) {
     const was = btn.getAttribute('aria-expanded') === 'true';
@@ -1836,7 +1907,9 @@
     setViewOpen(false);
     btn.setAttribute('aria-expanded', 'true');
     btn.insertAdjacentHTML('afterend', `<div class="cmp-colm" role="menu" aria-label="新しい列に出すもの" data-col="${btn.dataset.col}">${COLS.map((c) => { const off = colOff(c.id); return `<button type="button" class="app-menu-item" role="menuitem" data-act="col-pick" data-v="${c.id}"${off ? ' disabled' : ''}>${ICO(c.ico, 18)}<span>${c.label}</span>${off ? `<small>${off}</small>` : ''}</button>`; }).join('')}</div>`);
-    const f = btn.nextElementSibling.querySelector('button:not(:disabled)');
+    const m = btn.nextElementSibling, h = btn.closest('.cmp-pane-h').getBoundingClientRect();
+    m.style.left = `${Math.max(4, Math.min(btn.getBoundingClientRect().left - h.left, h.width - m.offsetWidth - 4))}px`;   /* #955：押した＋の下 */
+    const f = m.querySelector('button:not(:disabled)');
     if (f) f.focus({ preventScroll: true });
   }
   function colMenuClose(focusBack) {
@@ -1848,25 +1921,38 @@
     if (focusBack) b.focus({ preventScroll: true });
   }
   document.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.cmp-colm, [data-act="col-add"]'))) colMenuClose(); }, true);
+  /* その中身の、まだ使っていない列の id */
+  function newCol(id) { let c = id; for (let n = 2; cfg.cols.includes(c); n++) c = `${id}~${n}`; return c; }
   /* 新しい列を1つ足したときの構成。after＝この列の右（無ければ右端） */
   function withCol(id, after) {
     const cols = cfg.cols.slice(), patch = {};
     let c = id;
-    if (isTab(id) && !cols.includes(INSP)) { c = INSP; patch.insp = Object.assign({}, cfg.insp, { tab: id }); }
-    if (cols.includes(c)) return { c, patch };
+    if (id === 'dict') S.otDict = true;   /* #956 */
+    if (isTab(id) && !cols.includes(INSP) && cfg.grp.includes(id)) { c = INSP; patch.insp = Object.assign({}, cfg.insp, { tab: id }); }
+    else c = newCol(id);
     const i = after ? cols.indexOf(after) : cols.length - 1;
-    if (c === 'read') cols.unshift(c); else cols.splice(i + 1, 0, c);
+    if (id === 'read' && !cols.some((x) => colKind(x) === 'read')) cols.unshift(c); else cols.splice(i + 1, 0, c);
     patch.cols = cols;
     return { c, patch };
+  }
+  /* タブの列から1つ外したときの構成。出していたタブを外すときは、右隣（無ければ左隣）を出す */
+  function outOfGroup(id) {
+    if (!cfg.grp.includes(id)) return {};
+    const ts = groupTabs().map((t) => t.id), i = ts.indexOf(id), next = ts[i + 1] || ts[i - 1];
+    return Object.assign({ grp: cfg.grp.filter((x) => x !== id) }, inspTab() === id && next ? { insp: Object.assign({}, cfg.insp, { tab: next }) } : {});
   }
   function addCol(id, after) {
     if (colOff(id)) return;
     const { c, patch } = withCol(id, after);
-    if ((patch.cols || cfg.cols).length > COL_MAX) patch.cols = patch.cols.filter((x) => colsNow().includes(x) || x === c);   /* 旧約で隠れている列の分は譲る */
+    const from = id === 'read' && colPane(readCol()), at = from && captureAnchor($('.cmp-body', from));   /* もう1つの本文は、いま読んでいる節で開く */
+    if (id === 'read') patch.cv = readKeep();
+    if (at) { const keep = cfg; cfg = Object.assign({}, cfg, patch); anchorNext(c, at); cfg = keep; }
+    if (id === 'look' && c !== 'look') { const x = xLook(c); x.on = false; x.ui.toHome(); }
     recols(patch);
+    if (id === 'read') { cfg = Object.assign({}, cfg, { cv: readKeep() }); saveConfig(); }   /* 最初に出したものを、その列の読むものとして覚える */
     colShow(c);
-    if (id === 'look' && S.selVid) LKUI.runToken(S.selVid);   /* 語を選んでいれば、その語の用例から */
-    const f = colPane(c) && colPane(c).querySelector('[data-act="col-x"]');
+    if (id === 'look' && S.selVid) (c === 'look' ? LKUI : xLook(c).ui).runToken(S.selVid);   /* 語を選んでいれば、その語の用例から */
+    const f = colPane(c) && colPane(c).querySelector('.cmp-ctab.on [data-act="tab-x"]');
     if (f) f.focus({ preventScroll: true });
   }
   /* 横に送る幅のとき、その列を見える位置へ */
@@ -1876,22 +1962,36 @@
     const a = main.getBoundingClientRect(), r = p.getBoundingClientRect();
     if (r.left < a.left) main.scrollLeft -= a.left - r.left; else if (r.right > a.right) main.scrollLeft += r.right - a.right;
   }
-  /* 入口（用例を調べる・左の面の行など）から、まだ列の無い中身を開くとき。4つ埋まっていれば、押した列（keep）と本文を残して右端の列と入れ替え、「取り消す」を出す */
-  function openCol(id, keep) {
-    if (colOf(id)) { colShow(colOf(id)); return; }
-    let prev = null, out = null;
-    if (colsNow().length >= COL_MAX || cfg.cols.length >= COL_MAX) {
-      const hid = cfg.cols.find((x) => !colsNow().includes(x));   /* 旧約で隠れている列があれば、それと入れ替える（見えている列は減らない） */
-      out = hid || colsNow().filter((x) => x !== 'read' && x !== keep).pop();
-      if (!hid) prev = colSnap();
-    }
-    const name = out && colName(out);
-    if (out) cfg = Object.assign({}, cfg, { cols: cfg.cols.filter((x) => x !== out) });
-    const { c, patch } = withCol(id, isTab(id) && cfg.cols.includes('read') ? 'read' : null);
-    if (out === 'look') lookDrop();
-    recols(Object.assign({ cols: cfg.cols }, patch));
-    if (prev) showUndoToast(prev, `「${name}」の列を「${id === 'look' && S.wit ? '背景と証言' : COL_OF[id].label}」に替えました。`);
-    colShow(c);
+  /* 入口（用例を調べる・左の面の行など）から、まだ列の無い中身を開くとき。#955：開いているタブは×でしか閉じないので、
+     列が COL_MAX あっても入れ替えずに足す（入りきらなければ横に送る） */
+  function openCol(id) {
+    if (!colOf(id)) recols(withCol(id, isTab(id) && cfg.cols.includes(readCol()) ? readCol() : null).patch);
+    colShow(colOf(id));
+  }
+  /* #955：2つ目からの用例の列。列ごとに別の調べる面（compare-lookup.js の1組）を持ち、結果はほかの列の操作では替わらない。
+     結果は保存しない（1つ目と同じ。再読み込みの後は使い方の1行） */
+  const XL = new Map();   /* 列の id → { el, ui, on } */
+  function xLook(c) {
+    if (XL.has(c)) return XL.get(c);
+    const el = document.createElement('section'), x = { el, ui: null, on: false };
+    el.className = 'cmp-lookup';
+    el.setAttribute('aria-label', '調べる');
+    const show = () => { recols(null); colShow(c); };
+    x.ui = window.CompareLookup.create(Object.assign({}, lookEnv, {
+      panel: el, isOn: () => x.on, dictOn: () => !gated && !isMobile() && !S.solo && !!S.ref && !S.ot && colsNow().includes(c),
+      enter() { if (!x.on) { x.on = true; show(); } }, flip() { x.on = x.ui.isOpen(); show(); },
+    }));
+    XL.set(c, x);
+    return x;
+  }
+  const xLookOn = (c) => XL.has(c) && XL.get(c).on;
+  const xLookEach = (f) => { if (!isMobile() && !S.solo) for (const c of colsNow()) if (c !== 'look' && xLookOn(c)) f(XL.get(c).ui); };
+  function xLookHide(c) { for (const [k, x] of XL) if ((!c || k === c) && x.el.isConnected) x.ui.hide(); }
+  /* 「用例を調べる」を出す面：まだ何も出していない用例の列があればそこ、無ければ1つ目 */
+  function lookUI() {
+    if (isMobile() || S.solo) return LKUI;
+    const a = colsNow(), free = a.includes('look') && !lookOn() && !wordShown() && !witShown() ? null : a.find((c) => colKind(c) === 'look' && c !== 'look' && !xLookOn(c));
+    return free ? xLook(free).ui : LKUI;
   }
   /* 用例の列の中身（結果・語の詳細）を手放す */
   function lookDrop() {
@@ -1901,21 +2001,167 @@
     S.look = false;
   }
   const colSnap = () => ({
-    cfg: { cols: cfg.cols.slice(), insp: Object.assign({}, cfg.insp), colw: Object.assign({}, cfg.colw) }, recView: S.recView, wd: S.wd, wit: S.wit, look: lookOn() ? Object.assign({}, LKUI.state) : null, layer: S.roleLayer,
+    cfg: { cols: cfg.cols.slice(), grp: cfg.grp.slice(), cv: cfg.cv, role: cfg.role, insp: Object.assign({}, cfg.insp), colw: Object.assign({}, cfg.colw) }, recView: S.recView, wd: S.wd, wit: S.wit, look: lookOn() ? Object.assign({}, LKUI.state) : null, layer: S.roleLayer,
     /* #664：「取り消す」で選択と本文の位置も戻す */
     selVid: S.selVid, selVerse: S.selVerse, selMade: S.selMade, refKey: S.ref ? `${S.ref.book}.${S.ref.ch}.${S.ref.from}.${S.ref.to}` : '', anchors: captureAnchors(),
   });
-  function closeCol(c) {
+  /* 列を閉じる（中のタブごと）。タブの並び（cfg.grp）は残るので、開き直すと同じタブで戻る */
+  function closeCol(c) { shut(c, {}, colName(c), true); }
+  /* タブを消す。その列に残るタブがあれば列は残る */
+  function closeTab(id, c = colOf(id)) {
+    if (!c) return;
+    const name = c === INSP ? COL_OF[id].label : id === 'look' && c === 'look' && S.wd ? '語の詳細' : id === 'look' && c === 'look' && S.wit ? '背景と証言' : colName(c);
+    if (c !== INSP) { shut(c, {}, name); return; }
+    const patch = outOfGroup(id);
+    if (groupTabs().length < 2) { shut(c, patch, name); return; }
+    if (isMobile()) return;
+    const prev = colSnap();
+    S.recView = false;
+    recols(patch);
+    showUndoToast(prev, `「${name}」のタブを消しました。`);
+    const f = colPane(INSP).querySelector('.cmp-itab.on');
+    if (f) f.focus({ preventScroll: true });
+  }
+  function shut(c, patch, name, whole) {
     if (isMobile() || colsNow().length < 2 || !colsNow().includes(c)) return;
-    const prev = colSnap(), name = c === 'look' && S.wd ? '語の詳細' : c === 'look' && S.wit ? '背景と証言' : colName(c);
+    const prev = colSnap();
     const from = c !== 'look' ? '' : S.wit ? `[data-wit="open"][data-id="${S.wit}"]` : `.cmp-card.is-open [data-entry="${S.wd ? 'word' : 'use'}"]`;   /* 用例の列は、開いた入口へフォーカスを戻す */
     if (S.recView && c === recCol()) S.recView = false;
     if (c === 'look') lookDrop();
-    recols({ cols: cfg.cols.filter((x) => x !== c) });
-    showUndoToast(prev, `「${name}」の列を閉じました。`);
+    const keep = c === 'look' && S.ot && S.witHid;   /* 旧約で隠れている「用例」の列は、並びに残す（新約へ戻ると出る） */
+    const cv = Object.assign({}, cfg.cv);
+    delete cv[c];
+    recols(Object.assign(patch, { cv }, keep ? {} : { cols: cfg.cols.filter((x) => x !== c) }));
+    showUndoToast(prev, whole ? `「${name}」の列を閉じました。` : `「${name}」のタブを消しました。`);
     const f = (from && main.querySelector(from)) || main.querySelector(':scope > .cmp-pane [data-act="col-add"]');
     if (f) f.focus({ preventScroll: true });
   }
+
+  /* ───────── タブの移動（PC、#955）─────────
+     帯のタブをつかんで動かす。落とし先は縦の線で示し、線が出ていないところで離すと何も変わらない（Esc でもやめる）。
+       ・列と列の間：その位置の列になる。タブの列の1つのタブなら、そのタブが独立した列になる（列が COL_MAX あるときは独立できない）
+       ・タブの列の帯の上：比較・関連・辞書は、その並びに入る（中の並び替えも同じ）
+       ・帯のタブの無いところをつかむと、列ごと動く
+     キーボード：タブで Alt＋Shift＋←／→。タブの列では中で1つずつ動き、端からは列ごと動く */
+  const putBefore = (list, x, before) => { const a = list.filter((y) => y !== x), i = a.indexOf(before); a.splice(i < 0 ? a.length : i, 0, x); return a; };
+  /* 列 c を、列 before の左（null＝右端）へ。動かす列の要素だけを移し、中のスクロールの位置を保つ */
+  function moveCol(c, before) {
+    const p = colPane(c), pos = [...p.querySelectorAll('*')].filter((e) => e.scrollTop || e.scrollLeft).map((e) => [e, e.scrollTop, e.scrollLeft]);
+    main.insertBefore(p, before ? colPane(before) : null);
+    recols({ cols: putBefore(cfg.cols, c, before) });
+    pos.forEach(([e, t, l]) => { e.scrollTop = t; e.scrollLeft = l; });
+    colShow(c);
+  }
+  /* タブ id を独立した列にして before の左へ */
+  function tabToCol(id, before) {
+    const c = newCol(id);
+    recols(Object.assign(outOfGroup(id), { cols: putBefore(cfg.cols, c, before) }));
+    colShow(c);
+  }
+  /* 列 c のタブ id を、タブの列の before の左（null＝最後）へ */
+  function tabToGroup(id, c, before) {
+    if (id === 'dict') S.otDict = true;   /* #956 */
+    recols({ cols: cfg.cols.filter((x) => x === INSP || x !== c), grp: putBefore(cfg.grp, id, before), insp: Object.assign({}, cfg.insp, { tab: id }) });
+    colShow(INSP);
+  }
+  const DRAG_PX = 5;
+  let drag = null;   /* { x0, y0, id（タブ。帯をつかんだときは null）, col, alone（列ごと動く）, on, to, ghost, line } */
+  const canDrag = (h) => !isMobile() && !S.solo && !!h && (colsNow().length > 1 || (h.closest('.cmp-pane').dataset.col === INSP && groupTabs().length > 1));
+  function dropAt(x, y) {
+    const cols = colsNow(), g = colPane(INSP), box = main.getBoundingClientRect();
+    if (y < box.top - 24 || y > box.bottom) return null;
+    if (g && drag.id && isTab(drag.id) && (drag.col === INSP || !cfg.grp.includes(drag.id))) {
+      const h = $('.cmp-pane-h', g).getBoundingClientRect();
+      if (x >= h.left && x <= h.right && y <= h.bottom + 8 && !(drag.col === INSP && drag.alone)) {
+        const ts = [...g.querySelectorAll('.cmp-ctab')], k = ts.findIndex((t) => { const r = t.getBoundingClientRect(); return x < r.left + r.width / 2; });
+        const i = ts.findIndex((t) => t.dataset.tab === drag.id), at = k < 0 ? ts.length : k;
+        if (i >= 0 && (at === i || at === i + 1)) return null;
+        const r = ts[Math.min(at, ts.length - 1)].getBoundingClientRect();
+        return { group: true, before: k < 0 ? null : ts[k].dataset.tab, x: k < 0 ? r.right : r.left, y: h.top + 4, h: h.height - 8 };
+      }
+    }
+    if (!drag.alone && cols.length >= COL_MAX) return null;
+    const rs = cols.map((c) => colPane(c).getBoundingClientRect());
+    let k = rs.findIndex((r) => x < r.left + r.width / 2);
+    if (k < 0) k = cols.length;
+    const i = cols.indexOf(drag.col);
+    if (drag.alone && (k === i || k === i + 1)) return null;
+    const at = k === cols.length ? rs[k - 1].right - 2 : k ? rs[k].left - GUTTER_W / 2 : rs[0].left + 2;
+    return { before: cols[k] || null, x: Math.min(Math.max(at, box.left + 2), box.right - 2), y: box.top, h: box.height };
+  }
+  function dragMove(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < DRAG_PX) return;
+      closeTextMenus(); colMenuClose(); setViewOpen(false);
+      drag.on = true;
+      try { main.setPointerCapture(drag.pid); } catch (_) { /* 静寂 */ }
+      drag.ghost = document.createElement('div');
+      drag.ghost.className = 'cmp-drag-g';
+      drag.ghost.setAttribute('aria-hidden', 'true');
+      drag.ghost.textContent = drag.name;
+      drag.line = document.createElement('div');
+      drag.line.className = 'cmp-drag-l';
+      document.body.append(drag.ghost, drag.line);
+      root.classList.add('is-dragging');
+      drag.src.classList.add('is-moving');
+    }
+    e.preventDefault();
+    /* 列が横にはみ出しているときは、端に寄せると送る */
+    const box = main.getBoundingClientRect();
+    if (e.clientX > box.right - 32) main.scrollLeft += 12; else if (e.clientX < box.left + 32) main.scrollLeft -= 12;
+    drag.ghost.style.transform = `translate(${e.clientX + 10}px, ${e.clientY + 10}px)`;
+    const to = drag.to = dropAt(e.clientX, e.clientY);
+    drag.line.hidden = !to;
+    if (to) Object.assign(drag.line.style, { left: `${to.x - 1.5}px`, top: `${to.y}px`, height: `${to.h}px` });
+  }
+  function dragEnd(apply) {
+    const d = drag;
+    drag = null;
+    if (!d || !d.on) return;
+    d.ghost.remove(); d.line.remove();
+    root.classList.remove('is-dragging');
+    d.src.classList.remove('is-moving');
+    /* 動かした後の click（×・タブの切り替え）は起こさない */
+    const eat = (e) => { e.preventDefault(); e.stopPropagation(); };
+    window.addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', eat, true), 0);
+    if (!apply || !d.to || isMobile() || !colsNow().includes(d.col)) return;
+    if (d.to.group) tabToGroup(d.id, d.col, d.to.before); else if (d.alone) moveCol(d.col, d.to.before); else tabToCol(d.id, d.to.before);
+  }
+  main.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('.cmp-pane-h');
+    if (e.button !== 0 || !e.isPrimary || !canDrag(h) || e.target.closest('.cmp-col-add, .cmp-col-x, .cmp-colm, .cmp-tmenu, .cmp-insp-2')) return;
+    const t = e.target.closest('.cmp-ctab'), col = h.closest('.cmp-pane').dataset.col, one = col !== INSP || groupTabs().length < 2;
+    const id = one ? colKind(h.querySelector('.cmp-ctab').dataset.tab) : t ? t.dataset.tab : null, alone = one || !id;
+    drag = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, id, col, alone, src: alone ? h : t, name: alone ? (col === 'look' && S.wd ? '語の詳細' : col === 'look' && S.wit ? '背景と証言' : colName(col)) : COL_OF[id].label, on: false, to: null };
+  });
+  window.addEventListener('pointermove', dragMove);
+  window.addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.pid) dragEnd(true); });
+  window.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.pid) dragEnd(false); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drag && drag.on) { e.preventDefault(); e.stopPropagation(); dragEnd(false); } }, true);
+  /* 本文のタブは名前の上に透明なプルダウンが重なっている。押した瞬間に開くとつかめないので、離したときに開く（showPicker の無いブラウザでは、これまでどおり押した瞬間に開く。つかむのは×か帯の余白） */
+  const readSel = (e) => (typeof HTMLSelectElement.prototype.showPicker === 'function' && e.target.matches('.cmp-readtab > select') && canDrag(e.target.closest('.cmp-pane-h')) ? e.target : null);
+  main.addEventListener('mousedown', (e) => { if (e.button === 0 && readSel(e)) e.preventDefault(); });
+  main.addEventListener('click', (e) => {
+    const sel = readSel(e);
+    if (!sel) return;
+    sel.focus({ preventScroll: true });
+    try { sel.showPicker(); } catch (_) { /* 静寂 */ }
+  });
+  main.addEventListener('keydown', (e) => {
+    if (!e.altKey || !e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const h = e.target.closest('.cmp-pane-h'), t = e.target.closest('.cmp-ctab');
+    if (!t || !canDrag(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = t.dataset.tab, col = h.closest('.cmp-pane').dataset.col, d = e.key === 'ArrowRight' ? 1 : -1, isX = e.target.dataset.act === 'tab-x';
+    const step = (a, x) => { const i = a.indexOf(x) + d; return i < 0 || i >= a.length ? undefined : a[d > 0 ? i + 1 : i] || null; };
+    const ts = groupTabs().map((x) => x.id), inG = col === INSP ? step(ts, id) : undefined;
+    if (inG !== undefined) recols({ grp: putBefore(cfg.grp, id, inG) });
+    else { const to = step(colsNow(), col); if (to === undefined) return; moveCol(col, to); }
+    const n = colPane(col).querySelector(`.cmp-ctab[data-tab="${id}"]`), f = n && n.querySelector(isX ? '[data-act="tab-x"]' : 'button, select, a') ;
+    if (f) f.focus({ preventScroll: true });
+  });
   /* #664：知らせ（トースト）は画面に1つだけ。面を閉じた・集めた・外した・削除したの4つで同じ形（文＋「取り消す」）を使う。
        ・新しい知らせを出すとき、古い知らせは消す（古い知らせの期限の処理＝保留中の削除の確定は、そのとき済ませる）。
        ・kind：'pane'（面の開閉）｜'coll'（集めたもの）｜'info'。レイアウトが変わったら 'pane' の知らせを消す（面を足した後に
@@ -1979,10 +2225,14 @@
        ・選択中の節は、当てた後も面の中に収まるようにする。
        ・節の印の無い面（読み込み中など）は scrollTop をそのまま控える。
      控えは描画世代（S.gen）つきで、その世代の描画にだけ使う（古い控えを後で当てない） */
-  const ANCHOR_UNITS = ['read', 'text', 'mine'];
+  /* #955：PC は列ごとに控える（鍵は「単位@列」。同じ単位の列が2つあるため）。その列の控えが無ければ、同じ単位の1つ目の控えを使う。旧約の面も控える */
+  const ANCHOR_UNITS = ['read', 'text', 'mine'], ANCHOR_PC = ['otread', 'otcmp', 'heb'];
+  const aUnit = (pane) => (pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit);
+  const aKey = (pane) => aUnit(pane) + (pane.dataset.col ? `@${pane.dataset.col}` : '');
+  const anchorFor = (map, pane) => map[aKey(pane)] || map[aUnit(pane)];
   function verseEls(body) {
     const out = [];
-    body.querySelectorAll('.cmp-verse[data-v], .cmp-run-v[data-v], .cmp-role section.sd-sentence[data-vs]:not([hidden])').forEach((el) => {
+    body.querySelectorAll('.cmp-verse[data-v], .cmp-run-v[data-v], .red-view .red-v[data-v], .cmp-role section.sd-sentence[data-vs]:not([hidden])').forEach((el) => {
       const from = Number(el.dataset.v || el.dataset.vs);
       if (!Number.isFinite(from)) return;
       const to = el.dataset.ve != null ? Number(el.dataset.ve) : from;
@@ -2107,11 +2357,11 @@
   function captureAnchors() {
     const map = {};
     main.querySelectorAll('.cmp-pane').forEach((pane) => {
-      const unit = pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit;
-      if (!ANCHOR_UNITS.includes(unit) || map[unit]) return;
+      const unit = aUnit(pane), key = aKey(pane);
+      if (!(ANCHOR_UNITS.includes(unit) || (pane.dataset.col && ANCHOR_PC.includes(unit))) || map[key]) return;
       const body = $('.cmp-body', pane);
       const a = body ? captureAnchor(body) : null;
-      if (a) map[unit] = a;
+      if (a) { map[key] = a; if (!map[unit]) map[unit] = a; }
     });
     return map;
   }
@@ -2130,18 +2380,18 @@
   function applyPendingAnchor(pane, body, gen) {
     const A = S.anchors;
     if (!A || A.gen !== gen || !pane) return;
-    const unit = pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit;
-    if (!A.map[unit]) return;
-    applyAnchor(body, A.map[unit]);
-    delete A.map[unit];
+    const key = aKey(pane), a = anchorFor(A.map, pane), used = A.used || (A.used = new Set());   /* 1つの面に当てるのは1回だけ */
+    if (!a || used.has(key)) return;
+    used.add(key);
+    applyAnchor(body, a);
   }
 
-  /* 比較・関連・辞書の列の帯（#901・#944）：左からタブ、×、右端に＋（colEndHtml）。タブが1つの列は、アイコンと中身の名前。
+  /* 比較・関連・辞書の列の帯（#901・#944・#955）：左からタブ（名前＋×）、＋（colEndHtml）。タブが1つの列は、アイコンと中身の名前。
      そのタブの操作（.cmp-insp-2）：比較＝比較する翻訳のシート（「比較 ▾」のタブで出し入れする。toggleCmpSheet）、記録の一覧＝戻る。buildPane が帯の下へ移す（#941） */
   function inspHeadHtml(col, unit) {
-    const tabs = col === INSP ? groupTabs() : INSP_TABS.filter((t) => t.id === col);
-    const on = S.recView && col === recCol() ? '' : col === INSP ? inspTab() : col;
-    const h = tabs.map((t) => `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}"${t.id === 'cmp' ? ' aria-haspopup="true" aria-expanded="false" title="比較する翻訳を選ぶ"' : ''}>${tabs.length === 1 ? ICO(COL_OF[t.id].ico, 16) : ''}<span>${t.label}</span>${t.id === 'cmp' ? ICO('down', 14) : ''}</button>`).join('');
+    const tabs = col === INSP ? groupTabs() : INSP_TABS.filter((t) => t.id === colKind(col));
+    const on = S.recView && col === recCol() ? '' : col === INSP ? inspTab() : colKind(col);
+    const h = tabs.map((t) => ctabHtml(col === INSP ? t.id : col, `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}"${t.id === 'cmp' ? ' aria-haspopup="true" aria-expanded="false" title="比較する翻訳を選ぶ"' : ''}>${tabs.length === 1 ? ICO(COL_OF[t.id].ico, 16) : ''}<span>${t.label}</span>${t.id === 'cmp' ? ICO('down', 14) : ''}</button>`, t.id === on, tabs.length === 1)).join('');
     let ctl = '';
     if (!on) ctl = '<button type="button" class="cmp-rec-back app-btn app-btn--sm" data-act="rec-back" title="一覧を閉じて、前のタブに戻る">← 戻る</button><span class="cmp-pane-t">記録</span>';
     else if (on === 'cmp') ctl = `<div class="cmp-rctl"><div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${tmenuInnerHtml(unit, 1)}</div></div>`;
@@ -2157,7 +2407,7 @@
     if (pane) { if (inMine) pane.dataset.view = 'mine'; else delete pane.dataset.view; }
     /* #666：「○○を読む」でいま出しているもの（語の役割の横スクロールの帯など、見た目の切り替えに使う） */
     const inLayer = !!pane && pane.dataset.layer === 'role' && !inMine;   /* #682 */
-    if (pane) { if (inLayer) pane.dataset.read = 'role'; else if (unit === 'read' && !inMine) pane.dataset.read = readNow(); else delete pane.dataset.read; }
+    if (pane) { if (inLayer) pane.dataset.read = 'role'; else if (unit === 'read' && !inMine) pane.dataset.read = readNow(colAt(body)); else delete pane.dataset.read; }
     body.classList.remove('cmp-textlike', 'cmp-paged');
     body.onscroll = null;
     delete body.dataset.pg;
@@ -2167,7 +2417,7 @@
       else if (unit === 'heb') renderHeb(body);
       else if (unit === 'otcmp' || unit === 'otread') {
         /* #757：七十人訳は、出すときにだけその章を取得する */
-        const lxx = (unit === 'otcmp' ? otLanesNow().lxx : otReadNow() === LXX_KEY) ? await loadLxx() : null;
+        const lxx = (unit === 'otcmp' ? otLanesNow().lxx : otReadNow(colAt(body)) === LXX_KEY) ? await loadLxx() : null;
         if (gen !== S.gen) return;
         if (unit === 'otcmp') renderOtCmp(body, lxx); else renderOtRead(body, lxx);
       }
@@ -2295,7 +2545,7 @@
        語順：語順チップを1つの流れに並べる。文の構造・語の役割：リーダーの部品をそのまま（もともと範囲を通して描く）。
        各訳・取り込んだ訳：訳文を1つの段落に流す（#876：口語訳と WEB は、対応付けのある区間を押すと、その原語の語を押したのと同じ。取り込んだ訳の節の本文は旧「自分の訳文」の節セル mineCellHtml をそのまま使う） */
   async function renderRead(body, gen) {
-    const k = readNow();
+    const k = readNow(colAt(body));
     if (k === READ_DA) { await renderDA(body, gen); return; }
     body.classList.add('cmp-textlike');
     const mob = isMobile();
@@ -2454,8 +2704,9 @@
     await ensureLemmas(CD.lemmaStrongsFor(toks, senseMap, alias));
     if (gen !== S.gen) return;
     if (v !== faceVerse()) return renderDict(body, gen);   /* 読み込み中に節が替わった */
-    const moved = S.dictVerse !== v;
+    const moved = S.dictVerse !== v || (!!body.dataset.dv && body.dataset.dv !== String(v));
     S.dictVerse = v;
+    body.dataset.dv = String(v);   /* #955：辞書の列が2つ以上あるとき、列ごとに見る */
     const cards = dictCards(toks, senseMap, alias, proper);
     _dictCards.clear();
     for (const c of cards) _dictCards.set(c.vid, c);
@@ -2926,9 +3177,10 @@
   }
   /* 表示の選択（章ごと・この画面を開いている間だけ）。null＝既定（比較セットが2訳以上なら並列、でなければ1訳） */
   let mineViewSel = null;
-  function mineView(ch) {
+  function mineView(ch, c = 'read') {
     const known = mineKnownLabels(ch);
-    const sel = mineViewSel && mineViewSel.key === mineChKey() ? mineViewSel.view : null;
+    const own = c === 'read' ? '' : otReadNow(c);   /* #955：2つ目からの列は、その列で選んだ訳 */
+    const sel = own ? (own.startsWith('mine:') ? own.slice(5) : MINE_SET_VIEW) : mineViewSel && mineViewSel.key === mineChKey() ? mineViewSel.view : null;
     if (sel === MINE_SET_VIEW && ch.set.length >= 2) return sel;
     if (sel && sel !== MINE_SET_VIEW && known.includes(sel)) return sel;
     if (ch.set.length >= 2) return MINE_SET_VIEW;
@@ -3024,7 +3276,7 @@
       body.innerHTML = `<div class="cmp-mine-entry cmp-mine-empty"><p class="cmp-mine-guide">${refText}の訳はまだありません。</p>${MINE_POP_BTN}</div>` + mineMemoList();
       return;
     }
-    const view = mineView(ch);
+    const view = mineView(ch, colAt(body));
     const known = mineKnownLabels(ch);
     const viewSel = known.length >= 2
       ? `<select class="cmp-mine-view app-input app-input--sm" aria-label="表示する訳">${ch.set.length >= 2 ? `<option value="${MINE_SET_VIEW}"${view === MINE_SET_VIEW ? ' selected' : ''}>比較セットを並べる（${ch.set.length}訳）</option>` : ''}`
@@ -4313,8 +4565,7 @@
       say('記録できませんでした。接続を確かめて、もう一度お試しください。');
     }
   }
-  /* keep＝押した列（4列埋まっているとき、その列は残す） */
-  function openWitness(id, keep) {
+  function openWitness(id) {
     if (isMobile()) {
       const list = PN.el && PN.el.querySelector('.cmp-pane[data-unit="xref"] .cmp-body');
       witBackTop = list ? list.scrollTop : 0;
@@ -4325,8 +4576,9 @@
       return;
     }
     if (lookOn()) { lookHome(); LKUI.toHome(); S.look = false; }
+    if (!S.wit) S.witHid = S.ot && cfg.cols.includes('look');   /* #955：旧約で隠れている「用例」の列を借りた。閉じても並びからは外さない */
     S.wd = null; S.wit = id;
-    if (colOf('look')) recols(); else openCol('look', keep);
+    if (colOf('look')) recols(); else openCol('look');
     colShow('look');
     const p = witPane();
     if (p) $('.cmp-body', p).focus({ preventScroll: true });
@@ -4611,7 +4863,7 @@
     if (gated || S.ot || !S.byVid.has(vid)) return;
     if (S.selVid !== vid) selectToken(vid);
     if (isMobile()) { if (S.panel !== 'dict') openDictPanel(vid); }
-    if (open === 'word') openWord(vid); else LKUI.runToken(vid);
+    if (open === 'word') openWord(vid); else lookUI().runToken(vid);
   }
   /* ───────── PC の「用例」の列（#922・#930・#944）─────────
      用例の結果・条件の質問（調べる）か、語の詳細の、どちらか1つが入る。もう一方の入口・別の語から開き直すと、同じ列の中身が替わる（列は増えない）。
@@ -4619,22 +4871,22 @@
      語の詳細は本文で選んだ語を追いかける（followWord）。用例は、変えた条件が消えないよう、入口から開き直すまでそのまま残す */
   const lookPane = () => colPane('look');
   const lookOn = () => !isMobile() && !S.solo && !gated && !!S.ref && !S.ot && !wordShown() && !witShown() && LKUI.isOpen();
-  /* 帯はほかの列と同じ形（アイコン＋中身の名前＋×、右端に＋）。語と節は、中身の側にある（#941）。
+  /* 帯はほかの列と同じ形（アイコン＋中身の名前＋×で1つのタブ、その右に＋。#955）。語と節は、中身の側にある（#941）。
      kind＝中身（'lookup'｜'word'｜'witness'。#948） */
   const LOOK_HEAD = { lookup: ['search', '用例'], word: ['sense', '語の詳細'], witness: ['layers', '背景と証言'] };
-  function lookHeadHtml(kind) {
+  function lookHeadHtml(kind, c = 'look') {
     const [ico, label] = LOOK_HEAD[kind];
-    return `<header class="cmp-pane-h cmp-insp-h"><div class="cmp-insp-1"><div class="cmp-itabs"><h2 class="cmp-itab on">${ICO(ico, 16)}<span>${label}</span></h2></div>${colEndHtml('look')}</div></header>`;
+    return `<header class="cmp-pane-h cmp-insp-h"><div class="cmp-insp-1"><div class="cmp-itabs">${ctabHtml(c, `<h2 class="cmp-itab on">${ICO(ico, 16)}<span>${label}</span></h2>`, true, true, label)}</div>${colEndHtml(c)}</div></header>`;
   }
-  function buildLookPane(gen) {
-    if (wordShown()) return buildWordPane(gen);
-    if (witShown()) return buildWitPane(gen);
+  function buildLookPane(gen, c = 'look') {
+    if (c === 'look' && wordShown()) return buildWordPane(gen);
+    if (c === 'look' && witShown()) return buildWitPane(gen);
     const pane = document.createElement('section');
     pane.className = 'cmp-pane';
     pane.dataset.unit = 'lookup';
     pane.setAttribute('aria-label', '用例');
-    pane.innerHTML = lookHeadHtml('lookup');
-    if (lookOn()) pane.appendChild(lookEl);
+    pane.innerHTML = lookHeadHtml('lookup', c);
+    if (c === 'look' ? lookOn() : xLookOn(c)) pane.appendChild(c === 'look' ? lookEl : xLook(c).el);
     else pane.insertAdjacentHTML('beforeend', '<div class="cmp-body" tabindex="-1"><p class="cmp-empty">辞書で語を開いて「用例を調べる」か「もう少し見る」を押すと、ここに出ます。</p></div>');
     return pane;
   }
@@ -4645,7 +4897,7 @@
     const on = lookOn(), was = lookEl.parentElement === lookPane() && !!lookPane();
     if (on !== was) {
       const at = document.activeElement;
-      if (on && !colOf('look')) openCol('look', at && at.closest && at.closest('.cmp-pane') ? at.closest('.cmp-pane').dataset.col : null); else recols();
+      if (on && !colOf('look')) openCol('look'); else recols();
       if (on) colShow('look');
       if (on && at && at.closest && at.closest('[data-entry]')) { lookEl.tabIndex = -1; lookEl.focus({ preventScroll: true }); }
     }
@@ -4691,9 +4943,8 @@
     }
     if (S.wd !== vid || !wordPane()) {
       if (lookOn()) { lookHome(); LKUI.toHome(); S.look = false; }   /* #930：同じ列の中身を替える */
-      const at = document.activeElement, keep = at && at.closest && at.closest('.cmp-pane');
       S.wd = vid; S.wit = null;
-      if (colOf('look')) recols(); else openCol('look', keep ? keep.dataset.col : null);
+      if (colOf('look')) recols(); else openCol('look');
     }
     colShow('look');
     if (focus) $('.cmp-body', wordPane()).focus({ preventScroll: true });
@@ -4843,6 +5094,7 @@
   function collRefresh(msg) {
     renderSide();        /* #901：左の面の件数 */
     markRecVerses();     /* #901：中央の、記録のある節の印 */
+    xLookEach((ui) => ui.markRecords());
     LKUI.markRecords();   /* #739：調べた結果の行の「＋ 記録する」 */
     if (isMobile() && !gated && S.ref) renderMobileNav();   /* #646：下部ナビの「集めたもの」の件数 */
     main.querySelectorAll('.cmp-pane[data-unit="collected"] .cmp-body').forEach((body) => renderCollected(body, S.gen, msg));
@@ -5477,6 +5729,7 @@
       /* 辞書の面を作り直す。描き終わりに renderUnit が該当行を出す（revealSelected） */
       openInspector({ tab: 'dict' });
       applyHighlights();
+      revealVerses();   /* #955：本文を2つ並べているとき、もう一方もその節へ */
       return;
     }
     syncDict({ scroll: !fromDict });
@@ -5489,6 +5742,7 @@
     if (isMobile()) return;
     revealVerses();
     LKUI.render();
+    xLookEach((ui) => ui.render());
   }
   /* #616：辞書の面で選んだ語を見える位置に出し（#924：見えていれば並びは動かさない）、本文などから押した直後なら一瞬点滅させる */
   function revealSelected(body) {
@@ -6032,7 +6286,7 @@
     syncXref();   /* #685：相互参照（右の面の列・本文の面の中の節）は選択中の節に追随する */
     for (const body of document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body')) {
       if (S.ot) { renderOtDict(body); continue; }
-      if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
+      if (body.dataset.dv !== String(S.selVerse) || S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) revealSelected(body);
     }
@@ -6046,7 +6300,7 @@
     /* #771：利用者が選んでいない節（箇所を開いた直後の先頭節）には、選択の見た目を付けない（メモの対象＝この箇所全体と一致させる） */
     if (S.selMade && S.selVerse != null) {
       main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]:not(.cmp-dna *)`).forEach((el) => el.classList.add('cmp-vsel'));
-      if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：本文の1節の行。#941：比較のタブも */
+      if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane:is([data-idx="0"], [data-insp]) :is(.cmp-verse, .red-view .red-v)[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：本文の1節の行。#941：比較のタブも */
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
       });
@@ -6071,7 +6325,7 @@
   /* 面の中のクリック：リーダー部品の既定の動作（StudyPanel を開く等）は捕捉段階で止め、この画面の選択に置き換える */
   main.addEventListener('click', (e) => {
     const pane = e.target.closest('.cmp-pane');
-    if (!pane || lookEl.contains(e.target)) return;   /* 調べた結果・条件の質問の面の操作は compare-lookup.js が受ける */
+    if (!pane || e.target.closest('.cmp-lookup')) return;   /* 調べた結果・条件の質問の面の操作は compare-lookup.js が受ける */
     const wb = e.target.closest('[data-word]');   /* #922：「もう少し見る」と、語の詳細の「← 戻る」「×」 */
     const en = e.target.closest('[data-entry]');   /* #930（PC）：入口の本体は「用例」の列。修飾キーつきはブラウザの既定（新しいタブ） */
     if (en && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.stopPropagation(); e.preventDefault(); openEntry(en.dataset.vid, en.dataset.entry); return; }
@@ -6082,7 +6336,7 @@
     if (wt && wt.dataset.wit === 'open' && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.stopPropagation(); return; }
     if (wt) {
       e.stopPropagation(); e.preventDefault();
-      if (wt.dataset.wit === 'open') openWitness(wt.dataset.id, pane.dataset.col);
+      if (wt.dataset.wit === 'open') openWitness(wt.dataset.id);
       else if (wt.dataset.wit === 'more') witMore(wt.dataset.lane);
       else witRecord(wt);
       return;
@@ -6100,10 +6354,11 @@
       /* #723：比較の前・次の節 */
       const pg = e.target.closest('[data-act="pg-prev"], [data-act="pg-next"]');
       if (pg) { e.preventDefault(); const b2 = $('.cmp-body.cmp-paged', pane); if (b2) pageStep(b2, pg.dataset.act === 'pg-next' ? 1 : -1); return; }
-      const cx = e.target.closest('[data-act="col-x"], [data-act="col-add"], [data-act="col-pick"]');   /* #944：列の×・＋と、中身の一覧 */
+      const cx = e.target.closest('[data-act="tab-x"], [data-act="col-x"], [data-act="col-add"], [data-act="col-pick"]');   /* #944・#955：タブの×・列を閉じる・＋と、中身の一覧 */
       if (cx) {
         e.preventDefault(); e.stopPropagation();
-        if (cx.dataset.act === 'col-x') closeCol(cx.dataset.col);
+        if (cx.dataset.act === 'tab-x') closeTab(cx.dataset.tab, pane.dataset.col);
+        else if (cx.dataset.act === 'col-x') closeCol(cx.dataset.col);
         else if (cx.dataset.act === 'col-add') colMenuOpen(cx);
         else addCol(cx.dataset.v, cx.closest('.cmp-colm').dataset.col);
         return;
@@ -6126,12 +6381,16 @@
       const it = e.target.closest('[data-itab]');
       if (it) {
         e.preventDefault();
-        const sheet = it.dataset.itab === 'cmp' && !isMobile();
+        const sheet = it.dataset.itab === 'cmp' && !isMobile(), c = pane.dataset.col;
         if (sheet) e.stopPropagation();   /* 「外を押したら閉じる」に届かせない */
-        if (it.classList.contains('on')) { if (sheet) toggleCmpSheet(); return; }
-        openInspector({ tab: it.dataset.itab });
-        if (sheet) { toggleCmpSheet(); return; }
-        const p = paneOf(it.dataset.itab), nb = p && p.querySelector(`.cmp-itab[data-itab="${it.dataset.itab}"]`);
+        if (it.classList.contains('on')) { if (sheet) toggleCmpSheet(pane); return; }
+        /* #955：同じ中身の列がほかにあっても、押した列のタブを切り替える */
+        S.recView = false;
+        if (it.dataset.itab === 'dict') S.otDict = true;   /* #956 */
+        recols(c === INSP ? { insp: Object.assign({}, cfg.insp, { tab: it.dataset.itab }) } : null);
+        colShow(c);
+        if (sheet) { toggleCmpSheet(colPane(c)); return; }
+        const p = colPane(c), nb = p && p.querySelector(`.cmp-itab[data-itab="${it.dataset.itab}"]`);
         if (nb) nb.focus({ preventScroll: true });
         return;
       }
@@ -6152,7 +6411,7 @@
     const lk = e.target.closest('[data-link]');
     if (lk) { e.stopPropagation(); e.preventDefault(); linkAction(lk); return; }
     const kb = e.target.closest('[data-lk]');
-    if (kb) { e.stopPropagation(); e.preventDefault(); LKUI.act(kb); return; }   /* #739：語の詳細の中の「調べる」の入口 */
+    if (kb) { e.stopPropagation(); e.preventDefault(); (kb.dataset.lk === 'run-token' ? lookUI() : LKUI).act(kb); return; }   /* #739：語の詳細の中の「調べる」の入口 */
     const hb = e.target.closest('[data-hl]');
     if (hb) { e.stopPropagation(); e.preventDefault(); hlAction(hb); return; }
     const cb = e.target.closest('[data-coll]');
@@ -6215,7 +6474,8 @@
     if (e.target.matches('.cmp-coll-f, .cmp-coll-t')) { collRangeInput(e.target); return; }
     const pane = e.target.closest('.cmp-pane');
     if (!pane) return;
-    if (e.target.matches('.cmp-otread-sel')) setOtRead(e.target);
+    if (e.target.matches('.cmp-otread-sel, .cmp-read-sel') && colAt(pane) !== 'read') setReadCol(colAt(pane), e.target.value);
+    else if (e.target.matches('.cmp-otread-sel')) setOtRead(e.target);
     else if (e.target.matches('.cmp-read-sel')) setRead(e.target);
     else if (e.target.name === 'cmp-read') setRead(e.target);   /* #719：スマホの「読む」のシート */
     else if (e.target.name === 'cmp-otread') setOtRead(e.target);
@@ -6239,6 +6499,7 @@
       setConfig({ mats: on, order: savedOrder(cfg.order, full, full) }, { rerender: 'cmp' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
     }
+    else if (e.target.matches('.cmp-mine-view') && colAt(pane) !== 'read') setReadCol(colAt(pane), e.target.value === MINE_SET_VIEW ? 'mine' : `mine:${e.target.value}`);
     else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; mineLaneRefresh(); }
   });
   /* 入力のポップアップ（#708）の中の変更：「自分の訳としてコピーに入れる」の印・確認画面の開始節 */
@@ -6312,7 +6573,7 @@
   function setRead(sel) {
     const v = sel.value;
     if (!validRead(v) || v === cfg.read) return;
-    setConfig({ read: v, tabs: tabsFrom(cfg.tabs, cfg.mats, v) }, { rerender: 'all' });   /* #869：選んだ言語はタブに加わる */
+    setConfig({ read: v, cv: readKeep(), tabs: tabsFrom(cfg.tabs, cfg.mats, v) }, { rerender: 'all' });   /* #869：選んだ言語はタブに加わる */
   }
   /* #666：「訳文をすべて選ぶ」（旧「全訳」の置き換え）。#893：全部選ばれている間は「訳文をすべて外す」。
      対象は一覧の「訳文」の組だけ。原文（ギリシャ語・語順・文の構造）と手元の訳は、選ぶときも外すときも触らない（本人の決定 2026-12-27） */
@@ -6435,7 +6696,7 @@
     refreshSettings();
   }
   /* 検証用の窓口：列の並びをじかに決める */
-  function setLayout(lid) { setConfig({ cols: (Array.isArray(lid) ? normCols(lid) : PANES[lid] || COL_DEF).slice() }, { rerender: 'all' }); }
+  function setLayout(lid) { const cols = (Array.isArray(lid) ? normCols(lid) : PANES[lid] || COL_DEF).slice(); setConfig({ cols, cv: normCv(cfg.cv, cols), grp: normGrp(null, cols) }, { rerender: 'all' }); }
 
   function setConfig(patch, { rerender, anchors } = {}) {
     cfg = Object.assign({}, cfg, patch);
@@ -6787,6 +7048,7 @@
     if (on) {
       LKUI.render();
     }
+    xLookEach((ui) => ui.render());
     syncMemoFab();   /* #740 */
   }
   /* PC で結果から離れるのは、利用者が閉じたか、語の詳細を開いたときだけ（結果の節を開いても、結果は「用例」の列に残る） */
@@ -6814,7 +7076,7 @@
   const lookBacks = () => { const a = []; for (let b = S.linkBack; b; b = b.prev) a.push(b); return a; };
   const LREC = { key: '', items: [], state: 'idle' };   /* 調べ始めた箇所の章が、いま開いている章と違うときの記録（記録済みの判定だけに使う） */
   const lookRec = (o) => (COLL.key === `${o.ref.book}.${o.ch}` ? COLL : LREC.key === `${o.ref.book}.${o.ch}` ? LREC : null);
-  const LKUI = window.CompareLookup.create({
+  const lookEnv = {
     account: acct, copy: (text) => collCopyWrite('md', { markdown: text }),   /* #752：保存した探し方のアカウント保存、検索式のコピー */
     panel: $('#cmp-lookup'), esc, ICO, getJson, dict: dictData, offline: isOffline,
     toast: (t, o) => showToast(t, o), bookName: (k) => { const b = bookList().find((x) => x.key === k); return b ? b.name : k; }, domCredit: domCreditHtml, placeName: placeNameOf, place: lookPlace,
@@ -6841,6 +7103,7 @@
       if (S.solo && snap && !back.view) back.view = { lkq: lkqOf(snap) };   /* #946：PC も、本文側で再読み込みした後に、答えた条件で調べ直せるように */
       if (S.solo) { back.solo = S.solo; S.solo = null; S.wd = null; S.wit = null; S.look = false; LKUI.hide(); }   /* #927：ここからは、ふつうの画面 */
       S.roleLayer = false;
+      roleKeep();
       setLook(false);
       textUnitTo();
       await navigate({ book: r.book, ch: r.ch, from: r.v, to: r.v }, { linkBack: back });
@@ -6871,7 +7134,8 @@
         made: (memo) => `${label}${memo ? 'とメモ' : ''}を、${o.bookName} ${o.ch}:${row.verse}の記録に加えました。`, back,
       });
     },
-  });
+  };
+  const LKUI = window.CompareLookup.create(lookEnv);
   /* 下部ナビの項目を開く。すでにその項目の面なら何もしない */
   function openMobileNav(id) {
     if (id === 'export') { if ($('#cmp-export').hidden) openExport(); else closeExport(true); return; }
@@ -6903,7 +7167,7 @@
     /* #664：幅が変わると本文の折り返しが変わるので、ドラッグの前の位置を控え、動かすたびに当て直す */
     const anc = captureAnchors();
     const reanchor = () => main.querySelectorAll('.cmp-pane').forEach((pane) => {
-      const a = anc[pane.dataset.view === 'mine' ? 'mine' : pane.dataset.unit];
+      const a = anchorFor(anc, pane);
       const body = $('.cmp-body', pane);
       if (a && body) applyAnchor(body, a);
     });
@@ -6978,7 +7242,7 @@
     if (KB.keep) {
       const k = KB.keep;
       KB.keep = null;
-      const pane = main.querySelector(`.cmp-pane[data-unit="${CSS.escape(k.unit)}"]`);
+      const pane = main.querySelector(`.cmp-pane[data-unit="${CSS.escape(k.unit)}"]${k.col ? `[data-col="${CSS.escape(k.col)}"]` : ''}`);
       const el = pane && pane.querySelector(`[data-token-id="${CSS.escape(k.tid)}"]`);
       if (el && document.activeElement !== el) el.focus({ preventScroll: true });
     }
@@ -6997,7 +7261,7 @@
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault(); e.stopPropagation();
       const pane = w.closest('.cmp-pane');
-      if (w.dataset.tokenId) KB.keep = { tid: w.dataset.tokenId, unit: pane ? pane.dataset.unit : '' };   /* 七十人訳の語は面を描き直さず、詳細へ移る */
+      if (w.dataset.tokenId) KB.keep = { tid: w.dataset.tokenId, unit: pane ? pane.dataset.unit : '', col: (pane && pane.dataset.col) || '' };   /* 七十人訳の語は面を描き直さず、詳細へ移る */
       w.click();
       if (KB.keep) setTimeout(() => { KB.keep = null; }, 800);
       return;
@@ -7046,8 +7310,8 @@
   /* #730：読むものの既定。赤版のアカウントはヘブライ語、それ以外は口語訳（口語訳を読めない章では自分の訳文）。
      保存済みの選択（compare_ot_read_v1）は尊重する。選んだものが出せないとき（ヘブライ語が無いアカウント・訳の読み込み失敗など）だけ既定へ落とす（保存は書き換えない） */
   const otReadDefault = () => (S.heb ? 'heb' : otTrsNow().includes('JA1955') ? otTrKey('JA1955') : 'mine');
-  function otReadNow() {
-    const k = S.otRead || otReadLoad();
+  function otReadNow(c = isMobile() ? 'read' : readCol()) {
+    const k = c === 'read' ? S.otRead || otReadLoad() : (cfg.cv[c] && cfg.cv[c].ot) || readDef(c, otReadNow('read'), [S.heb ? 'heb' : '', ...otTrsNow().map(otTrKey), LXX_KEY].filter(Boolean));
     if (k === 'heb') return S.heb ? 'heb' : otReadDefault();
     if (k === 'mine' || k === LXX_KEY) return k;
     if (k.startsWith('tr:')) return otTrsNow().some((c) => otTrKey(c) === k) ? k : otReadDefault();
@@ -7058,8 +7322,8 @@
   function otReadName(k) { return k === 'heb' ? 'ヘブライ語' : k === 'mine' ? '手元の訳' : k === LXX_KEY ? LX.LABEL : k.startsWith('tr:') ? otTrName(k) : k.slice(5); }
   /* いまの章で出せる内蔵の訳（コード）。読めなかった訳は含めない */
   const otTrsNow = () => OT_TRS.filter((t) => S.otTr && S.otTr[t.code]).map((t) => t.code);
-  function otReadSelectHtml() {
-    const cur = otReadNow();
+  function otReadSelectHtml(c) {
+    const cur = otReadNow(c);
     const opt = (k, label) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(label)}</option>`;
     const mine = otLanesNow().all.map((l) => opt('mine:' + l, l)).join('');
     const trs = otTrsNow().map((c) => opt(otTrKey(c), otTrName(otTrKey(c)))).join('');
@@ -7082,6 +7346,7 @@
     const v = sel.value;
     if (!S.ot || v === otReadNow()) return;
     if (v.startsWith('mine:')) mineViewSel = { key: mineChKey(), view: v.slice(5) };   /* 取り込んだ訳の面で、その訳を出す */
+    if (!isMobile()) { cfg = Object.assign({}, cfg, { cv: readKeep() }); saveConfig(); S.anchors = { gen: S.gen + 1, map: captureAnchors() }; }   /* #955：並べたほかの列の読むものと位置を保つ */
     otReadSave(v);
     renderLayout();
   }
@@ -7150,8 +7415,7 @@
   }
   function otLanesRedraw() {
     refreshTextMenus();
-    const pane = main.querySelector('.cmp-pane[data-unit="otcmp"]');
-    if (pane) {
+    for (const pane of main.querySelectorAll('.cmp-pane[data-unit="otcmp"]')) {
       const body = pane.querySelector('.cmp-body');
       const top = body.scrollTop;
       renderUnit('otcmp', body, S.gen).then(() => { body.scrollTop = top; });
@@ -7186,7 +7450,7 @@
   const otDictSync = () => main.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body').forEach(renderOtDict);
   /* 辞書の面の中身。語を選んでいなければ、1行だけ */
   function renderOtDict(body) {
-    if (S.lxxSel && !(otLanesNow().lxx || otReadNow() === LXX_KEY)) S.lxxSel = null;   /* 七十人訳を外したら、その語も外す */
+    if (S.lxxSel && !(otLanesNow().lxx || (isMobile() ? otReadNow() === LXX_KEY : colsNow().some((c) => colKind(c) === 'read' && otReadNow(c) === LXX_KEY)))) S.lxxSel = null;   /* 七十人訳を外したら、その語も外す */
     body.dataset.sel = otSel() || '';
     if (S.heb && S.heb.sel && S.heb.data && window.RedReader) body.innerHTML = window.RedReader.detailHtml(S.heb.data, S.heb.sel);
     else if (S.lxxSel) lxxDetail(body);
@@ -7250,7 +7514,7 @@
       + `${LX.extraHtml(L, r.before, r.v)}<div class="cmp-tr cmp-lxx-row" data-v="${r.v}" data-code="LXX">${LX.mainHtml(L, r)}</div>${LX.extraHtml(L, r.after, r.v)}</div></section>`).join('') + LX.creditHtml(L, rows);
   }
   function renderOtRead(body, lxx) {
-    const k = otReadNow();
+    const k = otReadNow(colAt(body));
     if (k === LXX_KEY) { body.classList.add('cmp-textlike'); renderLxxRead(body, lxx); return; }
     const code = k.startsWith('tr:') ? k.slice(3) : '';
     body.classList.add('cmp-textlike');
@@ -7770,7 +8034,7 @@
     state: S, get config() { return cfg; }, setLayout, openEntry, selectToken, selectVerse, visibleUnits, orderedMats, readNow,
     /* ジャンルごとの、今の箇所で選べる単位（#603） */
     genres: () => GENRES.map((g) => ({ id: g.id, label: g.label, units: g.units.filter(unitAvailable) })),
-    cols: colsNow, addCol, closeCol,
+    cols: colsNow, addCol, closeCol, closeTab,
     /* タブの列があるか（無ければ idx -1）と、その中身 */
     inspector: () => { const on = !isMobile() && colsNow().includes(INSP); return { idx: on ? 1 : -1, tab: cfg.insp.tab, dist: cfg.insp.dist, unit: on ? colUnit(INSP) : null }; },
   };

@@ -281,13 +281,13 @@ async function desktop(browser, base) {
   await shot(page, 'pc-03-result');
   await page.click(P + '.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(400); await page.click(P + '.cmp-itab[data-itab="dict"]'); await rowsReady(page);
   check('T12 PC：ほかのタブを見て戻っても、結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
-  await page.click(X4 + '[data-act="col-x"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
+  await page.click(X4 + '[data-act="tab-x"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(700);
   const back = await page.evaluate(() => { const b = document.querySelector('.cmp-pane[data-insp] .cmp-body').getBoundingClientRect(), c = document.querySelector('.cmp-pane[data-insp] .cmp-card.is-open .cmp-card-h').getBoundingClientRect(); return { on: document.activeElement.dataset.entry, see: c.top >= b.top - 1 && c.top < b.bottom - 40 }; });
   check('T12 PC：「×」で閉じると開いていた語の行が見え、フォーカスは押した入口（#930）', back.see && back.on === 'use' && await vis(page, LK) === 0, JSON.stringify(back));
   const say = () => page.innerText(LK + '.cmp-lk-say').then((t) => t.normalize('NFC')), run = async () => { await page.click(P + '.cmp-card.is-open [data-lk="run-token"]'); await rowsReady(page); };
   await run(); await change(page, 'scope', 'nt'); await rowsReady(page);
   const s0 = await say();
-  await page.click(X4 + '[data-act="col-x"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
+  await page.click(X4 + '[data-act="tab-x"]'); await page.waitForSelector(P + '.cmp-card.is-open'); await page.waitForTimeout(500);
   check('T12 PC：戻った後も、入口は1つのまま', (await entries(page)).join() === 'run-token', (await entries(page)).join());
   await run();
   check('T12 PC：同じ語でもう一度押すと、変えた条件（新約全体）と結果のまま', /^新約全体から/.test(s0) && await say() === s0, await say());
