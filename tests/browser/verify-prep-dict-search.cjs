@@ -256,7 +256,7 @@ async function chips(browser, base) {
 
 async function ot(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/gen/1-1-5`);
-  check('T11 旧約：タブは 比較・関連 だけ（辞書のデータが無い。#918）', await tabsOf(page) === '比較|関連', await tabsOf(page));
+  check('T11 旧約：タブは 比較・関連・辞書（語の情報の置き場所。#956）', await tabsOf(page) === '比較|関連|辞書', await tabsOf(page));
   for (const t of ['cmp', 'xref']) { await tab(page, t); check(`T11 旧約：${t} のタブにも、調べる入口は無い`, (await entries(page)).length === 0 && await vis(page, LK) === 0, (await entries(page)).join()); }
   await shot(page, 'ot-01');
   check('T11 画面のエラーなし', !page.errors.length, page.errors.join(' / '));
@@ -299,7 +299,7 @@ async function desktop(browser, base) {
   await page.click(P + '.cmp-card.is-open [data-word="open"]'); await page.waitForSelector('.cmp-pane[data-unit="word"] .cmp-use-s[data-use="cooc"]');
   check('T12 PC：「もう少し見る」で、用例の列が語の詳細に替わる（#944）', await n(page, '.cmp-pane[data-col="look"]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
   await page.goto(`${base}/prep/gen/1-1-5`); await settle(page);
-  check('T12 PC：旧約は 比較・関連 の2つで、調べる入口は無い（#918）', await tabs() === '比較*|関連' && (await entries(page)).length === 0, `${await tabs()} ${(await entries(page)).join()}`);
+  check('T12 PC：旧約を開くと比較のまま（辞書タブはある。#956）、調べる入口は無い（#918）', await tabs() === '比較*|関連|辞書' && (await entries(page)).length === 0, `${await tabs()} ${(await entries(page)).join()}`);
   await shot(page, 'pc-04-ot');
   check('T12 PC：横はみ出しなし・画面のエラーなし', !page.errors.length && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.errors.join(' / '));
   await ctx.close();

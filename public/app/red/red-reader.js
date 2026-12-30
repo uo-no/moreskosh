@@ -133,8 +133,9 @@
     h += '<header class="red-d-h">'
       + `<span class="red-d-w" dir="rtl" lang="hbo">${esc(wordText(w))}</span>`
       + `<span class="red-d-at">${where}</span>`
-      + '<button type="button" class="cmp-x red-d-x" data-red="close" aria-label="語を閉じる" title="語を閉じる">×</button>'
-      + '</header>';
+      + '<button type="button" class="cmp-x red-d-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-red="close" aria-label="語を閉じる" title="語を閉じる">×</button>'
+      + '</header>'
+      + '<p class="red-nodict">旧約の語義はまだありません</p>';   /* #956：辞書の欄（旧約の辞書は無い） */
     h += '<dl class="red-d-dl">'
       + `<dt>lemma</dt><dd><span dir="rtl" lang="hbo">${esc(main.l || '')}</span></dd>`
       + `<dt>Strong 番号</dt><dd>${main.s ? esc(main.s) : '<span class="red-none">（番号なし）</span>'}</dd>`

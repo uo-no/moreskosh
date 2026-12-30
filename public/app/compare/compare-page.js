@@ -91,7 +91,6 @@
   const COL_DEF = ['read', INSP];
   const COL_W = { look: 0.72 };   /* 幅の重みの既定（無いものは1） */
   const isTab = (id) => INSP_TABS.some((t) => t.id === id);
-  const nowTabs = (tabs) => (S.ot ? tabs.filter((t) => t.id !== 'dict') : tabs);   /* #918：旧約は語義のデータも用例の入口も無いので、「辞書」のタブを出さない（スマホのパネルと共通） */
   const INSP_IDS = [...INSP_TABS.map((t) => t.id), 'dist'];
   const UI_VERSION = 901;   /* この版より前に保存された構成は、初回だけ3面の形へ読み替える（#901。migrateThree） */
   /* 本文の材料：greek（ギリシャ語）・wo（語順で読む）・tr:<訳コード>・mine:<取り込んだ訳の訳名> */
@@ -225,11 +224,12 @@
   }
   /* ───────── 列（PC、#944） ───────── */
   /* タブの列に入っているタブ（自分の列を持っているものは除く。旧約には語義のデータが無く「辞書」のタブを出さない。#918） */
-  const groupTabs = () => nowTabs(INSP_TABS).filter((t) => !cfg.cols.includes(t.id));
-  const inspTab = () => { const ts = groupTabs(); return (ts.find((t) => t.id === cfg.insp.tab) || ts[0] || INSP_TABS[0]).id; };
+  const groupTabs = () => INSP_TABS.filter((t) => !cfg.cols.includes(t.id));
+  /* #956：新約で選んでいた「辞書」は、旧約を開いただけでは出さず比較のまま。旧約で語か「辞書」のタブを押してから出す（S.otDict。保存しない） */
+  const inspTab = () => { const ts = groupTabs(), want = S.ot && !S.otDict && cfg.insp.tab === 'dict' ? '' : cfg.insp.tab; return (ts.find((t) => t.id === want) || ts[0] || INSP_TABS[0]).id; };
   /* いま画面に出す列。旧約では、データの無い辞書・用例の列と、中身の無くなったタブの列を出さない（保存した並びは変えない） */
   function colsNow() {
-    const a = cfg.cols.filter((c) => (c === INSP ? groupTabs().length > 0 : !(S.ot && (c === 'dict' || (c === 'look' && !S.wit)))));   /* #948：旧約でも、背景と証言の全文は「用例」の列に出す */
+    const a = cfg.cols.filter((c) => (c === INSP ? groupTabs().length > 0 : !(S.ot && c === 'look' && !S.wit)));   /* #948：旧約でも、背景と証言の全文は「用例」の列に出す */
     return a.length ? a : ['read'];
   }
   /* その中身が入っている列（無ければ null。タブの列では、別のタブを出していることもある） */
@@ -1704,7 +1704,7 @@
   /* その中身を、新しい列として足せない理由（足せるなら ''） */
   function colOff(id) {
     const a = colsNow();
-    if (S.ot && (id === 'dict' || id === 'look')) return '旧約にはありません';
+    if (S.ot && id === 'look') return '旧約にはありません';
     if (a.includes(id) || (isTab(id) && colOf(id) === INSP && groupTabs().length === 1)) return '表示中';
     return a.length >= COL_MAX ? `列は${COL_MAX}つまで` : '';
   }
@@ -2073,8 +2073,7 @@
       markRecVerses();
       applyHighlights();
       if (pane && !isMobile() && (unit === 'text' || unit === 'otcmp')) revealVerse(body);   /* #901：右の「比較」は、選んでいる節から */
-      if (unit === 'otcmp') hebDetailSync(body);   /* #701：語の詳細は、並行箇所などを足し終えた本文の末尾に置く（下に残る帯） */
-      if (S.lxxSel && (unit === 'otcmp' || (unit === 'otread' && (isMobile() || !main.querySelector('.cmp-pane[data-unit="otcmp"] [data-lxx-w]'))))) lxxDetail(body);   /* #758：七十人訳の語の詳細も同じ */
+      if (unit === 'otcmp' || unit === 'otread' || unit === 'heb') { otMark(); otDictSync(); }   /* #956：語の印と、辞書の面の語の情報 */
       if (unit === 'dict' && (S.revealVid || (S.selVid && !isMobile()))) revealSelected(body);   /* #616：語を押して語タブに切り替えたとき */
       else if (pane && PN.el && PN.el.contains(pane)) panelRestorePos(pane);   /* #776：閉じる前・タブを替える前に読んでいた位置へ */
       applyPendingAnchor(pane, body, gen);   /* #664：組み直す前の本文の位置へ */
@@ -2328,6 +2327,7 @@
   /* 辞書（NTSJA）：選択節（未選択なら範囲の先頭節）のトークンを、すべて本文順にカード化。
      #918：語の並びだけの面。検索の欄・一覧・節の番号・語の絞り込みは置かない（用例は、開いた語の中の「用例を調べる」から） */
   async function renderDict(body, gen) {
+    if (S.ot) { renderOtDict(body); return; }   /* #956 */
     const v = faceVerse();
     const toks = versesTokens(v);
     const [senseMap, alias, proper, diffs] = await Promise.all([dictData.senseMap(), dictData.alias(), dictData.proper(), diffVerses()]);
@@ -5656,10 +5656,10 @@
     const el = PN.el;
     panelKeepPos();
     if (!el.isConnected) main.appendChild(el);
-    const tabs = nowTabs(PN_TABS), has = (id) => tabs.some((t) => t.id === id);
+    const tabs = PN_TABS, has = (id) => tabs.some((t) => t.id === id);
     if (S.panel && !has(S.panel)) S.panel = 'cmp';   /* 新約で「辞書」を開いたまま旧約へ移ったとき（PC の右の面と同じ） */
     if (PN.last && !has(PN.last)) PN.last = 'cmp';
-    S.look = S.panel === 'dict' && LKUI.isOpen();
+    S.look = !S.ot && S.panel === 'dict' && LKUI.isOpen();
     if (!S.look) LKUI.hide();   /* 隠れるとスクロールの位置が読めなくなるので、閉じる・替える前に結果の位置を控える */
     const open = !!S.panel;
     if (open) PN.last = S.panel;
@@ -5686,7 +5686,7 @@
     const unit = pane.dataset.unit, body = $('.cmp-body', pane);
     if (!S.ref || !body || TEXT_UNITS.includes(unit) || unit === 'otcmp' || body.querySelector('.cmp-loading')) return '';   /* 比較は選んでいる節の頁で開く */
     const card = body.querySelector('.cmp-card.is-open');
-    const what = unit === 'dict' ? `${S.dictVerse}|${card ? card.dataset.vid : ''}` : `${body.dataset.v || ''}|${body.dataset.sel || ''}`;
+    const what = unit === 'dict' && S.ot ? body.dataset.sel || '' : unit === 'dict' ? `${S.dictVerse}|${card ? card.dataset.vid : ''}` : `${body.dataset.v || ''}|${body.dataset.sel || ''}`;
     return `${unit}|${S.ref.book}.${S.ref.ch}|${what}`;
   }
   function panelKeepPos() {
@@ -5709,8 +5709,9 @@
     if (body.querySelector(':scope > .cmp-loading')) { PN.reveal = true; return; }
     const t = S.selVid ? S.byVid.get(S.selVid) : null;
     const word = t && [...body.querySelectorAll(`[data-token-id="${CSS.escape(String(Number(t.tokenId)))}"], [data-seg~="${CSS.escape(String(Number(t.tokenId)))}"]`)].find((x) => x.offsetParent);
+    const otWord = S.ot && [...body.querySelectorAll('[data-red-w].on, [data-lxx-w].on')].find((x) => x.offsetParent);   /* #956 */
     let box = null;
-    if (word) box = word.getBoundingClientRect();
+    if (word || otWord) box = (word || otWord).getBoundingClientRect();
     else {
       const list = verseEls(body).filter((x) => x.el.offsetParent);
       const i = list.findIndex((x) => x.from <= S.selVerse && x.to >= S.selVerse);
@@ -5885,6 +5886,7 @@
     if (!S.verses.includes(v)) return;
     if (isMobile()) { S.wd = null; S.wit = null; }
     S.selVid = null;
+    if (S.ot) setOtWord(null, null);   /* #956：節を選ぶと語が外れる（新約と同じ） */
     S.selVerse = v;
     S.selMade = true;
     syncDict({ scroll: false });
@@ -5904,7 +5906,7 @@
   async function syncDict({ scroll }) {
     syncXref();   /* #685：相互参照（右の面の列・本文の面の中の節）は選択中の節に追随する */
     for (const body of document.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body')) {
-      if (S.ot) continue;
+      if (S.ot) { renderOtDict(body); continue; }
       if (S.dictVerse !== S.selVerse || !body.querySelector('.cmp-cards')) await renderDict(body, S.gen);
       applyHighlights();
       if (scroll && S.selVid) revealSelected(body);
@@ -5963,11 +5965,10 @@
     if (e.target.closest('[data-rednote="close"]')) { e.stopPropagation(); e.preventDefault(); redNoteThisLoad = false; main.querySelectorAll('.red-note').forEach((x) => x.remove()); return; }   /* #719 */
     /* #693：ヘブライ語の語チップ・詳細を閉じる */
     const rw = e.target.closest('[data-red-w]');
-    if (rw && S.heb && S.heb.data) { e.preventDefault(); if (S.lxxSel) selectLxxWord(null); selectHebWord(S.heb.sel === rw.dataset.redW ? null : rw.dataset.redW); return; }
+    if (rw && S.heb && S.heb.data) { e.preventDefault(); tapOtWord('heb', rw.dataset.redW, rw); return; }
     const lw = e.target.closest('[data-lxx-w]');   /* #758：七十人訳の語 */
-    if (lw) { e.preventDefault(); e.stopPropagation(); if (S.heb && S.heb.sel) selectHebWord(null); S.lxxFrom = lw.closest('.cmp-body'); const wid = S.lxxSel === lw.dataset.lxxW ? null : lw.dataset.lxxW; selectLxxWord(wid); if (wid) recordViewed([CV.lxxWord(S.ref, S.lxx, wid)]); return; }
-    if (e.target.closest('[data-lxx-d="close"]')) { e.preventDefault(); e.stopPropagation(); selectLxxWord(null, { focus: true }); return; }
-    if (e.target.closest('[data-red="close"]') && S.heb) { e.preventDefault(); selectHebWord(null); return; }
+    if (lw) { e.preventDefault(); e.stopPropagation(); const wid = lw.dataset.lxxW; S.lxxFrom = lw.closest('.cmp-body'); if (tapOtWord('lxx', wid, lw)) recordViewed([CV.lxxWord(S.ref, S.lxx, wid)]); return; }
+    if (e.target.closest('[data-lxx-d="close"], [data-red="close"]')) { e.preventDefault(); e.stopPropagation(); closeOtWord(); return; }
     const rn = e.target.closest('.cmp-range [data-act]');   /* #890：本文の末尾の前後の範囲 */
     if (rn) { e.preventDefault(); e.stopPropagation(); shift(rn.dataset.act === 'next' ? 1 : -1); return; }
     if (e.target.closest('a, select, .cmp-pane-h, .cmp-insp-2')) {
@@ -6152,7 +6153,9 @@
   /* 比較・関連・辞書のどれかを見せる：自分の列があればそこ、タブの列にあればそのタブ、無ければ列を足す。中央の本文は描き直さない */
   function openInspector({ tab } = {}) {
     if (isMobile()) return;
-    const t = tab || inspTab(), c = colOf(t);
+    const t = tab || inspTab();
+    if (t === 'dict') S.otDict = true;
+    const c = colOf(t);
     S.recView = false;
     if (!c) openCol(t);
     else {
@@ -6768,7 +6771,6 @@
   document.addEventListener('keydown', (e) => {
     if (S.solo) return;   /* #927：閉じる面・移る語が無い */
     if (e.key === 'Escape') {   /* 本文の面のメニュー・「表示」パネル・「書き出す」を閉じ、開いたボタンへ戻す */
-      if (S.lxxSel && e.target.closest && e.target.closest('.cmp-lxx-d, [data-lxx-w]')) { selectLxxWord(null, { focus: true }); return; }   /* #758 */
       if (S.placeOpen) { setPlaceSheet(false); return; }   /* #719：箇所シート */
       if (main.querySelector('.cmp-colm')) { colMenuClose(true); return; }   /* #944 */
       const ep = $('#cmp-export'), epOpen = !!ep && !ep.hidden;
@@ -7015,56 +7017,74 @@
     if (d.ok && S.ref.book === book && S.ref.ch === ch) S.lxx = d;
     return d;
   }
-  /* #758：七十人訳の語の詳細。置き方はヘブライ語の語の詳細（本文の面の下に残る帯・スマホは下に浮く）と同じ。
-     語義の索引と NTSDB の見出しは、語を押したときにだけ取得する。面は描き直さない */
+  /* #956：旧約の語の情報は、新約と同じ「辞書」の面に出す（PC は辞書の列・タブ、スマホはパネルの「辞書」）。
+     語義の索引と NTSDB の見出し（#758、七十人訳）は、語を押したときにだけ取得する。本文の面は描き直さない */
   let lxxSx = null;
-  async function lxxDetail(body, { focus = false, reveal = false } = {}) {
-    body.querySelectorAll('[data-lxx-w]').forEach((x) => { const on = x.dataset.lxxW === S.lxxSel; if (on || x.classList.contains('on')) x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  const otSel = () => (S.heb && S.heb.sel) || S.lxxSel || null;
+  /* 押している語の印を、出ている全部の面にそろえる */
+  function otMark() {
+    const put = (x, on) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); };
+    main.querySelectorAll('[data-red-w]').forEach((x) => put(x, !!S.heb && x.dataset.redW === S.heb.sel));
+    main.querySelectorAll('[data-lxx-w]').forEach((x) => put(x, x.dataset.lxxW === S.lxxSel));
+  }
+  const otDictSync = () => main.querySelectorAll('.cmp-pane[data-unit="dict"] .cmp-body').forEach(renderOtDict);
+  /* 辞書の面の中身。語を選んでいなければ、1行だけ */
+  function renderOtDict(body) {
+    if (S.lxxSel && !(otLanesNow().lxx || otReadNow() === LXX_KEY)) S.lxxSel = null;   /* 七十人訳を外したら、その語も外す */
+    body.dataset.sel = otSel() || '';
+    if (S.heb && S.heb.sel && S.heb.data && window.RedReader) body.innerHTML = window.RedReader.detailHtml(S.heb.data, S.heb.sel);
+    else if (S.lxxSel) lxxDetail(body);
+    else body.innerHTML = `<p class="cmp-empty">${esc(LX.TEXT.noDict)}</p>`;
+  }
+  async function lxxDetail(body) {
     const wid = S.lxxSel, L = S.lxx;
     const put = (o) => {
-      const old = body.querySelector('.cmp-lxx-d');
-      const top = old ? old.scrollTop : 0, had = !!old && old.contains(document.activeElement);
-      if (old) old.remove();
-      if (!wid || !body.querySelector('[data-lxx-w].on')) return false;
-      body.insertAdjacentHTML('beforeend', LX.detailHtml(L, wid, o));
-      const el = body.querySelector('.cmp-lxx-d');
-      if (!el) return false;
-      el.scrollTop = top;
-      if (focus || had) el.focus({ preventScroll: true });
-      return true;
+      const top = body.scrollTop;
+      body.innerHTML = LX.detailHtml(L, wid, o);
+      body.scrollTop = top;
+      return !!body.querySelector('.cmp-lxx-d');
     };
     const entryOf = (s) => (_lemmaDone.has(s) ? _lemmaDone.get(s) : undefined);
     if (!put({ sx: lxxSx, entryOf })) return;
-    focus = false;
-    const still = () => S.lxxSel === wid && S.lxx === L && body.isConnected;
+    const still = () => S.lxxSel === wid && S.lxx === L && body.dataset.sel === wid;   /* スマホのパネルは、差し込む前に描く（isConnected は見ない） */
     if (!lxxSx) lxxSx = await LX.loadSenseIndex(getJson);
     if (!still()) return;
     if (!lxxSx) { put({ failed: true }); return; }
     const need = LX.describe(LX.findWord(L, wid).w, lxxSx).groups.flatMap((g) => g.strongs || []);
     need.forEach((s) => { if (_lemmaDone.get(s) === null) _lemmaDone.delete(s); });   /* 前に読めなかったものは読み直す */
     await ensureLemmas(need);
-    if (still() && put({ sx: lxxSx, entryOf }) && reveal) lxxEnsureVisible(body);   /* 語義が入って帯が高くなった後で確かめる */
+    if (still()) put({ sx: lxxSx, entryOf });
   }
-  function selectLxxWord(wid, { focus = false } = {}) {
-    const prev = S.lxxSel;
-    S.lxxSel = wid || null;
-    /* #775：スマホ幅では本文とパネルの「比較」が並ぶことがある。手前にある比較の面に出す */
-    const cb = main.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body'), rb = main.querySelector('.cmp-pane[data-unit="otread"] .cmp-body');
-    /* #901：PC は中央の本文と右の「比較」が並ぶ。詳細は右に出し、語の印は両方に付ける。右の比べるものに七十人訳が無いときは中央に出す */
-    const body = cb && (isMobile() || !rb || cb.querySelector('[data-lxx-w]')) ? cb : rb;
-    if (!body) return;
-    if (!isMobile()) main.querySelectorAll('[data-lxx-w]').forEach((x) => { const on = x.dataset.lxxW === S.lxxSel; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
-    lxxDetail(body, { focus: !!wid, reveal: !!wid });
-    if (!wid && focus && prev) { const home = S.lxxFrom && S.lxxFrom.isConnected ? S.lxxFrom : body; const w = home.querySelector(`[data-lxx-w="${CSS.escape(prev)}"]`); if (w) w.focus({ preventScroll: true }); }
-    if (wid) lxxEnsureVisible(body);
+  /* 語の選択（kind＝'heb'｜'lxx'。id＝null で外す）。ヘブライ語と七十人訳はどちらか1つ */
+  function setOtWord(kind, id) {
+    if (S.heb) S.heb.sel = kind === 'heb' ? id : null;
+    S.lxxSel = kind === 'lxx' ? id : null;
+    otMark();
   }
-  /* 押した語が詳細の帯に隠れるときだけ、見える位置まで本文を送る */
-  function lxxEnsureVisible(body) {
-    const w = body.querySelector('[data-lxx-w].on'), d = body.querySelector('.cmp-lxx-d');
-    if (!w || !d) return;
-    const sc = w.closest('.cmp-page') || body;
-    const over = w.getBoundingClientRect().bottom + 8 - d.getBoundingClientRect().top;
-    if (over > 0) sc.scrollTop += over;
+  /* 本文の語を押した（新約の語を押したときと同じ振る舞い）：辞書を開く。PC で辞書にその語が出ているときに同じ語を押すと外す。
+     戻り値：選んだら true */
+  function tapOtWord(kind, id, el) {
+    const same = otSel() === id;
+    if (same && !isMobile() && [...main.querySelectorAll('.cmp-pane[data-unit="dict"] .red-detail')].some((x) => x.getClientRects().length)) { closeOtWord(); return false; }
+    const v = Number((el.closest('[data-v]') || {}).dataset?.v);
+    setOtWord(kind, id);
+    if (S.verses.includes(v)) { S.selVerse = v; S.selMade = true; }
+    applyHighlights();
+    if (isMobile()) {
+      if (S.panel === 'dict') { otDictSync(); revealTarget(); } else setPanel('dict');
+    } else if (!showsUnit('dict') && (colOf('dict') || colsNow().length < COL_MAX)) openInspector({ tab: 'dict' });
+    else otDictSync();
+    collSyncTarget();
+    selSynced();
+    return true;
+  }
+  /* 語の情報の「×」：語を外す（節の選択と辞書の面はそのまま。新約の clearToken と同じ） */
+  function closeOtWord() {
+    const id = otSel(), attr = S.lxxSel ? 'data-lxx-w' : 'data-red-w';
+    setOtWord(null, null);
+    otDictSync();
+    const w = id && [...main.querySelectorAll(`[${attr}="${CSS.escape(id)}"]`)].find((x) => x.getClientRects().length);
+    if (w) w.focus({ preventScroll: true });
   }
   /* #757：七十人訳を通して読む面。並びは日本語訳の節番号。題字と、七十人訳だけにある節も本文の流れの中に出す */
   function renderLxxRead(body, L) {
@@ -7166,18 +7186,6 @@
       if (!x.querySelector('[data-rednote]')) x.insertAdjacentHTML('beforeend', `<button type="button" class="cmp-ibtn red-note-x app-btn app-btn--ghost app-btn--icon" data-rednote="close" aria-label="閉じる（次からは出しません）" title="閉じる（次からは出しません）">${ICO('close', 18)}</button>`);
     });
   }
-  /* 比較の面の語の選択：チップの印を付け替え、詳細（下に残る帯）を本文の末尾に置き直す（面は描き直さない。スクロール位置を保つ） */
-  function hebDetailSync(body) {
-    const RR = window.RedReader;
-    if (!RR || !S.heb || !S.heb.data) return;
-    const sel = S.heb.sel;
-    body.querySelectorAll('.red-w[data-red-w]').forEach((b) => { const on = b.dataset.redW === sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    const old = body.querySelector('.red-detail:not(.cmp-lxx-d)');   /* 七十人訳の語の詳細（#758）には触らない */
-    if (old) old.remove();
-    if (!sel) return null;
-    body.insertAdjacentHTML('beforeend', RR.detailHtml(S.heb.data, sel));
-    return body.querySelector('.red-detail');
-  }
   function renderHeb(body) {
     const RR = window.RedReader;
     if (!RR || !S.heb || S.heb.error || !S.heb.data) {
@@ -7186,29 +7194,9 @@
       return;
     }
     const d = S.heb.data;
-    const det = S.heb.sel ? RR.detailHtml(d, S.heb.sel) : '';
-    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel)}${RR.sourceHtml(d)}</div>${det}`;
+    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel)}${RR.sourceHtml(d)}</div>`;
     redNotePolicy(body);
   }
-  function selectHebWord(id) {
-    if (!S.heb) return;
-    S.heb.sel = id || null;
-    const cb = main.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body');
-    if (cb) {
-      const det = hebDetailSync(cb);
-      main.querySelectorAll('.cmp-pane[data-unit="heb"] .red-w[data-red-w]').forEach((b) => b.classList.toggle('on', b.dataset.redW === S.heb.sel));   /* #775 */
-      if (det) det.focus({ preventScroll: true });
-      return;
-    }
-    const body = main.querySelector('.cmp-pane[data-unit="heb"] .cmp-body');
-    if (!body) return;
-    const top = body.scrollTop;
-    renderHeb(body);
-    body.scrollTop = top;
-    const det = body.querySelector('.red-detail');
-    if (det) det.focus({ preventScroll: true });
-  }
-
   /* ───────── 箇所の読み込み ───────── */
   /* #595：旧約の章の節番号は、物差しのデータ（口語訳1955 の旧約の節ごとの文字数）から取る。原語のデータは読まない */
   async function otVerses(book, ch) {
@@ -7222,6 +7210,7 @@
     if (strict && !CD.rangeExists(r, vs)) { showNotFound(); return false; }
     S.ot = true;
     S.lxxSel = null;
+    S.otDict = false;
     S.heb = await loadHeb(r.book, r.ch);
     S.otTr = await loadOtTr(r.book, r.ch);   /* #730 */
     S.tokens = [];

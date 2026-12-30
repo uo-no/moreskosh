@@ -422,16 +422,18 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     await shot(page, 'pc-deu-6-compare');
     /* 語の詳細（6:4 の4語目 אֱלֹהֵ֖ינוּ） */
     const v4 = got.find((g) => g.v === 4);
-    const top0 = await page.$eval('.cmp-pane[data-unit="otcmp"] .cmp-body', (b) => { b.scrollTop = 300; return b.scrollTop; });
     const d = await detailOf(page, v4.heb.chips[3].id);
-    const after = await page.evaluate(() => ({ top: document.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body').scrollTop, on: [...new Set([...document.querySelectorAll('.red-w.on')].map((b) => b.dataset.redW))], last: document.querySelector('.cmp-pane[data-unit="otcmp"] .cmp-body').lastElementChild.className }));
-    check('H2 比較の面で語を押すと、詳細（形態素の内訳・lemma・Strong・未割り当て）が下に出る', d.word === 'אֱלֹהֵ֖ינוּ' && d.rows.length === 2 && d.dl['Strong 番号'] === 'H0430' && d.dl['語義'] === '未割り当て' && d.inView, JSON.stringify(d));
-    check('H2 押した語にだけ印が付き、面は描き直さない（スクロール位置を保つ）。詳細は本文の末尾', after.on.length === 1 && after.on[0] === v4.heb.chips[3].id && after.top === top0 && /red-detail/.test(after.last), JSON.stringify(after));
+    const after = await page.evaluate(() => ({ tab: document.querySelector('.cmp-itab.on[data-itab]').dataset.itab, at: [...document.querySelectorAll('.red-detail')].map((x) => x.closest('.cmp-pane').dataset.unit).join(), line: [...document.querySelectorAll('.red-nodict')].map((x) => x.textContent).join() }));
+    check('H2 比較の面で語を押すと、「辞書」の位置に詳細（形態素の内訳・lemma・Strong・未割り当て）が出る', d.word === 'אֱלֹהֵ֖ינוּ' && d.rows.length === 2 && d.dl['Strong 番号'] === 'H0430' && d.dl['語義'] === '未割り当て' && d.inView, JSON.stringify(d));
+    check('H2 詳細は辞書の面に1つだけ。辞書の欄は「旧約の語義はまだありません」の1行', after.tab === 'dict' && after.at === 'dict' && after.line === '旧約の語義はまだありません', JSON.stringify(after));
     check('H2 英語グロスが出ていない', englishLeak(d.text, dist(6).verses.find((v) => v.v === 4).words[3].m.map((m) => m.id)).length === 0);
     await shot(page, 'pc-deu-6-compare-detail');
     await page.click('[data-red="close"]');
     await page.waitForTimeout(100);
     check('H2 「×」で詳細を閉じ、印も消える', !(await page.$('.red-detail')) && !(await page.$('.red-w.on')));
+    await page.click('.cmp-itab[data-itab="cmp"]');
+    await settle(page);
+    if (await page.$('.cmp-tmenu:not([hidden])')) await page.keyboard.press('Escape');
     /* 比べるもの：ヘブライ語を外す → 訳だけ。開き直しても選択が残る。戻す */
     if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="otcmp"] .cmp-itab[data-itab="cmp"]');
     const boxes = await page.$$eval('input[name="cmp-otmat"]', (xs) => xs.map((x) => ({ v: x.value, c: x.checked })));
@@ -539,6 +541,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
     await shot(page, 'phone-deu-6-compare-detail');
     await page.click('[data-red="close"]');
+    await openTab(page, 'cmp');
+    await settle(page);
     /* #723：スマホの比較は1節ずつのページ送り。#724：比べるものはピルの比較側の「比べるもの（n）」から開く（各ページの見出しには出さない） */
     await page.click('.cmp-pane[data-unit="otcmp"] .cmp-pill-h .cmp-mat-b');
     await page.waitForTimeout(300);
