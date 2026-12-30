@@ -3,7 +3,7 @@
  * verify-prep-outline.cjs — FishGate のアウトライン（キュー #960）のブラウザ検証
  *
  * public/ を配信し、Supabase は横取りして模擬する（lib/prep-export-mock.cjs の works。実プロジェクトには接続しない）。
- *   A. PC：命題の欄を押すと、その中にアウトラインが3つ出る。書く・節を選ぶ・加える・並べ替える・消す・戻す・保存・再読み込み。入口は増えない
+ *   A. PC：命題の欄を押すと、その中にアウトラインが3つ出る。書く・節を選ぶ・加える・消す・戻す・保存・再読み込み。入口は増えない
  *   B. 箇所が2つ以上：箇所ごとの節。書き出し（一覧と Markdown）。外した箇所の節
  *   C. スマホ幅：命題のシートの中。「保存する」はいつも見える。横にはみ出さない
  *   D. SQL の実行前（列が無い）：欄を出さず、命題・書き出しはこれまでどおり。「消す」も動く
@@ -64,17 +64,16 @@ const PARTS = {
     await page.click(`${BAR} [data-prop="ol-add"]`, T);
     check('A7 加えると4つになり、すぐ書ける', (await u.texts()).length === 4 && await page.evaluate(() => document.activeElement.closest('[data-ol-i]').dataset.olI + document.activeElement.dataset.prop) === '3ol-in');
     await page.keyboard.type('四つ目');
-    await u.tap(3, 'ol-up'); await u.tap(2, 'ol-up');
-    check('A8 並べ替え', J(await u.texts()) === J(['愛の大きさ', '四つ目', '与えられた御子', '']), await u.texts());
+    check('A8 並べ替えのボタンは無い（本人の決定）。行の操作は節と消すだけ', J(await page.evaluate((s) => [...document.querySelectorAll(`${s} button:not([data-key]):not([data-prop="ol-all"])`)].map((x) => x.dataset.prop), u.row(1))) === J(['ol-v', 'ol-del']));
     await u.tap(1, 'ol-del');
     const gone = await u.texts();
     await page.click(`${BAR} [data-prop="ol-undo"]`, T);
-    check('A9 消して、戻せる', J(gone) === J(['愛の大きさ', '与えられた御子', '']) && J(await u.texts()) === J(['愛の大きさ', '四つ目', '与えられた御子', '']) && await u.seen(), [gone, await u.texts()]);
-    await u.tap(3, 'ol-del');
+    check('A9 消して、戻せる', J(gone) === J(['愛の大きさ', '', '四つ目']) && J(await u.texts()) === J(['愛の大きさ', '与えられた御子', '', '四つ目']) && await u.seen(), [gone, await u.texts()]);
+    await u.tap(2, 'ol-del');
     await u.save();
-    check('A10 命題と同じ「保存する」で、ワークスペースに残る。命題は変わらない', J(db.works.rows.get(ID).outline) === J([{ t: '愛の大きさ', v: ['JHN.3.16', 'JHN.3.17', 'JHN.3.18'] }, { t: '四つ目', v: [] }, { t: '与えられた御子', v: [] }]) && db.works.rows.get(ID).proposition === '神は世を愛された' && await page.isDisabled(`${BAR} [data-prop="save"]`), db.works.rows.get(ID));
+    check('A10 命題と同じ「保存する」で、ワークスペースに残る。命題は変わらない', J(db.works.rows.get(ID).outline) === J([{ t: '愛の大きさ', v: ['JHN.3.16', 'JHN.3.17', 'JHN.3.18'] }, { t: '与えられた御子', v: [] }, { t: '四つ目', v: [] }]) && db.works.rows.get(ID).proposition === '神は世を愛された' && await page.isDisabled(`${BAR} [data-prop="save"]`), db.works.rows.get(ID));
     await page.reload(); await ready(page); await page.click(`${BAR} [data-prop="in"]`, T);
-    check('A11 開き直しても残る', J(await u.texts()) === J(['愛の大きさ', '四つ目', '与えられた御子']) && (await u.refs())[0] === 'ヨハネ 3:16–18', await u.texts());
+    check('A11 開き直しても残る', J(await u.texts()) === J(['愛の大きさ', '与えられた御子', '四つ目']) && (await u.refs())[0] === 'ヨハネ 3:16–18', await u.texts());
     while ((await u.texts()).length < 10) await page.click(`${BAR} [data-prop="ol-add"]`, T);
     check('A12 5つを超えても加えられ、10で止まる', !(await page.$(`${BAR} [data-prop="ol-add"]`)));
     await page.keyboard.press('Escape');
