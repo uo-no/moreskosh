@@ -241,7 +241,7 @@ const collItems = (page) => page.$$eval('.cmp-pane[data-unit="collected"] .cmp-c
     const t1 = await page.$eval('#cmp-toast', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '');
     await page.click('#cmp-toast .cmp-toast-b').catch(() => {});
     await page.waitForFunction(() => /取り消しました/.test((document.querySelector('#cmp-toast') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
-    const btnAfter = vid ? await page.$eval('.cmp-pn-rec [data-pnrec]', (b) => ({ t: b.textContent, d: b.disabled })).catch(() => null) : null;
+    const btnAfter = vid ? await page.$eval('.cmp-pn-rec [data-pnrec]', (b) => ({ t: b.title, d: b.disabled })).catch(() => null) : null;
     check('U1 語のメモを保存した直後の知らせから取り消すと、加えた行だけが消える（#947：ボタンは「メモ」のまま）',
       n0 === 6 && /語のメモを保存しました.*取り消す/.test(t1) && db.rows.length === 5 && dels(db).length === 1 && /^c\d+/.test(new URL('http://x' + dels(db)[0].search).searchParams.get('id').slice(3)) && btnAfter && btnAfter.t === 'メモ' && !btnAfter.d,
       JSON.stringify({ n0, t1, rows: db.rows.length, dels: dels(db).map((d) => d.search), btnAfter }));

@@ -328,10 +328,10 @@ const SAMPLE_PLAIN = '一つ目の段落の試し文。文が二つある。\n�
     const ch2 = await page.evaluate(() => ({ q: location.pathname, n: window.__compare.state.chapterVerses.length, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit).join() }));
     /* 本文の面の既定は口語訳（otread。#730）。右の欄は、取り込みのために記録タブを開いたまま（#771）。変更前はこの手前で止まり、ここまで届いていなかった */
     check('#595 旧約で章を移れる（GEN 2・25節）', ch2.q === '/prep/gen/2' && ch2.n === 25 && ch2.panes === 'otread,collected', JSON.stringify(ch2));
-    await page.click('[data-act="prev"]');
+    await pickPlace(page, { ch: 1, from: 7, to: 31 });
     await page.waitForFunction(() => location.pathname.startsWith('/prep/gen/1-'), null, { timeout: 20000 }); await settle();
     const pv = await page.evaluate(() => location.pathname);
-    check('#595 旧約で前の範囲へ（章をまたぐ：GEN 1 の末尾）', pv === '/prep/gen/1-7-31', pv);
+    check('#595 旧約で前の章の範囲へ（箇所シート。GEN 1 の末尾）', pv === '/prep/gen/1-7-31', pv);
     await pickPlace(page, { book: 'ROM' });
     await page.waitForFunction(() => location.pathname.startsWith('/prep/rom/1'), null, { timeout: 20000 }); await settle();
     const back = await page.evaluate(() => ({ q: location.pathname, panes: [...document.querySelectorAll('.cmp-pane')].map((p) => p.dataset.unit) }));

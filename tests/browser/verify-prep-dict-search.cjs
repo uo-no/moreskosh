@@ -18,6 +18,7 @@
  * 実行：node tests/browser/verify-prep-dict-search.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
 'use strict';
+const pickPlace = require('./lib/pick-place.cjs');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -318,11 +319,11 @@ async function roundTrip(browser, base, vp) {
   await change(page, 'scope', 'nt'); await rowsReady(page);
   const s0 = await say();
   if (vp !== PC) await page.click('#cmp-pn [data-pn="dict"]');   /* 閉じる */
-  const at = () => page.evaluate(() => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}`; }), move = async (d) => { const f = await at(); await page.locator(`[data-act="${d}"]:visible`).first().click(); await page.waitForFunction((x) => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}` !== x; }, f); await ready(page); };
-  await move('next'); await dictTab();
+  const at = () => page.evaluate(() => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}`; }), move = async (v) => { const f = await at(); await pickPlace(page, { from: v, to: v });   /* #954：箇所シートで移る */ await page.waitForFunction((x) => { const r = window.__compare.state.ref; return `${r.ch}:${r.from}` !== x; }, f); await ready(page); };
+  await move(14); await dictTab();
   check(`T10 ${W}別の箇所へ移ると、その箇所の語の並び`, await vis(page, LK + '.cmp-lk-r') === 0 && await at() !== '25:13', await at());
   if (vp !== PC) await page.click('#cmp-pn [data-pn="dict"]');
-  await move('prev'); await dictTab(); await run();
+  await move(13); await dictTab(); await run();
   check(`T10 ${W}戻って同じ語で押すと、変えた条件のまま`, await at() === '25:13' && /^新約全体から/.test(s0) && await say() === s0, await say());
   check(`T10 ${W}画面のエラーなし`, !page.errors.length, page.errors.join(' / '));
   await ctx.close();

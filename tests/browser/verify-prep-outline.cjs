@@ -11,6 +11,7 @@
  * 実行：node tests/browser/verify-prep-outline.cjs（ONLY=pc,exp… で一部だけ。SHOTS=<dir> でスクリーンショット）
  */
 'use strict';
+const { openExport, closeExport } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -40,7 +41,7 @@ const ui = (page, box) => ({
   verse: (i, k) => page.click(`${box} [data-ol-i="${i}"] [data-key="${k}"]`, T),
   save: async () => { await page.click(`${box} [data-prop="save"]`, T); await settle(page); },
 });
-const openExp = async (page) => { await page.click('#cmp-bar [data-act="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T); };
+const openExp = async (page) => { const tab = await openExport(page); await tab.waitForSelector('#cmp-pex [data-pex-foot]', T); return tab; };
 const md = async (page) => { await page.evaluate(() => { window.__clip = null; }); await page.click('#cmp-pex [data-pex="md"]', T); await page.waitForFunction(() => window.__clip, null, T); return page.evaluate(() => window.__clip.text); };
 
 const PARTS = {
@@ -91,15 +92,16 @@ const PARTS = {
     await shot(page, 'pc-places');
     await u.type(1, '保存していない二つ目'); await u.verse(1, 'DEU.2.30');
     await page.keyboard.press('Escape');
-    await openExp(page);
-    const pre = await page.evaluate(() => ({ n: document.querySelectorAll('#cmp-pex .cmp-ol, #cmp-pex [data-prop^="ol-"]').length, l: [...document.querySelectorAll('.cmp-pex-ol li')].map((x) => x.textContent) }));
-    check('B2 書き出しの一覧では見せるだけ（書く場所は1つ）', pre.n === 0 && J(pre.l) === J(['御子を与えた神ヨハネ 3:16・申命 2:24–25', '保存していない二つ目申命 2:30', 'ヨハネ 3:18']), pre);
-    await shot(page, 'pc-export');
-    let t = await md(page);
+    const tab = await openExp(page);
+    const heads = (p) => p.evaluate(() => [...document.querySelectorAll('#cmp-pex [data-pex-g]')].map((x) => [x.querySelector('.cmp-pex-gt'), x.querySelector('.cmp-pex-gd > summary, .cmp-pex-gr')].map((y) => (y ? y.textContent : '')).join('')));
+    const pre = { n: await tab.evaluate(() => document.querySelectorAll('#cmp-pex .cmp-ol, #cmp-pex [data-prop^="ol-"]').length), l: await heads(tab) };
+    check('B2 書き出しの一覧では見せるだけ（書く場所は1つ）', pre.n === 0 && J(pre.l) === J(['御子を与えた神ヨハネ 3:16・申命 2:24–25', '保存していない二つ目申命 2:30', 'ヨハネ 3:18ヨハネ 3:18'].concat(pre.l.slice(3))) && pre.l.length === 4 && pre.l[3].startsWith('そのほかの節'), pre);
+    await shot(tab, 'pc-export');
+    let t = await md(tab);
     check('B3 書き出し：命題の次にアウトライン、その後にこれまでの並び', t.includes('### 中心命題\n\n約束を果たす神\n\n### アウトライン\n\n1. 御子を与えた神\n   - 節：ヨハネ 3:16・申命 2:24–25\n2. 保存していない二つ目\n   - 節：申命 2:30\n3. 節：ヨハネ 3:18\n\n## [ヨハネの福音書 3:16–18](') && t.split('### 出典').length === 2, t.slice(0, 500));
     await settle(page);
     check('B4 書き出すと、書きかけも保存される', db.works.rows.get(ID).outline[1].t === '保存していない二つ目', db.works.rows.get(ID).outline);
-    await page.click('#cmp-export [data-act="export-close"]', T);
+    await closeExport(tab);
     await page.click('.cmp-side [data-side-act="drop"][data-path="/prep/DEU/2/24-37"]', T); await settle(page);
     await page.click(`${BAR} [data-prop="in"]`, T);
     if (!(await page.$(`${u.row(1)} [data-key]`))) await u.tap(1, 'ol-v');
@@ -133,9 +135,9 @@ const PARTS = {
     await u.save();
     check('C4 保存できる', db.works.rows.get(ID).outline[2].v.join() === 'DEU.2.30,JHN.3.16' && (await u.refs())[2] === 'ヨハネ 3:16・申命 2:30', db.works.rows.get(ID).outline);
     await page.click(`${SHEET} .cmp-propx-h [data-prop="close"]`, T);
-    await page.click('#cmp-mnav [data-pnav="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
-    check('C5 書き出しの一覧にも出る。エラーは無い', /三つ目ヨハネ 3:16・申命 2:30/.test(await page.textContent('.cmp-pex-ol')) && !page.errors.length, page.errors);
-    await shot(page, 'sp-export');
+    const tab = await openExp(page);
+    check('C5 書き出しの一覧にも出る。エラーは無い', /三つ目.*ヨハネ 3:16・申命 2:30/.test(await tab.textContent('#cmp-pex .cmp-pex-gs')) && !page.errors.length, page.errors);
+    await shot(tab, 'sp-export');
     await page.context().close();
   },
   async none() {
@@ -147,9 +149,9 @@ const PARTS = {
     check('D1 列が無ければ欄を出さない。命題はワークスペースのまま', !(await page.$('.cmp-ol')) && page.url().endsWith('?ws=' + ID) && await page.inputValue(`${BAR} [data-prop="in"]`) === '前の命題', page.url());
     await page.fill(`${BAR} [data-prop="in"]`, '書き直した命題'); await u.save();
     check('D2 命題は保存できる', works.rows.get(ID).proposition === '書き直した命題');
-    await openExp(page);
-    const t = await md(page);
-    check('D3 書き出しはこれまでの形', t.includes('書き直した命題') && !t.includes('アウトライン') && !(await page.$('.cmp-pex-ol')), t.slice(0, 200));
+    const tab = await openExp(page);
+    const t = await md(tab);
+    check('D3 書き出しはこれまでの形', t.includes('書き直した命題') && !t.includes('アウトライン') && !(await tab.$('.cmp-pex-ol, [data-pex-g]')), t.slice(0, 200));
     await page.goto(base + '/account'); await page.click('#acct-rec-delete', T); await page.waitForFunction(() => !/確かめています/.test(document.querySelector('#acct-rec-count').textContent), null, T);
     await page.click('#acct-rec-go', T); await page.waitForTimeout(900);
     check('D4 「記録を全部消す」も動く', works.rows.get(ID).proposition === null && !page.errors.length, [works.rows.get(ID), page.errors]);

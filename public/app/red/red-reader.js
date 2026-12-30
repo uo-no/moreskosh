@@ -79,7 +79,7 @@
     return head ? `${head} ${h}` : h;
   }
   const hebMark = (v) => (v.hc ? `<span class="red-vh" title="ヘブライ語本文の節番号">［ヘブライ語 ${esc(v.hc)}:${esc(v.hv)}］</span>` : '');
-  /* 本文の上の1行（節番号の決まりと、語を押すと出るもの） */
+  /* 本文の終わりに置く説明（#954。節番号の決まりと、語を押すと出るもの） */
   function noteHtml(vs) {
     const shifted = vs.some((v) => v.hc);
     return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、形と形態素の内訳が出ます。</p>`;
@@ -89,8 +89,7 @@
   function textHtml(data, from, to, selId) {
     const vs = versesIn(data, from, to);
     if (!vs.length) return '<p class="cmp-empty">この範囲のヘブライ語本文はありません。</p>';
-    let h = noteHtml(vs);
-    h += '<div class="red-text" dir="rtl" lang="hbo">';
+    let h = '<div class="red-text" dir="rtl" lang="hbo">';
     for (const v of vs) {
       h += `<p class="red-v" data-v="${v.v}">`;
       h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja"><button type="button" class="red-vj cmp-vh" data-v="${esc(v.v)}" aria-label="${esc(v.v)}節を選ぶ">${esc(v.v)}</button>${hebMark(v)}</span>`);

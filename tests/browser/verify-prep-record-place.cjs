@@ -15,6 +15,7 @@
  * 実行：node tests/browser/verify-prep-record-place.cjs  （ONLY=ws,old… で一部だけ。SHOTS=<dir> でスクリーンショット）
  */
 'use strict';
+const { openExport, closeExport } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -101,8 +102,8 @@ const flows = {
     const b = await lane(page);
     check('A 1–4節に替えると、1–4節の記録と以前の記録だけ（畳みは閉じる）', has(b.items, '範囲Bのメモ', '以前の記録') && b.side === '2' && !b.open, b);
     /* 書き出し */
-    await page.click('#cmp-bar [data-act="export"]'); await page.waitForFunction(() => /範囲Bのメモ/.test((document.querySelector('#cmp-pex') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
-    const x = await page.textContent('#cmp-pex');
+    const tab = await openExport(page); await tab.waitForFunction(() => /範囲Bのメモ/.test((document.querySelector('#cmp-pex') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
+    const x = await tab.textContent('#cmp-pex'); await closeExport(tab);
     check('A この箇所の書き出し一覧も同じ範囲だけ', /範囲Bのメモ/.test(x) && /以前の記録/.test(x) && !/範囲Aのメモ|章全体の記録/.test(x));
     await go(page, '/prep/ROM/1'); await openRecord(page); await settle(page);
     const w = await lane(page);

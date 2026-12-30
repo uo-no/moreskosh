@@ -44,6 +44,7 @@
  * 実行：node tests/browser/verify-compare-page.cjs
  */
 'use strict';
+const { openExport, closeExport } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -455,11 +456,16 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     const di = await page.evaluate(() => ({ use: [...document.querySelectorAll('#cmp-pn .cmp-pane[data-unit="word"] .cmp-use-s')].map((x) => x.dataset.use).join(), tabs: document.querySelectorAll('#cmp-pn .cmp-itab, #cmp-pn .cmp-ichip').length, wd: !!document.querySelector('#cmp-pn [data-pn="dict"].on') }));
     check('5 （#899→#922）用例の4つは「もう少し見る」の先に順に出る（辞書には出ない。タブ・チップは無い）', !inDict && di.use === 'author,cooc,syntax,domains' && !di.tabs && di.wd, JSON.stringify(di));
     await closeTab(page);
-    await openCollected(page); await settle(page);
-    lanes['記録'] = await page.evaluate(laneState);
-    await page.click('#cmp-mnav [data-pnav="text"]'); await settle(page);
+    /* #954：書き出しは新しいタブ。記録の面もそのタブで開き、語を選んだ元の画面はそのまま残る */
+    const tab = await openExport(page);
+    await tab.click('#cmp-export [data-exp="coll"]');
+    await tab.waitForSelector('#cmp-main > .cmp-pane[data-unit="collected"]', { timeout: 40000 }); await settle(tab);
+    lanes['記録'] = await tab.evaluate(laneState);
+    await tab.click('#cmp-mnav [data-pnav="text"]'); await settle(tab);
+    lanes['記録→読む'] = await tab.evaluate(laneState);
+    await closeExport(tab);
     lanes['読む'] = await page.evaluate(laneState);
-    check('5 （#775）「語義を見る」はパネルの「辞書」（本文は土台のまま）、記録は「書き出す」から1面で開き、「読む」で本文へ戻る。選択トークンを保持し、下部ナビの現在地の印が移る', lanes['語'].u === 'read' && lanes['語'].pn === 'dict' && lanes['語'].open && lanes['記録'].u === 'collected' && !lanes['記録'].pn && lanes['読む'].u === 'read' && lanes['読む'].hl === 1 && Object.values(lanes).every((x) => x.panes === 1 && x.sel === 'n45001001005') && lanes['記録'].on === '書き出す' && lanes['読む'].on === '読む', JSON.stringify(lanes));
+    check('5 （#775）「語義を見る」はパネルの「辞書」（本文は土台のまま）、記録は「書き出す」のタブで1面で開き、「読む」で本文へ戻る。元の画面は選択トークンを保持し、下部ナビの現在地の印が移る', lanes['語'].u === 'read' && lanes['語'].pn === 'dict' && lanes['語'].open && lanes['記録'].u === 'collected' && !lanes['記録'].pn && lanes['読む'].u === 'read' && lanes['読む'].hl === 1 && Object.values(lanes).every((x) => x.panes === 1) && [lanes['語'], lanes['読む']].every((x) => x.sel === 'n45001001005') && lanes['記録→読む'].u === 'read' && lanes['記録→読む'].on === '読む' && lanes['記録'].on === '書き出す' && lanes['読む'].on === '読む', JSON.stringify(lanes));
     check('5 （#899）「辞書」にも記録の面にもタブは無い', !lanes['語'].tabs && !lanes['記録'].tabs, JSON.stringify(lanes));
     /* 保存済みの構成に分割（m.split）が残っていても1面で開く */
     const geo = await page.evaluate(() => { const n = document.querySelector('#cmp-mnav').getBoundingClientRect(); const bs = [...document.querySelectorAll('.cmp-pane .cmp-body')].map((b) => (b.classList.contains('cmp-paged') ? [...b.querySelectorAll('.cmp-page')].find((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.left < innerWidth / 2; }) : b)); const pl = document.querySelector('#cmp-pn'); const top = pl && pl.getClientRects().length ? Math.min(n.top, pl.getBoundingClientRect().top) : n.top; return { coverTop: Math.round(top), navTop: Math.round(n.top), navH: Math.round(n.height), paneBottom: Math.round(Math.max(...bs.map((b) => b.getBoundingClientRect().bottom - parseFloat(getComputedStyle(b).paddingBottom)))), vh: window.innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
@@ -1741,8 +1747,8 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
       const opened = await r.page.evaluate(() => !document.querySelector('#cmp-view').hidden);
       await r.page.keyboard.press('Escape');
       const closed = await r.page.evaluate(() => document.querySelector('#cmp-view').hidden);
-      check('#666→#901 中央はプルダウンで選んだ「文の構造」だけでタブは無く、右は［比較｜関連｜辞書］と「比較する翻訳」。旧い切り替えなし、前／次に行き先、Esc で「表示」が閉じる',
-        x.tabs[0] === '' && x.tabs[1] === '比較*|関連|辞書' && x.btn[0] === null && x.btn[1] === null && x.sel[0] === 'da' && x.sel[1] === null && x.old === 0 && x.nav.length === 2 && opened && closed && !r.page.errors.length,
+      check('#666→#901 中央はプルダウンで選んだ「文の構造」だけでタブは無く、右は［比較｜関連｜辞書］と「比較する翻訳」。旧い切り替えなし、前／次のボタンは無い（#954）、Esc で「表示」が閉じる',
+        x.tabs[0] === '' && x.tabs[1] === '比較*|関連|辞書' && x.btn[0] === null && x.btn[1] === null && x.sel[0] === 'da' && x.sel[1] === null && x.old === 0 && x.nav.length === 0 && opened && closed && !r.page.errors.length,
         JSON.stringify({ x, opened, closed }) + r.page.errors.join('|'));
       await r.ctx.close();
     }

@@ -43,7 +43,7 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var(--text-main); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 .fg-in { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-lg); box-sizing: border-box; }
 .fg-wide { max-width: 1240px; }
-.fg-top { position: sticky; top: 0; z-index: 10; background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid var(--border); }
+.fg-top { position: sticky; top: 0; z-index: 10; background: var(--fg-y-glass); border-bottom: 1px solid var(--border); }
 .fg-top .fg-in { display: flex; align-items: center; min-height: 48px; }
 .fg-top b { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
 .fg-grad { background: linear-gradient(180deg, var(--fg-y-heading) 0%, var(--fg-y-heading) 55%, var(--fg-y-ochre) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
@@ -57,8 +57,7 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-act { margin-top: clamp(var(--space-lg), 3.2vh, var(--space-xl)); }
 .fg-act p { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); }
 a.fg-btn { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 var(--space-xl); background: var(--fg-btn); color: var(--fg-y-on-ochre); border-radius: var(--radius-pill); text-decoration: none; text-align: center; font-size: var(--text-body-lg); font-weight: var(--weight-semibold);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 8px 20px -10px rgba(0,0,0,0.45); transition: transform .25s ease, box-shadow .25s ease; }
-a.fg-btn:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 12px 24px -10px rgba(0,0,0,0.5); }
+  transition: background-color .15s ease; }
 a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 
 /* 実画面：PC の列表示を置き、左下にスマホを重ねる（端末の枠は付けず、角丸と影だけ） */
@@ -74,12 +73,12 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-core { max-width: 34em; margin: 0 auto; font-size: clamp(var(--text-body-lg), 1.6vw, var(--text-title)); color: var(--text-sub); line-height: 1.8; }
 .fg-flowsec { padding-top: 0; }
 .fg-flow { margin: 0; padding: 0; list-style: none; counter-reset: fgstep; }
-.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.25) 0; border-top: 1px solid var(--border-strong); }
-.fg-step:last-child { border-bottom: 1px solid var(--border-strong); }
+.fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.25) 0; border-top: 1px solid var(--border); }
+.fg-step:last-child { border-bottom: 1px solid var(--border); }
 .fg-step h3 { margin: 0; font-size: clamp(var(--text-headline), 2.6vw, var(--text-display)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
 .fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
 .fg-words h3 { margin-bottom: var(--space-lg); }
-.fg-step p { margin: 0; font-size: var(--text-title); color: var(--text-sub); line-height: 1.85; }
+.fg-step p { margin: 0; font-size: var(--text-title); color: var(--text-sub); line-height: 1.8; }
 .fg-step .fg-wordlink { margin-top: var(--space-md); font-size: var(--text-body); }
 .fg-wordlink a { display: inline-block; padding-block: var(--space-xs); color: var(--text-sub); }
 .fg-shot { display: block; box-sizing: border-box; width: 310px; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
@@ -89,7 +88,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
 .fg-sp blockquote p { font-size: clamp(var(--text-body-lg), 1.4vw, 1.125rem); color: var(--text-main); }
 .fg-sp figcaption { margin-top: var(--space-sm); padding-left: var(--space-lg); font-size: var(--text-body); color: var(--text-hint); }
-.fg-nohave { margin-top: var(--space-xl); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1.5px dashed var(--border-strong); background: var(--bg-panel); }
+.fg-nohave { margin-top: var(--space-xl); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1px solid var(--border); background: var(--bg-panel); }
 .fg-nohave b { display: block; font-size: var(--text-body-lg); }
 .fg-nohave ul { margin: var(--space-sm) 0 0; padding: 0 0 0 1.2em; color: var(--text-sub); font-size: var(--text-body-lg); line-height: 1.9; }
 
@@ -112,18 +111,18 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-center { text-align: center; }
 .fg-guide .fg-in { max-width: 860px; }
 .fg-guide h2#fg3 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--fg-strong); }
-.fg-guide p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-guide p { margin: var(--space-md) 0 0; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.8; }
 
 /* ── 5. よくある質問：details/summary（JS なしで開閉） ── */
-.fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid var(--border-strong); }
-.fg-faq details { border-bottom: 1px solid var(--border-strong); }
+.fg-faq { max-width: 860px; margin: var(--space-7) auto 0; border-top: 1px solid var(--border); }
+.fg-faq details { border-bottom: 1px solid var(--border); }
 .fg-faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) 0; font-size: clamp(var(--text-body-lg), 1.8vw, var(--text-title)); font-weight: var(--weight-semibold); color: var(--text-main); }
 .fg-faq .fg-q { flex: 1; min-width: 0; }
 .fg-faq summary::-webkit-details-marker { display: none; }
-.fg-faq summary::after { content: "+"; margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); font-size: 20px; font-weight: 400; transition: transform .25s ease; }
+.fg-faq summary::after { content: ""; margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--text-sub); background: linear-gradient(currentColor, currentColor) center / 14px 1.75px no-repeat, linear-gradient(currentColor, currentColor) center / 1.75px 14px no-repeat; transition: transform .25s ease; }
 .fg-faq details[open] summary::after { transform: rotate(45deg); }
 .fg-faq summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
-.fg-faq details p { margin: 0 0 var(--space-lg); max-width: 40em; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-faq details p { margin: 0 0 var(--space-lg); max-width: 40em; font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.8; }
 
 /* ── 6. 最下部のボタン・しないこと・フッター ── */
 .fg-cta { text-align: center; }
@@ -133,7 +132,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-act p.fg-trial, .fg-cta p.fg-trial { color: var(--text-sub); }
 .fg-not .fg-in { max-width: 860px; }
 .fg-not h2#fg7 { font-size: var(--text-title); line-height: 1.4; letter-spacing: 0; color: var(--fg-strong); }
-.fg-not p, .fg-not li { font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.85; }
+.fg-not p, .fg-not li { font-size: var(--text-body-lg); color: var(--text-sub); line-height: 1.8; }
 .fg-not p { margin: var(--space-md) 0 0; }
 .fg-not ul { margin: var(--space-md) 0 0; padding-left: var(--space-lg); }
 .fg-not li + li { margin-top: var(--space-xs); }
@@ -145,7 +144,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 /* 上部の帯の「FishGate」は、冒頭の製品名が見えている間は隠す（#735。JS が無ければ常に出す） */
 .fg-js .fg-top b { opacity: 0; transition: opacity .25s ease; }
 .fg-js.fg-top-on .fg-top b { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { a.fg-btn { transition: none; } a.fg-btn:hover { transform: none; } .fg-faq summary::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { a.fg-btn { transition: none; } .fg-faq summary::after { transition: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .fg-motion .fg-r { opacity: 0; transform: translateY(36px); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
   .fg-motion .fg-r.fg-on { opacity: 1; transform: none; }
@@ -154,7 +153,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 @media (max-width: 760px) {
   .fg-in { padding: 0 var(--space-md); }
   .fg-hero { padding-top: clamp(72px, 12vh, 104px); }
-  a.fg-btn { font-size: var(--text-body); padding: 0 var(--space-lg); min-height: 46px; }
+  a.fg-btn { font-size: var(--text-body); padding: 0 var(--space-lg); }
   .fg-screens { margin-top: var(--space-xl); padding: 16px 12px 44px; border-radius: 22px; }
   .fg-scr-pc { width: 100%; }
   .fg-scr-sp { left: 8px; bottom: 8px; width: 30%; }
@@ -164,7 +163,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding: var(--space-8) 0; }
   .fg-step h3 { font-size: var(--text-headline); }
   .fg-words h3 { margin-bottom: var(--space-md); }
-  .fg-step p { font-size: var(--text-body-lg); line-height: 1.75; }
+  .fg-step p { font-size: var(--text-body-lg); line-height: 1.8; }
   .fg-step > .fg-shot { width: min(300px, 80vw); justify-self: center; }
   .fg-sp { margin-top: var(--space-md); }
   .fg-sp blockquote, .fg-sp figcaption { padding-left: var(--space-md); }
@@ -174,7 +173,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-what .fg-ai { margin-top: var(--space-xl); }
   .fg-faq { margin-top: var(--space-xl); }
   .fg-faq summary { padding: var(--space-md) 0; }
-  .fg-faq details p { margin-bottom: var(--space-md); line-height: 1.75; }
+  .fg-faq details p { margin-bottom: var(--space-md); line-height: 1.8; }
   .fg-cta .fg-ctabox { padding: var(--space-8) var(--space-sm); }
 }
 </style>

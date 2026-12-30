@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
+const { openExport, closeExport, recordHere } = require('./lib/export-tab.cjs');
 const { openTab, closeTab, openLookup, closeLookup, openCollected, pcTab } = require('./lib/prep-mobile-nav.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 const { STORAGE_KEY, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
@@ -288,12 +289,13 @@ const navItems = (page) => page.$$eval('#cmp-mnav .pnav-i', (els) => els.map((e)
     check(`K ${w}：辞書タブの調べる入口は、開いた語の1つだけ。本文が見えたまま。横にあふれない`,
       b.panel && b.main && !b.pill && b.entry === 'run-token' && b.over <= 0, JSON.stringify(b));
     if (touch) {
-      await openCollected(page); await page.waitForTimeout(300);
-      const c = await page.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden || !!document.querySelector('.cmp-cards'), units: window.__compare.visibleUnits().join() }));
+      /* #954：書き出し（とその先の記録の面）は新しいタブ。元の画面はそのまま残る */
+      const tab = await openExport(page); await recordHere(tab);
+      const c = await tab.evaluate(() => ({ row: !!document.getElementById('cmp-pn'), panel: !document.getElementById('cmp-lookup').hidden || !!document.querySelector('.cmp-cards'), units: window.__compare.visibleUnits().join() }));
       check(`K ${w}：記録の面では帯も調べる面も出さない`, !c.row && !c.panel && c.units === 'collected', JSON.stringify(c));
-      await page.click('#cmp-mnav [data-pnav="text"]'); await page.waitForTimeout(500);
+      await closeExport(tab); await page.waitForTimeout(500);
       const d = await st();
-      check(`K ${w}：読むへ戻ると辞書タブを開いた状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
+      check(`K ${w}：元の画面へ戻ると辞書タブを開いた状態のまま`, d.panel && d.url === a.url, JSON.stringify(d));
     }
     if (touch) await closeLookup(page);    /* #901：PC の辞書は開いたまま（本文はずっと見えている） */
     await page.waitForTimeout(200);

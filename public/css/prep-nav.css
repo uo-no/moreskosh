@@ -1,13 +1,13 @@
 /* FishGate のスマホ幅の下部ナビ（キュー #646。部品は app/prep/prep-nav.js）。
    ナビを出すのは作業台だけ（#840）。アバターとアイコンの形はダッシュボードも使う。色・余白・文字は tokens.css のトークン（各ページの FishGate 用の上書きを含む）のみ。
    PC 幅（761px 以上）では出さない。
-   #719 段階1：画面下に浮くピル型（左右に余白、半透明＋ぼかし、薄い影）。本文はナビの下へ続く（各ページが本文の下端にナビの分の余白を取る）。
+   #719 段階1：画面下に浮くピル型（左右に余白、白い面、薄い影（#954 で半透明をやめた））。本文はナビの下へ続く（各ページが本文の下端にナビの分の余白を取る）。
    ナビが占める高さ＝ピル 56px＋下の余白（8px か、ホームバー領域（safe-area）の大きい方）。各ページはこの値（calc(56px + max(8px, safe-area))）で余白を取る
    （ページの viewport に viewport-fit=cover が要る）。
    選択中＝カプセル型の背景＋塗りのアイコン＋濃い文字（色は FishGate の --fg-strong。新しい色は作らない）、非選択＝黒の線画＋黒の文字 */
 .pnav { display: none; }
 @media (max-width: 760px) {
-  .pnav:not(:empty) { position: fixed; z-index: 30; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: stretch; gap: 2px; box-sizing: border-box; height: 56px; padding: 4px; border-radius: var(--radius-pill); background: var(--fg-y-glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  .pnav:not(:empty) { position: fixed; z-index: 30; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: stretch; gap: 2px; box-sizing: border-box; height: 56px; padding: 4px; border-radius: var(--radius-pill); background: var(--fg-y-glass); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06); }
 }
 .pnav-i { position: relative; flex: 1 1 0; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 0; border-radius: var(--radius-pill); font: inherit; font-size: var(--text-caption); line-height: 1.2; color: var(--text-main); background: none; border: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pnav-i:hover { background: rgba(0, 0, 0, 0.04); }

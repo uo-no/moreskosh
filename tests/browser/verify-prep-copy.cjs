@@ -20,6 +20,7 @@
  * 実行：node tests/browser/verify-prep-copy.cjs
  */
 'use strict';
+const { exportHere } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -43,7 +44,7 @@ const OWN = '自分の訳として書き出す';
 
 const watch = (page) => { page.csp = []; page.on('console', (m) => { if (/Content Security Policy|Refused to connect/.test(m.text())) page.csp.push(m.text()); }); return page; };
 const go = async (page, url) => { await page.goto(url); await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 40000 }); await page.waitForTimeout(400); };
-const openExp = async (page) => { await page.click('#cmp-bar [data-act="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T); };
+const openExp = async (page) => { await exportHere(page); await page.waitForSelector('#cmp-pex [data-pex-foot]', T); };
 const press = async (page, k) => { await page.click(`#cmp-pex [data-pex="${k}"]`, T); await page.waitForTimeout(500); };
 const clean = (page) => !page.errors.length && !page.csp.length;
 
@@ -56,6 +57,7 @@ const clean = (page) => !page.errors.length && !page.csp.length;
   const main = async () => {
     const page = watch(await newPage(browser, newDb({ records: ROWS() })));
     await go(page, U); await openExp(page);
+    await page.waitForLoadState('networkidle').catch(() => {}); await page.evaluate(() => document.fonts.ready);   /* 一覧の書体の読み込みが終わってから数える */
     const reqs = []; const onReq = (r) => reqs.push(r.url());
     page.on('request', onReq);
     await press(page, 'html'); const h = await page.evaluate(() => window.__clip);
@@ -75,7 +77,7 @@ const clean = (page) => !page.errors.length && !page.csp.length;
     /* 何も選んでいない */
     for (const x of await page.$$('#cmp-pex [data-pex-tr]:checked, #cmp-pex [data-pex-item]:checked')) await x.uncheck();
     check('A 何も選んでいなければ、コピーも書き出しも押せない', await page.$$eval('#cmp-pex .cmp-pex-foot button', (l) => l.length === 4 && l.every((b) => b.disabled)));
-    await page.click('#cmp-export [data-act="export-close"]'); await openRecord(page); await page.waitForTimeout(500);
+    await go(page, U + '?r'); await openRecord(page); await page.waitForTimeout(500);
     check('A 記録の一覧にはコピーのボタンが無い', await page.$$eval('.cmp-pane[data-unit="collected"] button', (l) => l.length > 0 && !l.some((b) => /コピー/.test(b.textContent))));
     check('J 画面のエラー・CSP の拒否なし', clean(page), page.errors.concat(page.csp));
     await page.context().close();
@@ -91,8 +93,9 @@ const clean = (page) => !page.errors.length && !page.csp.length;
     const page = await newPage(browser, newDb({ records: ROWS() }), { clipboard: 'ok' });
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await go(page, U);
+    await page.bringToFront(); await openExp(page);
     await page.evaluate(() => { delete navigator.clipboard; });   /* 模擬をやめて、ブラウザの本物を使う */
-    await page.bringToFront(); await openExp(page); await press(page, 'html');
+    await press(page, 'html');
     const r = await page.evaluate(async () => { const out = {}; for (const it of await navigator.clipboard.read()) for (const t of it.types) out[t] = await (await it.getType(t)).text(); return out; }).catch((e) => ({ err: String(e) }));
     await press(page, 'md');
     const m = await page.evaluate(() => navigator.clipboard.readText()).catch(String);

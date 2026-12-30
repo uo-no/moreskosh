@@ -98,7 +98,6 @@ async function pick(page, book, ch) {
   await page.click('#cmp-place [data-act="pk-go"]');
   return at(page, `/prep/${book}/${ch}`);
 }
-const shift = async (page, dir) => { await page.click(`#cmp-main .cmp-range [data-act="${dir}"]`); await page.waitForTimeout(1200); await ready(page); return state(page); };
 const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback'); return at(page, p); };
 
 (async () => {
@@ -178,15 +177,8 @@ const goBack = async (page, p) => { await page.click('#cmp-dockl .cmp-linkback')
       check('B1・B3 押すと元の箇所・元のスクロール位置に戻り、戻るは消える', s.path === '/prep/MAT/25' && s.back === '' && s.paneTop === 0 && from > 0 && Math.abs(s.top - from) <= 4, JSON.stringify({ from, s }));
       s = await pick(page, 'MAT', 25);
       check('B2 同じ箇所を開き直しても出ない', s.back === '', JSON.stringify(s));
-      s = await shift(page, 'next');
-      check('B2 次の範囲では出ない', s.path !== '/prep/MAT/25' && s.back === '', JSON.stringify(s));
-      s = await shift(page, 'prev');
-      check('B2 前の範囲でも出ない', s.back === '', JSON.stringify(s));
       const home = s.path;
       s = await pick(page, 'ROM', 8);
-      const label = s.back;
-      s = await shift(page, 'next');
-      check('B2 戻り先があるときに次の範囲へ移っても、元の箇所への戻りは保つ', s.path !== '/prep/ROM/8' && s.back === label && s.chain.length === 1, JSON.stringify(s));
       s = await goBack(page, home);
       check('B2 そこから元の箇所へ1回で戻れる', s.path === home && s.back === '', JSON.stringify(s));
       for (let i = 0; i < 3; i++) { await pick(page, 'ROM', 8); s = await pick(page, 'JHN', 1); }

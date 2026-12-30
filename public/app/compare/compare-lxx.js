@@ -177,7 +177,7 @@
     return list.map((x) => `<div class="cmp-tr cmp-lxx-x" data-v="${v}" data-code="LXX" data-lxx="${x.kind}" data-lxx-id="${esc(x.id)}">`
       + `<span class="cmp-lxx-k">${esc(TEXT[x.kind])}</span>${mark(L.book, x.id)}${textHtml(x.verse, x.id)}</div>`).join('');
   }
-  /* 面の上（案内）と、下（出典）。どの書も同じ（伝道者の書も印刷版の本文になった。#931） */
+  /* 本文の終わりに並べる、説明と出典（#954）。どの書も同じ（伝道者の書も印刷版の本文になった。#931） */
   const headHtml = () => `<p class="cmp-note cmp-lxx-guide">${esc(TEXT.guide)}</p>`;
   function creditHtml(L, rows) {
     const sup = rows.some((r) => r.main.some((m) => m.state === 'text' && m.verse.base === 'glaux'));

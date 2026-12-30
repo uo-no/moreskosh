@@ -17,17 +17,17 @@
   /* 項目 id → アイコンの名前（app/prep/prep-icons.js） */
   const ICON_OF = { home: 'home', text: 'read', export: 'export' };
   /* 3項目（#775）。比較／関連／辞書は、読むの中の切り替えの帯に置く（compare-page.js の renderPanel）。
-     記録の面は「書き出す」のシートの「記録を開く」から開く（下部ナビの「記録する」は外した）。*/
+     記録の面は「書き出す」の画面の「記録を開く」から開く（下部ナビの「記録する」は外した）。*/
   const ITEMS = [
     { id: 'home', label: 'ホーム' },
     { id: 'text', label: '読む' },   /* #719：「本文」→「読む」 */
-{ id: 'export', label: '書き出す' },
+    { id: 'export', label: '書き出す' },
   ];
   function icon(id, on) {
     const I = window.PrepIcons;
     return I ? I.svg(ICON_OF[id], { size: 24, fill: on, cls: 'pnav-ico' }) : '';
   }
-  /* opts: { current: 項目id, href: { id: URL }, badge: { id: 件数 }, disabled: { id: 理由の文 } } */
+  /* opts: { current: 項目id, href: { id: URL }, blank: { id: 真なら新しいタブ }, badge: { id: 件数 }, disabled: { id: 理由の文 } } */
   function html(opts) {
     const o = opts || {};
     const href = o.href || {};
@@ -40,7 +40,7 @@
       const cur = on ? ' aria-current="page"' : '';
       const cls = `pnav-i${on ? ' on' : ''}`;
       if (disabled[it.id]) return `<span class="${cls} is-off" role="link" aria-disabled="true" title="${esc(disabled[it.id])}" data-pnav="${it.id}">${inner}</span>`;
-      if (href[it.id]) return `<a class="${cls}" href="${esc(href[it.id])}" data-pnav="${it.id}"${cur}>${inner}</a>`;
+      if (href[it.id]) return `<a class="${cls}" href="${esc(href[it.id])}" data-pnav="${it.id}"${o.blank && o.blank[it.id] ? ' target="_blank" rel="noopener"' : ''}${cur}>${inner}</a>`;
       return `<button type="button" class="${cls}" data-pnav="${it.id}"${cur}>${inner}</button>`;
     }).join('');
   }

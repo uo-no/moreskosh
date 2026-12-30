@@ -15,6 +15,8 @@
  * 実行：node tests/browser/verify-prep-workspaces.cjs（ONLY=pc,rec… で一部だけ。SHOTS=<dir> でスクリーンショット）
  */
 'use strict';
+const pickPlace = require('./lib/pick-place.cjs');
+const { openExport, closeExport, exportHere } = require('./lib/export-tab.cjs');   /* #954 */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -45,7 +47,13 @@ const settle = (page) => page.waitForTimeout(700);
 const row = (o) => Object.assign({ id: 'r' + Math.random().toString(36).slice(2, 8), kind: 'memo', book: 'JHN', chapter: 3, verse: 16, verse_end: null, lemma: null, strong: null, sense_no: null, citation: null, body: 'メモ', created_at: '2026-12-29T00:00:00Z', updated_at: '2026-12-29T00:00:00Z', place_from: 16, place_to: 18, workspace_id: null }, o);
 const pathsOf = (db, id) => [...db.works.places.values()].filter((x) => x.workspace_id === id).sort((a, b) => (a.added_at < b.added_at ? -1 : 1)).map((x) => x.path);
 const JHN = '/prep/jhn/3-16-18', LUK = '/prep/luk/15-1-7', DEU = '/prep/deu/2-24-37';
-const goPlace = (page, r) => page.evaluate(async (x) => { const b = [...document.querySelectorAll('.cmp-nav')].find((y) => y.dataset.act === x); b.click(); }, r).then(() => ready(page));
+/* 同じ章の隣の範囲へ、箇所シートで移る（前／次のボタンは #954 で外した） */
+const goPlace = async (page) => {
+  const r = await page.evaluate(() => { const { ref, chapterVerses } = window.__compare.state; return { from: ref.from, to: ref.to, last: chapterVerses[chapterVerses.length - 1] }; });
+  const n = r.to - r.from;
+  await pickPlace(page, r.to + 1 + n <= r.last ? { from: r.to + 1, to: r.to + 1 + n } : { from: 1, to: 1 + n });
+  await page.waitForFunction((f) => window.__compare.state.ref.from !== f, r.from, T); await ready(page);
+};
 
 const PARTS = {
   async pc() {
@@ -58,7 +66,7 @@ const PARTS = {
     let s = await side(page);
     check('A2 左の面：このワークスペースの箇所と、最近のワークスペース。1つだけなら外すボタンは無い', s[HERE].join() === 'ヨハネ 3:16–18*' && s[RECENT].join() === 'ヨハネ 3:16–18*' && !s.add && s.drop === 0, s);
     await shot(page, 'pc-1');
-    await goPlace(page, 'next');
+    await goPlace(page);
     await settle(page);
     s = await side(page);
     check('A3 移っただけでは増えない（同じワークスペースのまま。「＋ この箇所を加える」が出る）', wsOf(page) === id && db.works.rows.size === 1 && pathsOf(db, id).length === 1 && s.add && s[HERE].length === 1 && !s[HERE][0].endsWith('*'), s);
@@ -97,7 +105,7 @@ const PARTS = {
     await goto(page, '/prep/JHN/3/16-18?ws=bbbbbbbbbb');
     t = await lane();
     check('B3 番号で開いたほうの記録だけになる', /乙の記録/.test(t) && !/甲の記録/.test(t) && /以前の記録/.test(t), t);
-    await goPlace(page, 'next');
+    await goPlace(page);
     const now = await page.evaluate(() => location.pathname);
     await lane();
     await page.fill('.cmp-pane[data-unit="collected"] .cmp-coll-form .cmp-coll-in', '次の箇所のメモ');
@@ -112,9 +120,9 @@ const PARTS = {
   async exp() {
     const db = newDb({ works: newWorks([{ id: 'aaaaaaaaaa', places: [JHN, DEU], proposition: '約束を果たす神', opened: 0 }]),
       records: [row({ body: 'ヨハネのメモ', workspace_id: 'aaaaaaaaaa' }), row({ book: 'DEU', chapter: 2, verse: 30, place_from: 24, place_to: 37, body: '申命記のメモ', workspace_id: 'aaaaaaaaaa' }), row({ book: 'DEU', chapter: 2, verse: 30, place_from: 24, place_to: 37, body: '別件のメモ', workspace_id: 'zzzzzzzzzz' })] });
-    const page = await newPage(browser, db);
+    let page = await newPage(browser, db);
     await goto(page, '/prep/JHN/3/16-18');
-    const openExp = async () => { await page.click('#cmp-bar [data-act="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T); };
+    const openExp = async () => { page = await openExport(page); await page.waitForSelector('#cmp-pex [data-pex-foot]', T); };
     const md = async () => { await page.evaluate(() => { window.__clip = null; }); await page.click('#cmp-pex [data-pex="md"]', T); await page.waitForFunction(() => window.__clip, null, T); return page.evaluate(() => window.__clip.text); };
     await openExp();
     check('C1 タブは「このワークスペース」。箇所ごとにまとまり、開いている箇所だけ開いている', await page.evaluate(() => document.querySelector('[data-exp-tab="here"]').textContent === 'このワークスペース' && document.querySelector('.cmp-exp-place').textContent === 'ヨハネ 3:16–18・申命 2:24–37' && [...document.querySelectorAll('.cmp-pex-part')].map((x) => x.open).join() === 'true,false'), await page.evaluate(() => document.querySelector('#cmp-export').textContent.slice(0, 300)));
@@ -128,12 +136,12 @@ const PARTS = {
     check('C3 選択は箇所ごとに残す', JSON.stringify(db.works.places.get(`aaaaaaaaaa|${DEU}`).choice) === JSON.stringify({ 2: { off: [`rec:${rec}`] } }) && db.works.places.get(`aaaaaaaaaa|${JHN}`).choice === null && db.drafts.size === 0, [...db.works.places.values()]);
     t = await md();
     check('C4 外した項目は入らない', !t.includes('申命記のメモ') && t.includes('ヨハネのメモ'), t);
-    await page.reload(); await ready(page); await openExp();
+    await page.reload(); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
     check('C5 開き直しても残る', await page.evaluate((r) => !document.querySelector(`[data-pex-item="rec:${r}"]`).checked, rec));
     const [dl] = await Promise.all([page.waitForEvent('download', T), page.click('#cmp-pex [data-pex="txt"]', T)]);
     const txt = fs.readFileSync(await dl.path(), 'utf8');
     check('C6 テキストの箇所の見出しと、ファイルの名前', /◆ ヨハネの福音書 3:16–18/.test(txt) && /^moreskosh-JHN-3-16-18-plus1-\d{8}\.txt$/.test(dl.suggestedFilename()), dl.suggestedFilename());
-    await page.click('#cmp-export [data-act="export-close"]', T);
+    page = await closeExport(page);
     await page.click('.cmp-side [data-side-act="drop"][data-path="/prep/DEU/2/24-37"]', T);
     await settle(page); await openExp();
     t = await md();
@@ -153,7 +161,7 @@ const PARTS = {
     check('D2 「← 戻る」で、元のワークスペースの元の箇所へ', page.url().endsWith('/prep/JHN/3/16-18?ws=aaaaaaaaaa') && await page.inputValue('.cmp-bar-prop [data-prop="in"]') === '甲', page.url());
     await page.click('.cmp-side [data-side-act="pin"][data-id="bbbbbbbbbb"]', T); await settle(page);
     check('D3 ピン留めはワークスペースに付く', !!db.works.rows.get('bbbbbbbbbb').pinned_at && (await side(page))['ピン留め済み'].join() === 'ルカ 15:1–7・申命 2:24–37', await side(page));
-    await goPlace(page, 'next'); const u = page.url();
+    await goPlace(page); const u = page.url();
     await page.reload(); await ready(page);
     check('D4 移っただけの箇所で再読み込みしても、同じワークスペース', page.url() === u && db.works.rows.size === 2, [u, page.url()]);
     await goto(page, '/prep/LUK/15/1-7?ws=cccccccccc');
@@ -202,7 +210,7 @@ const PARTS = {
     await page.click('[data-act="link-back"]', T); await ready(page);
     await page.reload(); await ready(page);
     check('H4 戻る・再読み込みでも、箇所とワークスペースと列が残る', page.url().endsWith('/prep/LUK/15/1-7?ws=aaaaaaaaaa') && await cols() === c0, [page.url(), await cols()]);
-    await page.click('#cmp-bar [data-act="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
+    await exportHere(page); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
     check('H5 書き出しは箇所ごとのまま。はみ出しとエラーは無い', await page.evaluate(() => document.querySelectorAll('.cmp-pex-part').length === 2 && document.documentElement.scrollWidth <= innerWidth + 1) && !page.errors.length, page.errors);
     await page.context().close();
   },
@@ -235,7 +243,7 @@ const PARTS = {
     const n = db.works.rows.size;
     await page.reload(); await ready(page); await settle(page);
     check('E8 引き継ぎは1度だけ。端末のデータは消さない', db.works.rows.size === n && await page.evaluate(() => JSON.parse(localStorage.getItem('prep_place_chips_v1')).length) === 3);
-    await page.click('#cmp-mnav [data-pnav="export"]', T); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
+    await exportHere(page); await page.waitForSelector('#cmp-pex [data-pex-foot]', T);
     await shot(page, 'sp-3');
     check('E9 書き出しも横にはみ出さない・画面のエラーは無い', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelectorAll('.cmp-pex-part').length === 2) && !page.errors.length, page.errors);
     await page.context().close();
@@ -295,7 +303,7 @@ const PARTS = {
     const page = await newPage(browser, db);
     await goto(page, '/prep/JHN/3/16-18');
     const s = await side(page);
-    check('N1 番号を付けず、これまでの画面のまま', wsOf(page) === null && !s[HERE] && s.rec === '1件' && await page.evaluate(() => /この箇所/.test(document.querySelector('[data-act="export"]').title)), [page.url(), s]);
+    check('N1 番号を付けず、これまでの画面のまま', wsOf(page) === null && !s[HERE] && s.rec === '1件' && await page.evaluate(() => !/[?]ws=/.test(document.querySelector('[data-act="export"]').getAttribute('href'))), [page.url(), s]);
     await page.fill('.cmp-bar-prop [data-prop="in"]', '箇所の命題'); await page.click('.cmp-bar-prop [data-prop="save"]', T); await settle(page);
     check('N2 命題は箇所ごとの表へ', [...db.drafts.values()].map((x) => x.proposition).join() === '箇所の命題');
     check('N3 表が無いと分かった後は、もう読みに行かない・書かない', db.log.filter((x) => /^prep_workspace/.test(x.path)).length === 1, db.log.filter((x) => /^prep_workspace/.test(x.path)));
