@@ -351,12 +351,24 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-tmenu[hidden] { display: none; }
 .cmp-pane-t { font-size: var(--text-caption); font-weight: var(--weight-semibold); padding: 2px var(--space-xs); }
 .cmp-pane-t .cmp-note { font-weight: normal; margin-left: var(--space-xs); }
-/* #901・#944：比較・関連・辞書・用例の列の帯。1段目＝タブと×、右端に＋、2段目＝そのタブの操作 */
-.cmp-col-x { flex: none; width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; color: var(--text-sub); }
-.cmp-col-add { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; margin-left: auto; padding: 0; color: var(--text-sub); }
+/* #901・#944・#955：列の帯。1段目＝タブ（名前と×で1つ。選択中は×の下まで下線）、その右に＋、右端は「この列を閉じる」（タブが2つ以上の列だけ）。2段目＝そのタブの操作 */
+.cmp-ctab { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; border-bottom: 2px solid transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cmp-ctab.on { border-bottom-color: var(--accent); }
+.cmp-ctab > .cmp-itab { min-width: 0; padding-right: 2px; border-bottom: 0; }
+.cmp-tab-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 2px; padding: 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-sub); cursor: pointer; }
+.cmp-tab-x:hover { background: var(--border); color: var(--text-main); }
+.cmp-tab-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.cmp-col-add, .cmp-col-x { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; color: var(--text-sub); }
+.cmp-col-x { margin-left: auto; }
 .cmp-col-add[aria-expanded="true"] { background: var(--bg-panel); color: var(--text-main); }
-.cmp-main:not(:has(> .cmp-pane ~ .cmp-pane)) .cmp-col-x { display: none; }   /* 最後の1つの列は閉じられない */
-.cmp-colm { position: absolute; right: var(--space-xs); top: 100%; z-index: 25; width: 208px; padding: var(--space-xs) 0; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg); box-shadow: var(--shadow-card); font-size: var(--text-body); }
+.cmp-main:not(:has(> .cmp-pane ~ .cmp-pane)) :is(.cmp-col-x, .is-only > .cmp-tab-x) { display: none; }   /* 最後の1つの列・タブは閉じられない */
+/* #955：タブを動かしているあいだ。つかんだもの（薄く）・指先の名前・落とし先の線 */
+.cmp-root.is-dragging, .cmp-root.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.cmp-root .is-moving { opacity: 0.45; }
+.cmp-drag-g { position: fixed; left: 0; top: 0; z-index: 60; padding: 4px var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--bg); box-shadow: var(--shadow-card); color: var(--text-main); font-size: var(--text-caption); font-weight: var(--weight-semibold); white-space: nowrap; pointer-events: none; }
+.cmp-drag-l { position: fixed; z-index: 59; width: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
+.cmp-drag-l[hidden] { display: none; }
+.cmp-colm { position: absolute; left: var(--space-xs); top: 100%; z-index: 25; width: 208px; padding: var(--space-xs) 0; border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--bg); box-shadow: var(--shadow-card); font-size: var(--text-body); }
 .cmp-colm button { width: 100%; }
 .cmp-colm small { margin-left: auto; color: var(--text-hint); font-size: var(--text-caption); white-space: nowrap; }
 .cmp-insp-h { flex-wrap: wrap; row-gap: 2px; }

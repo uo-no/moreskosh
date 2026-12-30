@@ -33,6 +33,7 @@
   const FORM_NAME = { class: '品詞', case: '格', number: '数', gender: '性', person: '人称', tense: '時制', voice: '態', mood: '法' };
   const n = (x) => Number(x).toLocaleString('ja-JP');
 
+  let storeRev = 0;   /* 保存した探し方を最後に書いた面が分かる番号（#955：PC で用例の列が2つ以上あるとき、面どうしで一覧をそろえる） */
   function create(env) {
     const { esc, ICO, getJson, dict } = env;
     const LK = { peek: null, condOpen: false, fold: '', more: '', word: null, view: 'home', q: null, build: null, buildOf: '', step: 'word', wopen: false, slot: 'rel', origin: null, res: null, steps: [], cover: null, shown: PAGE, busy: false, err: '', hid: '', gen: 0, rename: '', renameIn: '', sel: null, add: null, xtext: '', xfind: '', xword: null, cands: [], rtext: '', rfind: '', fx: null, fxOpen: false, scroll: 0, vid: null, rows: [], only: null, wtext: '', wfind: '', from: null, no: null };
@@ -40,7 +41,7 @@
     let homeTop = null;   /* 質問の画面で読んでいた位置（スマホ幅） */
     const toolsEl = () => env.panel.querySelector('.cmp-dt');   /* 結果の画面の中の、保存した探し方・最近（#918） */
     const relCands = new Map();   /* verseId → その語の関係の候補（#750） */
-    let ix = null, ixP = null, relP = null, list = [], away = [], gone = [], joined = '', owner = '';   /* away＝別のアカウントの控え、gone＝消したことをまだ伝えていない行、joined＝合わせたことのあるアカウント */
+    let ix = null, ixP = null, relP = null, list = [], away = [], gone = [], joined = '', owner = '', rev = storeRev;   /* away＝別のアカウントの控え、gone＝消したことをまだ伝えていない行、joined＝合わせたことのあるアカウント */
     load();
 
     function load() {
@@ -51,7 +52,9 @@
       gone = (Array.isArray(d.gone) ? d.gone : []).filter((g) => g && typeof g.id === 'string' && typeof g.u === 'string');
       joined = typeof d.joined === 'string' ? d.joined : '';
     }
-    function save() { try { localStorage.setItem(STORE, JSON.stringify(Object.assign({ v: 1, list }, away.length ? { away } : {}, gone.length ? { gone } : {}, joined ? { joined } : {}))); return true; } catch (_) { return false; } }
+    /* ほかの面が保存していたら、読み直してから使う（古い一覧で上書きしない） */
+    function fresh() { if (rev === storeRev) return; rev = storeRev; load(); split(); }
+    function save() { rev = ++storeRev; try { localStorage.setItem(STORE, JSON.stringify(Object.assign({ v: 1, list }, away.length ? { away } : {}, gone.length ? { gone } : {}, joined ? { joined } : {}))); return true; } catch (_) { return false; } }
 
     /* ───────── 保存した探し方のアカウント保存（#752） ───────── */
     let dest = 'wait', syncing = false, again = false, syncAt = 0;   /* dest：'wait'｜'account'｜'local'（表がまだ無い）｜'error' */
@@ -61,10 +64,14 @@
     /* 同じ端末で別のアカウントに替わったら、前のアカウントの控えは出さない（印の無い項目はそのまま） */
     function own() {
       const u = uid();
+      fresh();
       if (u === owner) return;
       owner = u; dest = 'wait'; syncAt = 0;
+      split();
+    }
+    function split() {
       const all = [...list, ...away];
-      list = all.filter((x) => !x.u || x.u === u); away = all.filter((x) => x.u && x.u !== u);
+      list = all.filter((x) => !x.u || x.u === owner); away = all.filter((x) => x.u && x.u !== owner);
     }
     /* 保存をやめる・消すとき：アカウントの行も消す（伝えるまで控えておく） */
     function forget(it) {
@@ -76,6 +83,7 @@
     async function syncOnce(A, u) {
       const rows = await A.savedLookups.list();
       if (uid() !== u) return;
+      fresh();
       if (!rows) { dest = 'local'; gone = gone.filter((g) => g.u !== u); save(); return; }
       const first = joined !== u, m = LC.mergeSaved(list, gone, rows, u, first);
       const del = gone.filter((g) => g.u === u).map((g) => g.id), hit = rows.map((r) => r.id).filter((id) => del.includes(id));
@@ -83,6 +91,7 @@
       save();
       if (hit.length) await A.savedLookups.remove(hit);
       if (m.put.length) await A.savedLookups.put(m.put);
+      fresh();
       gone = gone.filter((g) => g.u !== u || !del.includes(g.id));
       if (uid() === u) { LC.markSaved(list, m.put, u); joined = u; dest = 'account'; }
       save();
@@ -664,6 +673,7 @@
       LK.steps = LC.ladder(ix, LK.q, LK.origin.ref);
       LK.cover = LC.coverage(ix, LK.q, LK.origin.ref);
       if (LC.activeConds(LK.q).length) {
+        fresh();
         const r = LC.remember(list, LK.q, Date.now(), changed ? LK.hid : '');
         list = r.list; LK.hid = r.id;
         save();
@@ -1018,6 +1028,7 @@
     function hide() { if (!env.panel.dataset.view) return; if (env.panel.dataset.view === 'peek') LK.peekTop = env.panel.scrollTop; else if (LK.view === 'result') LK.scroll = env.panel.scrollTop; else if (env.isMobile()) homeTop = { at: topKey(), y: env.panel.scrollTop };   /* #776：質問も、同じ節・語のまま開き直せば続きから */ env.panel.dataset.view = ''; env.panel.innerHTML = ''; }
 
     async function act(b) {
+      fresh();
       const a = b.dataset.lk, k = Number(b.dataset.k), it = list.find((x) => x.id === b.dataset.id);
       if (a === 'x-tree') { const q = current(); return apply(LC.withExpr(q, LC.toExpr(q), { keep: true })); }
       if (a === 'x-flat') { const q = current(); return apply(LC.withExpr(q, q.expr)); }
@@ -1186,6 +1197,7 @@
         if (e.target.matches('[data-lk-xword]')) { findPick(v); return; }
         if (e.target.matches('[data-lk-rword]')) { setSlot(e.target); findRel(v); return; }
         if (e.target.matches('[data-lk-word]')) { findWord(v); return; }
+        fresh();
         const it = list.find((x) => x.id === e.target.dataset.lkName);
         if (it) { it.name = v.trim().slice(0, 60); save(); if (it.pin) sync(true); }
         LK.rename = '';

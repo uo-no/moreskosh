@@ -61,7 +61,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     check('AC1 初期表示：中央=本文（面0）／右=比較（面1）', L.panes.length === 2 && a.unit === 'read' && !a.insp && b.insp && b.unit === 'text' && b.left > a.left && L.insp.tab === 'cmp', JSON.stringify(L));
     check('AC1 インスペクタのタブは［比較｜関連｜辞書］（#901）で、比較が押下状態', L.tabs === '比較*|関連|辞書', L.tabs);
     check('AC1 ジャンルのセレクトがどこにも無い', L.genre === 0);
-    check('AC1 本文の列も×で閉じられる（#944）', (await page.$$('.cmp-pane[data-idx="0"] [data-act="col-x"]')).length === 1);
+    check('AC1 本文のタブも×で閉じられる（#944・#955）', (await page.$$('.cmp-pane[data-idx="0"] [data-act="tab-x"]')).length === 1);
     await shot(page, 'ac1-initial');
     check('AC1 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();

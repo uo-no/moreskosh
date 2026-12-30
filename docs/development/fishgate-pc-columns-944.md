@@ -3,6 +3,8 @@
 > 種別：設計・実装の記録（UX）。PC（761px 以上）。スマホに効くのは、箇所シートの［旧約｜新約］だけ。前提：[fishgate-pc-three.md](fishgate-pc-three.md)（#901）、[fishgate-pc-side-930.md](fishgate-pc-side-930.md)（#930）。
 > 対象：`app/compare/compare-page.js`・`app/compare/compare-export.js`・`app/prep/prep-icons.js`・`prep-workbench.html`。検査：`tests/browser/verify-prep-columns.cjs`。
 
+> **#955 で変えた**：＋の位置、×（タブを消す・列を閉じるに分けた）、「同じ中身は2か所に出さない」「×でタブの列へ戻る」「4列のときは右端と入れ替える」。今の形は [fishgate-pc-tabs-955.md](fishgate-pc-tabs-955.md)。
+
 ## 列
 
 - 画面は「左の面｜列1｜…｜列4」。列は1〜4つ。中身は **本文・比較・関連・辞書・用例** の5つ。
@@ -30,7 +32,7 @@
 
 - 端末の `compare_config_v1`（アカウントの `prep.compare_config` と同期。どちらも以前からの場所）に、`cols`（列の並び）と `colw`（幅の比）を足した。新しい表やキーは無い。
 - 以前の構成は一度だけ読み替える。`layout: '1'`＝本文だけ、ほかは既定の2列。`sizes['2h']` は `colw` に写す。`layout`・`panes` は、更新前の画面を開いている端末のために書き続ける。
-- 旧約では辞書・用例の列を出さない（背景と証言の全文を開いている間の「用例」の列は出す。#948）。並びは残り、新約へ戻ると出る。
+- 旧約では用例の列を出さない（辞書は #956 から旧約でも出す。背景と証言の全文を開いている間の「用例」の列は出す。#948）。並びは残り、新約へ戻ると出る。
 - 用例の中身（どの語か）は保存しない。開き直すと列は残り、使い方の1行が出る。
 
 ## ヘッダー
