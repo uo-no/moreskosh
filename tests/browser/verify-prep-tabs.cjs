@@ -157,7 +157,7 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     const { ctx, page } = await open(NT, conf(['look', 'read', 'dict', 'insp'], { grp: ['dict', 'cmp'], insp: { tab: 'dict' } }));
     const s0 = await st(page);
     await page.goto(base + '/prep/GEN/1/1-5'); await settle(page);
-    check('E：旧約では用例・辞書だけが隠れる', await cols(page) === 'read,insp' && await tabs(page) === 'cmp*', await st(page));
+    check('E：旧約では用例だけが隠れ、辞書は並びのまま残る。開いただけでは辞書のタブを出さない（#956）', await cols(page) === 'read,dict,insp' && await tabs(page) === 'dict|cmp*', await st(page));
     await add(page, 'read', 'xref');
     await page.click(`${P('xref')} [data-act="tab-x"]`); await settle(page);
     await page.goto(base + '/prep/DEU/6'); await settle(page);
@@ -248,7 +248,17 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     const vis = (c, v) => page.evaluate(([s, n]) => { const p = document.querySelector(`${s} .cmp-body`), e = p.querySelector(`:is(.cmp-verse, .red-v)[data-v="${n}"]`), a = p.getBoundingClientRect(), r = e.getBoundingClientRect(); return e.matches('.cmp-vsel') && r.top < a.bottom && r.bottom > a.top; }, [P(c), v]);
     await page.click(`${P('read')} .red-v[data-v="20"] .red-w`); await settle(page); await page.waitForTimeout(400);
     check('G：ヘブライ語の語を押すと、口語訳もその節を見せる', await vis('read~2', 20));
+    const det = () => page.evaluate(() => [...document.querySelectorAll('.red-detail')].map((d) => d.closest('.cmp-pane').dataset.col + ':' + d.querySelector('.red-d-w').textContent));
+    check('G：語の情報は「辞書」のタブに1つ出る（#956）', await tabs(page) === 'cmp|xref|dict*' && (await det()).length === 1 && (await det())[0].startsWith('insp:'), [await tabs(page), await det()]);
     await shot(page, 'g-heb-ja');
+    await add(page, 'insp', 'dict');
+    await page.click(`${P('read')} .red-v[data-v="20"] .red-w >> nth=2`); await settle(page);
+    const dd = await det();
+    check('G：旧約で辞書を2列並べると、どちらも押した語を出す', dd.length === 2 && dd[0].replace('insp:', '') === dd[1].replace('dict:', ''), dd);
+    await page.click(`${P('dict')} [data-act="tab-x"]`); await settle(page);
+    await page.click(`${P('insp')} .cmp-itab[data-itab="cmp"]`); await settle(page);
+    await page.click(`${P('insp')} .cmp-itab[data-itab="dict"]`); await settle(page);
+    check('G：旧約で「辞書」のタブを押すと、押した語のまま出る', await tabs(page) === 'cmp|xref|dict*' && (await det()).length === 1, [await tabs(page), await det()]);
     await page.evaluate((s) => { document.querySelector(`${s} .cmp-body`).scrollTop = 0; }, P('read~2')); await page.waitForTimeout(200);
     await page.click(`${P('read~2')} .cmp-verse[data-v="3"] :is(.cmp-vno, .cmp-vnum, .cmp-vh, button)`); await settle(page); await page.waitForTimeout(400);
     check('G：口語訳の節を選ぶと、ヘブライ語もその節を見せる', await vis('read', 3));

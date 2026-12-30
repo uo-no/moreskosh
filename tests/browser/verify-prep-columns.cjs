@@ -192,7 +192,7 @@ const NT = '/prep/MAT/3/1-17';
     await page.evaluate(() => window.__compare.setLayout(['read', 'cmp', 'dict'])); await settle(page);
     await page.goto(base + '/prep/GEN/1'); await settle(page);
     const s = await st(page);
-    check('T8：旧約では辞書の列を出さず、並びは残す', s.cols.join() === 'read,cmp' && s.units[1] === 'otcmp' && (await page.evaluate(() => window.__compare.config.cols.join())) === 'read,cmp,dict', s);
+    check('T8：旧約でも辞書の列を出す（#956）。並びは残す', s.cols.join() === 'read,cmp,dict' && s.units[1] === 'otcmp' && s.units[2] === 'dict' && (await page.evaluate(() => window.__compare.config.cols.join())) === 'read,cmp,dict', s);
     await page.goto(base + NT); await settle(page);
     check('T8：新約へ戻ると辞書の列も戻る', (await st(page)).cols.join() === 'read,cmp,dict');
     await ctx.close();

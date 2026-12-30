@@ -1017,10 +1017,6 @@ a.cmp-btn { text-decoration: none; }
   body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-body:has(.cmp-mine-rv-bar) { padding-bottom: calc(var(--nav-b) + var(--nav-h)); }
   body:has(.cmp-mnav:not(:empty)) .cmp-toast { bottom: calc(var(--nav-b) + var(--nav-h) + var(--space-sm)); }
   body:has(.cmp-mnav:not(:empty)):has(.cmp-pill-h) .cmp-toast { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); }
-  /* ヘブライ語の語の詳細（赤版）も同じ位置に浮く */
-  body:has(.cmp-mnav:not(:empty)) .red-detail { position: fixed; z-index: 31; left: var(--dock-x); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(var(--nav-b) + var(--nav-h) + 2 * var(--dock-gap) + var(--pill-h)); max-height: 45vh; margin: 0; border-radius: var(--radius-l); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.35); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 60vh); }   /* 語の詳細は帯の上に出るので、その分まで送れるように */
-  body:has(.cmp-mnav:not(:empty)) .cmp-body.cmp-paged:has(.cmp-lxx-d) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 50vh); }   /* #758：比較の頁でも、押した語を詳細の上まで送れるように */
 
   /* ── #723：比較のページ送り（1画面1節。横スワイプ／前・次。長い節はその頁の中だけ縦にスクロール） ── */
   .cmp-body.cmp-paged { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 !important; scrollbar-width: none; }
@@ -1107,10 +1103,6 @@ a.cmp-btn { text-decoration: none; }
   /* #947：「用例を調べる」の質問の間は下端のメモのボタンを置かず、その分をパネルに渡す（低くしたパネルを画面の60%まで戻すだけ。320×568 で、選択肢が下端の「検索」の帯の下に隠れないように） */
   .cmp-root.has-pn:has(.cmp-pn.is-open .cmp-lookup-in.is-ask) .cmp-memofab { display: none; }
   .cmp-root:not(.is-pn-full) .cmp-pn.is-open:has(.cmp-lookup-in.is-ask) { height: max(var(--pn-h, 60vh), min(calc(var(--pn-h, 60vh) + var(--memofab-h)), 60dvh)); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane:has(.cmp-pill-h) .cmp-body:has(.red-detail) { padding-bottom: calc(var(--pn-h, 60vh) + 34vh); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root .cmp-pn-c .cmp-paged:has(.red-detail) > .cmp-page { padding-bottom: calc(var(--nav-b) + var(--nav-h) + 46vh); }
-  body:has(.cmp-mnav:not(:empty)) .cmp-root.has-pn .cmp-main > .cmp-pane .red-detail { bottom: calc(var(--pn-h, 60vh) + var(--space-xs)); max-height: 30vh; }
-  body:has(.cmp-mnav:not(:empty)) .cmp-pn-c .red-detail { bottom: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap)); max-height: 40vh; }
 
   /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の翻訳の一覧の上（#898）、本文＝違いのある節の番号の横の「*」（#889。押すと1節ずつのその節へ） ── */
   .cmp-paged .cmp-na28-i.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
@@ -1259,8 +1251,8 @@ a.cmp-btn { text-decoration: none; }
   .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) .wlv-chip.cmp-sel:not(.gk-word) { border-color: var(--border); }
   .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) .wlv-chip.gk-word.cmp-sel:focus-visible, .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-seg.cmp-sel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse.cmp-vsel .cmp-vsel { background: transparent; }
-  /* #941：比較のタブ。旧約の語（ヘブライ語・七十人訳）も下線。列並びは節の囲みが無いので、訳のマスを薄い背景にし、番号の地は付けない */
-  .cmp-root:not(.is-solo) .cmp-pane[data-insp] :is(.red-w, .cmp-lxx-w).on { background: transparent; border-color: transparent; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  /* #941・#956：旧約の語（ヘブライ語・七十人訳）も、中央と比較のタブで新約と同じ下線。列並びは節の囲みが無いので、訳のマスを薄い背景にし、番号の地は付けない */
+  .cmp-root:not(.is-solo) .cmp-pane:is([data-idx="0"], [data-insp]) :is(.red-w, .cmp-lxx-w).on { background: transparent; border-color: transparent; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .cmp-pane[data-insp] .cmp-vh.cmp-vsel { background: transparent; }
   .cmp-pane[data-insp] .cmp-tr.cmp-vsel { background: var(--bg-panel); }
   .cmp-pane[data-insp] .cmp-verse.cmp-vsel .cmp-tr.cmp-vsel { background: transparent; }
@@ -1473,7 +1465,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-span .cmp-btn .cmp-coll-n { margin-left: 2px; }
 /* 「書き出す」のパネルの中のリンク（#660）。ダッシュボードへの導線は #660 から上部左の .cmp-brand（モバイルは下部ナビの「ホーム」も） */
 /* #693：赤版（ヘブライ語本文。本人のアカウントだけ）。本文の範囲だけを右から左に。語チップは語単位、押すと下に詳細 */
-.cmp-pane[data-unit="heb"] .cmp-body { padding-bottom: 0; }
 .red-note { margin: 0 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
 .red-text { font-family: var(--font-hebrew); font-size: calc(var(--cmp-gk, var(--text-body-lg)) * 1.35); line-height: 2.1; }
 .red-v { margin: 0 0 var(--space-sm); }
@@ -1489,7 +1480,10 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-body [data-token-id]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm, 3px); }
 .red-p { color: var(--text-sub); }
 .red-src { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-hint); }
-.red-detail { position: sticky; bottom: 0; max-height: 50%; overflow: auto; margin: 0 calc(-1 * var(--space-md)); padding: var(--space-sm) var(--space-md) var(--space-md); background: var(--bg-panel); border-top: 2px solid var(--accent); outline: none; }
+/* #956：旧約の語の情報は辞書の面に出す。箱の形は新約の開いた語（.cmp-card-b）と同じ（スマホは枠と影、PC は薄い地だけ） */
+.red-detail { margin: var(--space-xs); padding: var(--space-sm) var(--space-3); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-card); outline: none; }
+@media (min-width: 761px) { .red-detail { background: var(--bg-panel); border: 0; border-radius: var(--radius-s); box-shadow: none; } }
+.red-nodict { margin: var(--space-xs) 0; font-size: var(--text-body); color: var(--text-sub); }
 .red-d-h { display: flex; align-items: center; gap: var(--space-sm); }
 .red-d-w { font-family: var(--font-hebrew); font-size: calc(var(--text-title) * 1.3); color: var(--accent-dark); font-weight: var(--weight-semibold); }
 .red-d-at { font-size: var(--text-caption); color: var(--text-sub); }
@@ -1506,7 +1500,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-ml { color: var(--text-sub); }
 .red-none { color: var(--text-hint); }
 /* #701：旧約の「1節ずつ比較して読む」。ヘブライ語の行（札は行の上、本文の範囲だけ右から左）と取り込んだ訳の行を節のブロックに積む */
-.cmp-pane[data-unit="otcmp"] .cmp-body, .cmp-pane[data-unit="otread"] .cmp-body:has(.cmp-lxx-d) { padding-bottom: 0; }
 .cmp-heb-row { margin-bottom: var(--space-xs); padding: 0 var(--space-xs); }
 .cmp-heb-row > .cmp-tr-tag { display: block; font-size: var(--cmp-tr, var(--text-body)); }   /* 札の大きさは訳の札にそろえる（#654 の SBLGNT と同じ） */
 /* #771：比較の行の名前（SBLGNT・語順・口語訳など）は、本文の文頭に混ぜず左の固定列にそろえる（PC 幅。スマホは1画面1節なので従来どおり） */
@@ -1535,7 +1528,7 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 /* #757：七十人訳（LXX）。本文はギリシャ語の字体、番号・種別・補完の印は小さい文字 */
 .cmp-lxx-guide { margin: 0 0 var(--space-sm); font-size: var(--text-caption); }
 .cmp-lxx-t { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); }
-/* #758：語を押すと下に詳細（帯の置き方は .red-detail と共通） */
+/* #758：七十人訳の語（詳細の箱は .red-detail と共通） */
 .cmp-lxx-w { cursor: pointer; border-radius: var(--radius-s); }
 .cmp-lxx-w:hover { background: var(--accent-light); }
 .cmp-lxx-w.on { background: var(--accent-mid); }
@@ -1553,9 +1546,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-lxx-k { font-weight: var(--weight-semibold); }
 .cmp-lxx-credit { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-lxx-credit a { color: var(--link); }
-@media (max-width: 760px) {
-  .red-detail { max-height: 60%; margin: 0 calc(-1 * var(--space-sm)); padding: var(--space-sm); }
-}
 /* ───── #880・#885：ホーム画面から開いたとき（html.is-app。app/compare/compare-prelude.js が付ける）の上下の端 ─────
    iOS 26 は、画面の端に「固定・不透明・全幅」の要素が見つからないと、端にモヤ（スクロールエッジ効果）をかける。モヤは安全域より下（言語のタブの行）まで届く。
    見つけ方は端の中央から少し内側の当たり判定とされ、疑似要素は持ち主（固定でない body）として扱われる。だから帯は必ず実要素にする（#880 の body::before では足りない）。

@@ -48,6 +48,7 @@
     noSense: '語義は未割り当てです',
     name: '固有名詞です',
     sensesFail: '語義を読み込めませんでした。',
+    noDict: '旧約の語義はまだありません',   /* #956：辞書の欄（旧約の辞書は無い） */
   };
   const CREDIT_URL = '/about-lxx';
   /* 章ごと、口語訳に対応する節の無い章の置き場所：その口語訳の章の、最初の節の前／最後の節の後 */
@@ -229,7 +230,7 @@
     const d = describe(hit.w, sx), many = d.groups.length > 1;
     const gk = (s) => `<span class="cmp-lxx-gk" lang="grc">${esc(s)}</span>`;
     let h = `<section class="red-detail cmp-lxx-d" tabindex="-1" aria-label="選んだ語の詳細" data-lxx-src="${d.src}"><header class="red-d-h"><span class="cmp-lxx-dw" lang="grc">${esc(hit.w[0])}</span>`
-      + `<span class="red-d-at">七十人訳 ${esc(refText(L.book, hit.id))}</span><button type="button" class="cmp-x red-d-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-lxx-d="close" aria-label="語を閉じる" title="語を閉じる">×</button></header>`;
+      + `<span class="red-d-at">七十人訳 ${esc(refText(L.book, hit.id))}</span><button type="button" class="cmp-x red-d-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-lxx-d="close" aria-label="語を閉じる" title="語を閉じる">×</button></header><p class="red-nodict">${esc(TEXT.noDict)}</p>`;
     if (!d.groups.length) return `${h}<p class="cmp-lxx-dn">${esc(d.src === 'name' ? TEXT.noParseName : TEXT.noParse)}</p></section>`;
     h += `<dl class="red-d-dl"><dt>見出し語</dt><dd>${d.groups.map((g) => gk(g.lemma)).join('／')}${d.src === 'guess' ? ` <span class="cmp-badge is-fb">${esc(TEXT.guess)}</span>` : ''}</dd>`
       + `${d.morph ? `<dt>形態</dt><dd>${esc(d.morph)}</dd>` : ''}</dl>`;
