@@ -345,6 +345,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [fishgate-outline-960.md](fishgate-outline-960.md)（FishGate、#960：命題とは別のアウトラインの欄。3つが基本・節の選択・書き出し・保存の形・本番 SQL の適用と戻し方）
 - [fishgate-lp-957.md](fishgate-lp-957.md)（FishGate、#957：入口ページを今の画面と4段の流れに改修。外した節・画像の撮り直し・公開前の条件）
 - [fishgate-design-954.md](fishgate-design-954.md)（FishGate、#954：全体の見た目の整え。画面ごとの前後の値・書き出しの新しいタブ・アウトラインごとの選択・文字の重なりと一瞬の別画面の原因と直し方）
+- [fishgate-ogp-lp-guide-961.md](fishgate-ogp-lp-guide-961.md)（FishGate、#961：共有画像のタグ・LP の画像と文・取り込みの案内・使い方・スマホのタブ順・中身だけのページの戻る操作・「探し方を保存」と「＋ 記録する」）
 - [account-base.md](account-base.md)（アカウント基盤：Supabase 認証＋利用者別保存、#580。管理画面での適用手順を含む）
 - [grammar-presentation/spec.md](grammar-presentation/spec.md)（提示の形：/prep の語の詳細「構文の候補」の仕様、#574）・[grammar-presentation/axis-texts.md](grammar-presentation/axis-texts.md)（判断軸テキストの確定文・正本）
 - [morph-gap-resolution-design.md](morph-gap-resolution-design.md)

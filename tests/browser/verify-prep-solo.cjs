@@ -43,12 +43,12 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
     return {
       solo: !!window.__compare.state.solo, chrome: vis('.cmp-bar > *, .cmp-mnav > *, .cmp-side, .cmp-pn, .cmp-gutter, .cmp-hint, .cmp-dockl, .cmp-itab, .cmp-memofab'),
       panes: [...document.querySelectorAll('.cmp-pane')].filter((x) => x.checkVisibility()).map((x) => x.dataset.unit).join(), main,
-      close: vis('[data-word="close"], [data-lk="home"]'), use: look.checkVisibility(), entries: vis('[data-lk="run-token"], [data-word="open"]'),
+      back: vis('[data-solo-back]'), close: vis('[data-word="close"], [data-lk="home"]'), use: look.checkVisibility(), entries: vis('[data-lk="run-token"], [data-word="open"]'),
       over: document.documentElement.scrollWidth > innerWidth, hash: location.hash, title: document.title,
       text: ((document.querySelector('.cmp-word-t') || document.querySelector('.cmp-lk-say') || {}).textContent || '').trim(),
     };
   });
-  const only = (z, kind) => z.solo && !z.chrome && !z.close && !z.entries && !z.over && !!z.text && (kind === 'use' ? z.use && !z.panes && !z.main : !z.use && z.panes === 'word' && z.main === 1);
+  const only = (z, kind) => z.solo && z.back === 1 && !z.chrome && !z.close && !z.entries && !z.over && !!z.text && (kind === 'use' ? z.use && !z.panes && !z.main : !z.use && z.panes === 'word' && z.main === 1);
   /* 端末の保存（探し方の「最近」と、最後に開いた箇所・時刻は、これまでどおり更新されるので除く） */
   const stored = (page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => !/lookup|last|place/i.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
 
@@ -82,7 +82,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
       }
       await ready(tab, kind);
       const z = await look(tab), nm = kind === 'use' ? '用例の結果' : '語の詳細';
-      check(`T1 ${at}：${nm}は中身だけ（帯・本文・面・パネル・下部ナビ・戻る・閉じるが無い）`, only(z, kind), z);
+      check(`T1 ${at}：${nm}は中身だけ（帯・本文・面・パネル・下部ナビ・閉じるが無い。「← ワークスペースへ」が1つ）`, only(z, kind), z);
       check(`T1 ${at}：${nm}のタブの名前に語と箇所`, /βασιλεία/.test(z.title.normalize('NFC')) && /25:1/.test(z.title), z.title);
       if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `solo-${kind}-${w}.png`) });
       const now = await orig(), d = [...now].findIndex((x, j) => x !== before[j]);
@@ -161,7 +161,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
       });
       check(`T6 ${at}：条件の要約が切れない。「緩める」の説明・記録の説明が無い`, !u.cut && !/上から順に重ねて|の記録に入ります/.test(u.text), u);
       check(`T6 ${at}：「緩める」は枠が無く、行全体が押せて、件数の右に矢印`, !u.card && u.border === '0px' && u.steps.length === 5 && u.arrows && u.wide, u);
-      check(`T6 ${at}：枠のあるボタンは「保存」だけ（検索式を閉じているとき）。書き方は畳んである`, u.framed.join() === 'pin' && u.help.length === 1 && u.help[0], u);
+      check(`T6 ${at}：枠のあるボタンは「探し方を保存」と、行ごとの「＋ 記録する」だけ（検索式を閉じているとき。#961）。書き方は畳んである`, [...new Set(u.framed)].join() === 'pin,rec' && u.help.length === 1 && u.help[0], u);
       await p.click('#cmp-lookup .cmp-lk-fx > summary');
       const fx = await p.$$eval('#cmp-lookup [data-lk-fxform] button', (bs) => bs.map((b) => [b.textContent, b.matches('.app-btn--primary')]));
       check(`T6 ${at}：主要ボタンは「式を反映する」だけ`, JSON.stringify(fx) === JSON.stringify([['式を反映する', true], ['元に戻す', false], ['式をコピー', false]]), fx);
@@ -200,7 +200,7 @@ const READY = { use: '#cmp-lookup .cmp-lk-r .cmp-lk-gk:not(:empty)', word: '.cmp
           const sides = ['Top', 'Bottom', 'Left', 'Right'].filter((k) => parseFloat(s[`border${k}Width`]));
           const text = e.tagName === 'svg' || [...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim());
           if (((text && brown(s.color)) || brown(s.backgroundColor) || sides.some((k) => brown(s[`border${k}Color`]))) && !e.matches('.cmp-lk-hit, [data-use="author"] .is-cur .cmp-adist-bar > span, .app-btn--primary')) out.push('茶 ' + nm);
-          if (h >= 20 && parseFloat(s.borderTopLeftRadius) >= h / 2 - 1 && (sides.some((k) => seen(s[`border${k}Color`])) || seen(s.backgroundColor)) && !e.matches('.cmp-lk-subj > [data-lk="pin"], .app-btn--primary, .cmp-lk-chip.on')) out.push('丸 ' + nm);
+          if (h >= 20 && parseFloat(s.borderTopLeftRadius) >= h / 2 - 1 && (sides.some((k) => seen(s[`border${k}Color`])) || seen(s.backgroundColor)) && !e.matches('.cmp-lk-subj > [data-lk="pin"], [data-lk="rec"], [data-solo-back], .app-btn--primary, .cmp-lk-chip.on')) out.push('丸 ' + nm);
         }
         return [...new Set(out)];
       });
