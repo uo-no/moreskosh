@@ -251,6 +251,18 @@
       collectedLv = Math.min(collectedLv, lv);
     }
   }
+  /* 保存に失敗した理由：'check'＝DB の制約（内容の形）で断られた、'net'＝保存先に届いていない、'other'＝そのほか（権限・保存先の不調など） */
+  function saveFailKind(e) {
+    if (e && String(e.code) === '23514') return 'check';
+    if (navigator.onLine === false) return 'net';
+    return e && !/^[0-9A-Z]{5,}$/.test(String(e.code || '')) && /Failed to fetch|Load failed|NetworkError|network connection was lost|FetchError|AbortError/i.test(`${e.name || ''} ${e.message || ''}`) ? 'net' : 'other';
+  }
+  /* 「保存できませんでした。」などの後ろに続ける、理由と次にすること */
+  const saveFailText = (e) => ({
+    check: '保存先の決まりに合わない内容のため、受け付けられませんでした（接続の問題ではありません）。',
+    net: '接続を確かめて、もう一度お試しください。',
+    other: '保存先でエラーが起きました。時間をおいて、もう一度お試しください。',
+  })[saveFailKind(e)];
   const collected = {
     async listByPlace(book, chapter, verse) {
       requireUser();
@@ -293,7 +305,14 @@
     async add(item) {
       requireUser();
       const row = pick(item, ['kind', 'book', 'chapter', 'verse', 'verse_end', 'lemma', 'strong', 'sense_no', 'citation', 'body']);
-      const saved = await collectedQuery((cols, extra) => getClient().from('collected_items').insert(Object.assign({}, row, pick(item, extra))).select(cols).single());
+      const insert = (withPlace) => collectedQuery((cols, extra) => getClient().from('collected_items').insert(Object.assign({}, row, withPlace ? pick(item, extra) : {})).select(cols).single());
+      let saved;
+      try { saved = await insert(true); } catch (e) {
+        /* 安全網：DB の制約（check）で断られたら、範囲とワークスペースの番号を外して1度だけ送り直す。記録の中身を失わないため。
+           保存できた行は、範囲の分からない記録（どの範囲でも見える）になる。断られた行は入っていないので、二重にはならない */
+        if (saveFailKind(e) !== 'check' || !COLLECTED_ADDED.flat().some((k) => item[k] != null)) throw e;
+        saved = await insert(false);
+      }
       if (collected.onAdd) { try { collected.onAdd(saved); } catch (_) { /* 記録は保存できている */ } }
       return saved;
     },
@@ -1227,7 +1246,7 @@
     signInWithGoogle, signInWithGoogleToken, signInWithEmail, signOut, returnUrl,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, prepWorkspaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, saveFailText, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, prepWorkspaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用

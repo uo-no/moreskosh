@@ -54,9 +54,9 @@
         const have = await A.collected.listByPlace(row.book, row.chapter, row.verse);
         if (!have.some((x) => CD.samePastel(x, row))) await A.collected.add(row);
         setRecorded(btn);
-      } catch (_) {
+      } catch (err) {
         btn.disabled = false;
-        say(btn, FAIL);
+        say(btn, '記録できませんでした。' + A.saveFailText(err));
       }
     }
     box.addEventListener('click', async (ev) => {

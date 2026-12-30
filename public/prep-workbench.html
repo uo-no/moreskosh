@@ -1250,7 +1250,7 @@ a.cmp-btn { text-decoration: none; }
 @media (min-width: 761px) {
   .cmp-verse-b > .cmp-run { margin: 0; }
   .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse { border-radius: var(--radius-s); }
-  .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-verse.cmp-vsel { background: var(--bg-panel); }   /* #941：節は薄い背景だけ（縦棒・番号の枠は重ねない） */
+  .cmp-pane:is([data-idx="0"], [data-insp]) :is(.cmp-verse, .red-v).cmp-vsel { background: var(--bg-panel); }   /* #941：節は薄い背景だけ（縦棒・番号の枠は重ねない） */
   .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-vh[aria-pressed="true"] { box-shadow: none; }
   .cmp-pane:is([data-idx="0"], [data-insp]) .cmp-role section.sd-sentence.cmp-vsel { box-shadow: none; background: var(--bg-panel); }
   /* #941：選んだ語の印は、中央も比較のタブも、辞書と同じ茶色の下線。地の色と枠は付けない（キーボードの焦点の輪は残る） */
@@ -1477,7 +1477,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-v { margin: 0 0 var(--space-sm); }
 .red-vn { display: inline-block; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); vertical-align: super; line-height: 1; margin-inline-end: 2px; }
 .red-nw { white-space: nowrap; }   /* #939：節番号と最初の語を切り離さない */
-.red-vj { font-weight: var(--weight-semibold); color: var(--text-main); }
+.red-vj.cmp-vh { display: inline; min-width: 0; padding: 0 2px; line-height: 1; font-weight: var(--weight-semibold); color: var(--text-main); }   /* #959：ヘブライ語の節番号も押せる（新約と同じ節の選択） */
+.red-vj.cmp-vh.cmp-vsel { font-weight: var(--weight-bold); color: var(--accent-dark); }
+.red-vj.cmp-vh::after { inset: -6px 50% -6px auto; width: max(26px, 100% + 8px); transform: translateX(50%); }
 .red-vh { margin-inline-start: var(--space-xs); color: var(--text-sub); font-family: var(--font-ui); font-size: var(--text-caption); white-space: nowrap; }
 .red-w { font: inherit; color: var(--text-main); background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 0 2px; margin: 0; cursor: pointer; line-height: inherit; }
 .red-w:hover { background: var(--accent-light); }
@@ -1513,6 +1515,8 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 @media (min-width: 761px) {
   .cmp-verse-b > :has(> .cmp-tr-tag) { position: relative; padding-left: 5.75rem; }   /* #925：内蔵の印の分だけ名前の列を広げる */
   .cmp-verse-b > * > .cmp-tr-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 5.5rem; margin: 0; padding-left: var(--space-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); line-height: calc(1.9 * var(--cmp-tr, var(--text-body))); }
+  .cmp-verse-b > .cmp-lxx-row > .cmp-tr-tag { white-space: normal; padding-top: 0.4em; line-height: 1.4; }   /* #959：「七十人訳（Swete版）」を途中で切らず、スマホと同じ名前を2行で出す */
+  .cmp-verse-b > .cmp-lxx-row:has(> .cmp-tr-tag) { min-height: calc(3.2 * var(--text-caption)); }
 }
 /* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・比較の行の名前・列の見出し */
 .cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
@@ -1529,7 +1533,6 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 @media (prefers-reduced-motion: reduce) { .cmp-mat-list.is-sorting > .cmp-mat-row:not(.is-drag) { transition-duration: 1ms; } }
 .cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
-.cmp-otcmp-none { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-caption); }
 /* #919：比較（新約の text・旧約の otcmp）の本文は、言語ごとに拡大せず訳文の大きさ（--cmp-tr）にそろえる。「読む」面は変えない */
 .cmp-root .cmp-pane:is([data-unit="text"], [data-unit="otcmp"]) :is(.cmp-gk, .red-text, .cmp-lxx-t) { font-size: var(--cmp-tr, var(--text-body)); }
 /* #757：七十人訳（LXX）。本文はギリシャ語の字体、番号・種別・補完の印は小さい文字 */

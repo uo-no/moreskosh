@@ -114,7 +114,6 @@
   const isSlot = (k) => k === SLOT_IMP || k === SLOT_OWN;
   const SLOT_NAMES = { 'slot:imp': '手元の訳', 'slot:own': '手元の訳' };
   const validMat = (k) => k === MAT_GREEK || k === MAT_WO || k === MAT_DA || isTrMat(k) || isMineMat(k) || isSlot(k);
-  const MATS_SOFT_MAX = 5;   /* 並列はこの数までが見やすい目安（硬い上限は置かない） */
   /* #666：「○○を読む」の選択肢。材料（ギリシャ語・語順・各訳・取り込んだ訳／自分の訳文）に、文の構造（da）を加えたもの（語の役割は #683 で外した） */
   const READ_DA = MAT_DA;
   const READ_NAMES = { greek: 'SBLGNT', wo: '語順', da: '文の構造' };
@@ -248,7 +247,7 @@
   /* タブの列に入っているタブ（cfg.grp の順） */
   const groupTabs = () => cfg.grp.map((id) => INSP_TABS.find((t) => t.id === id));
   /* #956：新約で選んでいた「辞書」は、旧約を開いただけでは出さず比較のまま。旧約で語か「辞書」のタブを押してから出す（S.otDict。保存しない） */
-  const inspTab = () => { const ts = groupTabs(), want = S.ot && !S.otDict && cfg.insp.tab === 'dict' ? '' : cfg.insp.tab; return (ts.find((t) => t.id === want) || (!want && ts.find((t) => t.id !== 'dict')) || ts[0] || INSP_TABS[0]).id; };
+  const inspTab = () => { const ts = groupTabs(), want = S.ot && !S.otDict && cfg.insp.tab === 'dict' ? '' : cfg.insp.tab; return (ts.find((t) => t.id === want) || (!want && (ts.find((t) => t.id === 'cmp') || ts.find((t) => t.id !== 'dict'))) || ts[0] || INSP_TABS[0]).id; };   /* #959：タブを並べ替えていても比較から */
   /* いま画面に出す列。旧約では、データの無い用例の列を出さない（保存した並びは変えない）。辞書は旧約でも出す（#956） */
   function colsNow() {
     const a = cfg.cols.filter((c) => (c === INSP ? groupTabs().length > 0 : !(S.ot && colKind(c) === 'look' && !(c === 'look' && S.wit))));   /* #948：旧約でも、背景と証言の全文は「用例」の列（1つ目）に出す */
@@ -1261,27 +1260,23 @@
      #944：PC は見出しの右に「手元の訳を持ち込む」を置き、その下は一覧だけにする（説明文は置かない）。スマホは一覧の下のまま */
   const matHeadHtml = () => (isMobile() ? '<legend class="app-vh">比較する翻訳</legend>'
     : '<legend class="app-vh">比較する翻訳</legend><div class="cmp-mats-h"><b aria-hidden="true">比較する翻訳</b><button type="button" class="cmp-btn cmp-mat-imp app-btn app-btn--sm" data-act="mats-import" aria-haspopup="dialog">手元の訳を持ち込む</button></div>');
+  /* 一覧の上の「訳文をすべて選ぶ／外す」（#893：全部選ばれている間は「外す」）。#959：旧約・スマホも同じ1つ */
+  const trAllHtml = (on) => `<p class="cmp-mat-pre"><button type="button" class="cmp-mat-all" data-act="mats-all-tr"><span class="cmp-mat-all-i" aria-hidden="true">${ICO(on ? 'close' : 'check', 18)}</span><span>${on ? '訳文をすべて外す' : '訳文をすべて選ぶ'}</span></button></p>`;
   /* 「1節ずつ比較して読む」の材料メニュー（#603 追加仕様、#666 で密度の切り替えを外し「訳文をすべて選ぶ」を置いた） */
   function textMenuHtml(unit, idx) {
     if (unit !== 'text') return '';
     const sel = new Set(cfg.mats);
     /* off＝この章に本文が無い訳：チェック不可（disabled・未チェック）にし、理由をその行に出す（チェックが入っているのに出ない状態を作らない） */
     const viaSlot = slotFilled();
-    /* #893：訳文が全部選ばれている間は、まとめの行を「訳文をすべて外す」にする */
-    const allOn = allTrOn();
-    const allLabel = allOn ? '訳文をすべて外す' : '訳文をすべて選ぶ';
     /* #867：名前と補足は1つの箱（cmp-mat-l）に入れる。狭い幅では補足だけが下の行へ回り、名前は折れない */
     const box = (k, label, note, off) => matRowHtml(k, label, `<label${off ? ' class="is-off"' : ''}><input type="checkbox" name="cmp-mat" value="${esc(k)}"${!off && (sel.has(k) || viaSlot.has(k)) ? ' checked' : ''}${off ? ' disabled' : ''}> <span class="cmp-mat-l"${isTrMat(k) ? ' data-builtin' : ''}>${esc(label)}${note ? `<span class="cmp-note-i">${esc(note)}</span>` : ''}</span></label>`);
     const list = matList();
     const row = (k) => (isMineMat(k) && list.away.includes(k.slice(5)) ? box(k, k.slice(5), '（この章にはまだ持ち込んでいないため選べません）', true) : box(k, k === MAT_WO ? '語順' : k === MAT_DA ? '文の構造' : readName(k)));
     return `
       <fieldset class="cmp-mats">${matHeadHtml()}
-        <p class="cmp-mat-pre"><button type="button" class="cmp-mat-all" data-act="mats-all-tr"><span class="cmp-mat-all-i" aria-hidden="true">${ICO(allOn ? 'close' : 'check', 18)}</span><span>${allLabel}</span></button></p>
+        ${trAllHtml(allTrOn())}
         <div class="cmp-mat-list">${list.rows.map(row).join('')}</div>
-        ${isMobile() ? `${list.rows.some(isMineMat) ? '' : MINE_NONE}
-        ${matsImportHtml()}
-        <p class="cmp-note">訳文のチェックをすべて外すと、訳文は出ません。</p>
-        ${cfg.mats.length > MATS_SOFT_MAX ? `<p class="cmp-note cmp-mat-many" role="status">並列は${MATS_SOFT_MAX}件までが見やすい目安です</p>` : ''}` : ''}
+        ${isMobile() ? matsImportHtml() : ''}
       </fieldset>`;
   }
   function refreshTextMenus() {
@@ -2294,8 +2289,7 @@
     const lead = [], trail = [];
     /* 書名は箇所名（ピル）の1か所だけ。ページの見出しは章:節だけ（#647 M3 の決まり） */
     let seen = false;
-    const none = items.find((el) => el.matches('.cmp-otcmp-none'));   /* #919：最後の「注釈」の頁に送らず、最初の節の頁の下に置く */
-    for (const el of items) { if (el.matches('.cmp-verse[data-v]')) { seen = true; continue; } if (el === none) continue; (seen ? trail : lead).push(el); }
+    for (const el of items) { if (el.matches('.cmp-verse[data-v]')) { seen = true; continue; } (seen ? trail : lead).push(el); }
     verses.forEach((sec, i) => {
       sec.classList.add('cmp-page');
       /* #887：節の表示は送りの行（章:節）の1か所だけ。頁の中の節番号と見出しは出さない */
@@ -2308,7 +2302,6 @@
         sec.prepend(box);
       }
     });
-    if (none) verses[0].appendChild(none);
     const rest = trail.filter((el) => !el.matches('.red-detail'));
     if (rest.length) {
       const x = document.createElement('section');
@@ -4559,10 +4552,10 @@
       if (COLL.key === key) await loadCollected(true);   /* 別の画面で記録済みだった */
       delete btn.dataset.busy;
       witMark();
-    } catch (_) {
+    } catch (err) {
       delete btn.dataset.busy;
       witMark();
-      say('記録できませんでした。接続を確かめて、もう一度お試しください。');
+      say('記録できませんでした。' + A1.saveFailText(err));
     }
   }
   function openWitness(id) {
@@ -5460,9 +5453,9 @@
         collRefresh(what);
         showToast(what, { kind: 'coll', undo: () => collUndoDelete(x.id), onExpire: () => collCommitDelete(x.id) });
       }
-    } catch (_) {
+    } catch (err) {
       btn.disabled = false;
-      collMsg(btn, '保存できませんでした。接続を確かめて、もう一度お試しください。');
+      collMsg(btn, '保存できませんでした。' + A1.saveFailText(err));
     }
   }
 
@@ -5913,11 +5906,11 @@
         else if (already) showToast(already);
       } else if (split) showToast(`${R.name}を記録しました。${note}`, { kind: 'coll', undo });
       else showToast(R.made ? R.made(!!text) : `${R.name}${text ? 'とメモ' : ''}を記録しました。`, { kind: 'coll', undo });
-    } catch (_) {
+    } catch (err) {
       if (made.length) collRefresh();
       if (here()) {
         msg.textContent = linked ? '記録は保存しました。ハイライトに記録済みの印を付けられませんでした。もう一度お試しください。'
-          : made.length ? `${word ? '語は' : ''}記録しました。メモは保存できませんでした。もう一度お試しください。` : '保存できませんでした。接続を確かめて、もう一度お試しください。';
+          : made.length ? `${word ? '語は' : ''}記録しました。メモは保存できませんでした。${A1.saveFailText(err)}` : '保存できませんでした。' + A1.saveFailText(err);
         msg.hidden = false; btn.disabled = false;
       }
     }
@@ -5944,8 +5937,8 @@
       if (MEMO.open && memoKey() === draftKey) closeMemo();
       collRefresh();
       showToast(`${verse}節にメモを保存しました。`, { kind: 'coll', undo: () => collUndoAdd(saved, key) });
-    } catch (_) {
-      if (MEMO.open && memoKey() === draftKey) { say('保存できませんでした。接続を確かめて、もう一度お試しください。'); btn.disabled = false; }
+    } catch (err) {
+      if (MEMO.open && memoKey() === draftKey) { say('保存できませんでした。' + A1.saveFailText(err)); btn.disabled = false; }
     }
     MEMO.saving = false;
   }
@@ -6117,7 +6110,8 @@
     if (t && t.lemma) return { verse: Number(t.verse), short: `<span lang="grc">${esc(t.lemma)}</span>`, vid: t.verseId, label: `${ch}:${Number(t.verse)} <span lang="grc">${esc(t.lemma)}</span>`, name: `${t.lemma}（${ch}:${Number(t.verse)}）` };
     const v = Number(faceVerse());
     if (!Number.isInteger(v) || v < 1) return null;
-    return { verse: v, short: '', vid: null, label: `${ch}:${v}`, name: `${ch}:${v}` };
+    const w = otWordHtml();   /* #959：旧約も、見出しには選んでいる語まで出す（メモは節に付くので name は節のまま） */
+    return { verse: v, short: w, vid: null, label: `${ch}:${v}${w ? ` ${w}` : ''}`, name: `${ch}:${v}` };
   }
   /* 語のメモに使う語のカード。辞書の面に出ていない語は、その語だけ読む */
   const recCard = (vid) => _dictCards.get(vid) || (PN.card && PN.card.vid === vid ? PN.card : null);
@@ -6373,7 +6367,7 @@
       /* #719：スマホの材料のシートを閉じる（×・背景） */
       if (e.target.closest('[data-act="sheet-close"]')) { e.preventDefault(); closeTextMenus(); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
-      if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); toggleAllTranslations(); return; }
+      if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); if (S.ot) otToggleAll(); else toggleAllTranslations(); return; }
       /* #867：シートから取り込みを開く（今開いている書・章が対象） */
       const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
       if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
@@ -7395,10 +7389,20 @@
     const row = (k) => matRowHtml(k, otReadName(k), `<label><input type="checkbox" name="cmp-otmat" value="${esc(k)}"${on.has(k) ? ' checked' : ''}> <span class="cmp-mat-l"${k.startsWith('tr:') ? ' data-builtin' : ''}>${esc(otReadName(k))}</span></label>`);
     return `
       <fieldset class="cmp-mats">${matHeadHtml()}
+        ${trAllHtml(otTrAllOn(n))}
         <div class="cmp-mat-list">${otList(n).rows.map(row).join('')}</div>
-        ${isMobile() ? `${n.all.length ? '' : MINE_NONE}
-        ${matsImportHtml()}` : ''}
+        ${isMobile() ? matsImportHtml() : ''}
       </fieldset>`;
+  }
+  /* #959：旧約の「訳文をすべて選ぶ／外す」（新約の toggleAllTranslations と同じ決まり）。対象は内蔵の訳と七十人訳。原文と手元の訳は変えない */
+  const otTrKeysNow = () => otTrsNow().map(otTrKey).concat(LXX_KEY);
+  const otTrAllOn = (n) => otTrKeysNow().every((k) => n.seq.includes(k));
+  function otToggleAll() {
+    const n = otLanesNow(), keys = otTrKeysNow(), rows = otList(n).full, prev = otLanesLoad();
+    let off = prev.off.filter((k) => !keys.includes(k));
+    if (otTrAllOn(n)) off = off.concat(n.heb || n.labels.length ? keys : keys.slice(1));   /* 最低1つ */
+    otLanesSave({ heb: prev.heb, off, order: savedOrder(prev.order, rows, rows) });
+    otLanesRedraw();
   }
   function otLanesFromMenu(input) {
     const menu = input.closest('.cmp-tmenu');
@@ -7441,6 +7445,13 @@
      語義の索引と NTSDB の見出し（#758、七十人訳）は、語を押したときにだけ取得する。本文の面は描き直さない */
   let lxxSx = null;
   const otSel = () => (S.heb && S.heb.sel) || S.lxxSel || null;
+  function otWordHtml() {
+    if (!S.ot) return '';
+    const h = S.heb && S.heb.sel && S.heb.data && window.RedReader ? window.RedReader.findWord(S.heb.data, S.heb.sel) : null;
+    if (h) return `<span dir="rtl" lang="hbo">${esc(window.RedReader.wordText(h.w))}</span>`;
+    const x = S.lxxSel && S.lxx ? LX.findWord(S.lxx, S.lxxSel) : null;
+    return x ? `<span lang="grc">${esc(x.w[0])}</span>` : '';
+  }
   /* 押している語の印を、出ている全部の面にそろえる */
   function otMark() {
     const put = (x, on) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); };
@@ -7520,6 +7531,11 @@
     body.classList.add('cmp-textlike');
     if (!code || !S.otTr || !S.otTr[code]) { body.innerHTML = failHtml('この訳の本文を読み込めませんでした。時間をおいて開き直してください。'); return; }
     let h = '';
+    if (isMobile()) {   /* #959：スマホ幅は、新約の訳（renderRead）と同じ、続けて読む1つの段落 */
+      body.innerHTML = `<p class="cmp-run cmp-run-tr">${S.verses.map((v) => `<span class="cmp-run-v cmp-ot-tr" data-v="${v}" data-code="${esc(code)}"><button type="button" class="cmp-vh cmp-vh-in" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>${otTrCellHtml(code, v)}</span>`).join(' ')}</p>`;
+      keepVerseNumbers(body);
+      return;
+    }
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`
         + `<div class="cmp-tr cmp-ot-tr" data-v="${v}" data-code="${esc(code)}">${otTrCellHtml(code, v)}</div></div></section>`;
@@ -7580,8 +7596,7 @@
       if (n.labels.length) h += mineMemoRows(v);
       h += '</div></section>';
     }
-    /* #919：手元の訳が無い章の案内と持ち込みの入口は、本文の並びに割り込ませず、節の一覧の後に置く（スマホは最初の節の頁の下：pageify） */
-    if (!n.all.length) h += '<p class="cmp-note cmp-otcmp-none">この章の手元の訳はまだありません。 ' + MINE_POP_BTN + '</p>';
+    /* #959：手元の訳が無い章の案内と持ち込みのボタン（#919）は、新約の比較と同じく本文に置かない。入口は「比較する翻訳」のシートの中の1つ */
     if (n.heb && ok) h += RR.sourceHtml(d);
     if (lxRows && lxx.ok) h += LX.creditHtml(lxx, lxRows);
     body.innerHTML = h;

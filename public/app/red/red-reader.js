@@ -93,7 +93,7 @@
     h += '<div class="red-text" dir="rtl" lang="hbo">';
     for (const v of vs) {
       h += `<p class="red-v" data-v="${v.v}">`;
-      h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja"><span class="red-vj">${esc(v.v)}</span>${hebMark(v)}</span>`);
+      h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja"><button type="button" class="red-vj cmp-vh" data-v="${esc(v.v)}" aria-label="${esc(v.v)}節を選ぶ">${esc(v.v)}</button>${hebMark(v)}</span>`);
       h += '</p>';
     }
     h += '</div>';
