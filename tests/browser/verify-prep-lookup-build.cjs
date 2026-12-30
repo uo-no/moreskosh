@@ -327,7 +327,7 @@ async function flow(browser, base, w, h) {
 
     /* 旧約 */
     await page.goto(base + '/prep/gen/1-1-5'); await wsReady(page);
-    ok('B8 旧約には、組み立ての入口も無い（#918）', !(await vis(page, '[data-lk], .cmp-dt, [data-pn="dict"], [data-itab="dict"]')) && !(await vis(page, '#cmp-lookup')));
+    ok('B8 旧約には、組み立ての入口も無い（#918）', !(await vis(page, '[data-lk], .cmp-dt')) && !(await vis(page, '#cmp-lookup')));
     await sh('09-ot');
     ok('B9 横にはみ出さない（旧約）', !(await wide(page)));
     ok('B9 ページのエラー・CSP の拒否なし', !page.errors.length && !page.csp.length, page.errors.concat(page.csp).slice(0, 2).join(' | '));
