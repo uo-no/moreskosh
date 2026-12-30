@@ -3,7 +3,7 @@
  * verify-prep-design-954.cjs — FishGate の見た目の整え（キュー #954）で変えた所
  *   A. ヘッダー右端：メモと書き出すはアイコンだけ（名前は aria-label）。書き出すは新しいタブ。入口は PC・スマホとも1つ
  *   B. 書き出しの画面：書きかけの命題が元の画面から渡る。書き出しで保存した命題が元の画面に出る。記録を開く・前の形のリンク
- *   C. アウトラインごとの選択：まとめて選ぶ・外す、一部だけの印、2つに入っている節、そのほかの節、保存の形
+ *   C. アウトラインごとの選択：まとめて選ぶ・外す、一部だけの印、2つに入っている節、設定していない節（#962）、保存の形
  *   D. 注記は本文の終わりに1つ
  *   E. 左の面を閉じると、ホームへの入口は出ない（開けば1つ）
  *   F. スマホ：下に重なる帯・ナビは透けない
@@ -66,11 +66,13 @@ const DBW = () => newDb({ works: newWorks([{ id: ID, places: [JHN], proposition:
     const G = () => tab.evaluate(() => [...document.querySelectorAll('#cmp-pex [data-pex-g]')].map((s) => { const c = s.querySelector('[data-pex-ol]'); return [s.querySelector('.cmp-pex-gt').textContent, !c ? '-' : c.indeterminate ? '一部' : c.checked ? '入' : '切', (s.querySelector('.cmp-pex-gn') || {}).textContent || ''].join(' '); }));
     const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     let g = await G();
-    check(n('C アウトラインごとに1つのチェック。節の無い点には置かず、入っていない節は「そのほかの節」'), eq(g, ['神の愛 入 2件', '御子 入 1件', '節の無い点 - ', 'そのほかの節 入 1件']), g);
+    check(n('C アウトラインごとに1つのチェック。節の無い点には置かず、設定していない節は終わりに1つ'), eq(g, ['1. 神の愛 入 2件', '2. 御子 入 1件', '3. 節の無い点 - ', 'アウトラインに設定していない節 入 1件']), g);
+    const foot = await tab.textContent('#cmp-pex .cmp-pex-n');
+    check(n('C 2つに入っている節があっても、下の件数は重ねて数えない（#962）'), /項目 3件/.test(foot), foot);
     check(n('C 節ごとの一覧は畳んである'), await tab.$$eval('#cmp-pex .cmp-pex-gd', (l) => l.length === 3 && l.every((x) => !x.open)));
     const ol = (i) => `#cmp-pex [data-pex-ol="${i}"]`;
     await tab.uncheck(ol(1), T); g = await G();
-    check(n('C 1つ外すと中の記録が外れ、同じ節の入っている別のアウトラインは「一部」になる'), eq(g.slice(0, 2), ['神の愛 一部 1件', '御子 切 0件']), g);
+    check(n('C 1つ外すと中の記録が外れ、同じ節の入っている別のアウトラインは「一部」になる'), eq(g.slice(0, 2), ['1. 神の愛 一部 1件', '2. 御子 切 0件']), g);
     await tab.waitForTimeout(900);
     const ch = () => JSON.stringify([...db.works.places.values()][0].choice);
     check(n('C 保存の形は前と同じ（節ごとに外した項目だけ）'), /"off":\["rec:r2"\]/.test(ch()) && !/"on"/.test(ch()), ch());
@@ -78,10 +80,10 @@ const DBW = () => newDb({ works: newWorks([{ id: ID, places: [JHN], proposition:
     const txt = await file();
     check(n('C 書き出しに、外したアウトラインの記録は入らない'), txt.includes('十六のメモ') && !txt.includes('十七のメモ') && txt.includes('十八のメモ') && txt.includes('書きかけの命題'));
     await tab.click(ol(0), T); g = await G();
-    check(n('C 「一部」を押すと全部入る'), eq(g.slice(0, 2), ['神の愛 入 2件', '御子 入 1件']), g);
+    check(n('C 「一部」を押すと全部入る'), eq(g.slice(0, 2), ['1. 神の愛 入 2件', '2. 御子 入 1件']), g);
     await tab.click('#cmp-pex [data-pex-g="0"] .cmp-pex-gd > summary', T);
     await tab.locator('#cmp-pex [data-pex-g="0"] [data-pex-item="rec:r1"]').uncheck(T); g = await G();
-    check(n('C 中の1件を外すと、見出しが「一部」になる（開いたまま）'), g[0] === '神の愛 一部 1件' && await tab.$eval('#cmp-pex [data-pex-g="0"] .cmp-pex-gd', (x) => x.open), g);
+    check(n('C 中の1件を外すと、見出しが「一部」になる（開いたまま）'), g[0] === '1. 神の愛 一部 1件' && await tab.$eval('#cmp-pex [data-pex-g="0"] .cmp-pex-gd', (x) => x.open), g);
 
     /* B：書き出しの側で保存 → 元の画面 */
     await tab.fill('#cmp-pex [data-prop="in"]', '書き出しで直した命題'); await tab.click('#cmp-pex [data-prop="save"]', T); await tab.waitForTimeout(1200);

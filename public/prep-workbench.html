@@ -332,6 +332,11 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-pex-part > summary small { margin-left: auto; font-weight: normal; font-size: var(--text-caption); color: var(--text-sub); }
 .cmp-pex-reset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin: var(--space-sm) 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-pex-foot { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--space-md)); padding: var(--space-sm) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); background: var(--bg); }
+/* #962：命題の下の、アウトラインだけの一覧（見せるだけ） */
+.cmp-pex-ol { margin: 0 0 var(--space-lg); }
+.cmp-pex-ol ol { margin: 0; padding-left: 1.6em; }
+.cmp-pex-ol li { white-space: pre-line; font-family: var(--font-prose); }
+.cmp-pex-ol small { display: block; color: var(--text-sub); font-family: var(--font-ui, inherit); font-size: var(--text-caption); }
 /* #954：アウトラインごとの選択。1件＝1つのチェック（行全体が押せる）。中の節は、箇所の行を押すと開く */
 .cmp-pex-g { border-top: 1px solid var(--border); padding-bottom: var(--space-xs); }
 .cmp-pex-gh { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 44px; box-sizing: border-box; margin: 0; padding: var(--space-sm) 0 0; cursor: pointer; }

@@ -7,6 +7,7 @@
  *   B. 箇所が2つ以上：箇所ごとの節。書き出し（一覧と Markdown）。外した箇所の節
  *   C. スマホ幅：命題のシートの中。「保存する」はいつも見える。横にはみ出さない
  *   D. SQL の実行前（列が無い）：欄を出さず、命題・書き出しはこれまでどおり。「消す」も動く
+ *   F. 文だけのアウトライン（#962）：区画を作らず、節の順のまま
  *   E. 保存できないとき・別のワークスペースへの切り替え・「続きからと履歴を消す」「記録を全部消す」
  * 実行：node tests/browser/verify-prep-outline.cjs（ONLY=pc,exp… で一部だけ。SHOTS=<dir> でスクリーンショット）
  */
@@ -95,10 +96,16 @@ const PARTS = {
     const tab = await openExp(page);
     const heads = (p) => p.evaluate(() => [...document.querySelectorAll('#cmp-pex [data-pex-g]')].map((x) => [x.querySelector('.cmp-pex-gt'), x.querySelector('.cmp-pex-gd > summary, .cmp-pex-gr')].map((y) => (y ? y.textContent : '')).join('')));
     const pre = { n: await tab.evaluate(() => document.querySelectorAll('#cmp-pex .cmp-ol, #cmp-pex [data-prop^="ol-"]').length), l: await heads(tab) };
-    check('B2 書き出しの一覧では見せるだけ（書く場所は1つ）', pre.n === 0 && J(pre.l) === J(['御子を与えた神ヨハネ 3:16・申命 2:24–25', '保存していない二つ目申命 2:30', 'ヨハネ 3:18ヨハネ 3:18'].concat(pre.l.slice(3))) && pre.l.length === 4 && pre.l[3].startsWith('そのほかの節'), pre);
+    check('B2 書き出しの一覧では見せるだけ（書く場所は1つ）', pre.n === 0 && J(pre.l) === J(['1. 御子を与えた神ヨハネ 3:16・申命 2:24–25', '2. 保存していない二つ目申命 2:30', '3. 節：ヨハネ 3:18ヨハネ 3:18', 'アウトラインに設定していない節ヨハネ 3:17・申命 2:26–29・2:31–37']), pre);
     await shot(tab, 'pc-export');
     let t = await md(tab);
-    check('B3 書き出し：命題の次にアウトライン、その後にこれまでの並び', t.includes('### 命題\n\n約束を果たす神\n\n### アウトライン\n\n1. 御子を与えた神\n   - 節：ヨハネ 3:16・申命 2:24–25\n2. 保存していない二つ目\n   - 節：申命 2:30\n3. 節：ヨハネ 3:18\n\n## [ヨハネの福音書 3:16–18](') && t.split('### 出典').length === 2, t.slice(0, 500));
+    /* #962：画面と、書き出したものを見比べる */
+    const order = await tab.evaluate(() => [...document.querySelectorAll('#cmp-pex [data-pex-g]')].flatMap((g) => [g.querySelector('.cmp-pex-gt').textContent, ...[...g.querySelectorAll('.cmp-pex-v h4')].map((x) => x.textContent)]));
+    const mdOrder = [...t.slice(t.indexOf('## 1. '), t.indexOf('### 出典')).matchAll(/^###? (.+)$/gm)].map((x) => x[1].replace(/^\[(.+)\]\(.+\)$/, '$1'));
+    check('B2b 画面と書き出したもので、区画と節の順が同じ', J(order) === J(mdOrder) && order.length === 4 + 17, [order, mdOrder]);
+    const olList = await tab.$$eval('#cmp-pex .cmp-pex-ol li', (l) => l.map((x) => x.textContent));
+    check('B2c 命題の下に、アウトラインだけの一覧（範囲つき）', J(olList) === J(['御子を与えた神節：ヨハネ 3:16・申命 2:24–25', '保存していない二つ目節：申命 2:30', '節：ヨハネ 3:18']), olList);
+    check('B3 書き出し：命題の次にアウトライン、その後にアウトラインの区画', t.includes('### 命題\n\n約束を果たす神\n\n### アウトライン\n\n1. 御子を与えた神\n   - 節：ヨハネ 3:16・申命 2:24–25\n2. 保存していない二つ目\n   - 節：申命 2:30\n3. 節：ヨハネ 3:18\n\n## 1. 御子を与えた神\n\n節：ヨハネ 3:16・申命 2:24–25\n\n### [ヨハネ 3:16](') && t.split('### 出典').length === 2, t.slice(0, 500));
     await settle(page);
     check('B4 書き出すと、書きかけも保存される', db.works.rows.get(ID).outline[1].t === '保存していない二つ目', db.works.rows.get(ID).outline);
     await closeExport(tab);
@@ -138,6 +145,16 @@ const PARTS = {
     const tab = await openExp(page);
     check('C5 書き出しの一覧にも出る。エラーは無い', /三つ目.*ヨハネ 3:16・申命 2:30/.test(await tab.textContent('#cmp-pex .cmp-pex-gs')) && !page.errors.length, page.errors);
     await shot(tab, 'sp-export');
+    await page.context().close();
+  },
+  /* #962：文だけのアウトライン（節の設定なし）は、節の順の一覧のまま */
+  async flat() {
+    const db = newDb({ works: newWorks([{ id: ID, places: [JHN, DEU], outline: [{ t: '文だけ', v: [] }], opened: 0 }]) });
+    const page = await newPage(browser, db);
+    await goto(page, '/prep/JHN/3/16-18');
+    const tab = await openExp(page), t = await md(tab);
+    check('F1 節の設定が無ければ区画を作らない。一覧には出る', !(await tab.$('[data-pex-g]')) && (await tab.$$('#cmp-pex .cmp-pex-part')).length === 2 && await tab.textContent('#cmp-pex .cmp-pex-ol ol') === '文だけ');
+    check('F2 書き出しも箇所ごと・節の順のまま', t.includes('1. 文だけ\n\n## [ヨハネの福音書 3:16–18](') && !t.includes('設定していない節') && !page.errors.length, t.slice(0, 300));
     await page.context().close();
   },
   async none() {
