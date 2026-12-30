@@ -700,7 +700,7 @@
     function recBtn(r, k) {
       const row = recordRow(r), st = env.recordState(LK.origin, row);   /* 'done'｜'ready'｜'wait'｜'error' */
       const label = { done: env.recordLabel(LK.origin, row), ready: '＋ 記録する', wait: '記録を確認中…', error: '記録を読み込めません' }[st];
-      return `<button type="button" class="cmp-coll-add app-btn app-btn--sm" data-lk="rec" data-k="${k}"${st === 'ready' || st === 'done' ? '' : ' disabled'}>${label}</button>`;
+      return `<button type="button" class="cmp-coll-add app-btn${env.solo() ? ' app-btn--lg' : ' app-btn--sm'}" data-lk="rec" data-k="${k}"${st === 'ready' || st === 'done' ? '' : ' disabled'}>${label}</button>`;
     }
     const headHtml = (r, here, cand, split) => `<b class="cmp-lk-ref">${esc(env.placeName(rowRef(r)))}</b>${here ? '<span class="cmp-badge">元の節</span>' : ''}${cand ? `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">候補を含む</span>` : ''}${split ? '<span class="cmp-badge is-cand" title="主語の注記（subjref と frame の A0）が、違う語を指しています">注記が分かれる</span>' : ''}`;
     function rowHtml(r, k) {

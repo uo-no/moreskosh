@@ -105,7 +105,7 @@ const SP = { width: 390, height: 844 };
     check('M2 ホーム（ダッシュボード）は左の面の一番上の FishGate にあり、メニューには重ねない（#660・#941）', m.open && m.home === null && await page.getAttribute('.cmp-side .cmp-brand', 'href') === '/prep/home', JSON.stringify(m));
     check('M2 「設定」に画面の並びは無い（#944：列は＋と×）', m.preset.length === 0 && !m.legends.includes('画面の並び'), JSON.stringify(m.preset));
     check('M2 「設定」の選ぶ項目は文字の大きさだけ（訳文の並べ方は無い。#944）', m.names === 'cmp-fs' && m.legends.length === 1 && m.legends[0] === '文字の大きさ', m.legends.join());
-    check('M2 「設定」のアカウントの項目（#944。保存先の設定なし）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').length === 3 && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/LUK/1/1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
+    check('M2 「設定」のアカウントの項目と「使い方」（#944・#961。保存先の設定なし）', /アカウント設定reader@example\.com/.test(m.acct) && m.acct.split('|').slice(1).join() === '使い方,利用規約,プライバシーポリシー' && m.inMenu === 0 && m.target === 0 && m.acctHref === '/account?return=' + encodeURIComponent('/prep/LUK/1/1-2'), JSON.stringify({ acct: m.acct, inMenu: m.inMenu, href: m.acctHref }));
     check('M2 PC に別のアカウントのメニューは無い（#944）', await page.locator('#cmp-settings, #cmp-bar .cmp-avatar').count() === 0);
     await page.keyboard.press('Escape');
     await page.click('.cmp-pane[data-insp="1"] [data-act="col-x"]'); await settle(page);

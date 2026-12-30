@@ -278,7 +278,7 @@ async function desktop(browser, base) {
   check('T12 PC：開いた語の中に「用例を調べる」が1つ', (await entries(page)).join() === 'run-token' && (await page.locator(P + '.cmp-card.is-open [data-lk="run-token"]').innerText()).replace(/\s*↗$/, '').trim() === '用例を調べる');
   await shot(page, 'pc-02-word');
   await runSel(page); await rowsReady(page);
-  check('T12 PC：結果は4つ目の面に出て、辞書の語の一覧は残る（#930）', await tabs() === '比較|辞書|関連*' && await vis(page, X4 + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card') > 0 && await n(page, X4 + LK + '[data-lk="ask"]:not([data-c])') === 1);
+  check('T12 PC：結果は4つ目の面に出て、辞書の語の一覧は残る（#930）', await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '.cmp-lk-r') > 0 && await n(page, P + '.cmp-card') > 0 && await n(page, X4 + LK + '[data-lk="ask"]:not([data-c])') === 1);
   await shot(page, 'pc-03-result');
   await page.click(P + '.cmp-itab[data-itab="xref"]'); await page.waitForTimeout(400); await page.click(P + '.cmp-itab[data-itab="dict"]'); await rowsReady(page);
   check('T12 PC：ほかのタブを見て戻っても、結果のまま', await vis(page, LK + '.cmp-lk-r') > 0);
@@ -295,7 +295,7 @@ async function desktop(browser, base) {
   await word('φῶς');
   check('T12 PC：結果を出していても、本文の語を押すと辞書はその語の行。結果は残る（#930）', await vis(page, LK) > 0 && /φῶς/.test((await page.locator(P + '.cmp-card.is-open').innerText()).normalize('NFC')));
   await openAsk(page); await askReady(page);
-  check('T12 PC：別の語は、その語の最初の質問。質問も4つ目の面の中（#930・#946）', await stepOf(page) === 'word' && /^新約全体から、「φῶς」（語義 .+）を含む節を探します。$/.test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')) && await tabs() === '比較|辞書|関連*' && await vis(page, X4 + LK + '[data-lk="run-ask"]') > 0);
+  check('T12 PC：別の語は、その語の最初の質問。質問も4つ目の面の中（#930・#946）', await stepOf(page) === 'word' && /^新約全体から、「φῶς」（語義 .+）を含む節を探します。$/.test((await page.innerText(LK + '[data-lk-say]')).normalize('NFC')) && await tabs() === '比較|関連|辞書*' && await vis(page, X4 + LK + '[data-lk="run-ask"]') > 0);
   await askRun(page); await page.waitForSelector(D + '[data-lk="fold"][data-c="hist"]');
   await page.click(P + '.cmp-card.is-open [data-word="open"]'); await page.waitForSelector('.cmp-pane[data-unit="word"] .cmp-use-s[data-use="cooc"]');
   check('T12 PC：「もう少し見る」で、用例の列が語の詳細に替わる（#944）', await n(page, '.cmp-pane[data-col="look"]') === 1 && await page.evaluate(() => document.querySelector('.cmp-pane[data-insp]').dataset.unit) === 'dict');
