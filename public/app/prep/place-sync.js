@@ -236,7 +236,7 @@
   /* 置いている間に画面を離れるときは、すぐ残す */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') H.ops.forEach((o) => { if (o.send) o.send(); }); });
 
-  /* #958：「消す」で消すワークスペース＝開いただけのもの（ピン留めなし・箇所1つ・中心命題なし・アウトラインなし・書き出しの選択なし・記録なし）。
+  /* #958：「消す」で消すワークスペース＝開いただけのもの（ピン留めなし・箇所1つ・命題なし・アウトラインなし・書き出しの選択なし・記録なし）。
      ほかのワークスペースは消さず、一覧（続きから・以前のワークスペース）から隠すだけ（消した時刻より前に開いたきりのものを出さない。workspace-store.js） */
   async function emptyWorkspaces(A, uid) {
     if (!uid || !A.prepWorkspaces) return [];

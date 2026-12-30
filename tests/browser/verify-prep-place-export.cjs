@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-place-export.cjs — 中心命題と、この箇所の書き出し一覧（キュー #935）のブラウザ検証
+ * verify-prep-place-export.cjs — 命題と、この箇所の書き出し一覧（キュー #935）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers（CSP）を再現して配信し、Supabase は横取りして模擬する（lib/prep-export-mock.cjs。実プロジェクトには接続しない）。
  *
@@ -95,7 +95,7 @@ const DEU = [
     const seen = db.viewed.filter((x) => x.kind === 'lxx_word').length;
     page = await openExp(page);
     const s0 = await state(page);
-    check(n('先頭に箇所名と空の中心命題。範囲外の記録は無い'), s0.prop === '' && /申命記 3:1–5/.test(await page.textContent('#cmp-export')) && !/範囲外のメモ/.test(s0.text));
+    check(n('先頭に箇所名と空の命題。範囲外の記録は無い'), s0.prop === '' && /申命記 3:1–5/.test(await page.textContent('#cmp-export')) && !/範囲外のメモ/.test(s0.text));
     check(n('記録と見たものに初期チェック（七十人訳の語・並行箇所）'), ['rec:d1', 'rec:d2', 'rec:d3', 'lxx:3:1/4', 'parallel:NUM 21:33-35'].every((x) => s0.on.includes(x)) && s0.on.length === 4 + seen, s0.on);
     check(n('見ていないものは節ごとに畳む（チェックは無い）'), s0.off.length === 0 && await page.$$eval(`${PEX} details`, (l) => l.length === 5 && l.every((x) => !x.open)));
     await setProp(page, PEX, '主が敵を渡されたので、\n民は恐れずに進む');
@@ -113,7 +113,7 @@ const DEU = [
     await shot(page, mob ? 'sp-deu' : 'pc-deu');
     /* 4つの形 */
     const txt = await text(page), dx = await file(page, 'docx'), word = docxLines(dx.buf).join('\n');
-    const keys = ['申命記 3:1–5', '中心命題', '主が敵を渡されたので、', '1節', '口語訳：', 'オグとの戦い', '主が渡された', '見出し語 ὁδός', '並行箇所：', '2節', '3節', '記録した節', '4節', '七十人訳の語：', '5節', '出典'];
+    const keys = ['申命記 3:1–5', '命題', '主が敵を渡されたので、', '1節', '口語訳：', 'オグとの戦い', '主が渡された', '見出し語 ὁδός', '並行箇所：', '2節', '3節', '記録した節', '4節', '七十人訳の語：', '5節', '出典'];
     check(n('テキスト：箇所名 → 命題 → 節の順に翻訳と項目 → 出典'), inOrder(txt, keys) === '', inOrder(txt, keys) + ' / ' + txt.slice(0, 500));
     check(n('Word：テキストと同じ項目が同じ順（外したものは無い）'), inOrder(word, keys) === '' && ![txt, word].some((s) => /恐れるな/.test(s) || /範囲外/.test(s)) && dx.name.endsWith('.docx'), inOrder(word, keys));
     const norm = (s) => s.split('\n').map((l) => l.replace(/^・|\s+/g, '')).filter((l) => l && !/^http/.test(l)).join('\n');
@@ -241,7 +241,7 @@ const DEU = [
     await page.waitForFunction(() => /1:16–18/.test(document.title), null, T); await ready(page); page = await openExp(page);
     s = await state(page);
     check('K 範囲を変えると命題は空（別の範囲のものを使わない）。一覧も新しい範囲', s.prop === '' && await page.$(`${PEX} [data-v="18"]`) !== null, s.prop);
-    check('K 空の命題は、書き出しに節を出さない', !/中心命題/.test(await text(page)));
+    check('K 空の命題は、書き出しに節を出さない', !/命題/.test(await text(page)));
     await setProp(page, PEX, '16から18の命題');
     page = await closeExp(page);
     await pickPlace(page, { from: 16, to: 17 });
@@ -340,7 +340,7 @@ const DEU = [
     const j = await page.evaluate(() => window.Account.exportData());
     check('D 消す前の全部の控え（JSON）に命題と選択が入る', j.place_drafts && j.place_drafts[0].proposition === '消す前の命題' && j.place_drafts[0].choice.off[0] === 'rec:d2', j.place_drafts);
     const t = await page.textContent('body');
-    check('D 何が消え、何が残るかの説明に、中心命題と書き出しの選択がある', /中心命題・アウトラインと書き出しの選択/.test(t));
+    check('D 何が消え、何が残るかの説明に、命題と書き出しの選択がある', /命題・アウトラインと書き出しの選択/.test(t));
     await page.evaluate(() => window.Account.collected.removeAllRecords());
     check('D 記録を全部消すと、命題と選択も消える', db.drafts.size === 0 && !db.records.length);
     await goto(page, base + '/prep/deu/3-1-5'); page = await openExp(page);

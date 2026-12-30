@@ -98,7 +98,7 @@ const PARTS = {
     check('B2 書き出しの一覧では見せるだけ（書く場所は1つ）', pre.n === 0 && J(pre.l) === J(['御子を与えた神ヨハネ 3:16・申命 2:24–25', '保存していない二つ目申命 2:30', 'ヨハネ 3:18ヨハネ 3:18'].concat(pre.l.slice(3))) && pre.l.length === 4 && pre.l[3].startsWith('そのほかの節'), pre);
     await shot(tab, 'pc-export');
     let t = await md(tab);
-    check('B3 書き出し：命題の次にアウトライン、その後にこれまでの並び', t.includes('### 中心命題\n\n約束を果たす神\n\n### アウトライン\n\n1. 御子を与えた神\n   - 節：ヨハネ 3:16・申命 2:24–25\n2. 保存していない二つ目\n   - 節：申命 2:30\n3. 節：ヨハネ 3:18\n\n## [ヨハネの福音書 3:16–18](') && t.split('### 出典').length === 2, t.slice(0, 500));
+    check('B3 書き出し：命題の次にアウトライン、その後にこれまでの並び', t.includes('### 命題\n\n約束を果たす神\n\n### アウトライン\n\n1. 御子を与えた神\n   - 節：ヨハネ 3:16・申命 2:24–25\n2. 保存していない二つ目\n   - 節：申命 2:30\n3. 節：ヨハネ 3:18\n\n## [ヨハネの福音書 3:16–18](') && t.split('### 出典').length === 2, t.slice(0, 500));
     await settle(page);
     check('B4 書き出すと、書きかけも保存される', db.works.rows.get(ID).outline[1].t === '保存していない二つ目', db.works.rows.get(ID).outline);
     await closeExport(tab);

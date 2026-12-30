@@ -25,10 +25,27 @@
      #755：3段階の実画面を同じ 9:19.5 のスマホ画面の枠にそろえ、副文は PC 幅で3行に固定し、「現在のご案内」と比較表の間を詰めた。 
      #957：今の画面と4段の流れ（箇所を開く → 語と節を見る → 命題を自分の言葉で書く → 見たものから選んで書き出す）に改修。
      端末の再現とスクロール演出（landing-fit.js）・研究ソフト／紙への足し方・比較表・机の横の段落を外し、画像は今の画面の実写にした。
-     説明は1文。以前の版の経緯（上の各行）のうち、見本画面と比較表に関する記述は今の面には無い。 -->
-<title>説教準備はFishGate ― Logosと併用する、語るに備える机</title>
+     説明は1文。以前の版の経緯（上の各行）のうち、見本画面と比較表に関する記述は今の面には無い。
+     #961：共有画像（OGP）のタグを足し、画像を今の画面で撮り直した。語ページへのリンクを外し、「持たないもの」を「置かないもの」「まだないもの」に分け、
+     「現在のご案内」の2つ目の文を改めた。題は本人の決定（2026-12-30）で「語るに備える、その側に。｜FishGate」にした。 -->
+<title>語るに備える、その側に。｜FishGate</title>
 <meta name="description" content="説教準備のためのワークスペースです。LogosやAccordanceと併用できます。普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを原稿へ運ぶ、みことばを語る者のためのワークスペースです。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
 <link rel="canonical" href="https://moreskosh.com/prep">
+<!-- OGP / Twitter Card（#961）。画像は FishGate 専用の assets/ogp-fishgate.png（1200×630）。題と説明は上の title・description と同じ文 -->
+<meta property="og:type"         content="website">
+<meta property="og:url"          content="https://moreskosh.com/prep">
+<meta property="og:title"        content="語るに備える、その側に。｜FishGate">
+<meta property="og:description"  content="説教準備のためのワークスペースです。LogosやAccordanceと併用できます。普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを原稿へ運ぶ、みことばを語る者のためのワークスペースです。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
+<meta property="og:image"        content="https://moreskosh.com/assets/ogp-fishgate.png">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt"    content="FishGate 語るに備える、その側に。">
+<meta property="og:locale"       content="ja_JP">
+<meta property="og:site_name"    content="FishGate">
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="語るに備える、その側に。｜FishGate">
+<meta name="twitter:description" content="説教準備のためのワークスペースです。LogosやAccordanceと併用できます。普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを原稿へ運ぶ、みことばを語る者のためのワークスペースです。現在、紹介を受けた方へ無料でご案内しています。読むことと検索は無料のままです。">
+<meta name="twitter:image"       content="https://moreskosh.com/assets/ogp-fishgate.png">
 <link rel="icon" type="image/svg+xml" href="/icons/build-icon.svg">
 <link rel="apple-touch-icon" href="/icons/build-apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
@@ -79,8 +96,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
 .fg-words h3 { margin-bottom: var(--space-lg); }
 .fg-step p { margin: 0; font-size: var(--text-title); color: var(--text-sub); line-height: 1.8; }
-.fg-step .fg-wordlink { margin-top: var(--space-md); font-size: var(--text-body); }
-.fg-wordlink a { display: inline-block; padding-block: var(--space-xs); color: var(--text-sub); }
 .fg-shot { display: block; box-sizing: border-box; width: 310px; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
 /* スポルジョンの引用（#731）：左の線と出典で引用として示す */
 .fg-sp { margin: var(--space-xl) 0 0; }
@@ -88,7 +103,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-sp blockquote { margin: 0; padding: var(--space-xs) 0 var(--space-xs) var(--space-lg); border-left: 2px solid var(--border-strong); }
 .fg-sp blockquote p { font-size: clamp(var(--text-body-lg), 1.4vw, 1.125rem); color: var(--text-main); }
 .fg-sp figcaption { margin-top: var(--space-sm); padding-left: var(--space-lg); font-size: var(--text-body); color: var(--text-hint); }
-.fg-nohave { margin-top: var(--space-xl); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1px solid var(--border); background: var(--bg-panel); }
+.fg-nohave { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: var(--space-lg) var(--space-xl); margin-top: var(--space-xl); padding: var(--space-lg) clamp(var(--space-md), 2.4vw, var(--space-xl)); border-radius: var(--radius-l); border: 1px solid var(--border); background: var(--bg-panel); }
 .fg-nohave b { display: block; font-size: var(--text-body-lg); }
 .fg-nohave ul { margin: var(--space-sm) 0 0; padding: 0 0 0 1.2em; color: var(--text-sub); font-size: var(--text-body-lg); line-height: 1.9; }
 
@@ -195,7 +210,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         <!-- 画像は今の画面の実写（scripts/capture-prep-screens.cjs で撮り直す。#957） -->
         <div class="fg-in fg-wide">
             <div class="fg-screens">
-                <img class="fg-scr-pc" src="/assets/img/prep/pc-columns.png" width="2160" height="1350" decoding="async" alt="FishGate のパソコンの画面。ヨハネの福音書 1章1〜3節の本文、訳との比較、辞書の3列が並び、上の欄に中心命題が書かれている。">
+                <img class="fg-scr-pc" src="/assets/img/prep/pc-columns.png" width="2160" height="1350" decoding="async" alt="FishGate のパソコンの画面。ヨハネの福音書 1章1〜3節の本文、訳との比較、辞書の3列が並び、上の欄に命題が書かれている。">
                 <img class="fg-scr-sp" src="/assets/img/prep/step-2.png" width="780" height="1688" decoding="async" alt="FishGate のスマホの画面。語 λόγος を選び、この箇所の語義を出している。">
             </div>
         </div>
@@ -229,8 +244,6 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                         <h3>語と節を見る</h3>
                         <div>
                             <p><span class="fg-ph">語を押すと、</span><span class="fg-ph">この箇所での意味が出ます。</span><span class="fg-ph">見たものは、</span><span class="fg-ph">自動で残ります。</span></p>
-                            <!-- キュー #910：語ページへの内部リンク（右の画面の語） -->
-                            <p class="fg-wordlink"><a href="/ja/word/G3056/"><span lang="grc">λόγος</span> の語ページ</a></p>
                         </div>
                         <figure class="fg-sp">
                             <blockquote><p><span class="fg-ph">説教は原則として本文から湧き出るべきであり、</span><span class="fg-ph">それが明らかであればあるほどよいのです。</span></p></blockquote>
@@ -243,10 +256,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                     <div class="fg-words">
                         <h3>命題を自分の言葉で書く</h3>
                         <div>
-                            <p><span class="fg-ph">中心命題の欄に、</span><span class="fg-ph">自分の言葉で書きます。</span></p>
+                            <p><span class="fg-ph">命題の欄に、</span><span class="fg-ph">自分の言葉で書きます。</span></p>
                         </div>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="780" height="1688" loading="lazy" decoding="async" alt="FishGate の中心命題の欄。ヨハネの福音書 1章1〜3節の命題が書かれている。">
+                    <img class="fg-shot" src="/assets/img/prep/step-3.png" width="780" height="1688" loading="lazy" decoding="async" alt="FishGate の命題の欄。ヨハネの福音書 1章1節の命題とアウトラインが書かれている。">
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
@@ -260,15 +273,19 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                             <figcaption><span class="fg-ph">― スポルジョン『私の学生たちへの講義』</span><span class="fg-ph">第二十七講（本サイト訳）</span></figcaption>
                         </figure>
                     </div>
-                    <img class="fg-shot" src="/assets/img/prep/step-4.png" width="780" height="1688" loading="lazy" decoding="async" alt="FishGate の書き出しの画面。自分のメモと見た語にチェックが付き、テキスト・Word などで書き出すボタンがある。">
+                    <img class="fg-shot" src="/assets/img/prep/step-4.png" width="780" height="1688" loading="lazy" decoding="async" alt="FishGate の書き出しの画面。アウトラインごとにチェックが付き、中のメモと見た語も選べる。下にテキスト・Word などで書き出すボタンがある。">
                 </li>
             </ol>
             <div class="fg-nohave fg-r">
-                <b>FishGate が持たないもの</b>
-                <ul>
-                    <li><span class="fg-ph">注解書や辞典</span></li>
-                    <li><span class="fg-ph">旧約の語義と検索</span></li>
-                </ul>
+                <!-- #961：性質の違う2つを分けて示す（置かないと決めているもの／今は無いもの）。今の状態だけを書き、先の約束はしない -->
+                <div>
+                    <b>置かないもの</b>
+                    <ul><li>注解書や辞典</li></ul>
+                </div>
+                <div>
+                    <b>まだないもの</b>
+                    <ul><li>旧約の語義と検索</li></ul>
+                </div>
             </div>
         </div>
     </section>
@@ -286,13 +303,13 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
         </div>
     </section>
 
-    <!-- 現在のご案内（#694）：本人決定 2026-12-16「有料は公開せず、紹介するのは無料での案内」。文面は確定文（変えない）。
+    <!-- 現在のご案内（#694）：本人決定 2026-12-16「有料は公開せず、紹介するのは無料での案内」。文面は確定文（変えない。2つ目の文は #961 で本人が改めた）。
          学生申告の詳しい説明（学校名・学年・卒業年月）は FAQ 側に残す。 -->
     <section class="fg-sec fg-guide" aria-labelledby="fg3">
         <div class="fg-in">
             <h2 id="fg3">現在のご案内</h2>
             <p><span class="fg-ph">FishGateは現在、</span><span class="fg-ph">紹介を受けた方へ無料でご案内しています。</span></p>
-            <p><span class="fg-ph">読むことと検索は、</span><span class="fg-ph">登録なしで無料のままです。</span></p>
+            <p><span class="fg-ph">読むことと検索は、</span><span class="fg-ph">登録なしで無料です。</span><span class="fg-ph">これからも変わりません。</span></p>
         </div>
     </section>
 

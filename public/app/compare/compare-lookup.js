@@ -700,7 +700,7 @@
     function recBtn(r, k) {
       const row = recordRow(r), st = env.recordState(LK.origin, row);   /* 'done'｜'ready'｜'wait'｜'error' */
       const label = { done: env.recordLabel(LK.origin, row), ready: '＋ 記録する', wait: '記録を確認中…', error: '記録を読み込めません' }[st];
-      return `<button type="button" class="cmp-coll-add app-btn app-btn--sm" data-lk="rec" data-k="${k}"${st === 'ready' || st === 'done' ? '' : ' disabled'}>${label}</button>`;
+      return `<button type="button" class="cmp-coll-add app-btn${env.solo() ? ' app-btn--lg' : ' app-btn--sm'}" data-lk="rec" data-k="${k}"${st === 'ready' || st === 'done' ? '' : ' disabled'}>${label}</button>`;
     }
     const headHtml = (r, here, cand, split) => `<b class="cmp-lk-ref">${esc(env.placeName(rowRef(r)))}</b>${here ? '<span class="cmp-badge">元の節</span>' : ''}${cand ? `<span class="cmp-badge is-cand" title="${esc(CD.SENSE_CANDIDATES_NOTE)}">候補を含む</span>` : ''}${split ? '<span class="cmp-badge is-cand" title="主語の注記（subjref と frame の A0）が、違う語を指しています">注記が分かれる</span>' : ''}`;
     function rowHtml(r, k) {
@@ -864,6 +864,8 @@
     const errHtml = (q, o) => `<p class="cmp-lk-err" role="status">${esc(LK.err)}</p>${ix && !(LC.relUsed(q) && !(ix.hasRel && (ix.hasNeg || !LC.polUsed(q)))) ? fxHtml(q, o) : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="retry">もう一度</button>'}`;
     /* 結果の「← 戻る」（辞書の語へ） */
     const homeBtn = () => (env.solo() || !env.isMobile() ? '' : '<button type="button" class="cmp-btn app-btn app-btn--sm" data-lk="home" aria-label="辞書へ戻る" title="辞書へ戻る">← 戻る</button>');   /* #927：中身だけのページには戻る先の辞書が無い。#930：PC は4つ目の面の「×」 */
+    /* #961：「保存」だけでは、行の「＋ 記録する」と同じものに見えるので、保存するもの（探し方）を名前に入れる。役割は別：
+       ここ＝いまの条件（探し方）を残す。行の「＋ 記録する」＝その節を元の箇所の記録に入れる */
     /* いまの条件を保存する・やめる。一覧から消した直後（it が無い）でも、もう一度保存できる */
     const pinBtn = (it, label) => { const on = !!it && it.pin; return `<button type="button" class="cmp-btn${on ? ' on' : ''} app-btn app-btn--sm" data-lk="pin" data-id="${esc(it ? it.id : '')}" aria-pressed="${on}"${on || label === 'この探し方を保存' ? '' : ' aria-label="この探し方を保存"'}>${ICO('pin', 16)}<span>${on ? '保存済み' : label}</span></button>`; };
     /* #903（スマホ幅）：件数と結果の行を先に出す。条件は1行の要約に畳み、開くとチップ・範囲・並べ方・名前。緩める階段・注記・検索式は行の下 */
@@ -871,7 +873,7 @@
       const q = LK.q, o = LK.origin, R = LK.res, it = list.find((x) => x.id === LK.hid);
       const done = !LK.busy && !LK.err && R;
       const count = LK.busy ? '調べています…' : done ? `<b>${countText(R.count, R.tokens)}</b>` : '';
-      const pin = done && LC.activeConds(q).length ? pinBtn(it, '保存') : '';
+      const pin = done && LC.activeConds(q).length ? pinBtn(it, '探し方を保存') : '';
       const h = `<div class="cmp-lk-top">${homeBtn()}${count ? `<p class="cmp-lk-count" role="status">${count}</p>` : ''}${pin}</div>`
         + `<details class="cmp-lk-cond"${LK.condOpen ? ' open' : ''}><summary><span class="cmp-lk-say" data-lk-say>${esc(sentence(q, o))}</span><span class="cmp-lk-cond-b">条件${ICO('down', 16)}</span></summary>`
         + `<div class="cmp-lk-cond-in">${chipsHtml(q, o)}${condNotes(q)}${namedHtml(it)}${toolsBox()}</div></details>${fromHtml()}`;
@@ -888,7 +890,7 @@
       const done = !LK.busy && !LK.err && R, lemma = LC.centerOf(q);
       const say = sentence(q, o), scope = scopeName(q.scope, o, q);
       const rest = !lemma ? scope : q.expr ? say : [scope, ...LC.activeConds(q).filter((c) => c !== 'word' && c !== 'sense').map((c) => LC.condText(q, c, LABELS))].join('・');
-      const h = `<header class="cmp-lk-subj">${env.subject({ lemma, say, sense: !q.expr && q.on.sense && q.sense ? esc(q.sense.label) : '', place: `${o.bookName} ${o.ch}:${o.verse}` })}${done && LC.activeConds(q).length ? pinBtn(it, '保存') : ''}</header>`
+      const h = `<header class="cmp-lk-subj">${env.subject({ lemma, say, sense: !q.expr && q.on.sense && q.sense ? esc(q.sense.label) : '', place: `${o.bookName} ${o.ch}:${o.verse}` })}${done && LC.activeConds(q).length ? pinBtn(it, '探し方を保存') : ''}</header>`
         + `<details class="cmp-lk-cond"${LK.condOpen ? ' open' : ''}><summary><span class="cmp-lk-cond-t"><span class="cmp-lk-say" data-lk-say>${grk(rest)}</span>${LK.busy ? '<span class="cmp-lk-count" role="status">調べています…</span>' : done ? `<span class="cmp-lk-count" role="status"><b>${countText(R.count, R.tokens)}</b></span>` : ''}</span><span class="cmp-lk-cond-b">条件${ICO('down', 16)}</span></summary>`
         + `<div class="cmp-lk-cond-in">${chipsHtml(q, o)}${condNotes(q)}${namedHtml(it)}${toolsBox()}</div></details>${fromHtml()}`;
       if (LK.busy) return h;

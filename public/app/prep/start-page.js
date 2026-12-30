@@ -376,7 +376,11 @@
   const REG_TTL = 24 * 60 * 60 * 1000;
   const regPending = () => { try { const t = Number(localStorage.getItem(REG_KEY)); return t > 0 && Date.now() - t < REG_TTL; } catch (_) { return false; } };
   const setReg = (on) => { try { if (on) localStorage.setItem(REG_KEY, String(Date.now())); else localStorage.removeItem(REG_KEY); } catch (_) { /* 静寂 */ } };
-  function openWorkspace(promised) { clearAnswers(); setReg(false); location.assign(workspacePath() + (promised ? '#m=cmp' : '')); }
+  /* #961：「取り込む」を選んだ人には、最初に開いたワークスペースで取り込みの案内を1度出す（印だけをこの端末に置く。出し方・消し方は app/compare/compare-page.js の showImportGuide） */
+  function markImportGuide() {
+    try { if (ans.imp === 'yes') localStorage.setItem('prep_import_guide_v1', '1'); else localStorage.removeItem('prep_import_guide_v1'); } catch (_) { /* 静寂 */ }
+  }
+  function openWorkspace(promised) { markImportGuide(); clearAnswers(); setReg(false); location.assign(workspacePath() + (promised ? '#m=cmp' : '')); }
   /* #869：使える状態になった後の開き方。設定の保存先が「アカウント」のとき、作業台は起動時にアカウントの構成で端末の構成を置き換える。
      そこに保存済みの並びがあれば、答えに合わせて変えるかを先に聞く（変えるときはアカウント側へも書く） */
   const SETTING_KEY = 'prep.compare_config';

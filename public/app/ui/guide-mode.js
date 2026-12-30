@@ -12,7 +12,8 @@
      ほかにヘッダーの「使い方」（スマホは ⋯ メニュー）と、Information カードの「使い方」。
 
    仕組みは面ごとに使い回せる形にしてある：GuideMode.register(面ID, 定義) でステップを登録し、
-   GuideMode.open(面ID) で開く。v1 で登録しているのはリーダー面（'reader'）だけで、
+   GuideMode.open(面ID) で開く。ここで登録しているのはリーダー面（'reader'）で、
+   FishGate の作業台の面（'fishgate'、#961）は app/compare/compare-guide.js が登録する。
    ガイド文言は日本語のみ（他言語 UI では開かない。従来の静的「使い方」ページを使う）。
 
    読書操作には介入しない：本文・ピーク・StudyPanel の中身や挙動には触れず、
@@ -436,6 +437,8 @@
 
     /* ── ガイド付き URL（?guide=1）：パラメータを外し、本文の描画後に開く ── */
     (function _consumeGuideParam() {
+        /* #961：読書画面（index.html）だけ。この部品を使うほかの画面（FishGate の作業台）では何もしない */
+        if (!document.getElementById('guide-open-btn')) return;
         let surface = null;
         try {
             const url = new URL(window.location.href);

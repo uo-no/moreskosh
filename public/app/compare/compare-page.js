@@ -586,7 +586,7 @@
     const dl = $('#cmp-dockl');
     if (dl) { dl.innerHTML = ''; dl.hidden = true; }
     /* #941：PC のヘッダーは左の面の右側だけ。FishGate（ホームへの戻り）は左の面の一番上（paintSide）。
-       #944：箇所名は1つ目の列の左端、中心命題の欄は2つ目の列の左端にそろえる（--cmp-c1。alignBar）。列が1つのときは箇所名のすぐ右。
+       #944：箇所名は1つ目の列の左端、命題の欄は2つ目の列の左端にそろえる（--cmp-c1。alignBar）。列が1つのときは箇所名のすぐ右。
        #954：前／次の範囲のボタンは置かない。箇所を移る入口は、箇所名を押して開く箇所シートの1つだけ（PC・スマホとも。本文の末尾にも置かない）
        右端は「メモ」（中身は syncPanelRec）と「書き出す」の2つだけ（#954：アイコン。読み上げの名前は「メモ」「書き出す」。書き出しは新しいタブ）。アカウントは左の面の「設定」の中（viewHtml） */
     $('#cmp-bar').innerHTML = `
@@ -721,7 +721,7 @@
     renderChips();   /* #880：箇所シートの中の「残した箇所」 */
   }
   /* ───────── #958：ワークスペース＝説教準備1件 ─────────
-     1つのワークスペースが箇所を1つ以上と中心命題を1つ持ち、記録は作ったワークスペースの番号を持つ（app/prep/workspace-store.js）。
+     1つのワークスペースが箇所を1つ以上と命題を1つ持ち、記録は作ったワークスペースの番号を持つ（app/prep/workspace-store.js）。
        ・開いた箇所を持つワークスペースのうち最後に開いたものを開く。無ければその箇所で作る（作る操作は置かない。入口は、これまでの「箇所を開く」だけ）。
        ・この画面の中で別の箇所へ移っても（箇所シート・前後・相互参照など）同じワークスペースのまま。箇所の一覧に入るのは「＋ この箇所を加える」を押したときと、そこで記録したとき。
        ・番号は URL の ?ws= に持つ（再読み込み・新しいタブ・ブラウザの「戻る」のため）。
@@ -1081,7 +1081,7 @@
   }
   /* ───────── 「…」のメニュー（スマホ、#723）─────────
      頻度の低い操作だけを置く：アカウント（契約の状態・学生の申告・ログアウト）／
-     使い方／FishGateについて（規約・プライバシー）／本棚で開く（#839。設定で本棚を選んだときだけ）。箇所・材料・読み方は箇所のピル、面の移動は下部ナビ、語の操作はパネルの辞書にあるので入れない。
+     使い方（#961：この画面のまま開く使い方ガイド。よくある質問への送りはその最後）／FishGateについて（規約・プライバシー）／本棚で開く（#839。設定で本棚を選んだときだけ）。箇所・材料・読み方は箇所のピル、面の移動は下部ナビ、語の操作はパネルの辞書にあるので入れない。
      本文の文字サイズ（PC は本文の「表示」）もここの1行。自分の訳文の取り込みは記録のタブだけ、保存先の選択はアカウント設定だけ（#771） */
   const ACCESS_TEXT = { monitor: 'モニターとしてご利用中', student: '学生の申告によりご利用中（無料）', subscription: 'ご契約中', trial: '無料トライアル中', none: 'ご利用プランはまだありません', signed_out: 'ログインしていません', offline: 'ご利用の状態を確かめられませんでした（オフライン）', unknown: 'ご利用の状態を確かめられませんでした' };
   function mobileMenuHtml() {
@@ -1095,7 +1095,7 @@
       + `<a class="cmp-mlink app-menu-item" href="${esc(accountHref())}" data-acct-link>アカウント設定</a>`
       + '<a class="cmp-mlink app-menu-item" href="/account/student">学生の申告（申告だけで無料）</a>'
       + '<button type="button" class="cmp-mlink app-menu-item" data-act="m-logout">ログアウト</button></div>'
-      + `<a class="cmp-mi app-menu-item app-menu-item--2line" href="/prep#faq">${ICO('help', 22)}<span class="cmp-mi-t"><b>使い方</b><span class="cmp-mi-s">よくある質問</span></span></a>`
+      + mi('guide', 'help', '使い方', '箇所を開くところから書き出すまで')
       + mi('m-about', 'info', 'FishGateについて', '紹介・利用規約・プライバシー', ' aria-expanded="false" aria-controls="cmp-mabout"')
       + '<div class="cmp-msub" id="cmp-mabout" hidden><a class="cmp-mlink app-menu-item" href="/prep">FishGate の紹介</a><a class="cmp-mlink app-menu-item" href="/terms">利用規約</a><a class="cmp-mlink app-menu-item" href="/privacy">プライバシーポリシー</a></div>'
       + '</div>';
@@ -1128,6 +1128,7 @@
     return '<div class="cmp-view-acct" role="group" aria-label="アカウント">'
       + (shelfOn() && chapterLinkUrl() ? '<button type="button" class="cmp-ami app-menu-item" data-act="shelf">' + shelfLabel() + '</button>' : '')
       + `<a class="cmp-ami cmp-ami-u app-menu-item" href="${esc(accountHref())}" data-acct-link><span class="cmp-avatar fg-av" aria-hidden="true">${avatarHtml()}</span><span class="cmp-ami-t">${u ? 'アカウント設定' : 'ログイン'}${u && u.email ? `<small>${esc(u.email)}</small>` : ''}</span></a>`
+      + '<button type="button" class="cmp-ami app-menu-item" data-act="guide">使い方</button>'   /* #961：PC の使い方の入口はここ1つ */
       + '<a class="cmp-ami app-menu-item" href="/terms">利用規約</a><a class="cmp-ami app-menu-item" href="/privacy">プライバシーポリシー</a></div>';
   }
   const accountHref = () => '/account?return=' + encodeURIComponent(location.pathname + location.search);
@@ -1351,6 +1352,7 @@
     const gen = ++S.gen;
     root.classList.toggle('is-solo', !!S.solo);
     if (S.solo) { renderSolo(gen); return; }
+    soloBack(false);
     const lrow = main.querySelector(':scope > .cmp-pane .cmp-ltabs');
     if (lrow) langLeft = lrow.scrollLeft;
     if (!isMobile()) panelOff();
@@ -1635,6 +1637,7 @@
   const SIDE_ICO = '<svg class="cmp-panel-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M9.5 5v14"/></svg>';
   main.addEventListener('click', (e) => {
     if (e.target.closest('.cmp-side [data-act="shelf"]')) { setViewOpen(false); openShelf(); return; }
+    if (e.target.closest('.cmp-side [data-act="guide"]')) { setViewOpen(false); openGuide(); return; }   /* #961 */
     if (e.target.closest('.cmp-side [data-act="view"]')) { const to = !viewOpen(); closeTextMenus(); setViewOpen(to); return; }
     const b = e.target.closest('.cmp-side [data-side-act]');
     if (!b) return;
@@ -3426,6 +3429,7 @@
     const parts = [`「${label}」として${n}節を取り込みました。`];
     if (r.outOfRange.length) parts.push(`範囲外の節（${r.outOfRange.join('・')}）は取り込んでいません。`);
     if (r.orphan) parts.push(`最初の節番号より前の${r.orphan}行は取り込んでいません。`);
+    importGuideDone();
     mineViewSel = null;
     MP.label = null;
     rerenderMine(parts.join(''), { fresh: true });
@@ -3770,6 +3774,7 @@
       if (x.to > x.from) e.spans[String(x.from)] = x.to;
     }
     if (!mineStore(ch, key)) { rerenderMine('この端末に保存できませんでした。'); return; }
+    importGuideDone();
     /* #587：記録の対象の訳なら、1節ずつに分かれたかたまりの文字数だけを記録する（合節のかたまりは節ごとの数が分からないので記録しない） */
     if (R.route === 'C' && R.version && R.version.measured) {
       ccRecord(R.version, R.book, R.ch, put.filter((x) => x.to === x.from).map((x) => ({ v: x.from, n: CD.countChars(x.text) })));
@@ -4185,6 +4190,7 @@
     for (const l of p.set) { const name = map.get(l) || l; if (!ch.set.includes(name)) ch.set.push(name); }
     for (const l of map.values()) if (!ch.set.includes(l)) ch.set.push(l);
     if (!mineStore(ch)) { minePending = null; rerenderMine('この端末に保存できませんでした。'); return; }
+    importGuideDone();
     const all = mineMemoStore();
     if (p.memos.length) all[key] = { at: new Date().toISOString(), memos: p.memos }; else delete all[key];
     try { localStorage.setItem(EXT_MEMO_KEY, JSON.stringify(all)); } catch (_) { /* メモの写しを置けなくても、訳の取り込みは済んでいる */ }
@@ -4813,6 +4819,7 @@
   /* ───────── 中身だけのページ（#927）─────────
      2つの入口から新しいタブで開いた先。箇所の帯・本文・左右の面・スマホのパネルと下部ナビは作らず、語の詳細か用例の結果だけを1枚で出す。
      中身は元の画面と同じ部品（renderWord／compare-lookup.js の #cmp-lookup）。閉じる先・戻る先の辞書が無いので「×」「← 戻る」は置かない。
+     #961：ホーム画面から開いたときはブラウザの戻るボタンが無いので、4種（語の詳細・用例・背景と証言・書き出す）とも先頭に「← ワークスペースへ」を1つだけ置く（soloBack）。
      構成（cfg）は読むだけで変えない。再読み込みしても同じページになるよう、URL の #t=…&open=… は残す（soloHash）。
      用例の節を本文で開いたとき（env.open）だけ、ふつうの画面に替わる。その「← 戻る」でこのページに戻る（linkBackGo） */
   const soloHash = () => (!S.solo ? '' : S.solo.kind === 'export' ? exportHash(S.solo.key) : S.solo.kind === 'wit' ? `#open=wit&id=${S.solo.key}` : `#t=${S.solo.key}&open=${S.solo.kind}`);
@@ -4825,8 +4832,27 @@
     S.selVid = t.verseId; S.selVerse = Number(t.verse); S.selMade = true;
     S.wd = S.solo.kind === 'word' ? t.verseId : null;
   }
+  /* #961：行き先は履歴でなく、いまの URL から決める（新しいタブ・再読み込み・直接開いたときも同じ所へ行く）：
+     その箇所の、同じワークスペース（?ws=）。語の詳細・用例は、その語を選んだ状態で開く */
+  const soloBackUrl = () => placePathNow() + wsQuery() + (S.solo.kind === 'word' || S.solo.kind === 'use' ? `#t=${S.solo.key}` : '');
+  function soloBack(on) {
+    const el = $('#cmp-soloback');
+    el.hidden = !on;
+    el.innerHTML = on ? `<a class="app-btn app-btn--sm" data-solo-back href="${esc(soloBackUrl())}">← ワークスペースへ</a>` : '';
+  }
+  $('#cmp-soloback').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-solo-back]');
+    if (!a || !S.solo) return;
+    a.href = soloBackUrl();
+    hideToast('coll');   /* 消したつもりの記録（取り消し待ち）を確定してから離れる */
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.href);   /* 違うのは # の後ろだけなので、読み込み直して作業台にする */
+    location.reload();
+  });
   function renderSolo(gen) {
     const use = S.solo.kind === 'use';
+    soloBack(true);
     if (S.solo.kind === 'export' && $('#cmp-export')) return;   /* #954：画面の幅が替わっても、選んでいる途中の一覧は描き直さない */
     panelOff();
     main.innerHTML = '';
@@ -5965,7 +5991,7 @@
   }
 
   /* ───────── 切り替えの帯とパネル（スマホ幅、キュー #775）─────────
-     「読む」の面では本文を土台として常に見せ、下部ナビの上に帯［比較｜関連｜辞書］を置く。項目を押すと下からパネルが上がり、
+     「読む」の面では本文を土台として常に見せ、下部ナビの上に帯［比較｜辞書｜関連］を置く。項目を押すと下からパネルが上がり、
      同じ帯がパネルの上端に移る（要素は1つ。閉じているときは帯だけの浮くピル、開くとパネルの見出しになる）。
        ・閉じている帯の左端は箇所のボタン（押すと箇所シート）。開いているあいだは出さず、帯は3つのタブだけ。
        ・本文の面は描いたまま（パネルは上に重なるだけ）。タブを替えても本文は描き直さず、閉じると開く前と同じ位置のまま。
@@ -5979,7 +6005,7 @@
        ・本文の語を押すと「辞書」、節番号を押すと「関連」が、その語・節で開く。対象がパネルに隠れるときだけ本文を寄せる（revealTarget）。
        ・閉じても、選んだ語・節、最後のタブ（閉じた帯の印。帯を上へ払うとそのタブで開く）、各タブの読んでいた位置を保つ。箇所を移ると語・節の選択だけ外れる。
        ・#947：パネルの見出しに記録の入口は置かない。スマホのメモの入口は、本文の下端のボタン1つ（この語にメモ／N節にメモ）。 */
-  const PN_TABS = [{ id: 'cmp', label: '比較' }, { id: 'xref', label: '関連' }, { id: 'dict', label: '辞書' }];   /* #886：左の2つは節の分析、右は語の分析 */
+  const PN_TABS = [{ id: 'cmp', label: '比較' }, { id: 'dict', label: '辞書' }, { id: 'xref', label: '関連' }];   /* #961：比較 → 辞書 → 関連（#886 の 比較 → 関連 → 辞書 から並べ替え。PC の INSP_TABS は別） */
   const PN_DEF = 0.6, PN_MAX = 0.94, PN_MIN = 0.35;   /* 画面の高さに対する比。PN_MIN より低い所で離すと閉じる */
   const PN_FLICK = 0.4;   /* 払ったとみなす速さ（px/ms） */
   const PN = { el: null, moved: false, last: null, reveal: false, pos: new Map(), recGen: 0, card: null };
@@ -6720,7 +6746,7 @@
   /* ───────── 書き出す（#660）─────────
      #954：「書き出す」は新しいタブで開く（中身だけのページ。S.solo.kind＝export、URL は箇所のパス?ws=…#open=export）。元の画面には一覧を重ねない。
      新しい書き出し方式は作らない。アカウント設定の「データの書き出し」（#601。app/account/account-page.js）のテキスト・Word と同じ処理。
-     #935：範囲は［この箇所｜すべての箇所］の2つ。この箇所＝中心命題・翻訳・記録・見たものから選ぶ一覧（compare-export.js）、すべての箇所＝従来の書き出し。
+     #935：範囲は［この箇所｜すべての箇所］の2つ。この箇所＝命題・翻訳・記録・見たものから選ぶ一覧（compare-export.js）、すべての箇所＝従来の書き出し。
        記録の一覧にあったコピー（書式つき・Markdown）は、この箇所の側へ移した（入口はこの「書き出す」1つ）。
      #771：すべての箇所で書き出すのは読み返せる形（メモ・訳文・記録した箇所）だけ。入るものは項目と件数で見せ、入らないものの説明文は置かない。
      「全部の控え」（JSON。語カード・ハイライトを含む機械用）はアカウント設定だけにあり、ここにはそこへの行を1つ置く。
@@ -6753,7 +6779,7 @@
       h += `<p class="cmp-exp-act"><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="txt"${dis('txt')}>テキストで書き出す</button><button type="button" class="cmp-btn app-btn app-btn--sm" data-exp="docx"${dis('docx')}>Word で書き出す</button></p>`;
     }
     if (EXP.msg) h += `<p class="cmp-exp-msg" role="alert">${esc(EXP.msg)}</p>`;
-    h += `<a class="cmp-exp-all app-card" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライト・中心命題を含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
+    h += `<a class="cmp-exp-all app-card" href="${esc(accountHref())}#acct-export-h"><span>全部の控え<small>語カード・ハイライト・命題を含む</small></span><span class="cmp-exp-go">アカウント設定${ICO('next', 18)}</span></a>`;
     return h;
   }
   function renderExport() {
@@ -6948,6 +6974,7 @@
     else if (act === 'place-close') setPlaceSheet(false);
     else if (act === 'pk-part' || act === 'pk-step' || act === 'pk-book' || act === 'pk-ch' || act === 'pk-v' || act === 'pk-go') pkAct(act, b.dataset.v);   /* #725・#808：箇所シート */
     else if (act === 'shelf') { setSettingsOpen(false); openShelf(); }   /* #839（スマホ。PC は左の面の「設定」の中） */
+    else if (act === 'guide') { setSettingsOpen(false); openGuide(); }   /* #961（スマホ。PC は左の面の「設定」の中） */
     else if (act === 'settings') { setSettingsOpen($('#cmp-settings').hidden); }
     else if (act === 'settings-close') { setSettingsOpen(false); const sb = settingsBtn(); if (sb) sb.focus({ preventScroll: true }); }   /* #723：「…」のメニューの×・背景 */
     else if (act === 'm-acct' || act === 'm-about') toggleMenuSub(b);
@@ -7866,6 +7893,7 @@
     $('#cmp-h1').hidden = true;   /* 案内の画面は自分の大見出しを持つ */
     S.look = false; S.solo = null;
     root.classList.remove('is-solo');
+    soloBack(false);
     closeMemo({ focus: false });
     main.querySelectorAll('.cmp-memofab').forEach((b) => b.remove());
     for (const id of ['#cmp-bar', '#cmp-lookup', '#cmp-span', '#cmp-mnav', '#cmp-hint', '#cmp-dockl']) { const el = $(id); if (el) { el.innerHTML = ''; el.hidden = true; } }
@@ -7980,9 +8008,50 @@
       try { localStorage.setItem(FLOW_HINT_KEY, '1'); } catch (_) { /* 保存できない環境では次回も出る（静寂） */ }
     };
   }
-  /* #771：取り込みへの案内の帯は撤去した（自分の訳文の取り込みの入口は、記録のタブの1つだけ） */
+  /* #961：取り込みの案内（1行）。はじめの3問で「取り込む」を選んだ人だけに、ワークスペースを開いたときに出す。
+     出す印は app/prep/start-page.js が置く（ほかの人には印が無いので出ない）。押すと、いつもの取り込みのポップアップ（openMineMgr）が開く。
+     「×」で閉じるか、訳を1つ取り込むと印を消し、次からは出さない。すでに取り込んだ訳がある端末でも出さない。
+     順路の案内と同じ場所を使い、これが出ている間は順路の案内を重ねない（順路の案内は、次に開いたときに出る） */
+  const IMPORT_GUIDE_KEY = 'prep_import_guide_v1';
+  function importedAny() {
+    return Object.values(textsLoad()).some((ch) => isObj(ch) && Array.isArray(ch.entries) && ch.entries.some((e) => e && e.label !== MINE_DEFAULT_LABEL && Object.keys(e.verses || {}).length));
+  }
+  function importGuideDone() {
+    try { localStorage.removeItem(IMPORT_GUIDE_KEY); } catch (_) { /* 静寂 */ }
+    const el = $('#cmp-hint');
+    if (el && el.dataset.kind === 'import') { el.hidden = true; el.innerHTML = ''; el.dataset.kind = ''; }
+  }
+  function showImportGuide() {
+    let on = false;
+    try { on = localStorage.getItem(IMPORT_GUIDE_KEY) === '1'; } catch (_) { on = false; }
+    if (!on) return false;
+    if (importedAny()) { importGuideDone(); return false; }
+    const el = $('#cmp-hint');
+    el.innerHTML = '<span class="cmp-hint-t">いつも使う訳を持ち込むと、本文と並べて読めます。</span>'
+      + '<button type="button" class="cmp-btn app-btn app-btn--sm" data-hint="import" aria-haspopup="dialog">手元の訳を持ち込む</button>'
+      + '<button type="button" class="cmp-x cmp-hint-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-hint="close" aria-label="案内を閉じる（次からは出しません）" title="閉じる（次からは出しません）">×</button>';
+    el.dataset.kind = 'import';
+    el.onclick = (e) => {
+      const b = e.target.closest('[data-hint]');
+      if (!b) return;
+      if (b.dataset.hint === 'close') { importGuideDone(); return; }
+      openMineMgr(b);
+      MP.fromMats = MP.open;   /* 取り込んだ訳は、比較に出る状態にする（「比較する翻訳」から開いたときと同じ） */
+    };
+    el.hidden = false;
+    return true;
+  }
+  /* #961：使い方。BibleGreen の「使い方」と同じ使い方ガイド（app/ui/guide-mode.js）を、この画面のまま開く（中身は app/compare/compare-guide.js）。
+     スマホは、開いている面を閉じてから、下部ナビの上に出す */
+  function openGuide() {
+    if (!window.GuideMode) return;
+    closeTextMenus();
+    if (isMobile() && S.panel) setPanel(null);
+    window.GuideMode.open('fishgate');
+  }
   function showArrivalHint() {
     if (!S.ref) return;
+    if (showImportGuide()) { flowHint = 'off'; return; }
     flowHint = flowHintDone() ? 'off' : 'wait';
     syncFlowHint();
   }

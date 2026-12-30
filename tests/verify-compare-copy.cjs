@@ -136,8 +136,8 @@ const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
     for (const b of d.blocks) { const key = b.label || b.text || b.lines[0], i = s.indexOf(key, at); if (i < 0) { miss = key; break; } at = i; }
     check(`6 ${k}：全部の項目が、同じ順で入る`, !miss && marks.every((m) => s.includes(m)), miss || J(marks.filter((m) => !s.includes(m)).slice(0, 3)));
   }
-  check('6 先頭は箇所名、次が中心命題、その後が節の順、末尾が出典', d.blocks.filter((b) => b.t === 'title' || b.t === 'h').map((b) => b.text).join('|') === `${place.label}|中心命題|16節|17節|出典`);
-  check('6 命題が空なら、その節を出さない', !/中心命題/.test(doc({ proposition: '  \n' }).text));
+  check('6 先頭は箇所名、次が命題、その後が節の順、末尾が出典', d.blocks.filter((b) => b.t === 'title' || b.t === 'h').map((b) => b.text).join('|') === `${place.label}|命題|16節|17節|出典`);
+  check('6 命題が空なら、その節を出さない', !/命題/.test(doc({ proposition: '  \n' }).text));
   check('6 書き出すものが1つも無ければ null。命題だけでも書き出せる', doc({ proposition: '', trs: [], items: [] }) === null && /福音は/.test(doc({ trs: [], items: [] }).text));
   check('6 選んでいない項目は入らない', !doc({ items: [] }).text.includes('17節のメモ') && !d.text.includes('範囲外のメモ'));
   check('7 利用者の文は変えない', [d.text, d.markdown].every((s) => s.includes(MEMO) && s.includes(PROP)) && d.html.includes('福音は &lt;神の力&gt; である<br>*そのまま*') && word4.includes(MEMO));
@@ -157,7 +157,7 @@ const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
   const place2 = { label: '申命記 2:24–37', url: 'https://moreskosh.com/prep/DEU/2/24-37' }, all = { label: 'ローマ 1:16–17・申命 2:24–37', url: '' };
   const one = { place, verses: [16, 17], trs: [trs[0]], items: on(a, c1) }, two = { place: place2, verses: [24], trs: [trs[0]], items: [] };
   const m = CC.build({ place: all, proposition: PROP, parts: [one, two], lxxText: LX.TEXT });
-  check('8b 題名 → 中心命題 → 箇所ごとの見出しと節 → 出典（最後に1つ）', J(m.blocks.filter((b) => ['title', 'place', 'h'].includes(b.t)).map((b) => b.text)) === J([all.label, '中心命題', place.label, '16節', '17節', place2.label, '24節', '出典']), J(m.blocks.filter((b) => ['title', 'place', 'h'].includes(b.t)).map((b) => b.text)));
+  check('8b 題名 → 命題 → 箇所ごとの見出しと節 → 出典（最後に1つ）', J(m.blocks.filter((b) => ['title', 'place', 'h'].includes(b.t)).map((b) => b.text)) === J([all.label, '命題', place.label, '16節', '17節', place2.label, '24節', '出典']), J(m.blocks.filter((b) => ['title', 'place', 'h'].includes(b.t)).map((b) => b.text)));
   check('8b 同じ訳の出典は1回。命題も1回', m.text.split('聖書 口語訳（日本聖書協会').length === 2 && m.text.split('福音は <神の力>').length === 2);
   check('8b 4つの形に箇所の見出し（リンクつき）', m.text.includes(`◆ ${place2.label}`) && m.markdown.includes(`## [${place2.label}](${place2.url})`) && m.html.includes(`<h2><a href="${place2.url}">`) && m.paras.some((x) => x[0] === place2.label && x[1] === 'Title'));
   check('8b 選んだものが無い箇所は、見出しも出さない。どこにも無ければ null', !CC.build({ place: all, proposition: '', parts: [one, Object.assign({}, two, { trs: [] })], lxxText: LX.TEXT }).text.includes(place2.label) && CC.build({ place: all, proposition: '', parts: [Object.assign({}, two, { trs: [] })], lxxText: LX.TEXT }) === null);
@@ -165,7 +165,7 @@ const MEMO = '自分のメモ *そのまま* [x] <b>\n\n2行目　';
   /* ───── 8c：アウトライン（#960） ───── */
   const OL = [{ text: '神は世を愛された\n二行目', refs: 'ローマ 1:16' }, { text: ' ', refs: '' }, { text: '', refs: 'ローマ 1:17・申命 2:24' }, { text: '信じる者', refs: '' }];
   const o = CC.build({ place: all, proposition: PROP, outline: OL, parts: [one, two], lxxText: LX.TEXT });
-  check('8c 中心命題の次に、空でないものだけを番号を詰めて出す', J(o.blocks.filter((b) => ['title', 'h', 'ol'].includes(b.t)).slice(0, 6).map((b) => (b.t === 'ol' ? [b.n, b.refs] : b.text))) === J([all.label, '中心命題', 'アウトライン', [1, 'ローマ 1:16'], [2, 'ローマ 1:17・申命 2:24'], [3, '']]), J(o.blocks.slice(0, 7)));
+  check('8c 命題の次に、空でないものだけを番号を詰めて出す', J(o.blocks.filter((b) => ['title', 'h', 'ol'].includes(b.t)).slice(0, 6).map((b) => (b.t === 'ol' ? [b.n, b.refs] : b.text))) === J([all.label, '命題', 'アウトライン', [1, 'ローマ 1:16'], [2, 'ローマ 1:17・申命 2:24'], [3, '']]), J(o.blocks.slice(0, 7)));
   check('8c テキスト・Word', o.text.includes('■ アウトライン\n1. 神は世を愛された\n　　二行目\n　　節：ローマ 1:16\n2. 節：ローマ 1:17・申命 2:24\n3. 信じる者\n'), o.text.slice(0, 300));
   check('8c Markdown', o.markdown.includes('### アウトライン\n\n1. 神は世を愛された\n   二行目\n   - 節：ローマ 1:16\n2. 節：ローマ 1:17・申命 2:24\n3. 信じる者\n\n'), o.markdown.slice(0, 300));
   check('8c 書式つき', o.html.includes('<h3>アウトライン</h3><ol><li>神は世を愛された<br>二行目<br>節：ローマ 1:16</li><li>節：ローマ 1:17・申命 2:24</li><li>信じる者</li></ol><h2>'), o.html.slice(0, 400));

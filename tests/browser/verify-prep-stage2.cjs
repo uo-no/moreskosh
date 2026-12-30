@@ -130,7 +130,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       const nav = await rectOf(page, '#cmp-mnav');
       const pn = await rectOf(page, '#cmp-pn');
       const pillParts = await page.evaluate(() => { const h = document.querySelector('.cmp-pane-h.cmp-pill-h'); return { place: h.querySelectorAll('.cmp-place-b').length, bandPlace: (document.querySelector('#cmp-pn .cmp-pn-band > :first-child') || {}).dataset.act === 'place', mat: !!(h.querySelector('.cmp-mat-b') && !h.querySelector('.cmp-mat-b').hidden), seg: h.querySelectorAll('.cmp-rtab').length, band: [...document.querySelectorAll('#cmp-pn .cmp-pn-b')].map((x) => x.textContent.trim()) }; });
-      check('A2 読む：本文の上に［材料］の1行、ナビの上に［箇所｜3つのタブ］の帯（#775 と追加指示。［本文｜1節ずつ］は帯の「比較」になった）', pill && nav && pane && Math.abs(pill.top - pane.top) < 2 && pn && pn.bottom <= nav.top + 1 && pillParts.place === 0 && pillParts.bandPlace && pillParts.mat && pillParts.seg === 0 && pillParts.band.join('/') === '比較/関連/辞書', JSON.stringify({ pill, pn, nav, pillParts }));
+      check('A2 読む：本文の上に［材料］の1行、ナビの上に［箇所｜3つのタブ］の帯（#775 と追加指示。［本文｜1節ずつ］は帯の「比較」になった）', pill && nav && pane && Math.abs(pill.top - pane.top) < 2 && pn && pn.bottom <= nav.top + 1 && pillParts.place === 0 && pillParts.bandPlace && pillParts.mat && pillParts.seg === 0 && pillParts.band.join('/') === '比較/辞書/関連', JSON.stringify({ pill, pn, nav, pillParts }));
       /* #724 の寸法は、見出しの1行と帯の両方で保つ（高さ 52px・タップ領域 44px・文字 14.4px） */
       const dims = await page.evaluate(() => { const r = (e) => Math.round(e.getBoundingClientRect().height); const ps = [...document.querySelectorAll('#cmp-pn .cmp-place-b, .cmp-pane-h.cmp-pill-h .cmp-mat-b, #cmp-pn .cmp-pn-b')]; return { h: r(document.querySelector('.cmp-pane-h.cmp-pill-h')), band: r(document.querySelector('#cmp-pn')), minTap: Math.min(...ps.map(r)), fs: [...new Set(ps.map((e) => getComputedStyle(e).fontSize))] }; });
       check('A2 寸法（見出しの1行と帯：高さ52・タップ領域44・文字14.4px）', dims.h <= 53 && dims.band === 52 && dims.minTap >= 43 && dims.fs.length === 1 && dims.fs[0] === '14.4px', JSON.stringify(dims));
@@ -161,7 +161,7 @@ const texts = (page, s) => page.$$eval(s, (l) => l.map((x) => x.textContent.trim
       await page.click('#cmp-settings [data-act="m-about"]');
       await page.waitForTimeout(200);
       const about = await page.evaluate(() => { const s = document.querySelector('#cmp-mabout'); return s && !s.hidden && !!s.querySelector('a[href="/terms"]') && !!s.querySelector('a[href="/privacy"]'); });
-      const howto = await page.evaluate(() => !!document.querySelector('#cmp-settings a[href="/prep#faq"]'));
+      const howto = await page.evaluate(() => document.querySelectorAll('#cmp-settings [data-act="guide"]').length === 1 && !document.querySelector('#cmp-settings a[href="/prep#faq"]'));
       check('A4 FishGateについて（規約・プライバシー）・使い方', about && howto);
       await shot(page, 'sp-menu');
       await page.click('#cmp-settings .cmp-ibtn[data-act="settings-close"]');

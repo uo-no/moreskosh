@@ -2,7 +2,7 @@
 /**
  * verify-prep-dict-search.cjs — FishGate スマホ幅の、検索を辞書タブに統合した形（キュー #903）と、入口を「用例を調べる」1つにした形（#918）のブラウザ検証
  *
- *   T1. パネルのタブは 比較・関連・辞書 の3つだけ（閉じた帯も同じ並び。旧約は T11）
+ *   T1. パネルのタブは 比較・辞書・関連 の3つだけ（閉じた帯も同じ並び。旧約は T11）
  *   T2. 語を選んでいない辞書：節の全部の語が本文順に並ぶだけ。調べる入口・節の表示・出す語の切り替え・空の枠は無い（#918）
  *   T3. 語を開くと「用例を調べる」が1つ。押すと既定の条件で結果が出る
  *   T4. 結果は件数と行が先。条件は1行の要約で、開くとチップ。緩める階段と検索式は行の下
@@ -107,9 +107,9 @@ async function mobile(browser, base, vp) {
   const W = vp.width + '：', ok = (name, c, d) => check(W + name, c, d);
   const { ctx, page, db } = await open(browser, `${base}/prep/jhn/1-1-18`, { vp });
   /* T1 */
-  ok('T1 閉じた帯は 比較・関連・辞書', await tabsOf(page) === '比較|関連|辞書', await tabsOf(page));
+  ok('T1 閉じた帯は 比較・辞書・関連', await tabsOf(page) === '比較|辞書|関連', await tabsOf(page));
   await tab(page, 'dict');
-  ok('T1 開いたパネルも同じ並びで、「検索」は無い', await tabsOf(page) === '比較|関連|辞書' && !(await n(page, '[data-pn="lookup"]')));
+  ok('T1 開いたパネルも同じ並びで、「検索」は無い', await tabsOf(page) === '比較|辞書|関連' && !(await n(page, '[data-pn="lookup"]')));
   /* T2 */
   await page.waitForSelector('#cmp-pn .cmp-inter .cmp-card');
   ok('T2 語の未選択：調べる入口・節の表示・出す語の切り替えが1つも無い（#918）', (await entries(page)).length === 0, (await entries(page)).join());
@@ -257,7 +257,7 @@ async function chips(browser, base) {
 
 async function ot(browser, base) {
   const { ctx, page } = await open(browser, `${base}/prep/gen/1-1-5`);
-  check('T11 旧約：タブは 比較・関連・辞書（語の情報の置き場所。#956）', await tabsOf(page) === '比較|関連|辞書', await tabsOf(page));
+  check('T11 旧約：タブは 比較・辞書・関連（語の情報の置き場所。#956）', await tabsOf(page) === '比較|辞書|関連', await tabsOf(page));
   for (const t of ['cmp', 'xref']) { await tab(page, t); check(`T11 旧約：${t} のタブにも、調べる入口は無い`, (await entries(page)).length === 0 && await vis(page, LK) === 0, (await entries(page)).join()); }
   await shot(page, 'ot-01');
   check('T11 画面のエラーなし', !page.errors.length, page.errors.join(' / '));

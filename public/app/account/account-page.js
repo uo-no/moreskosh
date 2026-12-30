@@ -281,9 +281,9 @@
       const acc = await A.prepAccess();
       if (!acc.allowed) { count.textContent = 'FishGate のご利用中でないため、記録は消せません。書き出しはできます。すべて消すには退会してください。'; return; }
       const n = (await A.collected.listAll()).filter((r) => RECORD_KINDS.includes(r.kind)).length;
-      const d = ((await A.placeDrafts.list()) || []).length;   /* #935：中心命題・書き出しの選択だけがあるときも消せる */
+      const d = ((await A.placeDrafts.list()) || []).length;   /* #935：命題・書き出しの選択だけがあるときも消せる */
       const w = (await A.prepWorkspaces.withDraft()).size;   /* #958：ワークスペースの分。移した元の行（place_drafts）と重なるので、足さずに多いほうを示す */
-      const also = d || w ? '中心命題・アウトラインと書き出しの選択' : '', many = w ? `${w}件のワークスペースの分` : `${d}箇所分`;
+      const also = d || w ? '命題・アウトラインと書き出しの選択' : '', many = w ? `${w}件のワークスペースの分` : `${d}箇所分`;
       count.textContent = n ? `記録を${n >= 1000 ? '1000件以上' : n + '件'}${also && `と、${also}（${many}）を`}、すべて消します。` : also ? `${also}（${many}）を消します。記録はありません。` : '消せる記録はありません。';
       go.disabled = !n && !d && !w;
     } catch (e) { count.textContent = '記録を確かめられませんでした。時間をおいてもう一度お試しください。'; }
@@ -295,7 +295,7 @@
     try {
       const n = await A.collected.removeAllRecords();
       recClose();
-      recMsg(n ? `記録を${n}件消しました。` : '中心命題・アウトラインと書き出しの選択を消しました。');
+      recMsg(n ? `記録を${n}件消しました。` : '命題・アウトラインと書き出しの選択を消しました。');
     } catch (e) { $('acct-rec-count').textContent = '消せませんでした。接続を確かめて、もう一度お試しください。'; busy(btn, false); }
   });
 

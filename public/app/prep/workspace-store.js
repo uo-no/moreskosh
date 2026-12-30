@@ -1,10 +1,10 @@
 /*
  * workspace-store.js — FishGate のワークスペース＝説教準備1件（キュー #958）
  *
- * 1つのワークスペースが、箇所を1つ以上と、中心命題を1つ持つ。記録は作ったワークスペースの番号（collected_items.workspace_id）を持つ。
+ * 1つのワークスペースが、箇所を1つ以上と、命題を1つ持つ。記録は作ったワークスペースの番号（collected_items.workspace_id）を持つ。
  * 保存はアカウントだけ（Account.prepWorkspaces → 表 prep_workspaces・prep_workspace_places。設計は docs/development/fishgate-workspaces-958.md）。
  *
- * 行：{ id, prop（中心命題。まだ書いていなければ null）, outline（#960：アウトライン [{ t, v }]。まだ書いていなければ null）, last（最後に開いた箇所）, opened, pinned, created, places: [{ path, added }] }
+ * 行：{ id, prop（命題。まだ書いていなければ null）, outline（#960：アウトライン [{ t, v }]。まだ書いていなければ null）, last（最後に開いた箇所）, opened, pinned, created, places: [{ path, added }] }
  *     時刻はミリ秒（pinned 0＝なし）。箇所は画面の URL の形（/prep/DEU/2/24-37）で持ち、アカウントとの出し入れのときに読み替える（place-sync.js）。
  * state：''＝読んでいない｜'ready'｜'none'＝表が無い（SQL の実行前。画面はこれまでどおり箇所ごとに動く）｜'error'＝読めなかった（次の機会に読み直す）
  *

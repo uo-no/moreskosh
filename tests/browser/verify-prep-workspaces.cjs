@@ -293,7 +293,7 @@ const PARTS = {
     await goto(page, '/prep/JHN/3/16-18');
     check('G4 隠れたものも、箇所を開くと命題ごと戻る', wsOf(page) === 'bbbbbbbbbb' && await page.inputValue('.cmp-bar-prop [data-prop="in"]') === '命題', page.url());
     await page.goto(base + '/account'); await page.click('#acct-rec-delete', T); await page.waitForFunction(() => !/確かめています/.test(document.querySelector('#acct-rec-count').textContent), null, T);
-    check('G5 「記録を全部消す」の件数に、命題のあるワークスペースを含める', /記録を1件と、中心命題・アウトラインと書き出しの選択（1件のワークスペースの分）を、すべて消します/.test(await page.textContent('#acct-rec-count')), await page.textContent('#acct-rec-count'));
+    check('G5 「記録を全部消す」の件数に、命題のあるワークスペースを含める', /記録を1件と、命題・アウトラインと書き出しの選択（1件のワークスペースの分）を、すべて消します/.test(await page.textContent('#acct-rec-count')), await page.textContent('#acct-rec-count'));
     await page.click('#acct-rec-go', T); await page.waitForTimeout(900);
     check('G6 命題が空になり、ワークスペースと箇所は残る', !db.records.length && [...db.works.rows.values()].every((r) => r.proposition === null) && db.works.rows.size === 4 && db.works.places.size === 5, [...db.works.rows.values()]);
     await page.context().close();

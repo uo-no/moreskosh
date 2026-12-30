@@ -50,7 +50,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
     await page.goto(`${base}/prep/MAT/11`);
     await openRel(page);
     const tabs = await page.$$eval(mob ? '.cmp-pn-b' : '.cmp-itab[data-itab]', (l) => l.map((x) => x.textContent.trim()));
-    check(n('タブは比較・関連・辞書のまま（新しいタブは無い）'), JSON.stringify(tabs) === '["比較","関連","辞書"]', tabs);
+    check(n('タブは3つのまま（新しいタブは無い。スマホは 比較・辞書・関連）'), tabs.join() === (mob ? '比較,辞書,関連' : '比較,関連,辞書'), tabs);
     const sw = await page.$$eval(`${root} .cmp-relsw-b`, (l) => l.map((x) => x.textContent.trim()));
     check(n('切り替えの3つ目が「背景と証言 n件」'), sw.length === 3 && sw[2] === `背景と証言 ${want[0].length + want[1].length}件`, sw);
     await page.click(`${root} [data-side="bg"]`, T);

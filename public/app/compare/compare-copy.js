@@ -1,7 +1,7 @@
 /**
  * compare-copy.js — FishGate の「この箇所の書き出し」の中身（キュー #686 → #935）
  *
- * 開いている箇所の、中心命題・選んだ翻訳・記録・見たものを節の順に並べ、書式つき（HTML）・Markdown・テキスト・Word の4つの形にする。
+ * 開いている箇所の、命題・選んだ翻訳・記録・見たものを節の順に並べ、書式つき（HTML）・Markdown・テキスト・Word の4つの形にする。
  * 4つの形は必ず同じ組み立て（blocks）から作るので、入る項目と順は一致する。
  *
  *   itemsOf(input)              一覧に並ぶ項目（節の順 → 種類の順）。1つの項目＝{ id, v, kind, on（初期チェック）, … }
@@ -256,9 +256,9 @@
 
   /*
    * 組み立て。doc：
-   *   place { label, url }、proposition（中心命題。空なら節ごと出さない）、outline（#960：[{ text, refs（選んだ節の表示。無ければ ''） }]。空のものは出さない）、verses（範囲の節番号）、trs（選んだ翻訳。trCell の形＋id・mine）、
+   *   place { label, url }、proposition（命題。空なら節ごと出さない）、outline（#960：[{ text, refs（選んだ節の表示。無ければ ''） }]。空のものは出さない）、verses（範囲の節番号）、trs（選んだ翻訳。trCell の形＋id・mine）、
    *   items（選んだ項目。itemsOf の順のまま）、lxxText（CompareLxx.TEXT）
-   *   #958：ワークスペースに箇所が2つ以上あるときは parts [{ place, verses, trs, items }] で渡す。題名と中心命題は1回だけ、箇所ごとに見出しを立て、出典は最後に1つにまとめる
+   *   #958：ワークスペースに箇所が2つ以上あるときは parts [{ place, verses, trs, items }] で渡す。題名と命題は1回だけ、箇所ごとに見出しを立て、出典は最後に1つにまとめる
    * 戻り値：並び [{ t, … }]。書き出すものが1つも無ければ null（空の書き出しを成功にしない）。
    *   title { text, url }｜place { text, url }（#958：箇所の見出し）｜h { text }｜tr { label, lines }｜note { label, lines }｜li { label, text, link, post, sub }｜p { text }｜ol { n, lines, refs }（#960）
    */
@@ -269,7 +269,7 @@
     const ol = (doc.outline || []).filter((x) => x.text.trim() || x.refs);
     if (!prop && !ol.length && !trs.length && !items.length) return null;
     const B = [{ t: 'title', text: doc.place.label, url: doc.place.url || '' }];
-    if (prop) B.push({ t: 'h', text: '中心命題' }, { t: 'p', lines: prop });
+    if (prop) B.push({ t: 'h', text: '命題' }, { t: 'p', lines: prop });
     if (ol.length) B.push({ t: 'h', text: 'アウトライン' }, ...ol.map((x, i) => ({ t: 'ol', n: i + 1, lines: x.text.trim() ? bodyLines(x.text) : [], refs: x.refs })));
     for (const p of parts) {
       if (doc.parts) { if (!(p.trs || []).length && !(p.items || []).length) continue; B.push({ t: 'place', text: p.place.label, url: p.place.url || '' }); }
