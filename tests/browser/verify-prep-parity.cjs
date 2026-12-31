@@ -52,7 +52,7 @@ const check = (name, ok, detail) => { if (!ok) bad++; console.log(`${ok ? 'PASS'
   const units = (p) => p.evaluate(() => window.__compare.visibleUnits());
   const panel = (p, id) => p.click(`.cmp-pn-b[data-pn="${id}"]`).then(() => settle(p));
   const openSheet = async (p, mob) => {
-    if (mob) { await panel(p, 'cmp'); await p.click('#cmp-pn .cmp-tmenu-b'); } else { await p.click('[data-itab="cmp"]'); await p.click('.cmp-pane[data-insp] [data-act="mats-open"]'); }
+    if (mob) { await panel(p, 'cmp'); await p.click('#cmp-pn .cmp-tmenu-b'); } else await p.click('[data-itab="cmp"]');
     await p.waitForSelector('.cmp-tmenu:not([hidden])');
   };
   const sheet = (p) => p.evaluate(() => {

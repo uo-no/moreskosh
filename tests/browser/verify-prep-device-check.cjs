@@ -304,10 +304,9 @@ const memo = (page) => page.evaluate(() => {
       const m = await page.evaluate(() => { const f = document.querySelector('.cmp-pn-rec [data-pnrec]'); if (!f) return null; const a = f.getBoundingClientRect(), b = document.querySelector('.cmp-main').getBoundingClientRect(); return { a: a.bottom, b: b.top, fab: document.querySelectorAll('.cmp-memofab').length }; });
       check('PC：「メモ」はヘッダーにあり（#944）、中身に重ならない（本文の下端には出ない。#901）', !!m && m.a <= m.b + 0.5 && m.fab === 0, JSON.stringify(m));
       await shot(page, 'pc');
-      const o = await page.locator('.cmp-main option[value="greek"]').textContent();
-      await page.click('.cmp-pane[data-insp] [data-act="mats-open"]');
+      const o = await page.locator('.cmp-main [data-act="bt"][data-k="greek"]').textContent();
       const pc = await page.evaluate(() => { const c = document.querySelector('.cmp-main input[name="cmp-mat"][value="greek"]'); return { c: c && c.parentElement.textContent.trim(), has: [...document.querySelectorAll('.cmp-pane-h, .cmp-rctl')].some((e) => e.textContent.includes('ギリシャ語')) }; });
-      check('#897 PC：プルダウン・比較する翻訳の呼び名は「SBLGNT」', o === 'SBLGNT' && pc.c === 'SBLGNT' && !pc.has, JSON.stringify([o, pc]));
+      check('#897 PC：本文タブ・比較する翻訳の呼び名は「SBLGNT」', o === 'SBLGNT' && pc.c === 'SBLGNT' && !pc.has, JSON.stringify([o, pc]));
       await ctx.close();
     }
     check('ページのエラーなし', errors.length === 0, errors.slice(0, 3).join(' / '));

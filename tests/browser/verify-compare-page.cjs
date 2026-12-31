@@ -48,6 +48,7 @@ const { openExport, closeExport } = require('./lib/export-tab.cjs');   /* #954 *
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { pickBody, bodyChoices } = require('./lib/body-tab.cjs');
 const { sameTabEntries } = require('./lib/prep-mobile-nav.cjs');   /* #923：2つの入口の行き先を同じタブで読む */
 const { openTab, closeTab, openCollected } = require('./lib/prep-mobile-nav.cjs');
 const { signInBrowser, COLLECTED_READ, HIGHLIGHTS_READ, LOOKUPS_READ, VIEWED_WRITE, PLACES, ACCESS_CHECK } = require('./lib/account-session.cjs');
@@ -87,7 +88,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(200));
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
   const openMenu = async (page) => { if (await page.$eval('#cmp-view', (e) => e.hidden)) await page.click('[data-act="view"]'); };
-  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (await page.$(q + ':not([hidden])')) return; if (!(await page.$('.cmp-pane[data-unit="text"] .cmp-tmenu-b'))) { await page.click('.cmp-pane[data-unit="text"] [data-act="mats-open"]'); return; } if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
+  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (!(await page.$('.cmp-pane[data-unit="text"] .cmp-tmenu-b'))) { await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]'); return; } if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
   /* #901：PC は3面。中央（idx 0）はいつも本文（読むもの）、比較（text）・関連・辞書は右の面のタブ、記録は左の面の「記録」から右に開く一覧。
      #922：著者ごと・一緒に出る語・役割ごと・意味の分類は、語の詳細（開いた語の「もう少し見る」）の中の区画。旧い単位名のまま setUnit に渡すと、語の詳細を開く。
      モバイルの辞書は語の塊で、タブは持たない（#899） */
@@ -143,10 +144,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     await page.waitForFunction(() => document.querySelector('.cmp-pane[data-layer="role"] svg') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
     await page.waitForTimeout(300);
   }
-  /* #666：「○○を読む」のタブにして、プルダウンで1つ選ぶ */
+  /* #666・#966：本文の読むものを1つ選ぶ（PC は「翻訳を追加」か帯の切り替え） */
   async function setRead(page, idx, value) {
     if (await page.$('#cmp-pn')) await closeTab(page);
-    const Q = `.cmp-pane[data-unit="read"] .cmp-read-sel`;
+    const Q = `.cmp-pane[data-unit="read"] [data-act="bt-add"]`;
     if (!(await page.$(Q))) {
       /* #719：スマホはプルダウンでなく材料シート（[材料名 ▾] を押すと下から開き、ラジオで1つ選ぶ。選ぶとシートは閉じる） */
       if (await page.evaluate(() => window.__compare.readNow()) === value) return;
@@ -155,7 +156,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
       await settle(page);
       return;
     }
-    if ((await page.$eval(Q, (x) => x.value)) !== value) { await page.selectOption(Q, value); await settle(page); }
+    if ((await page.evaluate(() => window.__compare.readNow())) !== value) { await pickBody(page, value, await page.$eval('.cmp-pane[data-unit="read"]', (p) => p.dataset.col)); await settle(page); }
   }
   /* #666：面に出ている読み方（「○○を読む」なら選んでいるもの da・role・greek・tr:… を、比較なら text を返す） */
   const viewOf = (page) => page.evaluate(() => window.__compare.visibleUnits().map((u) => (u === 'read' ? window.__compare.readNow() : u)));
@@ -175,9 +176,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
   async function openTMenu(page, idx) {
     if (idx == null && await page.$('#cmp-pn')) { await openTab(page, 'cmp'); await settle(page); }   /* #775 */
     const P = idx == null ? '.cmp-pane[data-unit="text"]' : `.cmp-pane[data-idx="${idx}"]`;
-    if (await page.$(`${P} .cmp-tmenu:not([hidden])`)) return;
+    if (!(await page.$eval(`${P} .cmp-tmenu`, (m) => m.hidden))) return;
     /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
-    if (!(await page.$(`${P} .cmp-tmenu-b`))) { await page.click(`${P} [data-act="mats-open"]`); return; }   /* #966：PC は帯の「翻訳を追加」 */
+    if (!(await page.$(`${P} .cmp-tmenu-b`))) { await page.click(`${P} .cmp-itab[data-itab="cmp"]`); return; }   /* #941：PC は「比較」のタブ */
     if (await page.$eval(`${P} .cmp-tmenu-b`, (b) => b.hidden || !b.getClientRects().length)) await page.evaluate((Q) => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll(`${Q} [data-act="mats-open"]`)]).click(), P);
     else await page.click(`${P} .cmp-tmenu-b`);
   }
@@ -406,7 +407,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
       wo: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-wo-row .wlv-chip').length,
       mats: window.__compare.config.mats,
       da: document.querySelectorAll('.cmp-pane[data-read="da"] .da-sentence').length,
-      opts: [...document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-read-sel option')].map((o) => o.value),
+      opts: [...document.querySelectorAll('.cmp-pane[data-unit="read"] [data-act="bt-view"]')].map((o) => o.dataset.k),
     }));
     check('改訂3 語順（旧単位 wo → 比較の材料「語順」）・構造（旧単位 da → 「文の構造を読む」）を面に表示（PC・ROM 1：rk-availability の pc=true）', JSON.stringify(r.units) === '["read","text"]' && r.read === 'da' && r.mats.join() === 'wo' && rk.ROM['1'].pc === true && r.wo === [1, 2, 3, 4, 5, 6, 7].reduce((n, v) => n + readJson('bible_data/nt/ROM/1.json').filter((t) => Number(t.verse) === v).length, 0) && r.da > 0 && !r.opts.includes('role'), JSON.stringify(r));
     await page.click('.cmp-pane[data-unit="text"] .cmp-wo-row [data-token-id]');
@@ -1738,7 +1739,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
         return {
           tabs: ps.map((p) => [...p.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim() + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join('|')),
           btn: ps.map((p) => { return p.querySelector('.cmp-tmenu-b') ? 'ボタンあり' : null; }),
-          sel: ps.map((p) => { const b = p.querySelector('.cmp-read-sel'); return b ? b.value : null; }),
+          sel: ps.map((p) => { const m = p.querySelector('[data-act="bt-view"][aria-pressed="true"]') || p.querySelector('.cmp-bt.on [data-act="bt"]'); return m ? m.dataset.k : null; }),
           nav: [...document.querySelectorAll('#cmp-bar .cmp-nav')].map((e) => e.title).filter((t) => /（.+）/.test(t)),   /* #647：行き先は吹き出し・読み上げの名前に */
           old: document.querySelectorAll('.cmp-seg-b, .cmp-dens-b, [data-dens], .cmp-tmenu .cmp-tu').length,
         };
@@ -1894,7 +1895,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
       const b = p.querySelector('.cmp-body');
       const run = b.querySelector('.cmp-run');
       return {
-        sel: p.querySelector('.cmp-read-sel').value,
+        sel: (p.querySelector('[data-act="bt-view"][aria-pressed="true"]') || p.querySelector('.cmp-bt.on [data-act="bt"]')).dataset.k,
         runs: b.querySelectorAll('.cmp-run').length, verses: b.querySelectorAll('.cmp-verse').length, vh: b.querySelectorAll('.cmp-verse > .cmp-vh').length,
         gk: b.querySelectorAll('.cmp-run .gk-word[data-token-id]').length, chips: b.querySelectorAll('.cmp-run-wo .wlv-chip').length,
         text: run ? [...b.querySelectorAll('.cmp-run-v')].map((v) => v.textContent.replace(/^\d+/, '').trim()).join('|') : '',
@@ -1918,10 +1919,10 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     const mn = await runOf();
     check('#666 「自分の訳文（取り込んだ訳）を読む」：訳名で選べ、1節ずつの行で出す（未入力の節はその旨）', mn.sel === 'mine:新改訳2017' && mn.runs === 7 && /^甲一（試しの訳）\|甲二（試しの訳）\|/.test(mn.text) && mn.vh === 7, JSON.stringify({ sel: mn.sel, text: mn.text.slice(0, 60) }));
     await setRead(page, 0, 'da');
-    const xd = await page.evaluate(() => ({ sel: document.querySelector('.cmp-read-sel').value, n: document.querySelectorAll('.cmp-pane[data-unit="read"] .da-sentence').length }));
+    const xd = await page.evaluate(() => ({ sel: (document.querySelector('[data-act="bt-view"][aria-pressed="true"]') || document.querySelector('.cmp-bt.on [data-act="bt"]')).dataset.k, n: document.querySelectorAll('.cmp-pane[data-unit="read"] .da-sentence').length }));
     check('#666 「文の構造」：範囲を通して出す', xd.sel === 'da' && xd.n > 0, JSON.stringify(xd));
     /* #771：プルダウンは読むものだけ。取り込みの管理へは記録タブから届く（読んでいるものは変わらない） */
-    check('#771 「○○を読む」のプルダウンに取り込みの入口は無い', (await page.$$eval('.cmp-pane[data-unit="read"] .cmp-read-sel option', (os) => os.map((o) => o.textContent).filter((x) => /取り込む|管理/.test(x)))).length === 0, '');
+    check('#771 「翻訳を追加」の訳の一覧に管理の項目は無い', (await bodyChoices(page)).filter((o) => /管理/.test(o[1])).length === 0, '');
     await openMine(page);
     await page.waitForSelector('#cmp-mpop:not([hidden]) .cmp-mpop-b', { timeout: 10000 });
     const mg = await page.evaluate(() => ({ read: window.__compare.config.read, mine: !!document.querySelector('#cmp-mpop:not([hidden]) .cmp-mine-in, #cmp-mpop:not([hidden]) .cmp-mine-set') }));

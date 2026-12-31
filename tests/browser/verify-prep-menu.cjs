@@ -19,6 +19,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const { bodyNow } = require('./lib/body-tab.cjs');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -83,7 +84,7 @@ const SP = { width: 390, height: 844 };
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
     check('M4 右の面のタブは［比較｜関連｜辞書］（#901）', tabs === '比較|関連|辞書*', tabs);
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] [role="tab"]', (bs) => bs.length);
-    check('M4 中央の本文にはタブが無い（#901：比較は右の面。読むものはプルダウン）', segs === 0 && await page.$eval('.cmp-pane[data-idx="0"] .cmp-read-sel', (e) => e.value) === 'greek', String(segs));
+    check('M4 中央の本文は本文タブ（#966。比較は右の面）', segs === 0 && await bodyNow(page) === 'greek', String(segs));
     /* M2：アイコンのメニュー */
     await page.click('[data-act="view"]');
     await page.waitForTimeout(300);
@@ -114,13 +115,12 @@ const SP = { width: 390, height: 844 };
     await page.click('[data-act="view"]');
     await page.keyboard.press('Escape');
     check('M2 Esc で「表示」が閉じ、ボタンへ戻る', await page.evaluate(() => document.querySelector('#cmp-view').hidden && document.activeElement.dataset.act === 'view'));
-    await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="cmp"]'); await settle(page);
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] [data-act="mats-open"]'); await settle(page);
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp="1"] .cmp-itab[data-itab="cmp"]'); await settle(page);
     /* M5：比べるもののメニュー（#666：訳文の出し方の切り替えは外し、「訳文をすべて選ぶ」を置いた） */
     const tb = await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu', (m) => '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked, input[name="cmp-otmat"]:checked').length + '）');
     const visDens = await page.$$eval('.cmp-dens-b, [data-dens]', (bs) => bs.length);
-    check('M5 比較のシートで選んでいるのは3つ（#941：#966：帯の「翻訳を追加」から開く）。訳文の出し方の切り替えは無い（#666）', tb === '比較する翻訳（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] [data-act="mats-open"]');
+    check('M5 比較のシートで選んでいるのは3つ（#941：開くボタンは無く、「比較」のタブから開く）。訳文の出し方の切り替えは無い（#666）', tb === '比較する翻訳（3）' && visDens === 0, JSON.stringify({ tb, visDens }));
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
     const tm = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { open: !m.hidden, dens: m.querySelectorAll('.cmp-dens-b, [data-dens]').length, all: m.querySelectorAll('[data-act="mats-all-tr"]').length, mats: m.querySelectorAll('input[name="cmp-mat"]').length, mgr: m.querySelectorAll('[data-act="mine-mgr"]').length }; });
     check('M5 比べるもののメニューに「訳文をすべて選ぶ」・比較する翻訳（出し方の切り替えも、取り込みの入口も無い。#771）', tm.open && tm.dens === 0 && tm.all === 1 && tm.mats >= 6 && tm.mgr === 0, JSON.stringify(tm));
     await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-all-tr"]'); await settle(page);

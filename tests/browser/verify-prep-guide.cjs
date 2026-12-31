@@ -107,7 +107,7 @@ const check = (name, ok, info) => { results.push(ok); console.log(`${ok ? 'PASS'
     await p.click('.gm-close');
     check(`G ${name}：閉じると、元の配置に戻る`, await p.locator('.guide-mode').count() === 0 && JSON.stringify(await nav()) === JSON.stringify(n0) && await p.evaluate(() => document.documentElement.className.indexOf('guide-') < 0));
     /* 下書きの取り込み先（手元の訳を持ち込む）が、書いてあるとおりの所にある */
-    if (sp) await p.locator('.cmp-mat-b:visible, .cmp-tmenu-b:visible').last().click(); else await p.click('.cmp-pane[data-insp] [data-act="mats-open"]');
+    if (sp) await p.locator('.cmp-mat-b:visible, .cmp-tmenu-b:visible').last().click(); else await p.click('.cmp-itab[data-itab="cmp"]');
     await p.waitForTimeout(300);
     check(`G ${name}：案内どおりの所に「手元の訳を持ち込む」がある`, await p.locator('[data-act="mats-import"]:visible').count() === 1, await p.locator('[data-act="mats-import"]:visible').count());
     check(`G ${name}：画面のエラーなし`, !p.errors.length, p.errors);

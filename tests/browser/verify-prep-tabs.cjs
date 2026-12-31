@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { pickBody } = require('./lib/body-tab.cjs');
 const { signInContext, SB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
 
@@ -61,7 +62,7 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     .map((p) => `${p.dataset.col}:${[...p.querySelectorAll('.cmp-ctab')].map((t) => (t.querySelector('.cmp-readtab-v, .cmp-itab, h2, .cmp-readtab') || t).textContent.trim().slice(0, 4) + (t.classList.contains('on') ? '*' : '')).join('|')}`).join(' / '));
   const cols = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-main > .cmp-pane')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((p) => p.dataset.col).join());
   const tabs = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-pane[data-col="insp"] .cmp-itab')].map((b) => b.dataset.itab + (b.classList.contains('on') ? '*' : '')).join('|'));
-  const names = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-pane .cmp-ctab.on [data-act="tab-x"]')].map((b) => (/「(.+)」/.exec(b.getAttribute('aria-label')) || [])[1]).join());
+  const names = (page) => page.evaluate(() => [...document.querySelectorAll('.cmp-pane .cmp-ctab.on')].map((t) => (t.matches('.cmp-bt') ? t.querySelector('[data-act="bt"]').textContent : (/「(.+)」/.exec(t.querySelector('[data-act="tab-x"]').getAttribute('aria-label')) || [])[1])).join());
   const add = async (page, from, id) => { await page.click(`${P(from)} [data-act="col-add"]`); await page.click(`[data-act="col-pick"][data-v="${id}"]`); await settle(page); };
   const undo = async (page) => { await page.click('.cmp-toast button:has-text("取り消す")'); await settle(page); };
   const shot = (page, n) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${n}.png`) }) : null);
@@ -77,13 +78,13 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     const { ctx, page } = await open(NT);
     const m = await page.evaluate(() => [...document.querySelectorAll('.cmp-main > .cmp-pane')].map((p) => {
       const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-      const on = p.querySelector('.cmp-ctab.on'), x = on.querySelector('[data-act="tab-x"]'), plus = p.querySelector('[data-act="col-add"]'), mats = p.querySelector('[data-act="mats-open"]'), tabs = [...p.querySelectorAll('.cmp-ctab, .cmp-role-open')];
+      const on = p.querySelector('.cmp-ctab.on'), x = on.querySelector('[data-act="tab-x"]'), plus = p.querySelector('[data-act="col-add"]'), tabs = [...p.querySelectorAll('.cmp-ctab')], mats = p.querySelector('[data-act="bt-add"]');
       const line = (e) => ['', '::after', '::before'].some((q) => { const s = getComputedStyle(e, q || undefined); return (parseFloat(s.borderBottomWidth) >= 2 && s.borderBottomColor !== 'rgba(0, 0, 0, 0)') || (/inset/.test(s.boxShadow) && s.boxShadow !== 'none'); });
-      return { col: p.dataset.col, on: r(on), x: r(x), plus: r(plus), mats: r(mats), last: r(tabs[tabs.length - 1]), pane: r(p), line: line(on), inner: [...on.querySelectorAll('*')].some(line), name: plus.getAttribute('aria-label'), svg: !!plus.querySelector('svg') && !plus.textContent.trim(), end: p.querySelectorAll('[data-act="col-x"]').length };
+      return { col: p.dataset.col, on: r(on), x: x && r(x), mats: r(mats), plus: r(plus), last: r(tabs[tabs.length - 1]), pane: r(p), line: line(on), inner: [...on.querySelectorAll('*')].some(line), name: plus.getAttribute('aria-label'), svg: !!plus.querySelector('svg') && !plus.textContent.trim(), end: p.querySelectorAll('[data-act="col-x"]').length };
     }));
-    check('A：×はタブの中にあり、下線はタブ全体（名前〜×）に1本', m.every((q) => q.x.l > q.on.l && q.x.r <= q.on.r + 0.5 && q.line && !q.inner), m);
-    check('A：タブのすぐ右に「翻訳を追加」、＋は帯の右端（#966）。アイコンだけで読み上げ名は「新しい列」', m.every((q) => q.mats.l >= q.last.r && q.mats.l - q.last.r <= 24 && q.pane.r - q.plus.r <= 12 && q.svg && /新しい列/.test(q.name)), m);
-    check('A：「列を閉じる」はタブが2つ以上の列だけ', m.map((q) => q.end).join() === '0,1', m);
+    check('A：×はタブの中にあり、下線はタブ全体（名前〜×）に1本', m.every((q) => (!q.x || (q.x.l > q.on.l && q.x.r <= q.on.r + 0.5)) && q.line && !q.inner), m);
+    check('A：「翻訳を追加」はタブのすぐ右、＋は帯の右端。アイコンだけで読み上げ名は「新しい列」（#966）', m.every((q) => q.mats.l >= q.last.r && q.mats.l - q.last.r <= 24 && q.pane.r - q.plus.r <= 12 && q.svg && /新しい列/.test(q.name)), m);
+    check('A：「列を閉じる」は本文の列とタブが2つ以上の列（#966）', m.map((q) => q.end).join() === '1,1', m);
     await shot(page, 'a-default');
 
     await page.click(`${P('insp')} [data-act="tab-x"][data-tab="xref"]`); await settle(page);
@@ -97,7 +98,7 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     await page.click(WORD('read', 2)); await settle(page);
     check('B：開き直すと、閉じたときのタブのまま（消した「比較」は戻らない）', await cols(page) === 'read,insp' && await tabs(page) === 'xref|dict*', await st(page));
     await page.click(`${P('insp')} [data-act="tab-x"][data-tab="xref"]`); await settle(page);
-    check('B：タブが1つになった列に「列を閉じる」は出ない（×と同じになるため）', !(await page.$('[data-act="col-x"]')) && await tabs(page) === 'dict*');
+    check('B：タブが1つになった列に「列を閉じる」は出ない（×と同じになるため）', !(await page.$('.cmp-pane[data-col="insp"] [data-act="col-x"]')) && await tabs(page) === 'dict*');
     await page.click(`${P('insp')} [data-act="tab-x"]`); await settle(page);
     check('B：最後のタブを消すと列も無くなる', await cols(page) === 'read');
     check('B：最後の1列は閉じられない', !(await page.locator('[data-act="tab-x"]').first().isVisible()));
@@ -135,7 +136,7 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     await drag(page, a, z.b.x + z.b.width - 10, a.y);
     check('C：本文の列も動かせる', await cols(page) === 'insp,read', await st(page));
 
-    await page.focus(`${P('read')} .cmp-ctab.on [data-act="tab-x"]`);
+    await page.focus(`${P('read')} .cmp-ctab.on button`);
     await page.keyboard.press('Alt+Shift+ArrowLeft'); await settle(page);
     check('D：Alt＋Shift＋← で列が左へ動き、フォーカスが残る', await cols(page) === 'read,insp' && await page.evaluate(() => !!document.activeElement.closest('.cmp-pane[data-col="read"]')), await st(page));
     const t0 = (await tabs(page)).replace('*', '').split('|');
@@ -191,18 +192,18 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     await page.click(WORD('read', 14)); await settle(page); await page.waitForTimeout(400);
     const vis = (c, v) => page.evaluate(([s, n]) => { const p = document.querySelector(`${s} .cmp-body`), e = p.querySelector(`:is(.cmp-verse, .red-v)[data-v="${n}"]`), a = p.getBoundingClientRect(), r = e.getBoundingClientRect(); return e.matches('.cmp-vsel') && r.top < a.bottom && r.bottom > a.top; }, [P(c), v]);
     check('F：節を選ぶと、両方の本文で同じ節が見える', await vis('read', 14) && await vis('read~2', 14));
-    await page.selectOption(`${P('read~2')} .cmp-read-sel`, 'tr:BUN'); await settle(page);
+    await pickBody(page, 'tr:BUN', 'read~2'); await settle(page);
     check('F：読むものは列ごとに替わる', (await names(page)).startsWith('SBLGNT,文語訳'), await names(page));
     check('F：替えた後も、選んだ節が見えている', await vis('read~2', 14) && await vis('read', 14));
-    await page.selectOption(`${P('read')} .cmp-read-sel`, 'tr:JA1955'); await settle(page);
+    await pickBody(page, 'tr:JA1955', 'read'); await settle(page);
     check('F：1つ目を替えても2つ目は替わらない', (await names(page)).startsWith('口語訳,文語訳'), await names(page));
     await shot(page, 'f-two-texts');
     await page.reload(); await settle(page);
     check('F：再読み込みの後も、列ごとの読むものが残る', (await names(page)).startsWith('口語訳,文語訳'), await names(page));
-    await page.click(`${P('read')} [data-act="tab-x"]`); await settle(page);
+    await page.click(`${P('read')} [data-act="col-x"]`); await settle(page);
     check('F：1つ目を閉じても、2つ目は同じ訳のまま残り、語の役割の入口が移る', await cols(page) === 'read~2,insp' && (await names(page)).startsWith('文語訳') && !!(await page.$(`${P('read~2')} .cmp-role-open`)), await st(page));
     await undo(page);
-    await page.click(`${P('read~2')} [data-act="tab-x"]`); await settle(page);
+    await page.click(`${P('read~2')} [data-act="col-x"]`); await settle(page);
     await undo(page);
     check('F：閉じて取り消すと、読むものごと戻る', await cols(page) === 'read,read~2,insp' && (await names(page)).startsWith('口語訳,文語訳'), await names(page));
     await ctx.close();
@@ -219,8 +220,8 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     check('F：同じ中身の列は、押した方だけが閉じる', await cols(page) === 'read,dict');
     await add(page, 'read', 'cmp'); await add(page, 'cmp', 'cmp');
     check('F：比較も2列にできる', await cols(page) === 'read,cmp,cmp~2,dict' && await page.evaluate(() => ['cmp', 'cmp~2'].every((c) => document.querySelectorAll(`.cmp-pane[data-col="${c}"] .cmp-verse`).length === 17)), await st(page));
-    await page.click(`${P('cmp~2')} [data-act="mats-open"]`); await page.waitForTimeout(200);
-    check('F：2つ目の比較からも、比べるもののシートがその列の下に開く', await page.evaluate(() => { const m = [...document.querySelectorAll('.cmp-tmenu')].find((e) => !e.hidden), p = document.querySelector('.cmp-pane[data-col="cmp~2"]'); return !!m && m.closest('.cmp-pane') === p && m.getBoundingClientRect().top > p.getBoundingClientRect().top; }));
+    await page.click(`${P('cmp~2')} .cmp-itab[data-itab="cmp"]`); await page.waitForTimeout(200);
+    check('F：2つ目の比較からも、比べるもののシートがその列の下に開く', await page.evaluate(() => { const m = [...document.querySelectorAll('.cmp-tmenu')].find((e) => !e.hidden), p = document.querySelector('.cmp-pane[data-col="cmp~2"]'); return !!m && Math.abs(m.getBoundingClientRect().left - p.getBoundingClientRect().left) < 60; }));
     await page.keyboard.press('Escape');
     await ctx.close();
     const u = await open(NT, conf(['read', 'dict', 'look'], { grp: [] })), q = u.page;
@@ -262,7 +263,7 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     await page.evaluate((s) => { document.querySelector(`${s} .cmp-body`).scrollTop = 0; }, P('read~2')); await page.waitForTimeout(200);
     await page.click(`${P('read~2')} .cmp-verse[data-v="3"] :is(.cmp-vno, .cmp-vnum, .cmp-vh, button)`); await settle(page); await page.waitForTimeout(400);
     check('G：口語訳の節を選ぶと、ヘブライ語もその節を見せる', await vis('read', 3));
-    await page.selectOption(`${P('read')} .cmp-otread-sel`, 'tr:BUN'); await settle(page);
+    await pickBody(page, 'tr:BUN', 'read'); await settle(page);
     check('G：旧約も列ごとに替わる', (await names(page)).startsWith('文語訳,口語訳'), await names(page));
     await page.goto(base + NT); await settle(page);
     const n1 = await names(page);

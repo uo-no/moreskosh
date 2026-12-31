@@ -150,10 +150,10 @@ const NOTE = '新約聖書での語義の一覧です。この箇所への割り
     await toCmp(); await tap(page, id); check('D 七十人訳の語へ戻すとヘブライ語の詳細は閉じる', !!(await see(page)) && (await page.$$('.red-detail')).length === 1 && !(await page.$('.red-w.on')));
     await shot(page, 'pc-deu-13-compare');
     await toCmp();
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] [data-act="mats-open"]');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="tr:BUN"]'); await settle(page);
     check('D 材料を変えて描き直しても、選んだ語の印はそのまま', (await page.$$eval('.cmp-pane[data-unit="otcmp"] [data-lxx-w].on', (x) => x.map((e) => e.dataset.lxxW))).join() === id);
-    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-insp] [data-act="mats-open"]');
+    if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
     await page.click('input[name="cmp-otmat"][value="lxx:swete"]'); await settle(page);
     check('D 比較の七十人訳を外しても、中央が七十人訳なので語は残る', !(await page.$('.cmp-pane[data-unit="otcmp"] [data-lxx-w]')) && !!(await page.$('.cmp-pane[data-idx="0"] [data-lxx-w].on')) && !page.errors.length, page.errors.join('|')); await ctx.close();
   };

@@ -89,10 +89,7 @@ const isRef = (r, ...vs) => !!r && r.seen && r.apart && r.t === '参考：口語
     await pg.goto(`${base}${placeUrl(ref)}`);
     await settle(pg);
     /* 入口は本文の節の後（PC）か、翻訳を選ぶシートの中（スマホ）の「手元の訳を持ち込む」（#919・#901） */
-    await pg.evaluate(() => {
-      if (!document.querySelector('[data-mine="pop"], [data-act="mats-import"]')) document.querySelector('.cmp-pane [data-act="mats-open"]').click();   /* #966：PC のシートは「翻訳を追加」で開く */
-      (document.querySelector('[data-mine="pop"]') || document.querySelector('[data-act="mats-import"]')).click();
-    });
+    await pg.evaluate(() => (document.querySelector('[data-mine="pop"]') || document.querySelector('[data-act="mats-import"]')).click());
     await pg.waitForSelector(`${MINE} textarea.cmp-mine-in`, { timeout: 10000 });
   }
   const store = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('compare_texts_v2') || '{}'));
