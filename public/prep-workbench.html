@@ -1553,6 +1553,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-ml { color: var(--text-sub); }
 .red-none { color: var(--text-hint); }
 /* #701：旧約の「1節ずつ比較して読む」。ヘブライ語の行（札は行の上、本文の範囲だけ右から左）と取り込んだ訳の行を節のブロックに積む */
+@media (min-width: 761px) {
+  .cmp-verse-b > .cmp-gk:has(> .cmp-tr-tag) + .cmp-nan { padding-left: 5.75rem; }   /* #969：比較の行では、本文の頭にそろえる */
+}
 /* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・比較の行の名前・列の見出し */
 .cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-caption); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
 /* #936：「比較する翻訳」の1つの一覧。行の右端の三本線をつかんで並び替える（指は三本線だけがドラッグ。行を押すのはチェックの切り替え） */
