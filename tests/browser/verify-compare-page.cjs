@@ -523,48 +523,48 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     for (const [ref, book, ch, v] of [['MAT 6:25', 'MAT', 6, 25], ['HEB 2:9', 'HEB', 2, 9], ['JHN 10:29', 'JHN', 10, 29]]) {
       const c = await open(PC, placeUrl(`${book}.${ch}.${v}`), { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text'] }) } });
       await settle(c.page);
-      const got = await c.page.$$eval('.cmp-pane[data-unit="text"] .cmp-vd-box .cmp-na28-i', (xs) => xs.map((x) => ({ sbl: x.querySelectorAll('dd')[0].textContent, na: x.querySelectorAll('dd')[1].textContent, note: x.querySelector('.cmp-na28-n') ? x.querySelector('.cmp-na28-n').textContent : null, type: x.querySelector('.cmp-na28-t').textContent })));
-      /* #729：読みは違いの部分だけ。MAT 6:25 は追加（SBLGNT φάγητε／NA28 φάγητε ἢ τί πίητε）なので、無い側「（なし）」と足された語句だけ */
-      const SHOWN = { 'MAT 6:25': ['（なし）', 'ἢ τί πίητε'] };
-      const exp = J.items.filter((i) => i.ref === ref).map((i) => ({ sbl: SHOWN[ref] ? SHOWN[ref][0] : i.sbl, na: SHOWN[ref] ? SHOWN[ref][1] : i.na28, note: i.note, type: i.diffType }));
-      check(`#545 ${ref}：読み（#729：違いの部分だけ）・種別・一言が judgments.json と一致`, got.length === 1 && JSON.stringify(got) === JSON.stringify(exp) && !!got[0].note, JSON.stringify(got));
+      /* #969：比較の SBLGNT の行のすぐ下に、違いの部分だけ。MAT 6:25 は追加（NA28 にだけある語句）なので種類を添える */
+      const got = await c.page.$$eval('.cmp-pane[data-unit="text"] .cmp-gk + .cmp-nan .cmp-nan-i', (xs) => xs.map((x) => ({ read: x.querySelector('.cmp-nan-r').textContent, note: x.querySelector('.cmp-nan-n') ? x.querySelector('.cmp-nan-n').textContent : null })));
+      const SHOWN = { 'MAT 6:25': 'NA28（追加）：ἢ τί πίητε' };
+      const exp = J.items.filter((i) => i.ref === ref).map((i) => ({ read: SHOWN[ref] || `NA28：${i.na28}`, note: i.note }));
+      check(`#545 ${ref}：読み（#969：違いの部分だけ）・一言が judgments.json と一致`, got.length === 1 && JSON.stringify(got) === JSON.stringify(exp) && !!got[0].note, JSON.stringify(got));
       check(`#545 ${ref}：エラーなし`, !c.page.errors.length, c.page.errors.join(' | '));
       await c.ctx.close();
     }
     /* 印なし（no_effect）：JHN 10:31 は一言・評価ラベルなしで読みだけ。節連動も働く */
     const n = await open(PC, '/prep/JHN/10/29-31', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text'] }) } });
     await settle(n.page);
-    const ne = await n.page.$$eval('.cmp-pane[data-unit="text"] .cmp-vd-box .cmp-na28-i', (xs) => xs.map((x) => ({ v: x.querySelector('.cmp-na28-v').textContent, marked: x.classList.contains('is-marked'), note: !!x.querySelector('.cmp-na28-n'), text: x.textContent })));
+    const ne = await n.page.$$eval('.cmp-pane[data-unit="text"] .cmp-nan', (xs) => xs.flatMap((b) => [...b.querySelectorAll('.cmp-nan-i')].map((x) => ({ v: b.dataset.v, marked: x.classList.contains('is-marked'), note: !!x.querySelector('.cmp-nan-n'), text: x.textContent }))));
     const e31 = J.items.find((i) => i.ref === 'JHN 10:31');
-    const tail = ne.find((x) => x.v.endsWith(':31'));
+    const tail = ne.find((x) => x.v === '31');
     check('#545 印なし項目は読みの提示のみ（一言・印・評価ラベルなし）', e31.judgment === 'no_effect' && tail && !tail.marked && !tail.note && !/影響|問題|差異なし|同じ意味/.test(tail.text) && ne.length === 2, JSON.stringify(ne.map((x) => [x.v, x.marked, x.note])));
     await n.page.evaluate(() => window.__compare.selectVerse(31)); await settle(n.page);
-    const vs = await n.page.$$eval('.cmp-pane[data-unit="text"] .cmp-vd-box .cmp-na28-i.cmp-vsel', (xs) => xs.map((x) => x.querySelector('.cmp-na28-v').textContent));
-    check('#545 節の選択に連動して該当項目がハイライト', vs.length === 1 && vs[0] === '10:31', vs.join());
+    const vs = await n.page.$$eval('.cmp-pane[data-unit="text"] .cmp-verse.cmp-vsel .cmp-nan', (xs) => xs.map((x) => x.dataset.v));
+    check('#545 節の選択に連動して、注記のある節がハイライト', vs.length === 1 && vs[0] === '31', vs.join());
     await n.ctx.close();
     /* 範囲表記の項目（LUK 22:19-20） */
     const l = await open(PC, '/prep/LUK/22/20', { storage: { compare_config_v1: cfgOf({ layout: '2h', panes: ['text'] }) } });
     await settle(l.page);
-    const lv = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-vd-box .cmp-na28-v', (xs) => xs.map((x) => x.textContent));
-    check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '22:19–20', lv.join());
+    const lv = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-nan', (xs) => xs.map((x) => x.dataset.v));
+    check('#545 節範囲の項目（LUK 22:19–20）が 22:20 の範囲にも出る', lv.join() === '20', lv.join());
     /* #729：LUK 22:19-20 は両側とも約30語が同じで、違いは末尾だけ。違いの部分＋前後1語だけを出し、長い読みは画面に出さない */
-    const lr = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-vd-box .cmp-na28-i dd', (xs) => xs.map((x) => x.textContent));
+    const lr = await l.page.$$eval('.cmp-pane[data-unit="text"] .cmp-nan-r', (xs) => xs.map((x) => x.textContent));
     const lj = J.items.find((i) => i.ref === 'LUK 22:19-20');
     const lhtml = await l.page.evaluate(() => document.body.innerHTML);
-    check('#729 LUK 22:19–20：SBLGNT「… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον」／NA28「… τὸ ἐκχυννόμενον」だけ（データの長い読みは画面のどこにも出ない）', lr.join(' / ') === '… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον / … τὸ ἐκχυννόμενον' && !lhtml.includes(lj.na28) && !lhtml.includes(lj.sbl) && !lhtml.includes('διδόμενον τοῦτο ποιεῖτε') && !l.page.errors.length, lr.join(' / '));
+    check('#729 LUK 22:19–20：SBLGNT「… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον」／NA28「… τὸ ἐκχυννόμενον」だけ（データの長い読みは画面のどこにも出ない）', lr.join(' / ') === 'SBLGNT：… τὸ ὑπὲρ ὑμῶν ἐκχυννόμενον ／ NA28：… τὸ ἐκχυννόμενον' && !lhtml.includes(lj.na28) && !lhtml.includes(lj.sbl) && !lhtml.includes('διδόμενον τοῦτο ποιεῖτε') && !l.page.errors.length, lr.join(' / '));
     await l.ctx.close();
-    /* #901：比較の各節に「本文の違い（n件）」、中央の本文はその節に印（*）だけ。違いのある節だけに出し、本文の下の注釈は無い */
+    /* #969：SBLGNT の節の下に注記（比較の行も本文も）、本文はその節に印（*）も。違いのある節だけに出し、比較の「本文の違い」のカードは無い */
     const h = await open(PC, '/prep/MAT/6/25-27');
     const exp = J.items.filter((i) => /^MAT 6:2[5-7]$/.test(i.ref));
     const vsOf = [...new Set(exp.map((i) => i.ref.split(':')[1]))].join();
-    const t1 = await h.page.evaluate(() => ({ boxes: [...document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-vd-box')].map((b) => b.closest('.cmp-verse').dataset.v).join(), n: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-vd-box .cmp-na28-i').length, marks: [...document.querySelectorAll('.cmp-pane[data-idx="0"] .cmp-vd')].map((b) => b.dataset.v).join(), side: [...document.querySelectorAll('.cmp-side-v')].map((b) => b.dataset.v).join(), note: document.querySelectorAll('.cmp-na28-note').length }));
-    check('#666→#901 本文の違い：違いのある節だけ、比較に中身・中央に印・左に節番号（3つとも同じ節）。本文の下の注釈は無い', exp.length > 0 && t1.boxes === vsOf && t1.marks === vsOf && t1.side === vsOf && t1.n === exp.length && t1.note === 0 && !h.page.errors.length, JSON.stringify({ t1, vsOf }) + h.page.errors.join('|'));
+    const t1 = await h.page.evaluate(() => { const at = (sel) => [...document.querySelectorAll(sel)].map((b) => b.dataset.v).join(); return { cmp: at('.cmp-pane[data-unit="text"] .cmp-gk + .cmp-nan'), mid: at('.cmp-pane[data-idx="0"] .cmp-run-gk + .cmp-nan'), n: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-nan-i').length, marks: at('.cmp-pane[data-idx="0"] .cmp-vd'), side: at('.cmp-side-v'), card: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-na28').length }; });
+    check('#969 本文の違い：違いのある節だけ、比較と本文の SBLGNT の下に注記・本文に印・左に節番号。比較のカードは無い', exp.length > 0 && t1.cmp === vsOf && t1.mid === vsOf && t1.marks === vsOf && t1.side === vsOf && t1.n === exp.length && t1.card === 0 && !h.page.errors.length, JSON.stringify({ t1, vsOf }) + h.page.errors.join('|'));
     await h.ctx.close();
     const m = await open(SP, '/prep/MAT/6/25');
     await settle(m.page);
     await openTab(m.page, 'cmp'); await settle(m.page);
-    /* #726：スマホ幅では本文の下でなく、1節ずつの各節の頁（本文の行の下）に「本文の違い」を付ける */
-    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-page .cmp-vd-box .cmp-na28-n').length, under: document.querySelectorAll('.cmp-pane .cmp-na28-note').length, opts: [...document.querySelectorAll('.cmp-pane-h button, .cmp-pane-h option')].filter((x) => /本文の違い|底本/.test(x.textContent)).length }));
+    /* #969：スマホは1節ずつの各節の頁の SBLGNT の下に注記。本文（段落）には差し込まない */
+    const mu = await m.page.evaluate(() => ({ u: window.__compare.visibleUnits(), n: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-page .cmp-gk + .cmp-nan .cmp-nan-n').length, under: document.querySelectorAll('.cmp-pane .cmp-run .cmp-nan, .cmp-pane[data-unit="read"] .cmp-nan').length, opts: [...document.querySelectorAll('.cmp-pane-h button, .cmp-pane-h option')].filter((x) => /本文の違い|底本/.test(x.textContent)).length }));
     check('#545 モバイルでも本文の違いが出る（#726：1節ずつの節の頁に。本文の下には出さない。#666：面の単位・タブとしては選ばない）', JSON.stringify(mu.u) === '["read"]' && mu.n === 1 && mu.under === 0 && mu.opts === 0 && !m.page.errors.length, JSON.stringify(mu) + m.page.errors.join('|'));
     await m.ctx.close();
   }
@@ -1415,7 +1415,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     page.on('pageerror', (e) => page.errors.push(e.message));
     await page.goto(base + '/prep/MAT/6/25-27');
     await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 });
-    await page.waitForFunction(() => document.querySelector('.cmp-na28 li') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
+    await page.waitForFunction(() => document.querySelector('.cmp-nan-i') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
     const cardsNow = async () => { await setUnit(page, 0, 'dict'); await page.waitForSelector('.cmp-card', { timeout: 20000 }).catch(() => {}); const n = await page.locator('.cmp-card').count(); await toCmp(page); return n; };   /* #901：辞書は比較と同じ右の面のタブ */
     const cards = await cardsNow();
     await page.waitForTimeout(1500);   /* 初回分の引き渡し（prep-cache-urls）を待つ */
@@ -1429,7 +1429,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
         shellEntry: await has(shellKey, '/prep/ROM/1'),  /* 入口のキー（#643 で箇所URLの代表 /prep/ROM/1）。版は sw.js の定数から取る */
         chapter: await has(dataKey, '/bible_data/nt/MAT/6.json'), tr: await has(dataKey, '/translations/JA1955/MAT/6.json'),
         sense: await has(dataKey, '/assets/data/igsd/sense-map.json'),
-        verses: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length, na28: document.querySelectorAll('.cmp-na28 li').length,
+        verses: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length, na28: document.querySelectorAll('.cmp-nan-i').length,
       };
     }, wantKeys);
     check('#552 SW の登録：/prep/sw.js、scope は /prep/、画面を制御', st.scope === '/prep/' && st.script === '/prep/sw.js', `${st.scope} ${st.script}`);
@@ -1441,12 +1441,12 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     await ctx.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 20000 });
-    await page.waitForFunction(() => document.querySelector('.cmp-na28 li'), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector('.cmp-nan-i'), null, { timeout: 20000 }).catch(() => {});
     const off = await page.evaluate(() => ({
       online: navigator.onLine, verses: document.querySelectorAll('.cmp-pane[data-unit="text"] .cmp-verse').length,
       gk: document.querySelectorAll('.cmp-verse .cmp-gk .wlv-chip, .cmp-verse .cmp-gk span').length > 0,
       tr: [...document.querySelectorAll('.cmp-verse .cmp-tr')].filter((e) => !e.querySelector('.cmp-missing')).length,
-      na28: document.querySelectorAll('.cmp-na28 li').length,
+      na28: document.querySelectorAll('.cmp-nan-i').length,
       text: document.querySelector('#cmp-main').innerText,
     }));
     off.cards = await cardsNow();
@@ -1961,7 +1961,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     });
     const byTid = new Map(toks.map((t) => [String(Number(t.tokenId)), Number(t.verse)]));
     const daOk = r.rows.length === 3 && r.rows.every((x) => x.da.length > 0 && x.da.every((tid) => byTid.get(String(Number(tid))) === x.v));
-    const orderOk = r.rows.every((x) => /^(cmp-vd-box,)?cmp-gk,cmp-da-row,cmp-tr/.test(x.order));
+    const orderOk = r.rows.every((x) => /^cmp-gk,(cmp-nan,)?cmp-da-row,cmp-tr/.test(x.order));
     check('#666 追記 比較のタブで文の構造をチェックすると、1節ずつギリシャ語・訳文と並ぶ（ギリシャ語→文の構造→訳文の順。語の役割の行・描画用の箱は無い）', orderOk && /da/.test(r.om) && !/role/.test(r.om) && r.role === 0, JSON.stringify(r.rows.map((x) => x.order)));
     check('#666 追記 文の構造の行は、その節の語だけ（節をまたぐ文はその節の部分）', daOk, JSON.stringify(r.rows.map((x) => [x.v, x.da.length])));
     /* 語の選択：文の構造の行の語を押すと、その語が選ばれ語義が開く */

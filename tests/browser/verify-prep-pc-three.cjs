@@ -105,12 +105,12 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     check('T2 並行箇所の行 → 右の「関連」（並行箇所の側）', s.tabs === '比較|関連*|辞書' && (await page.locator('.cmp-pane[data-insp] .cmp-link-i:visible').count()) === 23, [s.tabs, await page.locator('.cmp-pane[data-insp] .cmp-link-i:visible').count()]);
     await act(page, '.cmp-side [data-side-act="diff"][data-v="16"]');
     s = await st(page);
-    check('T2 本文の違いの節番号 → その節を選び、中央で強調、右の「比較」のその節に「本文の違い」が見える', s.sel === '16' && s.tabs.startsWith('比較*') && (await seen(page, 0, 16)) && (await seen(page, 1, 16)) && (await page.locator('.cmp-pane[data-insp] .cmp-verse[data-v="16"] .cmp-vd-box').isVisible()), s.sel);
+    check('T2 本文の違いの節番号 → その節を選び、中央で強調、中央の節の下の注記へ寄る。右のタブは替えない（#969）', s.sel === '16' && s.tabs === '比較|関連*|辞書' && (await seen(page, 0, 16)) && (await page.locator('.cmp-pane[data-idx="0"] .cmp-verse[data-v="16"] .cmp-nan.is-target').isVisible()), [s.sel, s.tabs]);
     await act(page, '.cmp-side [data-side-act="rec"]');
     s = await st(page);
     check('T2 記録の行 → 右に記録の一覧（タブは増えず、どれも押下でない）。「メモ」は出さない（一覧に入力欄がある。#947）', s.unit === 'collected' && s.tabs === '比較|関連|辞書' && s.rec === 0, s);
     await act(page, '[data-act="rec-back"]');
-    check('T2 記録の一覧の「← 戻る」で前のタブへ', (await st(page)).tabs.startsWith('比較*'));
+    check('T2 記録の一覧の「← 戻る」で前のタブへ', (await st(page)).tabs.includes('関連*'));
     await act(page, '.cmp-side [data-side-act="par"]');
     await act(page, '.cmp-side [data-side-act="mine"]');
     check('T2 手元の訳の行 → 右の「比較」', (await st(page)).tabs.startsWith('比較*'));
