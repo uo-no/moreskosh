@@ -1554,6 +1554,10 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-none { color: var(--text-hint); }
 /* #701：旧約の「1節ずつ比較して読む」。ヘブライ語の行（札は行の上、本文の範囲だけ右から左）と取り込んだ訳の行を節のブロックに積む */
 @media (min-width: 761px) {
+  .cmp-verse-b > :has(> .cmp-tr-tag) { position: relative; padding-left: 5.75rem; }   /* #925：内蔵の印の分だけ名前の列を広げる */
+  .cmp-verse-b > * > .cmp-tr-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 5.5rem; margin: 0; padding-left: var(--space-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); line-height: calc(1.9 * var(--cmp-tr, var(--text-body))); }
+  .cmp-verse-b > .cmp-lxx-row > .cmp-tr-tag { white-space: normal; padding-top: 0.4em; line-height: 1.4; }   /* #959：「七十人訳（Swete版）」を途中で切らず、スマホと同じ名前を2行で出す */
+  .cmp-verse-b > .cmp-lxx-row:has(> .cmp-tr-tag) { min-height: calc(3.2 * var(--text-caption)); }
   .cmp-verse-b > .cmp-gk:has(> .cmp-tr-tag) + .cmp-nan { padding-left: 5.75rem; }   /* #969：比較の行では、本文の頭にそろえる */
 }
 /* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・比較の行の名前・列の見出し */
