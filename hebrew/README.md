@@ -21,6 +21,12 @@
 | `catalog/REPORT.md`・`REPORT.json` | 件数報告（全数照合・未決定の一覧）。生成物 |
 | `catalog/source/senses-*.txt` | 語義区分の下書き原稿。**目録を直すときはここを直して再生成する** |
 | `tools/build-sense-catalog.cjs` | 目録の生成。`--lint` で原稿の検査、`--check` で再生成結果との一致確認 |
+| `assignments/data/<書>.json` | **用例割り当ての下書き**（キュー #969）。目録の931見出しの全用例を、目録の語義か「未決定」に置いたもの。生成物 |
+| `assignments/conditions.json`・`chapters.json` | 語義ごとの割り当て条件と件数／章ごとの完了率（割り当て済み・対象外・未決定）。生成物 |
+| `assignments/REPORT.md`・`REPORT.json` | 件数報告（全数照合・未決定の理由）。生成物 |
+| `assignments/source/conditions.txt` | 割り当て条件の原稿。**割り当てを直すときはここを直して再生成する** |
+| `tools/build-assignments.cjs` | 割り当ての生成。`--lint` で原稿の検査、`--check` で一致確認 |
+| `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
 | `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
 | `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |
 | `tools/lib.cjs` | 素材の読み込み（MACULA lowfat XML・TVTMS） |
@@ -146,4 +152,18 @@ node hebrew/tools/inventory-deu.cjs --macula $M --tahot "$A" --tvtms "$T" \
 ```sh
 node hebrew/tools/convert-ot.cjs --macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data   # --check で一致確認
 node hebrew/tools/verify-ot.cjs --macula macula-hebrew/WLC/lowfat                              # --macula なしでも件数・形の検査はできる
+```
+
+## 用例割り当ての下書き（キュー #969）
+
+すべて下書きで、確定したものは無い。公開面には出さない。
+
+- **行の形**：`data/<書>.json` の `verses` は、節ごとに `[tokenId, 見出しの番号, 語義の番号, 根拠]` を並べる。根拠は、数字＝`conditions.json` の条件の番号、`p`＝目録に挙げた箇所、`o`＝見出しの語義が一つだけ。語義が `null` の行は未決定で、根拠の欄が理由（`X` 条件の食い違い、`S` 条件が分けない、`N` 条件なし、`D` 読みが分かれる）。
+- **日本語グロス**は持たない。割り当てた語義のラベル（目録）から引く。未決定は空。
+- **「残り」は根拠にしない**：目録で「残り」だった語義は、条件を書くか、未決定に残すかを語義ごとに決めた（`conditions.json` の `rest`）。
+- 条件は標本を目で見て直したもので、全用例を人が読んで確かめたものではない。
+
+```sh
+A="--macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data"
+node hebrew/tools/build-assignments.cjs $A          # --lint で原稿の検査、--check で一致確認
 ```
