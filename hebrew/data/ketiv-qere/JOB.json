@@ -1,0 +1,1239 @@
+{
+  "description": "ヨブ記のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "JOB",
+  "items": [
+    {
+      "tahotRef": "Job.1.4#11",
+      "book": "JOB",
+      "chapter": "1",
+      "verse": "4",
+      "chapterJa": "1",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o18001004012",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַחְיֽוֹתֵיהֶ֔ם",
+        "strong": "H0269/H9028",
+        "morph": "HNcfpc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "אַחְיֹתֵיהֶם",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "אַחְיֹֽתֵיהֶ֔ם"
+    },
+    {
+      "tahotRef": "Job.1.10#02",
+      "book": "JOB",
+      "chapter": "1",
+      "verse": "10",
+      "chapterJa": "1",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o18001010003",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַ֠תָּה",
+        "strong": "H0859A",
+        "morph": "HPp2ms"
+      },
+      "ketiv": {
+        "text": "אַתְּ",
+        "strong": "H0859C",
+        "morph": "HPp2fs"
+      },
+      "leningrad": "אַ֠תָּ"
+    },
+    {
+      "tahotRef": "Job.1.21#03",
+      "book": "JOB",
+      "chapter": "1",
+      "verse": "21",
+      "chapterJa": "1",
+      "verseJa": "21",
+      "kind": "spelling",
+      "wordId": "o18001021004",
+      "textIs": "qere",
+      "qere": {
+        "text": "יָצָ֜אתִי",
+        "strong": "H3318M",
+        "morph": "HVqp1cs"
+      },
+      "ketiv": {
+        "text": "יָצָתִי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "יָצָ֜תִי"
+    },
+    {
+      "tahotRef": "Job.2.7#13",
+      "book": "JOB",
+      "chapter": "2",
+      "verse": "7",
+      "chapterJa": "2",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o18002007014",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְעַ֥ד",
+        "strong": "H9002/H5704",
+        "morph": "HC/R"
+      },
+      "ketiv": {
+        "text": "עַד",
+        "strong": "H5704",
+        "morph": "HR"
+      },
+      "leningrad": "ְעַ֥ד"
+    },
+    {
+      "tahotRef": "Job.5.18#06",
+      "book": "JOB",
+      "chapter": "5",
+      "verse": "18",
+      "chapterJa": "5",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "o18005018007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְיָדָ֥יו",
+        "strong": "H9002/H3027G/H9023",
+        "morph": "HC/Ncbdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְיָדוֹ",
+        "strong": "H9002/H3027G/H9023",
+        "morph": "HC/Ncbsc/Sp3ms"
+      },
+      "leningrad": "וְיָדָ֥ו"
+    },
+    {
+      "tahotRef": "Job.6.2#05",
+      "book": "JOB",
+      "chapter": "6",
+      "verse": "2",
+      "chapterJa": "6",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o18006002006",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְ֝הַוָּתִ֗י",
+        "strong": "H9002/H1942/H9020",
+        "morph": "HC/Ncfsc/Sp1bs"
+      },
+      "ketiv": {
+        "text": "וְהַיָּתִי",
+        "strong": "H9002/H1962/H9020",
+        "morph": "HC/Ncfsc/Sp1bs"
+      },
+      "leningrad": "וְ֝הַיָּתִ֗י"
+    },
+    {
+      "tahotRef": "Job.6.21#04",
+      "book": "JOB",
+      "chapter": "6",
+      "verse": "21",
+      "chapterJa": "6",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o18006021005",
+      "textIs": "qere",
+      "qere": {
+        "text": "ל֑וֹ",
+        "strong": "H9005/H9033",
+        "morph": "HR/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לֹא",
+        "strong": "H3808",
+        "morph": "HTn"
+      },
+      "leningrad": "לֹ֑א"
+    },
+    {
+      "tahotRef": "Job.6.29#06",
+      "book": "JOB",
+      "chapter": "6",
+      "verse": "29",
+      "chapterJa": "6",
+      "verseJa": "29",
+      "kind": "meaning",
+      "wordId": "o18006029007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְשׁ֥וּבוּ",
+        "strong": "H9002/H7725I",
+        "morph": "HC/Vqv2mp"
+      },
+      "ketiv": {
+        "text": "וְשֻׁבִי",
+        "strong": "H9002/H7725I",
+        "morph": "HC/Vqv2fs"
+      },
+      "leningrad": "וְשֻׁ֥ביּ"
+    },
+    {
+      "tahotRef": "Job.7.1#04",
+      "book": "JOB",
+      "chapter": "7",
+      "verse": "1",
+      "chapterJa": "7",
+      "verseJa": "1",
+      "kind": "spelling",
+      "wordId": "o18007001005",
+      "textIs": "qere",
+      "qere": {
+        "text": "עֲלֵי",
+        "strong": "H5921A",
+        "morph": "HR"
+      },
+      "ketiv": {
+        "text": "עַל",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "עֲלֵ־"
+    },
+    {
+      "tahotRef": "Job.7.5#04",
+      "book": "JOB",
+      "chapter": "7",
+      "verse": "5",
+      "chapterJa": "7",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o18007005005",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְג֣וּשׁ",
+        "strong": "H9002/H1487",
+        "morph": "HC/Ncmsc"
+      },
+      "ketiv": {
+        "text": "וְגִישׁ",
+        "strong": "H9002/H1487",
+        "morph": "HC/Ncbsc"
+      },
+      "leningrad": "וְג֣יּשׁ"
+    },
+    {
+      "tahotRef": "Job.9.13#05",
+      "book": "JOB",
+      "chapter": "9",
+      "verse": "13",
+      "chapterJa": "9",
+      "verseJa": "13",
+      "kind": "spelling",
+      "wordId": "o18009013006",
+      "textIs": "qere",
+      "qere": {
+        "text": "תַּחְתָּ֥יו",
+        "strong": "H8478G/H9033",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "תַּחַתוֹ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "תַּחְתָּ֥ו"
+    },
+    {
+      "tahotRef": "Job.9.30#03",
+      "book": "JOB",
+      "chapter": "9",
+      "verse": "30",
+      "chapterJa": "9",
+      "verseJa": "30",
+      "kind": "meaning",
+      "wordId": "o18009030004",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְמֵי",
+        "strong": "H9003/H4325G",
+        "morph": "HR/Ncmpc"
+      },
+      "ketiv": {
+        "text": "בְמוֹ",
+        "strong": "H1119",
+        "morph": "HR"
+      },
+      "leningrad": "בְמֵו־"
+    },
+    {
+      "tahotRef": "Job.10.20#04",
+      "book": "JOB",
+      "chapter": "10",
+      "verse": "20",
+      "chapterJa": "10",
+      "verseJa": "20",
+      "kind": "meaning",
+      "wordId": "o18010020005",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַחֲדָ֑ל",
+        "strong": "H9002/H2308",
+        "morph": "HC/Vqv2ms"
+      },
+      "ketiv": {
+        "text": "יֶחְדָּל",
+        "strong": "H2308",
+        "morph": "HVqv2ms"
+      },
+      "leningrad": "יַחֲדָ֑ל"
+    },
+    {
+      "tahotRef": "Job.10.20#05",
+      "book": "JOB",
+      "chapter": "10",
+      "verse": "20",
+      "chapterJa": "10",
+      "verseJa": "20",
+      "kind": "meaning",
+      "wordId": "o18010020007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְשִׁ֥ית",
+        "strong": "H9002/H7896H",
+        "morph": "HC/Vqv2ms"
+      },
+      "ketiv": {
+        "text": "יָשִׁית",
+        "strong": "H7896H",
+        "morph": "HVqi3ms"
+      },
+      "leningrad": "יְשִׁ֥ית"
+    },
+    {
+      "tahotRef": "Job.13.15#03",
+      "book": "JOB",
+      "chapter": "13",
+      "verse": "15",
+      "chapterJa": "13",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o18013015004",
+      "textIs": "qere",
+      "qere": {
+        "text": "ל֣וֹ",
+        "strong": "H9005/H9033",
+        "morph": "HR/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לֹא",
+        "strong": "H0413",
+        "morph": "HR"
+      },
+      "leningrad": "לֹ֣א"
+    },
+    {
+      "tahotRef": "Job.14.5#07",
+      "book": "JOB",
+      "chapter": "14",
+      "verse": "5",
+      "chapterJa": "14",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o18014005008",
+      "textIs": "qere",
+      "qere": {
+        "text": "חֻקָּ֥יו",
+        "strong": "H2706I/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "חֻקּוֹ",
+        "strong": "H2706I/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "חֻקָּ֥ו"
+    },
+    {
+      "tahotRef": "Job.15.15#02",
+      "book": "JOB",
+      "chapter": "15",
+      "verse": "15",
+      "chapterJa": "15",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o18015015003",
+      "textIs": "qere",
+      "qere": {
+        "text": "בִּ֭קְדֹשָׁיו",
+        "strong": "H9003/H6918G/H9023",
+        "morph": "HR/Aampc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "בִּקְדֹשׁוֹ",
+        "strong": "H9003/H6918G/H9023",
+        "morph": "HR/Aamsc/Sp3ms"
+      },
+      "leningrad": "בִּ֭קְדֹשָׁו"
+    },
+    {
+      "tahotRef": "Job.15.22#06",
+      "book": "JOB",
+      "chapter": "15",
+      "verse": "22",
+      "chapterJa": "15",
+      "verseJa": "22",
+      "kind": "spelling",
+      "wordId": "o18015022007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְצָפ֖וּי",
+        "strong": "H9002/H6822",
+        "morph": "HC/Vqsmsa"
+      },
+      "ketiv": {
+        "text": "וְצָפוּ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וְצָפ֖וּ"
+    },
+    {
+      "tahotRef": "Job.15.31#03",
+      "book": "JOB",
+      "chapter": "15",
+      "verse": "31",
+      "chapterJa": "15",
+      "verseJa": "31",
+      "kind": "meaning",
+      "wordId": "o18015031004",
+      "textIs": "qere",
+      "qere": {
+        "text": "בַּשָּׁ֣יו",
+        "strong": "H9003/H7723H",
+        "morph": "HRd/Ncmsa"
+      },
+      "ketiv": {
+        "text": "בַּשּׁוֹ",
+        "strong": "H9003/H7723H",
+        "morph": "HRd/Ncbsa"
+      },
+      "leningrad": "בַּשָּׁ֣ו"
+    },
+    {
+      "tahotRef": "Job.16.16#02",
+      "book": "JOB",
+      "chapter": "16",
+      "verse": "16",
+      "chapterJa": "16",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o18016016003",
+      "textIs": "qere",
+      "qere": {
+        "text": "חֳ֭מַרְמְרוּ",
+        "strong": "H2560C",
+        "morph": "HVpp3cp"
+      },
+      "ketiv": {
+        "text": "חֳמַרְמְרָה",
+        "strong": "H2560C",
+        "morph": "HVpp3fs"
+      },
+      "leningrad": "חֳ֭מַרְמְרֻה"
+    },
+    {
+      "tahotRef": "Job.19.29#11",
+      "book": "JOB",
+      "chapter": "19",
+      "verse": "29",
+      "chapterJa": "19",
+      "verseJa": "29",
+      "kind": "spelling",
+      "wordId": "o18019029012",
+      "textIs": "qere",
+      "qere": {
+        "text": "שַׁדּֽוּן",
+        "strong": "H9007/H1779/H9016/",
+        "morph": "HTr/Ncmsa"
+      },
+      "ketiv": {
+        "text": "שַׁדִּין",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "שַׁדּֽיּן׃ ס"
+    },
+    {
+      "tahotRef": "Job.20.11#03",
+      "book": "JOB",
+      "chapter": "20",
+      "verse": "11",
+      "chapterJa": "20",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o18020011004",
+      "textIs": "qere",
+      "qere": {
+        "text": "עֲלוּמָ֑יו",
+        "strong": "H5934/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "עֲלוּמוֹ",
+        "strong": "H5934/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "עֲלוּמָ֑ו"
+    },
+    {
+      "tahotRef": "Job.21.13#01",
+      "book": "JOB",
+      "chapter": "21",
+      "verse": "13",
+      "chapterJa": "21",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o18021013002",
+      "textIs": "qere",
+      "qere": {
+        "text": "יְכַלּ֣וּ",
+        "strong": "H3615G",
+        "morph": "HVpi3mp"
+      },
+      "ketiv": {
+        "text": "יְבַלּוּ",
+        "strong": "H1086",
+        "morph": "HVpi3mp"
+      },
+      "leningrad": "יְבַלּ֣וּ"
+    },
+    {
+      "tahotRef": "Job.21.20#02",
+      "book": "JOB",
+      "chapter": "21",
+      "verse": "20",
+      "chapterJa": "21",
+      "verseJa": "20",
+      "kind": "meaning",
+      "wordId": "o18021020003",
+      "textIs": "qere",
+      "qere": {
+        "text": "עֵינָ֣יו",
+        "strong": "H5869A/H9023",
+        "morph": "HNcfdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "עֵינוֹ",
+        "strong": "H5869A/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "עֵינָ֣ו"
+    },
+    {
+      "tahotRef": "Job.24.1#06",
+      "book": "JOB",
+      "chapter": "24",
+      "verse": "1",
+      "chapterJa": "24",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o18024001007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְ֝יֹדְעָ֗יו",
+        "strong": "H9002/H3045/H9033",
+        "morph": "HC/Vqrmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְיֹדְעוֹ",
+        "strong": "H9002/H3045/H9033",
+        "morph": "HC/Vqrmsc/Sp3ms"
+      },
+      "leningrad": "וְ֝יֹדְעָ֗ו"
+    },
+    {
+      "tahotRef": "Job.24.6#03",
+      "book": "JOB",
+      "chapter": "24",
+      "verse": "6",
+      "chapterJa": "24",
+      "verseJa": "6",
+      "kind": "meaning",
+      "wordId": "o18024006004",
+      "textIs": "qere",
+      "qere": {
+        "text": "יִקְצ֑וֹרוּ",
+        "strong": "H7114B",
+        "morph": "HVqi3mp"
+      },
+      "ketiv": {
+        "text": "יַקְצִירוּ",
+        "strong": "H7114B",
+        "morph": "HVhi3mp"
+      },
+      "leningrad": "יִקְצֹ֑ירוּ"
+    },
+    {
+      "tahotRef": "Job.26.12#04",
+      "book": "JOB",
+      "chapter": "26",
+      "verse": "12",
+      "chapterJa": "26",
+      "verseJa": "12",
+      "kind": "spelling",
+      "wordId": "o18026012005",
+      "textIs": "qere",
+      "qere": {
+        "text": "וּ֝בִתְבוּנָת֗וֹ",
+        "strong": "H9002/H9003/H8394/H9023",
+        "morph": "HC/R/Ncfsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וּבִתוּבְנָתוֹ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וּ֝בִתְובֻנָת֗וֹ"
+    },
+    {
+      "tahotRef": "Job.26.14#04",
+      "book": "JOB",
+      "chapter": "26",
+      "verse": "14",
+      "chapterJa": "26",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o18026014005",
+      "textIs": "qere",
+      "qere": {
+        "text": "דְּרָכָ֗יו",
+        "strong": "H1870G/H9023",
+        "morph": "HNcbpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "דַּרְכּוֹ",
+        "strong": "H1870G/H9023",
+        "morph": "HNcbsc/Sp3bs"
+      },
+      "leningrad": "דְּרָכָ֗ו"
+    },
+    {
+      "tahotRef": "Job.26.14#11",
+      "book": "JOB",
+      "chapter": "26",
+      "verse": "14",
+      "chapterJa": "26",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o18026014013",
+      "textIs": "qere",
+      "qere": {
+        "text": "גְּ֝בוּרוֹתָ֗יו",
+        "strong": "H1369/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "גְּבוּרָתוֹ",
+        "strong": "H1369/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "leningrad": "גְּ֝בוּרֹתָ֗ו"
+    },
+    {
+      "tahotRef": "Job.27.15#01",
+      "book": "JOB",
+      "chapter": "27",
+      "verse": "15",
+      "chapterJa": "27",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o18027015002",
+      "textIs": "qere",
+      "qere": {
+        "text": "שְׂ֭רִידָיו",
+        "strong": "H8300/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "שְׂרִידוֹ",
+        "strong": "H8300/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "שְׂ֭רִידָו"
+    },
+    {
+      "tahotRef": "Job.30.11#02",
+      "book": "JOB",
+      "chapter": "30",
+      "verse": "11",
+      "chapterJa": "30",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o18030011003",
+      "textIs": "qere",
+      "qere": {
+        "text": "יִתְרִ֣י",
+        "strong": "H3499B/H9020",
+        "morph": "HNcmsc/Sp1bs"
+      },
+      "ketiv": {
+        "text": "יִתְרוֹ",
+        "strong": "H3499B/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "יִתְרִ֣ו"
+    },
+    {
+      "tahotRef": "Job.30.22#06",
+      "book": "JOB",
+      "chapter": "30",
+      "verse": "22",
+      "chapterJa": "30",
+      "verseJa": "22",
+      "kind": "meaning",
+      "wordId": "o18030022007",
+      "textIs": "qere",
+      "qere": {
+        "text": "תּוּשִׁיָּֽה",
+        "strong": "H8454",
+        "morph": "HNcfsa"
+      },
+      "ketiv": {
+        "text": "תְּשֻׁוֶּה",
+        "strong": "H7738",
+        "morph": "HVpi2ms"
+      },
+      "leningrad": "תֻּשִׁוָּֽה׃"
+    },
+    {
+      "tahotRef": "Job.31.11#02",
+      "book": "JOB",
+      "chapter": "31",
+      "verse": "11",
+      "chapterJa": "31",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o18031011003",
+      "textIs": "qere",
+      "qere": {
+        "text": "הִ֥יא",
+        "strong": "H1931",
+        "morph": "HPp3fs"
+      },
+      "ketiv": {
+        "text": "הוּא",
+        "strong": "H1931",
+        "morph": "HPp3ms"
+      },
+      "leningrad": "הִ֥וא"
+    },
+    {
+      "tahotRef": "Job.31.11#04",
+      "book": "JOB",
+      "chapter": "31",
+      "verse": "11",
+      "chapterJa": "31",
+      "verseJa": "11",
+      "kind": "spelling",
+      "wordId": "o18031011006",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְ֝ה֗וּא",
+        "strong": "H9002/H1931",
+        "morph": "HC/Pp3ms"
+      },
+      "ketiv": {
+        "text": "וְהִיא",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וְ֝ה֗יּא"
+    },
+    {
+      "tahotRef": "Job.31.20#04",
+      "book": "JOB",
+      "chapter": "31",
+      "verse": "20",
+      "chapterJa": "31",
+      "verseJa": "20",
+      "kind": "meaning",
+      "wordId": "o18031020005",
+      "textIs": "qere",
+      "qere": {
+        "text": "חֲלָצָ֑יו",
+        "strong": "H2504/H9023",
+        "morph": "HNcfdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "חֲלָצוֹ",
+        "strong": "H2504/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "חֲלָצָ֑ו"
+    },
+    {
+      "tahotRef": "Job.33.19#05",
+      "book": "JOB",
+      "chapter": "33",
+      "verse": "19",
+      "chapterJa": "33",
+      "verseJa": "19",
+      "kind": "meaning",
+      "wordId": "o18033019006",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְר֖וֹב",
+        "strong": "H9002/H7230",
+        "morph": "HC/Ncmsc"
+      },
+      "ketiv": {
+        "text": "וְרִיב",
+        "strong": "H9002/H7379",
+        "morph": "HC/Ncbsc"
+      },
+      "leningrad": "וְרֹ֖יב"
+    },
+    {
+      "tahotRef": "Job.33.21#04",
+      "book": "JOB",
+      "chapter": "33",
+      "verse": "21",
+      "chapterJa": "33",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o18033021005",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְשֻׁפּ֥וּ",
+        "strong": "H9001/H8192",
+        "morph": "Hc/VPq3cp"
+      },
+      "ketiv": {
+        "text": "וּשְׁפִי",
+        "strong": "H9002/H8205",
+        "morph": "HC/Ncbsc"
+      },
+      "leningrad": "וְשֻׁפּ֥יּ"
+    },
+    {
+      "tahotRef": "Job.33.28#02",
+      "book": "JOB",
+      "chapter": "33",
+      "verse": "28",
+      "chapterJa": "33",
+      "verseJa": "28",
+      "kind": "meaning",
+      "wordId": "o18033028003",
+      "textIs": "qere",
+      "qere": {
+        "text": "נַ֭פְשׁוֹ",
+        "strong": "H5315G/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "נַפְשִׁי",
+        "strong": "H5315G/H9020",
+        "morph": "HNcbsc/Sp1bs"
+      },
+      "leningrad": "נַ֭פְשֹׁי"
+    },
+    {
+      "tahotRef": "Job.33.28#05",
+      "book": "JOB",
+      "chapter": "33",
+      "verse": "28",
+      "chapterJa": "33",
+      "verseJa": "28",
+      "kind": "meaning",
+      "wordId": "o18033028007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְ֝חַיָּתוֹ",
+        "strong": "H9002/H2416C/H9023",
+        "morph": "HC/Ncfsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְחַיָּתִי",
+        "strong": "H9002/H2416C/H9020",
+        "morph": "HC/Ncfsc/Sp1bs"
+      },
+      "leningrad": "וְ֝חַיָּתֹי"
+    },
+    {
+      "tahotRef": "Job.37.12#04",
+      "book": "JOB",
+      "chapter": "37",
+      "verse": "12",
+      "chapterJa": "37",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o18037012005",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּתַחְבּוּלֹתָ֣יו",
+        "strong": "H9003/H8458/H9023",
+        "morph": "HR/Ncfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "בְּתַחְבּוּלָתוֹ",
+        "strong": "H9003/H8458/H9023",
+        "morph": "HR/Ncfsc/Sp3ms"
+      },
+      "leningrad": "בְּתַחְבּוּלֹתָ֣ו"
+    },
+    {
+      "tahotRef": "Job.38.1#05",
+      "book": "JOB",
+      "chapter": "38",
+      "verse": "1",
+      "chapterJa": "38",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o18038001007",
+      "textIs": "qere",
+      "qere": {
+        "text": "מִ֥ן",
+        "strong": "H4480A",
+        "morph": "HR"
+      },
+      "ketiv": {
+        "text": "מִנ",
+        "strong": "H4480A",
+        "morph": "HR"
+      },
+      "leningrad": "מִ֥ן׀"
+    },
+    {
+      "tahotRef": "Job.38.1#06",
+      "book": "JOB",
+      "chapter": "38",
+      "verse": "1",
+      "chapterJa": "38",
+      "verseJa": "1",
+      "kind": "spelling",
+      "wordId": "o18038001008",
+      "textIs": "both",
+      "qere": {
+        "text": "הַסְּעָרָ֗ה",
+        "strong": "H9009/H5591B",
+        "morph": "HTd/Ncfsa"
+      },
+      "ketiv": {
+        "text": "הַסְּעָרָה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַסְּעָרָ֗ה"
+    },
+    {
+      "tahotRef": "Job.38.12#04",
+      "book": "JOB",
+      "chapter": "38",
+      "verse": "12",
+      "chapterJa": "38",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o18038012006",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "יִדַּ֖עְתָּ",
+        "strong": "H3045",
+        "morph": "HVpp2ms"
+      },
+      "ketiv": {
+        "text": "יִדַּעְתָּה",
+        "strong": "H3045/H9008",
+        "morph": "HTi/Vpp2ms"
+      },
+      "leningrad": "יִדַּ֖עְתָּהַ"
+    },
+    {
+      "tahotRef": "Job.38.12#05",
+      "book": "JOB",
+      "chapter": "38",
+      "verse": "12",
+      "chapterJa": "38",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o18038012007",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַשַּׁ֣חַר",
+        "strong": "H9009/H7837",
+        "morph": "HTd/Ncmsa"
+      },
+      "ketiv": {
+        "text": "שַׁחַר",
+        "strong": "H7837",
+        "morph": "HNcbsa"
+      },
+      "leningrad": "שַּׁ֣חַר"
+    },
+    {
+      "tahotRef": "Job.38.41#06",
+      "book": "JOB",
+      "chapter": "38",
+      "verse": "41",
+      "chapterJa": "38",
+      "verseJa": "41",
+      "kind": "meaning",
+      "wordId": "o18038041007",
+      "textIs": "qere",
+      "qere": {
+        "text": "יְ֭לָדָיו",
+        "strong": "H3206/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "יְלָדוֹ",
+        "strong": "H3206/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "יְ֭לָדָו"
+    },
+    {
+      "tahotRef": "Job.39.12#04",
+      "book": "JOB",
+      "chapter": "39",
+      "verse": "12",
+      "chapterJa": "39",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o18039012005",
+      "textIs": "qere",
+      "qere": {
+        "text": "יָשִׁ֣יב",
+        "strong": "H7725G",
+        "morph": "HVhi3ms"
+      },
+      "ketiv": {
+        "text": "יָשׁוּב",
+        "strong": "H7725G",
+        "morph": "HVqi3ms"
+      },
+      "leningrad": "יָשִׁ֣וב"
+    },
+    {
+      "tahotRef": "Job.39.26#05",
+      "book": "JOB",
+      "chapter": "39",
+      "verse": "26",
+      "chapterJa": "39",
+      "verseJa": "26",
+      "kind": "meaning",
+      "wordId": "o18039026006",
+      "textIs": "qere",
+      "qere": {
+        "text": "כְּנָפָ֣יו",
+        "strong": "H3671/H9023",
+        "morph": "HNcfdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "כְּנָפוֹ",
+        "strong": "H3671/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "כְּנָפָ֣ו"
+    },
+    {
+      "tahotRef": "Job.39.30#01",
+      "book": "JOB",
+      "chapter": "39",
+      "verse": "30",
+      "chapterJa": "39",
+      "verseJa": "30",
+      "kind": "meaning",
+      "wordId": "o18039030002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְאֶפְרֹחָ֥יו",
+        "strong": "H9002/H0667/H9023",
+        "morph": "HC/Ncmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְאֶפְרֹחוֹ",
+        "strong": "H9002/H0667/H9023",
+        "morph": "HC/Ncmsc/Sp3ms"
+      },
+      "leningrad": "וְאֶפְרֹחָ֥ו"
+    },
+    {
+      "tahotRef": "Job.40.6#05",
+      "book": "JOB",
+      "chapter": "40",
+      "verse": "6",
+      "chapterJa": "40",
+      "verseJa": "6",
+      "kind": "meaning",
+      "wordId": "o18040006007",
+      "textIs": "qere",
+      "qere": {
+        "text": "מִ֥ן",
+        "strong": "H4480A",
+        "morph": "HR"
+      },
+      "ketiv": {
+        "text": "מִנ",
+        "strong": "H4480A",
+        "morph": "HR"
+      },
+      "leningrad": "מִ֥ן׀"
+    },
+    {
+      "tahotRef": "Job.40.6#06",
+      "book": "JOB",
+      "chapter": "40",
+      "verse": "6",
+      "chapterJa": "40",
+      "verseJa": "6",
+      "kind": "spelling",
+      "wordId": "o18040006008",
+      "textIs": "both",
+      "qere": {
+        "text": "סְעָרָ֗ה",
+        "strong": "H5591B",
+        "morph": "HNcfsa"
+      },
+      "ketiv": {
+        "text": "סְעָרָה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "סְעָרָ֗ה"
+    },
+    {
+      "tahotRef": "Job.40.17#06",
+      "book": "JOB",
+      "chapter": "40",
+      "verse": "17",
+      "chapterJa": "40",
+      "verseJa": "17",
+      "kind": "meaning",
+      "wordId": "o18040017007",
+      "textIs": "qere",
+      "qere": {
+        "text": "פַחֲדָ֣יו",
+        "strong": "H6344/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "פַחֲדוֹ",
+        "strong": "H6344/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "פַחֲדָ֣ו"
+    },
+    {
+      "tahotRef": "Job.41.12(41.4)#01",
+      "book": "JOB",
+      "chapter": "41",
+      "verse": "4",
+      "chapterJa": "41",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o18041004002",
+      "textIs": "qere",
+      "qere": {
+        "text": "לֽוֹ",
+        "strong": "H9005/H9033",
+        "morph": "HR/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לֹא",
+        "strong": "H3808",
+        "morph": "HTn"
+      },
+      "leningrad": "לֹֽא־"
+    },
+    {
+      "tahotRef": "Job.42.2#01",
+      "book": "JOB",
+      "chapter": "42",
+      "verse": "2",
+      "chapterJa": "42",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o18042002002",
+      "textIs": "qere",
+      "qere": {
+        "text": "יָ֭דַעְתִּי",
+        "strong": "H3045",
+        "morph": "HVqp1cs"
+      },
+      "ketiv": {
+        "text": "יָדַעְתָּ",
+        "strong": "H3045",
+        "morph": "HVqp2ms"
+      },
+      "leningrad": "יָ֭דַעְתִּ"
+    },
+    {
+      "tahotRef": "Job.42.10#04",
+      "book": "JOB",
+      "chapter": "42",
+      "verse": "10",
+      "chapterJa": "42",
+      "verseJa": "10",
+      "kind": "spelling",
+      "wordId": "o18042010005",
+      "textIs": "qere",
+      "qere": {
+        "text": "שְׁב֣וּת",
+        "strong": "H7622",
+        "morph": "HNcfsc"
+      },
+      "ketiv": {
+        "text": "שְׁבִית",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "שְׁב֣יּת"
+    },
+    {
+      "tahotRef": "Job.42.11#06",
+      "book": "JOB",
+      "chapter": "42",
+      "verse": "11",
+      "chapterJa": "42",
+      "verseJa": "11",
+      "kind": "spelling",
+      "wordId": "o18042011007",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַחְיוֹתָ֜יו",
+        "strong": "H0269/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "אַחְיֹתָיו",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "אַחְיֹתָ֜יו"
+    },
+    {
+      "tahotRef": "Job.42.16#08",
+      "book": "JOB",
+      "chapter": "42",
+      "verse": "16",
+      "chapterJa": "42",
+      "verseJa": "16",
+      "kind": "spelling",
+      "wordId": "o18042016009",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיִּרְאֶ֗ה",
+        "strong": "H9001/H7200G",
+        "morph": "Hc/Vqw3ms"
+      },
+      "ketiv": {
+        "text": "וַיַּרְא",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וַיִּרְאֶ֗"
+    }
+  ]
+}

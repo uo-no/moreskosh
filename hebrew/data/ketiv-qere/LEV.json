@@ -1,0 +1,139 @@
+{
+  "description": "レビ記のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "LEV",
+  "items": [
+    {
+      "tahotRef": "Lev.9.22#04",
+      "book": "LEV",
+      "chapter": "9",
+      "verse": "22",
+      "chapterJa": "9",
+      "verseJa": "22",
+      "kind": "meaning",
+      "wordId": "o03009022005",
+      "textIs": "qere",
+      "qere": {
+        "text": "יָדָ֛יו",
+        "strong": "H3027S/H9023",
+        "morph": "HNcbdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "יָדוֹ",
+        "strong": "H3027S/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "יָדָ֛ו"
+    },
+    {
+      "tahotRef": "Lev.11.21#12",
+      "book": "LEV",
+      "chapter": "11",
+      "verse": "21",
+      "chapterJa": "11",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o03011021013",
+      "textIs": "qere",
+      "qere": {
+        "text": "ל֤וֹ",
+        "strong": "H9005/H9033",
+        "morph": "HRd/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לֹא",
+        "strong": "H3808",
+        "morph": "HTn"
+      },
+      "leningrad": "לֹ֤א"
+    },
+    {
+      "tahotRef": "Lev.16.21#05",
+      "book": "LEV",
+      "chapter": "16",
+      "verse": "21",
+      "chapterJa": "16",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o03016021006",
+      "textIs": "qere",
+      "qere": {
+        "text": "יָדָ֗יו",
+        "strong": "H3027G/H9023",
+        "morph": "HNcbdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "יָדוֹ",
+        "strong": "H3027G/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "יָדָ֗ו"
+    },
+    {
+      "tahotRef": "Lev.21.5#02",
+      "book": "LEV",
+      "chapter": "21",
+      "verse": "5",
+      "chapterJa": "21",
+      "verseJa": "5",
+      "kind": "spelling",
+      "wordId": "o03021005003",
+      "textIs": "qere",
+      "qere": {
+        "text": "יִקְרְח֤וּ",
+        "strong": "H7139",
+        "morph": "HVqi3mp"
+      },
+      "ketiv": {
+        "text": "יִקְרְחָה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "יִקְרְחֻ֤ה"
+    },
+    {
+      "tahotRef": "Lev.23.13#11",
+      "book": "LEV",
+      "chapter": "23",
+      "verse": "13",
+      "chapterJa": "23",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o03023013011",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "וְנִסְכּ֥וֹ",
+        "strong": "H9002/H5262/H9023",
+        "morph": "HC/Ncmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְנִסְכֹּה",
+        "strong": "H9002/H5262/H9023",
+        "morph": "HC/Ncbsc/Sp3ms"
+      },
+      "leningrad": "וְנִסְכֹּ֥ה"
+    },
+    {
+      "tahotRef": "Lev.25.30#14",
+      "book": "LEV",
+      "chapter": "25",
+      "verse": "30",
+      "chapterJa": "25",
+      "verseJa": "30",
+      "kind": "meaning",
+      "wordId": "o03025030015",
+      "textIs": "qere",
+      "qere": {
+        "text": "ל֣וֹ",
+        "strong": "H9005/H9033",
+        "morph": "HRd/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לֹא",
+        "strong": "H3808",
+        "morph": "HTn"
+      },
+      "leningrad": "לֹ֣א"
+    }
+  ]
+}

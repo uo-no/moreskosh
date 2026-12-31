@@ -1,0 +1,711 @@
+{
+  "description": "ヨシュア記のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "JOS",
+  "items": [
+    {
+      "tahotRef": "Jos.2.13#09",
+      "book": "JOS",
+      "chapter": "2",
+      "verse": "13",
+      "chapterJa": "2",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o06002013010",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַחְיוֹתַ֔י",
+        "strong": "H0269/H9020",
+        "morph": "HNcfpc/Sp1bs"
+      },
+      "ketiv": {
+        "text": "אַחוֹתַי",
+        "strong": "H0269/H9020",
+        "morph": "HNcfsc/Sp1bs"
+      },
+      "leningrad": "אַחְוֹתַ֔י"
+    },
+    {
+      "tahotRef": "Jos.3.4#05",
+      "book": "JOS",
+      "chapter": "3",
+      "verse": "4",
+      "chapterJa": "3",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o06003004006",
+      "textIs": "qere",
+      "qere": {
+        "text": "וּבֵינָ֔יו",
+        "strong": "H9002/H0996G/H9033",
+        "morph": "HC/Acmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וּבֵינוֹ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וּבֵינָ֔ו"
+    },
+    {
+      "tahotRef": "Jos.3.16#10",
+      "book": "JOS",
+      "chapter": "3",
+      "verse": "16",
+      "chapterJa": "3",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o06003016011",
+      "textIs": "qere",
+      "qere": {
+        "text": "מֵֽאָדָ֤ם",
+        "strong": "H9006/H0121H",
+        "morph": "HR/Npl"
+      },
+      "ketiv": {
+        "text": "בָאָדָם",
+        "strong": "H9003/H0121H",
+        "morph": "HRd/Npl"
+      },
+      "leningrad": "בֵֽאָדָ֤ם"
+    },
+    {
+      "tahotRef": "Jos.4.18#02",
+      "book": "JOS",
+      "chapter": "4",
+      "verse": "18",
+      "chapterJa": "4",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "o06004018003",
+      "textIs": "qere",
+      "qere": {
+        "text": "כַּעֲל֨וֹת",
+        "strong": "H9004/H5927G",
+        "morph": "HR/Vqcc"
+      },
+      "ketiv": {
+        "text": "בַּעֲלוֹת",
+        "strong": "H9003/H5927G",
+        "morph": "HR/Vqcc"
+      },
+      "leningrad": "בַּעֲל֨וֹת"
+    },
+    {
+      "tahotRef": "Jos.5.1#27",
+      "book": "JOS",
+      "chapter": "5",
+      "verse": "1",
+      "chapterJa": "5",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o06005001028",
+      "textIs": "qere",
+      "qere": {
+        "text": "עָבְרָ֑ם",
+        "strong": "H5674A/H9048",
+        "morph": "HVqcc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "עָבְרָנוּ",
+        "strong": "H5674A/H9045",
+        "morph": "HVqcc/Sp1bp"
+      },
+      "leningrad": "עָבְרָ֑נו"
+    },
+    {
+      "tahotRef": "Jos.6.5#05",
+      "book": "JOS",
+      "chapter": "6",
+      "verse": "5",
+      "chapterJa": "6",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o06006005006",
+      "textIs": "qere",
+      "qere": {
+        "text": "כְּשָׁמְעֲכֶם֙",
+        "strong": "H9004/H8085G/H9046",
+        "morph": "HR/Vqcc/Sp2mp"
+      },
+      "ketiv": {
+        "text": "בְּשָׁמְעֲכֶם",
+        "strong": "H9003/H8085G/H9046",
+        "morph": "HR/Vqcc/Sp2mp"
+      },
+      "leningrad": "בְּשָׁמְעֲכֶם֙"
+    },
+    {
+      "tahotRef": "Jos.6.7#01",
+      "book": "JOS",
+      "chapter": "6",
+      "verse": "7",
+      "chapterJa": "6",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o06006007002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיֹּ֙אמֶר֙",
+        "strong": "H9001/H0559",
+        "morph": "Hc/Vqw3ms"
+      },
+      "ketiv": {
+        "text": "וַיֹּאמְרוּ",
+        "strong": "H9001/H0559",
+        "morph": "Hc/Vqw3mp"
+      },
+      "leningrad": "וַיֹּ֙אמֶר֙ו"
+    },
+    {
+      "tahotRef": "Jos.6.9#05",
+      "book": "JOS",
+      "chapter": "6",
+      "verse": "9",
+      "chapterJa": "6",
+      "verseJa": "9",
+      "kind": "meaning",
+      "wordId": "o06006009006",
+      "textIs": "qere",
+      "qere": {
+        "text": "תֹּקְעֵ֖י",
+        "strong": "H8628",
+        "morph": "HVqrmpc"
+      },
+      "ketiv": {
+        "text": "תָּקְעוּ",
+        "strong": "H8628",
+        "morph": "HVqp3cp"
+      },
+      "leningrad": "תֹּקְעֵ֖ו"
+    },
+    {
+      "tahotRef": "Jos.6.13#22",
+      "book": "JOS",
+      "chapter": "6",
+      "verse": "13",
+      "chapterJa": "6",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o06006013023",
+      "textIs": "qere",
+      "qere": {
+        "text": "הָל֖וֹךְ",
+        "strong": "H1980L",
+        "morph": "HVqaa"
+      },
+      "ketiv": {
+        "text": "הוֹלֵךְ",
+        "strong": "H1980L",
+        "morph": "HVqrmsa"
+      },
+      "leningrad": "הָולֹ֖ךְ"
+    },
+    {
+      "tahotRef": "Jos.7.21#01",
+      "book": "JOS",
+      "chapter": "7",
+      "verse": "21",
+      "chapterJa": "7",
+      "verseJa": "21",
+      "kind": "spelling",
+      "wordId": "o06007021002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וָאֵ֣רֶא",
+        "strong": "H9001/H7200G",
+        "morph": "Hc/Vqw1cs"
+      },
+      "ketiv": {
+        "text": "וָאֶרְאֶה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וָאֵ֣רֶאה"
+    },
+    {
+      "tahotRef": "Jos.8.11#15",
+      "book": "JOS",
+      "chapter": "8",
+      "verse": "11",
+      "chapterJa": "8",
+      "verseJa": "11",
+      "kind": "spelling",
+      "wordId": "o06008011016",
+      "textIs": "qere",
+      "qere": {
+        "text": "בֵּינָ֥יו",
+        "strong": "H0996G/H9033",
+        "morph": "HAcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "בֵּינוֹ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "בֵּינָ֥ו"
+    },
+    {
+      "tahotRef": "Jos.8.16#05",
+      "book": "JOS",
+      "chapter": "8",
+      "verse": "16",
+      "chapterJa": "8",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o06008016006",
+      "textIs": "qere",
+      "qere": {
+        "text": "בָּעַ֔י",
+        "strong": "H9003/H5857G",
+        "morph": "HRd/Npl"
+      },
+      "ketiv": {
+        "text": "בָּעִיר",
+        "strong": "H9003/H5892B",
+        "morph": "HRd/Ncfsa"
+      },
+      "leningrad": "בָּעַ֔יר"
+    },
+    {
+      "tahotRef": "Jos.9.7#01",
+      "book": "JOS",
+      "chapter": "9",
+      "verse": "7",
+      "chapterJa": "9",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o06009007002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיֹּ֥אמֶר",
+        "strong": "H9001/H0559",
+        "morph": "Hc/Vqw3ms"
+      },
+      "ketiv": {
+        "text": "וַיֹּאמְרוּ",
+        "strong": "H9001/H0559",
+        "morph": "Hc/Vqw3mp"
+      },
+      "leningrad": "וַיֹּ֥אמֶרו"
+    },
+    {
+      "tahotRef": "Jos.9.7#11",
+      "book": "JOS",
+      "chapter": "9",
+      "verse": "7",
+      "chapterJa": "9",
+      "verseJa": "7",
+      "kind": "spelling",
+      "wordId": "o06009007013",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֶֽכְרָת",
+        "strong": "H3772H",
+        "morph": "HVqi1cs"
+      },
+      "ketiv": {
+        "text": "אֶכְרוֹת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "אֶֽכְרָות־"
+    },
+    {
+      "tahotRef": "Jos.15.4#06",
+      "book": "JOS",
+      "chapter": "15",
+      "verse": "4",
+      "chapterJa": "15",
+      "verseJa": "4",
+      "kind": "meaning",
+      "wordId": "o06015004007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְהָי֛וּ",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3cp"
+      },
+      "ketiv": {
+        "text": "וְהָיָה",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3ms"
+      },
+      "leningrad": "וְהָיֻ֛ה"
+    },
+    {
+      "tahotRef": "Jos.15.47#11",
+      "book": "JOS",
+      "chapter": "15",
+      "verse": "47",
+      "chapterJa": "15",
+      "verseJa": "47",
+      "kind": "meaning",
+      "wordId": "o06015047012",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַגָּד֖וֹל",
+        "strong": "H9009/H1419J",
+        "morph": "HTd/Aamsa"
+      },
+      "ketiv": {
+        "text": "הַגְּבוּל",
+        "strong": "H9009/H1366G",
+        "morph": "HTd/Ncbsa"
+      },
+      "leningrad": "הַגָּב֖וֹל"
+    },
+    {
+      "tahotRef": "Jos.15.53#01",
+      "book": "JOS",
+      "chapter": "15",
+      "verse": "53",
+      "chapterJa": "15",
+      "verseJa": "53",
+      "kind": "meaning",
+      "wordId": "o06015053002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְיָנ֥וּם",
+        "strong": "H9002/H3241",
+        "morph": "HC/Npl"
+      },
+      "ketiv": {
+        "text": "וְיָנִים",
+        "strong": "H9002/H3241",
+        "morph": "HC/Npl"
+      },
+      "leningrad": "וְיָנ֥יּם"
+    },
+    {
+      "tahotRef": "Jos.15.63#06",
+      "book": "JOS",
+      "chapter": "15",
+      "verse": "63",
+      "chapterJa": "15",
+      "verseJa": "63",
+      "kind": "meaning",
+      "wordId": "o06015063007",
+      "textIs": "qere",
+      "qere": {
+        "text": "יָכְל֥וּ",
+        "strong": "H3201",
+        "morph": "HVqp3cp"
+      },
+      "ketiv": {
+        "text": "יוּכְלוּ",
+        "strong": "H3201",
+        "morph": "HVqi3mp"
+      },
+      "leningrad": "יָוכְל֥וּ"
+    },
+    {
+      "tahotRef": "Jos.16.3#14",
+      "book": "JOS",
+      "chapter": "16",
+      "verse": "3",
+      "chapterJa": "16",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o06016003015",
+      "textIs": "qere",
+      "qere": {
+        "text": "תֹצְאֹתָ֖יו",
+        "strong": "H8444/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "תֹצְאֹתוֹ",
+        "strong": "H8444/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "leningrad": "תֹצְאֹתָ֖ו"
+    },
+    {
+      "tahotRef": "Jos.18.12#17",
+      "book": "JOS",
+      "chapter": "18",
+      "verse": "12",
+      "chapterJa": "18",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o06018012018",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְהָיוּ֙",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3cp"
+      },
+      "ketiv": {
+        "text": "וְהָיָה",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3ms"
+      },
+      "leningrad": "וְהָיֻה֙"
+    },
+    {
+      "tahotRef": "Jos.18.14#15",
+      "book": "JOS",
+      "chapter": "18",
+      "verse": "14",
+      "chapterJa": "18",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o06018014016",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְהָי֣וּ",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3cp"
+      },
+      "ketiv": {
+        "text": "וְהָיָה",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3ms"
+      },
+      "leningrad": "וְהָיֻ֣ה"
+    },
+    {
+      "tahotRef": "Jos.18.19#08",
+      "book": "JOS",
+      "chapter": "18",
+      "verse": "19",
+      "chapterJa": "18",
+      "verseJa": "19",
+      "kind": "meaning",
+      "wordId": "o06018019009",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְהָי֣וּ",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3cp"
+      },
+      "ketiv": {
+        "text": "וְהָיָה",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3ms"
+      },
+      "leningrad": "וְהָיֻ֣ה׀"
+    },
+    {
+      "tahotRef": "Jos.18.19#09",
+      "book": "JOS",
+      "chapter": "18",
+      "verse": "19",
+      "chapterJa": "18",
+      "verseJa": "19",
+      "kind": "meaning",
+      "wordId": "o06018019011",
+      "textIs": "qere",
+      "qere": {
+        "text": "תֹּצְא֣וֹת",
+        "strong": "H8444",
+        "morph": "HNcfpc"
+      },
+      "ketiv": {
+        "text": "תֹּצְאוֹתָיו",
+        "strong": "H8444/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "leningrad": "תֹּצְא֣וֹתיו"
+    },
+    {
+      "tahotRef": "Jos.18.24#02",
+      "book": "JOS",
+      "chapter": "18",
+      "verse": "24",
+      "chapterJa": "18",
+      "verseJa": "24",
+      "kind": "meaning",
+      "wordId": "o06018024003",
+      "textIs": "qere",
+      "qere": {
+        "text": "הָֽעַמֹּנָ֛ה",
+        "strong": "H9009/H3726",
+        "morph": "HTd/Npl"
+      },
+      "ketiv": {
+        "text": "הָעַמֹּנִי",
+        "strong": "H9009/H3726",
+        "morph": "HTd/Npl"
+      },
+      "leningrad": "הָֽעַמֹּנָ֛י"
+    },
+    {
+      "tahotRef": "Jos.19.22#04",
+      "book": "JOS",
+      "chapter": "19",
+      "verse": "22",
+      "chapterJa": "19",
+      "verseJa": "22",
+      "kind": "meaning",
+      "wordId": "o06019022005",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְשַׁחֲצִ֙ימָה֙",
+        "strong": "H9002/H7831",
+        "morph": "HC/Npl"
+      },
+      "ketiv": {
+        "text": "וְשַׁחֲצוּמָה",
+        "strong": "H9002/H7831",
+        "morph": "HC/Npl"
+      },
+      "leningrad": "וְשַׁחֲצִ֙ומָה֙"
+    },
+    {
+      "tahotRef": "Jos.19.29#11",
+      "book": "JOS",
+      "chapter": "19",
+      "verse": "29",
+      "chapterJa": "19",
+      "verseJa": "29",
+      "kind": "meaning",
+      "wordId": "o06019029012",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְהָי֧וּ",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3cp"
+      },
+      "ketiv": {
+        "text": "וְיִהְיוּ",
+        "strong": "H9002/H1961",
+        "morph": "HC/Vqu3mp"
+      },
+      "leningrad": "וְיהָי֧וּ"
+    },
+    {
+      "tahotRef": "Jos.20.8#18",
+      "book": "JOS",
+      "chapter": "20",
+      "verse": "8",
+      "chapterJa": "20",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o06020008019",
+      "textIs": "qere",
+      "qere": {
+        "text": "גּוֹלָ֥ן",
+        "strong": "H1474",
+        "morph": "HNpl"
+      },
+      "ketiv": {
+        "text": "גָּלוֹן",
+        "strong": "H1474",
+        "morph": "HNpl"
+      },
+      "leningrad": "גֹּלָ֥ון"
+    },
+    {
+      "tahotRef": "Jos.21.27#13",
+      "book": "JOS",
+      "chapter": "21",
+      "verse": "27",
+      "chapterJa": "21",
+      "verseJa": "27",
+      "kind": "meaning",
+      "wordId": "o06021027014",
+      "textIs": "qere",
+      "qere": {
+        "text": "גּוֹלָ֤ן",
+        "strong": "H1474",
+        "morph": "HNpl"
+      },
+      "ketiv": {
+        "text": "גָּלוֹן",
+        "strong": "H1474",
+        "morph": "HNpl"
+      },
+      "leningrad": "גֹּלָ֤ון"
+    },
+    {
+      "tahotRef": "Jos.22.7#12",
+      "book": "JOS",
+      "chapter": "22",
+      "verse": "7",
+      "chapterJa": "22",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o06022007013",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּעֵ֥בֶר",
+        "strong": "H9003/H5676G",
+        "morph": "HR/Ncmsc"
+      },
+      "ketiv": {
+        "text": "מֵעֵבֶר",
+        "strong": "H9006/H5676G",
+        "morph": "HR/Ncbsc"
+      },
+      "leningrad": "מְעֵ֥בֶר"
+    },
+    {
+      "tahotRef": "Jos.24.3#13",
+      "book": "JOS",
+      "chapter": "24",
+      "verse": "3",
+      "chapterJa": "24",
+      "verseJa": "3",
+      "kind": "spelling",
+      "wordId": "o06024003014",
+      "textIs": "qere",
+      "qere": {
+        "text": "וָאַרְבֶּה֙",
+        "strong": "H9001/H7235A",
+        "morph": "Hc/Vhw1cs"
+      },
+      "ketiv": {
+        "text": "וָאֶרֶב",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וָאַרְבֶּ֙"
+    },
+    {
+      "tahotRef": "Jos.24.8#01",
+      "book": "JOS",
+      "chapter": "24",
+      "verse": "8",
+      "chapterJa": "24",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o06024008002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וָאָבִ֣יא",
+        "strong": "H9001/H0935P",
+        "morph": "Hc/Vhw1cs"
+      },
+      "ketiv": {
+        "text": "וָאָבִאָה",
+        "strong": "H9001/H0935P/H9012",
+        "morph": "Hc/Vhw1cs/Sh"
+      },
+      "leningrad": "וָאָבִ֣אה"
+    },
+    {
+      "tahotRef": "Jos.24.15#20",
+      "book": "JOS",
+      "chapter": "24",
+      "verse": "15",
+      "chapterJa": "24",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o06024015021",
+      "textIs": "qere",
+      "qere": {
+        "text": "מֵעֵ֣בֶר",
+        "strong": "H9006/H5676H",
+        "morph": "HR/Ncmsc"
+      },
+      "ketiv": {
+        "text": "בְּעֵבֶר",
+        "strong": "H9003/H5676H",
+        "morph": "HR/Ncbsc"
+      },
+      "leningrad": "בֵּעֵ֣בֶר"
+    }
+  ]
+}

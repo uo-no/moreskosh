@@ -1,0 +1,29 @@
+{
+  "description": "ヨエル書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "JOL",
+  "items": [
+    {
+      "tahotRef": "Jol.3.1(4.1)#08",
+      "book": "JOL",
+      "chapter": "4",
+      "verse": "1",
+      "chapterJa": "3",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o29004001009",
+      "textIs": "qere",
+      "qere": {
+        "text": "אָשִׁ֛יב",
+        "strong": "H7725G",
+        "morph": "HVhi1cs"
+      },
+      "ketiv": {
+        "text": "אָשׁוּב",
+        "strong": "H7725G",
+        "morph": "HVqi1cs"
+      },
+      "leningrad": "אָשִׁ֛וב"
+    }
+  ]
+}

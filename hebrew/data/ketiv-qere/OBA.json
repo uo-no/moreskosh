@@ -1,0 +1,29 @@
+{
+  "description": "オバデヤ書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "OBA",
+  "items": [
+    {
+      "tahotRef": "Oba.1.11#10",
+      "book": "OBA",
+      "chapter": "1",
+      "verse": "11",
+      "chapterJa": "1",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o31001011011",
+      "textIs": "qere",
+      "qere": {
+        "text": "שְׁעָרָ֗יו",
+        "strong": "H8179G/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "שַׁעֲרוֹ",
+        "strong": "H8179G/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "שְׁעָרָ֗ו"
+    }
+  ]
+}
