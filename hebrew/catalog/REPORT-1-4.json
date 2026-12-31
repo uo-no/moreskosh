@@ -1,0 +1,117 @@
+{
+  "status": "draft",
+  "scope": "旧約39書で1〜4回現れる lemma（除外前の全トークンで数える）",
+  "coverage": {
+    "frequentLemmas": 5044,
+    "frequentTokens": 8836,
+    "allTokens": 475911,
+    "frequentTokenPct": 1.9,
+    "excludedOnlyLemmas": 1785,
+    "excludedTokens": 3113,
+    "excludedByCategory": {
+      "固有名詞（Np）": 2872,
+      "民族名・地名形容（Ng）": 233,
+      "代名詞接尾辞（Sp）": 2,
+      "冠詞（Td）": 6,
+      "接続詞 וְ": 0
+    },
+    "targetLemmas": 3259,
+    "targetUnits": 3566,
+    "targetTokens": 5723,
+    "lemmasInCatalog": 3232,
+    "lemmasPartlyUndecided": 2,
+    "lemmasOnlyUndecided": [
+      "אֱוִיל מְרֹדַךְ",
+      "מִלכֹּם",
+      "עֲרָב",
+      "אִיכָבוֹד",
+      "לֹא עַמִּי",
+      "מַלְכָּם",
+      "בֵּית הָאֵצֶל",
+      "מִגְדַּל עֵדֶר",
+      "מַעֲלֵה אֲדֻמִּים",
+      "צפה",
+      "גֵּרוּת",
+      "גָּדֹול",
+      "גֹּויִם",
+      "הַר חֶרֶס",
+      "חֲפֹר",
+      "מַעֲלֵה גוּר",
+      "מַעֲלֵה הֶחָרֶס",
+      "נֶפֶת",
+      "עִיר הַמֶּלַח",
+      "עִירהַמֶּלַח",
+      "פְּקַח קֹוחַ",
+      "פְּקַחקוֹחַ",
+      "פִּיָּה",
+      "פֵּרֹות",
+      "קֵד",
+      "שִׁבְעָה",
+      "תֹּושָׁב"
+    ],
+    "missingLemmas": 0,
+    "missingUnits": 0,
+    "missingTokens": 0
+  },
+  "catalog": {
+    "entries": 3536,
+    "entryTokens": 5687,
+    "verbEntries": 1025,
+    "senses": 3657,
+    "sensesPerEntry": {
+      "1": 3418,
+      "2": 116,
+      "3": 1,
+      "4": 1
+    },
+    "entriesWithNotes": 4,
+    "unclassifiedTokens": 0,
+    "entriesWithUnclassified": 0,
+    "sensesByBasis": {
+      "condition": 240,
+      "placesOnly": 0,
+      "rest": 3417
+    },
+    "restTokens": 5349
+  },
+  "undecided": {
+    "entries": 30,
+    "tokens": 36,
+    "byReason": {
+      "A": {
+        "label": "素材の付け違い（lemma と番号・品詞が合わない、番号が空）",
+        "entries": 7,
+        "tokens": 7
+      },
+      "B": {
+        "label": "一つの形態素に二つの番号",
+        "entries": 0,
+        "tokens": 0
+      },
+      "C": {
+        "label": "語幹が素材で不明",
+        "entries": 0,
+        "tokens": 0
+      },
+      "D": {
+        "label": "本文または語の理解が分かれる",
+        "entries": 3,
+        "tokens": 3
+      },
+      "N": {
+        "label": "固有名の一部（対象外にする候補）",
+        "entries": 20,
+        "tokens": 26
+      },
+      "M": {
+        "label": "別の見出しと同じ語（まとめるかどうかの判断待ち）",
+        "entries": 0,
+        "tokens": 0
+      }
+    }
+  },
+  "tahotJoin": {
+    "words": 305517,
+    "joined": 305287
+  }
+}
