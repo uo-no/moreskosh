@@ -161,7 +161,7 @@ const NT = '/prep/MAT/3/1-17';
     const v = await page.evaluate(() => { const p = document.querySelector('#cmp-view'); return { t: p.innerText, l: [...p.querySelectorAll('a')].map((a) => a.getAttribute('href').split('?')[0]), all: document.querySelectorAll('[data-acct-link]').length, top: p.contains(document.elementFromPoint(p.getBoundingClientRect().right - 20, p.getBoundingClientRect().bottom - 20)) }; });
     check('T7：「設定」に文字の大きさとアカウント（入口は1つ）', /文字の大きさ/.test(v.t) && /アカウント設定/.test(v.t) && /@/.test(v.t) && v.l.join() === '/account,/terms,/privacy' && v.all === 1 && v.top, v);
     await page.keyboard.press('Escape');
-    await page.click('[data-itab="cmp"]');
+    await page.click('.cmp-pane[data-insp] [data-act="mats-open"]');
     const m = await page.evaluate(() => { const p = document.querySelector('.cmp-tmenu:not([hidden])'), r = (q) => p.querySelector(q).getBoundingClientRect(); return { all: r('[data-act="mats-all-tr"]').bottom <= r('.cmp-mat-row').top + 1, imp: r('[data-act="mats-import"]').left > r('.cmp-mats-h b').right, t: p.innerText }; });
     check('T7：比較のシートは、見出しの右に持ち込み、すべて選ぶは一覧の上、並べ方と説明は無い', m.all && m.imp && !/並べ方|目安|ありません/.test(m.t), m);
     await page.click('[data-act="mats-all-tr"]');

@@ -305,6 +305,7 @@ const memo = (page) => page.evaluate(() => {
       check('PC：「メモ」はヘッダーにあり（#944）、中身に重ならない（本文の下端には出ない。#901）', !!m && m.a <= m.b + 0.5 && m.fab === 0, JSON.stringify(m));
       await shot(page, 'pc');
       const o = await page.locator('.cmp-main option[value="greek"]').textContent();
+      await page.click('.cmp-pane[data-insp] [data-act="mats-open"]');
       const pc = await page.evaluate(() => { const c = document.querySelector('.cmp-main input[name="cmp-mat"][value="greek"]'); return { c: c && c.parentElement.textContent.trim(), has: [...document.querySelectorAll('.cmp-pane-h, .cmp-rctl')].some((e) => e.textContent.includes('ギリシャ語')) }; });
       check('#897 PC：プルダウン・比較する翻訳の呼び名は「SBLGNT」', o === 'SBLGNT' && pc.c === 'SBLGNT' && !pc.has, JSON.stringify([o, pc]));
       await ctx.close();

@@ -184,7 +184,7 @@ async function importHere(page, label, text) {
     /* S5：PC */
     {
       const { ctx, page } = await open(browser, base + '/prep/luk/2-1-20', { vp: PC, store: { compare_config_v1: cfg(['greek', 'slot:imp', 'tr:JA1955']) } });
-      if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
+      if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] [data-act="mats-open"]');
       const r = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { slot: m.querySelectorAll('input[value^="slot:"]').length, h: [...m.querySelectorAll('.cmp-mat-g')].map((x) => x.textContent), imp: [...m.querySelectorAll('[data-act="mats-import"]')].map((x) => x.textContent), btn: '比較する翻訳（' + m.querySelectorAll('input[name="cmp-mat"]:checked').length + '）' }; });
       check('S5 PC も組の見出しと置き場所の行は無い・ボタンは1つ・数はチェックの数', r.slot === 0 && !r.h.length && r.imp.join() === '手元の訳を持ち込む' && /（2）/.test(r.btn), JSON.stringify(r));
       await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu [data-act="mats-import"]');
@@ -261,7 +261,7 @@ async function importHere(page, label, text) {
     }
     {
       const { ctx, page } = await open(browser, base + '/prep/mat/25', { vp: PC });
-      if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]');
+      if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane[data-unit="text"] [data-act="mats-open"]');
       const r = await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-unit="text"] .cmp-tmenu'); return { cls: m.className, pos: getComputedStyle(m).position, tf: getComputedStyle(m).transform, bg: !!m.parentElement.querySelector('.cmp-sheet-bg') }; });
       check('M5 PC は本文の面のメニューのまま（ポップアップの指定・背景は無い）', r.cls === 'cmp-tmenu' && r.pos !== 'fixed' && r.tf === 'none' && !r.bg, JSON.stringify(r));
       errors.push(...page.errors); await ctx.close();

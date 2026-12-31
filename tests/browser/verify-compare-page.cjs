@@ -87,7 +87,7 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
   const settle = (page) => page.waitForFunction(() => !document.querySelector('.cmp-loading'), null, { timeout: 20000 }).then(() => page.waitForTimeout(200));
   /* #647：画面の並び・表示はアイコンのメニュー、訳文の出し方は「訳文」のメニューの中。閉じていれば開く */
   const openMenu = async (page) => { if (await page.$eval('#cmp-view', (e) => e.hidden)) await page.click('[data-act="view"]'); };
-  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (!(await page.$eval(q, (e) => e.hidden))) return; if (!(await page.$('.cmp-pane[data-unit="text"] .cmp-tmenu-b'))) { await page.click('.cmp-pane[data-unit="text"] .cmp-itab[data-itab="cmp"]'); return; } if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
+  const openTmenu = async (page) => { const q = '.cmp-pane[data-unit="text"] .cmp-tmenu'; if (await page.$(q + ':not([hidden])')) return; if (!(await page.$('.cmp-pane[data-unit="text"] .cmp-tmenu-b'))) { await page.click('.cmp-pane[data-unit="text"] [data-act="mats-open"]'); return; } if (await page.$eval('.cmp-pane[data-unit="text"] .cmp-tmenu-b', (b) => b.hidden || !b.getClientRects().length)) await page.evaluate(() => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll('.cmp-pane[data-unit="text"] [data-act="mats-open"]')]).click()); else await page.click('.cmp-pane[data-unit="text"] .cmp-tmenu-b'); };   /* #723：スマホの比較はページの見出しの「比べるもの」から */
   /* #901：PC は3面。中央（idx 0）はいつも本文（読むもの）、比較（text）・関連・辞書は右の面のタブ、記録は左の面の「記録」から右に開く一覧。
      #922：著者ごと・一緒に出る語・役割ごと・意味の分類は、語の詳細（開いた語の「もう少し見る」）の中の区画。旧い単位名のまま setUnit に渡すと、語の詳細を開く。
      モバイルの辞書は語の塊で、タブは持たない（#899） */
@@ -175,9 +175,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
   async function openTMenu(page, idx) {
     if (idx == null && await page.$('#cmp-pn')) { await openTab(page, 'cmp'); await settle(page); }   /* #775 */
     const P = idx == null ? '.cmp-pane[data-unit="text"]' : `.cmp-pane[data-idx="${idx}"]`;
-    if (!(await page.$eval(`${P} .cmp-tmenu`, (m) => m.hidden))) return;
+    if (await page.$(`${P} .cmp-tmenu:not([hidden])`)) return;
     /* #723：スマホの比較（1節ずつのページ送り）ではピルの材料ボタンを出さず、各ページの見出しの「比べるもの ▾」から開く */
-    if (!(await page.$(`${P} .cmp-tmenu-b`))) { await page.click(`${P} .cmp-itab[data-itab="cmp"]`); return; }   /* #941：PC は「比較」のタブ */
+    if (!(await page.$(`${P} .cmp-tmenu-b`))) { await page.click(`${P} [data-act="mats-open"]`); return; }   /* #966：PC は帯の「翻訳を追加」 */
     if (await page.$eval(`${P} .cmp-tmenu-b`, (b) => b.hidden || !b.getClientRects().length)) await page.evaluate((Q) => ((l) => l.find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }) || l[0])([...document.querySelectorAll(`${Q} [data-act="mats-open"]`)]).click(), P);
     else await page.click(`${P} .cmp-tmenu-b`);
   }

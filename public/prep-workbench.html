@@ -405,15 +405,17 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-tmenu[hidden] { display: none; }
 .cmp-pane-t { font-size: var(--text-caption); font-weight: var(--weight-semibold); padding: 2px var(--space-xs); }
 .cmp-pane-t .cmp-note { font-weight: normal; margin-left: var(--space-xs); }
-/* #901・#944・#955：列の帯。1段目＝タブ（名前と×で1つ。選択中は×の下まで下線）、その右に＋、右端は「この列を閉じる」（タブが2つ以上の列だけ）。2段目＝そのタブの操作 */
+/* #901・#944・#955・#966：列の帯。1段目＝タブ（名前と×で1つ。選択中は×の下まで下線）、その右に「翻訳を追加」の＋、右端は「この列を閉じる」（タブが2つ以上の列だけ）と＋（＋が一番右）。2段目＝そのタブの操作 */
 .cmp-ctab { display: inline-flex; align-items: center; flex: 0 1 auto; min-width: 0; border-bottom: 2px solid transparent; touch-action: none; user-select: none; -webkit-user-select: none; }
 .cmp-ctab.on { border-bottom-color: var(--accent); }
 .cmp-ctab > .cmp-itab { min-width: 0; padding-right: 2px; border-bottom: 0; }
 .cmp-tab-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 2px; padding: 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-sub); cursor: pointer; }
 .cmp-tab-x:hover { background: var(--border); color: var(--text-main); }
 .cmp-tab-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.cmp-col-add, .cmp-col-x { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; color: var(--text-sub); }
-.cmp-col-x { margin-left: auto; }
+.cmp-mats-add, .cmp-col-add, .cmp-col-x { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; color: var(--text-sub); }
+.cmp-col-end { display: inline-flex; align-items: center; flex: none; gap: var(--space-xs); margin-left: auto; }
+.cmp-mats-add[aria-expanded="true"] { background: var(--bg-panel); color: var(--text-main); }
+.cmp-pane-h > .cmp-tmenu { cursor: auto; }
 .cmp-col-add[aria-expanded="true"] { background: var(--bg-panel); color: var(--text-main); }
 .cmp-main:not(:has(> .cmp-pane ~ .cmp-pane)) :is(.cmp-col-x, .is-only > .cmp-tab-x) { display: none; }   /* 最後の1つの列・タブは閉じられない */
 /* #955：タブを動かしているあいだ。つかんだもの（薄く）・指先の名前・落とし先の線 */
@@ -1224,7 +1226,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-rctl .cmp-readtab > select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
   .cmp-readtab:has(> select:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   .cmp-pane > .cmp-insp-2 { position: relative; flex: none; padding: var(--space-xs) var(--space-xs) 0; }
-  .cmp-pane > .cmp-insp-2:has(.cmp-tmenu) { min-height: 0; padding: 0; }   /* 比較のシートは「比較」のタブの下に重ねる（帯の下に行は作らない） */
   .cmp-root:not(.is-solo) .cmp-verse { border-bottom: 0; }   /* #941：本文の節の区切りは節番号と余白だけ（区切り線は引かない） */
 }
 /* ───── #901：PC の3面。左の面は BibleGreen のメニューの形（#930。行は .app-menu-item--side） ───── */

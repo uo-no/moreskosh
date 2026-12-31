@@ -219,8 +219,8 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     check('F：同じ中身の列は、押した方だけが閉じる', await cols(page) === 'read,dict');
     await add(page, 'read', 'cmp'); await add(page, 'cmp', 'cmp');
     check('F：比較も2列にできる', await cols(page) === 'read,cmp,cmp~2,dict' && await page.evaluate(() => ['cmp', 'cmp~2'].every((c) => document.querySelectorAll(`.cmp-pane[data-col="${c}"] .cmp-verse`).length === 17)), await st(page));
-    await page.click(`${P('cmp~2')} .cmp-itab[data-itab="cmp"]`); await page.waitForTimeout(200);
-    check('F：2つ目の比較からも、比べるもののシートがその列の下に開く', await page.evaluate(() => { const m = [...document.querySelectorAll('.cmp-tmenu')].find((e) => !e.hidden), p = document.querySelector('.cmp-pane[data-col="cmp~2"]'); return !!m && Math.abs(m.getBoundingClientRect().left - p.getBoundingClientRect().left) < 60; }));
+    await page.click(`${P('cmp~2')} [data-act="mats-open"]`); await page.waitForTimeout(200);
+    check('F：2つ目の比較からも、比べるもののシートがその列の下に開く', await page.evaluate(() => { const m = [...document.querySelectorAll('.cmp-tmenu')].find((e) => !e.hidden), p = document.querySelector('.cmp-pane[data-col="cmp~2"]'); return !!m && m.closest('.cmp-pane') === p && m.getBoundingClientRect().top > p.getBoundingClientRect().top; }));
     await page.keyboard.press('Escape');
     await ctx.close();
     const u = await open(NT, conf(['read', 'dict', 'look'], { grp: [] })), q = u.page;

@@ -1293,20 +1293,59 @@
     document.querySelectorAll('.cmp-pane .cmp-read-sel').forEach((x) => { x.outerHTML = readSelectHtml(colAt(x)); });
     document.querySelectorAll('.cmp-pane .cmp-otread-sel').forEach((x) => { x.outerHTML = otReadSelectHtml(colAt(x)); });
   }
-  /* メニューを開くもの：スマホは材料のボタン、PC の比較は「比較」のタブ（#941） */
+  /* メニューを開くもの：スマホは材料のボタン、PC は列の帯の「翻訳を追加」（#966） */
   function menuOpener(m) {
     const pane = m.closest('.cmp-pane');
-    return m.parentElement.querySelector('.cmp-tmenu-b') || (pane && pane.querySelector('.cmp-itab[data-itab="cmp"]'));
+    return m.parentElement.querySelector('.cmp-tmenu-b') || (pane && pane.querySelector('[data-act="mats-open"]'));
   }
-  /* #941（PC）：比較を出しているときに「比較 ▾」のタブを押すと、翻訳の選択・並びのシートを出し入れする */
-  function toggleCmpSheet(pane) {
-    const menu = pane && pane.querySelector('.cmp-tmenu');
-    if (!menu) return;
-    closeTextMenus(menu);
+  /* #966（PC）：「翻訳を追加」で、比較する翻訳のシートを帯の下に出し入れする。シートは開くときに作る（どの列からも同じ中身） */
+  function toggleMats(btn) {
+    const head = btn.closest('.cmp-pane-h');
+    let menu = head.querySelector(':scope > .cmp-tmenu');
+    const open = !menu || menu.hidden;
+    closeTextMenus();
+    colMenuClose();
     setViewOpen(false);
-    menu.hidden = !menu.hidden;
-    const tab = menuOpener(menu);
-    if (tab) { tab.setAttribute('aria-expanded', String(!menu.hidden)); tab.focus({ preventScroll: true }); }
+    if (open) {
+      if (!menu) {
+        menu = document.createElement('div');
+        menu.className = 'cmp-tmenu';
+        menu.setAttribute('role', 'dialog');
+        menu.setAttribute('aria-label', '比較する翻訳');
+        head.append(menu);
+      }
+      menu.innerHTML = tmenuInnerHtml(head.parentElement.dataset.unit, 1);
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      /* 押したボタンの下。画面の列の並びからはみ出さない位置に寄せる */
+      const h = head.getBoundingClientRect(), box = main.getBoundingClientRect();
+      menu.style.left = `${Math.max(box.left + 4 - h.left, Math.min(btn.getBoundingClientRect().left - h.left, box.right - h.left - menu.offsetWidth - 4))}px`;
+    }
+    btn.focus({ preventScroll: true });
+  }
+  /* #966：シートで翻訳を選んだとき、比較がどの列にも出ていなければ出す（タブの列に比較があればそのタブへ、無ければ比較の列を足す。
+     列が COL_MAX でも、ほかの入口と同じく入れ替えずに足して横に送る）。シートは押した列の帯に開いたままにする */
+  /* シートの中で押したもの（列・送りの位置・チェック）。選ぶとシートの中身を描き直すので、処理の前に控える */
+  function matsFrom(el) {
+    const menu = el && el.closest('.cmp-tmenu');
+    return menu && { col: menu.closest('.cmp-pane').dataset.col, top: menu.scrollTop, name: el.name, value: el.value };
+  }
+  function matsReveal(from) {
+    if (isMobile() || main.querySelector(':scope > .cmp-pane:is([data-unit="text"], [data-unit="otcmp"])')) return;
+    S.recView = false;
+    const c = colOf('cmp');
+    if (!c) openCol('cmp');
+    else recols(c === INSP ? { insp: Object.assign({}, cfg.insp, { tab: 'cmp' }) } : null);
+    colShow(colOf('cmp'));
+    if (!from) return;
+    const { col, top, name, value } = from;
+    const btn = colPane(col) && colPane(col).querySelector('[data-act="mats-open"]');
+    if (!btn) return;
+    const now = () => btn.closest('.cmp-pane-h').querySelector(':scope > .cmp-tmenu');
+    if (!now() || now().hidden) toggleMats(btn);
+    now().scrollTop = top;
+    const input = name && now().querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    if (input) input.focus({ preventScroll: true });
   }
   function closeTextMenus(except) {
     document.querySelectorAll('.cmp-pane .cmp-tmenu').forEach((m) => {
@@ -1815,7 +1854,7 @@
       + `<span class="cmp-mfs-seg">${['小', '中', '大'].map((l, i) => `<label><input type="radio" name="cmp-fs" value="${i}"${cfg.font === i ? ' checked' : ''}><span>${l}</span></label>`).join('')}</span></div>`;
   }
   function tmenuInnerHtml(unit, idx) {
-    if (!isMobile()) return unit === 'otcmp' ? otMenuHtml() : textMenuHtml(unit, idx);
+    if (!isMobile()) return S.ot ? otMenuHtml() : textMenuHtml('text', idx);   /* #966：PC はどの列から開いても比較のシート */
     if (unit === 'read') return sheetHeadHtml('読むもの') + readChoicesHtml(idx);
     if (unit === 'text') {
       const role = roleOpenHtml(idx) ? `<p class="cmp-mat-act"><button type="button" class="cmp-sbtn app-btn app-btn--row" data-act="role-open">${ICO('role', 20)}<span>語の役割で読む</span></button></p>` : '';
@@ -1874,9 +1913,10 @@
   }
 
   /* ───────── 列を増やす・閉じる（PC、#944・#955）─────────
-     どの列の帯も、左からタブ（名前と×で1つ。ctabHtml）、そのすぐ右に＋（新しい列）。
+     どの列の帯も、左からタブ（名前と×で1つ。ctabHtml）、そのすぐ右に「翻訳を追加」の＋（#966）、右端に「列を閉じる」と＋（新しい列。＋が一番右）。
+       ・「翻訳を追加」：比較する翻訳のシートを開く（toggleMats）。翻訳シートの入口はこれ1つ
        ・タブの×：そのタブだけを消す（closeTab）。タブが1つの列では、列もなくなる。列もタブも最後の1つのときは出さない
-       ・列を閉じる：タブが2つ以上ある列の右端だけに出す（closeCol）。タブが1つの列では×と同じ結果になるので置かない
+       ・列を閉じる：タブが2つ以上ある列だけに出す（closeCol）。タブが1つの列では×と同じ結果になるので置かない
      ＋を押すと中身の一覧が出て、選ぶとその中身の列が、押した列の右に増える（本文は左端に入る。並びはドラッグで変えられる）。
      タブの列を閉じた後に、その列にあった中身を選ぶと、閉じたときのタブのまま開く */
   const colName = (c) => (c === INSP ? groupTabs().map((t) => t.label).join('・') : colKind(c) === 'read' ? (S.ot ? otReadName(otReadNow(c)) : readName(readNow(c))) : COL_OF[colKind(c)].label);
@@ -1887,8 +1927,10 @@
   }
   function colEndHtml(c) {
     const x = `この列を閉じる（${colName(c)}）`;
-    return `<button type="button" class="cmp-col-add app-btn app-btn--ghost app-btn--icon" data-act="col-add" data-col="${c}" aria-haspopup="menu" aria-expanded="false" aria-label="新しい列" title="新しい列">${ICO('coladd', 20)}</button>`
-      + (c === INSP && groupTabs().length > 1 ? `<button type="button" class="cmp-col-x app-btn app-btn--ghost app-btn--icon" data-act="col-x" data-col="${c}" aria-label="${x}" title="${x}">${ICO('colclose', 20)}</button>` : '');
+    return `<button type="button" class="cmp-mats-add app-btn app-btn--ghost app-btn--icon" data-act="mats-open" data-col="${c}" aria-haspopup="dialog" aria-expanded="false" aria-label="翻訳を追加" title="翻訳を追加">${ICO('plus', 20)}</button>`
+      + '<span class="cmp-col-end">'
+      + (c === INSP && groupTabs().length > 1 ? `<button type="button" class="cmp-col-x app-btn app-btn--ghost app-btn--icon" data-act="col-x" data-col="${c}" aria-label="${x}" title="${x}">${ICO('colclose', 20)}</button>` : '')
+      + `<button type="button" class="cmp-col-add app-btn app-btn--ghost app-btn--icon" data-act="col-add" data-col="${c}" aria-haspopup="menu" aria-expanded="false" aria-label="新しい列" title="新しい列">${ICO('coladd', 20)}</button></span>`;
   }
   /* その中身を、新しい列として足せない理由（足せるなら ''）。#955：表示中の中身も、もう1つ足せる */
   function colOff(id) {
@@ -2127,7 +2169,7 @@
   }
   main.addEventListener('pointerdown', (e) => {
     const h = e.target.closest('.cmp-pane-h');
-    if (e.button !== 0 || !e.isPrimary || !canDrag(h) || e.target.closest('.cmp-col-add, .cmp-col-x, .cmp-colm, .cmp-tmenu, .cmp-insp-2')) return;
+    if (e.button !== 0 || !e.isPrimary || !canDrag(h) || e.target.closest('.cmp-mats-add, .cmp-col-add, .cmp-col-x, .cmp-colm, .cmp-tmenu, .cmp-insp-2')) return;
     const t = e.target.closest('.cmp-ctab'), col = h.closest('.cmp-pane').dataset.col, one = col !== INSP || groupTabs().length < 2;
     const id = one ? colKind(h.querySelector('.cmp-ctab').dataset.tab) : t ? t.dataset.tab : null, alone = one || !id;
     drag = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, id, col, alone, src: alone ? h : t, name: alone ? (col === 'look' && S.wd ? '語の詳細' : col === 'look' && S.wit ? '背景と証言' : colName(col)) : COL_OF[id].label, on: false, to: null };
@@ -2380,15 +2422,14 @@
     applyAnchor(body, a);
   }
 
-  /* 比較・関連・辞書の列の帯（#901・#944・#955）：左からタブ（名前＋×）、＋（colEndHtml）。タブが1つの列は、アイコンと中身の名前。
-     そのタブの操作（.cmp-insp-2）：比較＝比較する翻訳のシート（「比較 ▾」のタブで出し入れする。toggleCmpSheet）、記録の一覧＝戻る。buildPane が帯の下へ移す（#941） */
+  /* 比較・関連・辞書の列の帯（#901・#944・#955）：左からタブ（名前＋×）、「翻訳を追加」と＋（colEndHtml）。タブが1つの列は、アイコンと中身の名前。
+     そのタブの操作（.cmp-insp-2）：記録の一覧＝戻る。buildPane が帯の下へ移す（#941）。比較のタブは中身の切り替えだけ（#966） */
   function inspHeadHtml(col, unit) {
     const tabs = col === INSP ? groupTabs() : INSP_TABS.filter((t) => t.id === colKind(col));
     const on = S.recView && col === recCol() ? '' : col === INSP ? inspTab() : colKind(col);
-    const h = tabs.map((t) => ctabHtml(col === INSP ? t.id : col, `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}"${t.id === 'cmp' ? ' aria-haspopup="true" aria-expanded="false" title="比較する翻訳を選ぶ"' : ''}>${tabs.length === 1 ? ICO(COL_OF[t.id].ico, 16) : ''}<span>${t.label}</span>${t.id === 'cmp' ? ICO('down', 14) : ''}</button>`, t.id === on, tabs.length === 1)).join('');
+    const h = tabs.map((t) => ctabHtml(col === INSP ? t.id : col, `<button type="button" role="tab" class="cmp-itab${t.id === on ? ' on' : ''}" data-itab="${t.id}" aria-selected="${t.id === on}">${tabs.length === 1 ? ICO(COL_OF[t.id].ico, 16) : ''}<span>${t.label}</span></button>`, t.id === on, tabs.length === 1)).join('');
     let ctl = '';
     if (!on) ctl = '<button type="button" class="cmp-rec-back app-btn app-btn--sm" data-act="rec-back" title="一覧を閉じて、前のタブに戻る">← 戻る</button><span class="cmp-pane-t">記録</span>';
-    else if (on === 'cmp') ctl = `<div class="cmp-rctl"><div class="cmp-tmenu" role="group" aria-label="比較する翻訳" hidden>${tmenuInnerHtml(unit, 1)}</div></div>`;
     return `<div class="cmp-insp-1"><div class="cmp-itabs" role="tablist" aria-label="${tabs.map((t) => t.label).join('・')}">${h}</div>${colEndHtml(col)}</div>${ctl ? `<div class="cmp-insp-2">${ctl}</div>` : ''}`;
   }
 
@@ -3123,7 +3164,9 @@
     /* #867：シートから取り込んだ（中身が入った・変わった）訳 */
     if (MP.fromMats && S.ref && key === mineChKey()) {
       const was = (l) => JSON.stringify((mineEntry(prev, l) || {}).verses || {});
-      matsShowImported(entries.filter((e) => JSON.stringify(e.verses) !== was(e.label)).map((e) => e.label));
+      const got = entries.filter((e) => JSON.stringify(e.verses) !== was(e.label)).map((e) => e.label);
+      matsShowImported(got);
+      if (got.length) matsReveal(null);
     }
     if (S.ref && key === mineChKey()) mineLaneRefresh();   /* #708：研究画面の表示をその場で更新する */
     return true;
@@ -4034,7 +4077,7 @@
     let b = MP.back && MP.back.isConnected && MP.back.offsetParent !== null ? MP.back : null;
     if (!b) {
       const pane = MP.backKey ? main.querySelector(`.cmp-pane[data-unit="${CSS.escape(MP.backKey)}"]`) : null;
-      b = (pane && pane.querySelector('[data-mine="pop"]')) || main.querySelector('[data-mine="pop"]') || main.querySelector('[data-coll="mine"]');
+      b = (pane && pane.querySelector('[data-mine="pop"]')) || main.querySelector('[data-mine="pop"]') || main.querySelector('[data-coll="mine"]') || main.querySelector('[data-act="mats-open"]');
     }
     MP.back = null;
     if (b) b.focus({ preventScroll: true });
@@ -6377,12 +6420,13 @@
       /* #723：比較の前・次の節 */
       const pg = e.target.closest('[data-act="pg-prev"], [data-act="pg-next"]');
       if (pg) { e.preventDefault(); const b2 = $('.cmp-body.cmp-paged', pane); if (b2) pageStep(b2, pg.dataset.act === 'pg-next' ? 1 : -1); return; }
-      const cx = e.target.closest('[data-act="tab-x"], [data-act="col-x"], [data-act="col-add"], [data-act="col-pick"]');   /* #944・#955：タブの×・列を閉じる・＋と、中身の一覧 */
+      const cx = e.target.closest('[data-act="tab-x"], [data-act="col-x"], [data-act="col-add"], [data-act="col-pick"], [data-act="mats-open"]');   /* #944・#955：タブの×・列を閉じる・＋と、中身の一覧。#966：翻訳を追加 */
       if (cx) {
         e.preventDefault(); e.stopPropagation();
         if (cx.dataset.act === 'tab-x') closeTab(cx.dataset.tab, pane.dataset.col);
         else if (cx.dataset.act === 'col-x') closeCol(cx.dataset.col);
         else if (cx.dataset.act === 'col-add') colMenuOpen(cx);
+        else if (cx.dataset.act === 'mats-open') toggleMats(cx);
         else addCol(cx.dataset.v, cx.closest('.cmp-colm').dataset.col);
         return;
       }
@@ -6396,7 +6440,8 @@
       /* #719：スマホの材料のシートを閉じる（×・背景） */
       if (e.target.closest('[data-act="sheet-close"]')) { e.preventDefault(); closeTextMenus(); return; }
       /* メニューの中身は描き直すので、押したボタンは外れる。文書の「外を押したら閉じる」に届かせない（メニューは開いたまま） */
-      if (e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]')) { e.preventDefault(); e.stopPropagation(); if (S.ot) otToggleAll(); else toggleAllTranslations(); return; }
+      const allBtn = e.target.closest('.cmp-tmenu [data-act="mats-all-tr"]');
+      if (allBtn) { e.preventDefault(); e.stopPropagation(); const from = matsFrom(allBtn); if (S.ot) otToggleAll(); else toggleAllTranslations(); matsReveal(from); return; }
       /* #867：シートから取り込みを開く（今開いている書・章が対象） */
       const mi = e.target.closest('.cmp-tmenu [data-act="mats-import"]');
       if (mi) { e.preventDefault(); e.stopPropagation(); openMineMgr(mi); MP.fromMats = MP.open; return; }
@@ -6404,15 +6449,13 @@
       const it = e.target.closest('[data-itab]');
       if (it) {
         e.preventDefault();
-        const sheet = it.dataset.itab === 'cmp' && !isMobile(), c = pane.dataset.col;
-        if (sheet) e.stopPropagation();   /* 「外を押したら閉じる」に届かせない */
-        if (it.classList.contains('on')) { if (sheet) toggleCmpSheet(pane); return; }
+        const c = pane.dataset.col;
+        if (it.classList.contains('on')) return;
         /* #955：同じ中身の列がほかにあっても、押した列のタブを切り替える */
         S.recView = false;
         if (it.dataset.itab === 'dict') S.otDict = true;   /* #956 */
         recols(c === INSP ? { insp: Object.assign({}, cfg.insp, { tab: it.dataset.itab }) } : null);
         colShow(c);
-        /* #954：ほかのタブから来たときは比較だけを出す（翻訳を選ぶ面は、比較を出しているときにもう一度押すと開く） */
         const p = colPane(c), nb = p && p.querySelector(`.cmp-itab[data-itab="${it.dataset.itab}"]`);
         if (nb) nb.focus({ preventScroll: true });
         return;
@@ -6502,9 +6545,9 @@
     else if (e.target.matches('.cmp-read-sel')) setRead(e.target);
     else if (e.target.name === 'cmp-read') setRead(e.target);   /* #719：スマホの「読む」のシート */
     else if (e.target.name === 'cmp-otread') setOtRead(e.target);
-    else if (e.target.name === 'cmp-otmat') otLanesFromMenu(e.target);
+    else if (e.target.name === 'cmp-otmat') { const from = matsFrom(e.target); otLanesFromMenu(e.target); matsReveal(from); }
     else if (e.target.name === 'cmp-mat') {
-      const menu = e.target.closest('.cmp-tmenu');
+      const menu = e.target.closest('.cmp-tmenu'), from = matsFrom(e.target);
       let on = [...menu.querySelectorAll('input[name="cmp-mat"]:checked')].map((x) => x.value).filter(validMat);
       /* #867：置き場所を通して出ている訳の行は、構成には入れない。その行を外したときは、置き場所を中の訳の名前に置き換えて、その訳だけを外す */
       const viaSlot = slotFilled();
@@ -6521,6 +6564,7 @@
       const full = matList().full;
       setConfig({ mats: on, order: savedOrder(cfg.order, full, full) }, { rerender: 'cmp' });
       refreshSettings();   /* 目安文・列並びの可否・取り込んだ訳の行を写し直す（メニューは開いたまま） */
+      matsReveal(from);
     }
     else if (e.target.matches('.cmp-mine-view') && colAt(pane) !== 'read') setReadCol(colAt(pane), e.target.value === MINE_SET_VIEW ? 'mine' : `mine:${e.target.value}`);
     else if (e.target.matches('.cmp-mine-view')) { mineViewSel = { key: mineChKey(), view: e.target.value }; mineLaneRefresh(); }
@@ -6999,10 +7043,10 @@
     root.classList.toggle('cmp-fs-2', cfg.font === 2);
   }
   /* #941（PC）：比較のシートは、外を押し始めたときに閉じる（本文の面の中の押下は click が届かないので pointerdown で見る）。
-     「比較」のタブはそのタブの処理で出し入れする */
+     「翻訳を追加」はそのボタンの処理で出し入れする（#966） */
   document.addEventListener('pointerdown', (e) => {
-    if (isMobile() || !main.querySelector('.cmp-pane[data-insp] .cmp-tmenu:not([hidden])')) return;
-    if (!e.target.closest('.cmp-tmenu, .cmp-pane[data-insp] [data-itab="cmp"]')) closeTextMenus();
+    if (isMobile() || !main.querySelector('.cmp-pane .cmp-tmenu:not([hidden])')) return;
+    if (!e.target.closest('.cmp-tmenu, [data-act="mats-open"]')) closeTextMenus();
   }, true);
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.cmp-tmenu, .cmp-tmenu-b')) closeTextMenus();

@@ -169,8 +169,8 @@ const DBW = () => newDb({ works: newWorks([{ id: ID, places: [JHN], proposition:
     const sels = [...new Set(f.map((x) => x.sel))].filter(Boolean);
     check(`G ${mob ? 'スマホ幅' : 'PC'}：比較の前に「比較する翻訳」の面が開かず、見出しも途中で替わらない`, f.length > 3 && !f.some((x) => x.sheet) && sels.length <= 1, { n: f.length, sheet: f.filter((x) => x.sheet).length, sels });
     if (!mob) {
-      await page.click('.cmp-itab[data-itab="cmp"]', T); await page.waitForTimeout(400);
-      check('G PC：比較を出しているときにもう一度押すと「比較する翻訳」が開く（入口は前と同じ）', await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-insp] .cmp-tmenu'); return !!m && !m.hidden; }));
+      await page.click('.cmp-pane[data-insp] [data-act="mats-open"]', T); await page.waitForTimeout(400);
+      check('G PC：「翻訳を追加」を押すと「比較する翻訳」が開く（#966）', await page.evaluate(() => { const m = document.querySelector('.cmp-pane[data-insp] .cmp-tmenu'); return !!m && !m.hidden; }));
     }
     await page.context().close();
   };
