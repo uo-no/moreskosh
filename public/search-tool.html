@@ -1322,10 +1322,11 @@ body.is-lobby .s-header .share-url-btn { display: none; }
 body.is-lobby .s-header .s-btn-back { min-width: 36px; min-height: 44px; padding: 0; justify-content: center; }
 /* 見出しの中心を画面高の約28%へ（block上端56px＋見出し高の半分≒40px を差し引く） */
 body.is-lobby .s-search-block { padding-top: max(var(--s-sp-7), calc(28vh - 96px)); }
+/* ワードマーク「Greekn」は Gentium Plus Bold（#976）。同じ px では小さく見えるので、和文書体のときより約1割大きくしてある（79・48・26・22px） */
 body.is-lobby .s-search-title {
-    font-family: var(--s-ff-ui);
-    font-size: 72px;
-    font-weight: 500;
+    font-family: var(--font-greek);
+    font-size: 79px;
+    font-weight: var(--weight-bold);
     letter-spacing: -0.03em;
     line-height: 1.1;
     text-align: center;
@@ -1351,7 +1352,7 @@ body.is-lobby .search-input-wrap {
 /* 検索窓の形はロビーが正（#75）：結果画面（PC・モバイル）も同じ値を使う */
 .search-icon-btn { top: 24px; right: 16px; }
 @media (max-width: 700px) {
-    body.is-lobby .s-search-title { font-size: 44px; text-align: center; }
+    body.is-lobby .s-search-title { font-size: 48px; text-align: center; }
     body.is-lobby .s-search-block { padding-top: max(16px, calc(28vh - 72px)); }
 }
 
@@ -1396,9 +1397,9 @@ body.is-lobby .search-input-wrap {
         display: flex;
         align-items: center;
         margin: 0;
-        font-family: var(--s-ff-ui);
-        font-size: 24px;
-        font-weight: 500;
+        font-family: var(--font-greek);
+        font-size: 26px;
+        font-weight: var(--weight-bold);
         letter-spacing: -0.03em;
         line-height: 1;
         text-align: left;
@@ -1465,8 +1466,8 @@ body.is-lobby .search-input-wrap {
     body:not(.is-lobby) .s-head-row > .s-search-title {
         flex: none; height: 48px; margin: 0;
         display: flex; align-items: center;
-        font-family: var(--s-ff-ui);
-        font-size: 20px; font-weight: 500; letter-spacing: -0.03em; line-height: 1;
+        font-family: var(--font-greek);
+        font-size: 22px; font-weight: var(--weight-bold); letter-spacing: -0.03em; line-height: 1;
         text-align: left; white-space: nowrap;
     }
     body:not(.is-lobby) .s-head-row > .search-input-wrap { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
