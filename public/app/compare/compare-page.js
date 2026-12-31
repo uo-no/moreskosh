@@ -1913,7 +1913,7 @@
   }
 
   /* ───────── 列を増やす・閉じる（PC、#944・#955）─────────
-     どの列の帯も、左からタブ（名前と×で1つ。ctabHtml）、そのすぐ右に「翻訳を追加」の＋（#966）、右端に「列を閉じる」と＋（新しい列。＋が一番右）。
+     どの列の帯も、左からタブ（名前と×で1つ。ctabHtml）、そのすぐ右に「翻訳を追加」（本に＋のアイコン。#966）、右端に「列を閉じる」と＋（新しい列。＋が一番右）。
        ・「翻訳を追加」：比較する翻訳のシートを開く（toggleMats）。翻訳シートの入口はこれ1つ
        ・タブの×：そのタブだけを消す（closeTab）。タブが1つの列では、列もなくなる。列もタブも最後の1つのときは出さない
        ・列を閉じる：タブが2つ以上ある列だけに出す（closeCol）。タブが1つの列では×と同じ結果になるので置かない
@@ -1927,7 +1927,7 @@
   }
   function colEndHtml(c) {
     const x = `この列を閉じる（${colName(c)}）`;
-    return `<button type="button" class="cmp-mats-add app-btn app-btn--ghost app-btn--icon" data-act="mats-open" data-col="${c}" aria-haspopup="dialog" aria-expanded="false" aria-label="翻訳を追加" title="翻訳を追加">${ICO('plus', 20)}</button>`
+    return `<button type="button" class="cmp-mats-add app-btn app-btn--ghost app-btn--icon" data-act="mats-open" data-col="${c}" aria-haspopup="dialog" aria-expanded="false" aria-label="翻訳を追加" title="翻訳を追加">${ICO('bookadd', 20)}</button>`
       + '<span class="cmp-col-end">'
       + (c === INSP && groupTabs().length > 1 ? `<button type="button" class="cmp-col-x app-btn app-btn--ghost app-btn--icon" data-act="col-x" data-col="${c}" aria-label="${x}" title="${x}">${ICO('colclose', 20)}</button>` : '')
       + `<button type="button" class="cmp-col-add app-btn app-btn--ghost app-btn--icon" data-act="col-add" data-col="${c}" aria-haspopup="menu" aria-expanded="false" aria-label="新しい列" title="新しい列">${ICO('coladd', 20)}</button></span>`;
