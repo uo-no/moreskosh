@@ -63,8 +63,9 @@ body { margin: 0; background: var(--bg); font-family: var(--font-ui); color: var
 .fg-top { position: sticky; top: 0; z-index: 10; background: var(--fg-y-glass); border-bottom: 1px solid var(--border); }
 .fg-top .fg-in { display: flex; align-items: center; min-height: 48px; }
 .fg-top b { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
-.fg-grad { background: linear-gradient(180deg, var(--fg-y-heading) 0%, var(--fg-y-heading) 55%, var(--fg-y-ochre) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-.fg-gradw { background: linear-gradient(180deg, var(--fg-y-night-text) 0%, var(--fg-y-night-text) 50%, var(--fg-y-night-sub) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+/* 見出しの色（#976：グラデーション文字をやめて単色にした）。白い面は琥珀色、濃い面は明るい文字色 */
+.fg-grad { color: var(--fg-y-heading); }
+.fg-gradw { color: var(--fg-y-night-text); }
 
 /* ── 1. 冒頭 ── */
 .fg-hero { text-align: center; padding-top: clamp(88px, 16vh, 160px); }
@@ -92,9 +93,10 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 .fg-flow { margin: 0; padding: 0; list-style: none; counter-reset: fgstep; }
 .fg-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl) clamp(var(--space-7), 6vw, calc(var(--space-8) * 1.25)); align-items: center; padding: calc(var(--space-8) * 1.25) 0; border-top: 1px solid var(--border); }
 .fg-step:last-child { border-bottom: 1px solid var(--border); }
-.fg-step h3 { margin: 0; font-size: clamp(var(--text-headline), 2.6vw, var(--text-display)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
-.fg-step h3::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
-.fg-words h3 { margin-bottom: var(--space-lg); }
+/* 段の見出しは h1 の次の階層なので h2（#976）。大きさは .fg-sec h2 ではなくここで決める */
+.fg-sec .fg-step h2 { margin: 0; font-size: clamp(var(--text-headline), 2.6vw, var(--text-display)); font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.01em; }
+.fg-step h2::before { counter-increment: fgstep; content: counter(fgstep); display: block; margin-bottom: var(--space-xs); font-size: var(--text-caption); font-weight: var(--weight-semibold); color: var(--fg-strong); letter-spacing: 0.08em; }
+.fg-sec .fg-words h2 { margin-bottom: var(--space-lg); }
 .fg-step p { margin: 0; font-size: var(--text-title); color: var(--text-sub); line-height: 1.8; }
 .fg-shot { display: block; box-sizing: border-box; width: 310px; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 36px; box-shadow: 0 24px 56px -28px rgba(0,0,0,0.22), 0 4px 16px -6px rgba(0,0,0,0.08); }
 /* スポルジョンの引用（#731）：左の線と出典で引用として示す */
@@ -119,7 +121,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
 /* 日本語の折り返し（#733） */
 .fg-hero, .fg-sec { line-break: strict; overflow-wrap: anywhere; }
 .fg-sec p, .fg-sec li, .fg-sec summary, .fg-sec figcaption, .fg-core { word-break: auto-phrase; text-wrap: pretty; }
-.fg-sec h2, .fg-sec h3, .fg-copy, .fg-hero h1 { word-break: auto-phrase; text-wrap: balance; }
+.fg-sec h2, .fg-copy, .fg-hero h1 { word-break: auto-phrase; text-wrap: balance; }
 .fg-ph { display: inline-block; }
 
 /* ── 4. 現在のご案内（#694） ── */
@@ -176,8 +178,8 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
   .fg-lede { padding: var(--space-xl) 0 var(--space-lg); }
   .fg-flowsec { padding-top: 0; }
   .fg-step { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding: var(--space-8) 0; }
-  .fg-step h3 { font-size: var(--text-headline); }
-  .fg-words h3 { margin-bottom: var(--space-md); }
+  .fg-sec .fg-step h2 { font-size: var(--text-headline); }
+  .fg-sec .fg-words h2 { margin-bottom: var(--space-md); }
   .fg-step p { font-size: var(--text-body-lg); line-height: 1.8; }
   .fg-step > .fg-shot { width: min(300px, 80vw); justify-self: center; }
   .fg-sp { margin-top: var(--space-md); }
@@ -228,7 +230,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
             <ol class="fg-flow">
                 <li class="fg-step fg-r">
                     <div class="fg-words">
-                        <h3>箇所を開く</h3>
+                        <h2>箇所を開く</h2>
                         <div>
                             <p><span class="fg-ph">読む範囲を決めると、</span><span class="fg-ph">原文と訳を開けます。</span><span class="fg-ph">記録は、</span><span class="fg-ph">ワークスペースごとに分かれます。</span></p>
                         </div>
@@ -241,7 +243,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
-                        <h3>語と節を見る</h3>
+                        <h2>語と節を見る</h2>
                         <div>
                             <p><span class="fg-ph">語を押すと、</span><span class="fg-ph">この箇所での意味が出ます。</span><span class="fg-ph">見たものは、</span><span class="fg-ph">自動で残ります。</span></p>
                         </div>
@@ -254,7 +256,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
-                        <h3>命題を自分の言葉で書く</h3>
+                        <h2>命題を自分の言葉で書く</h2>
                         <div>
                             <p><span class="fg-ph">命題の欄に、</span><span class="fg-ph">自分の言葉で書きます。</span></p>
                         </div>
@@ -267,7 +269,7 @@ a.fg-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4
                 </li>
                 <li class="fg-step fg-r">
                     <div class="fg-words">
-                        <h3>見たものから選んで書き出す</h3>
+                        <h2>見たものから選んで書き出す</h2>
                         <div>
                             <p><span class="fg-ph">書き出すときに、</span><span class="fg-ph">残ったものから</span><span class="fg-ph">最後に自分で選びます。</span></p>
                         </div>

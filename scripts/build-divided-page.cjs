@@ -69,7 +69,7 @@ const items = entries.map((e) => {
   }
   const id = `${e.strong}-${e.sense}`;
   return `<li id="${id}">
-<h3><a href="/ja/word/${e.strong}/"><span class="sp-greek" lang="grc">${esc(lemma)}</span></a> <span class="sp-id">${e.strong}</span>　語義${esc(e.sense)}「${esc(e.label)}」</h3>
+<h2><a href="/ja/word/${e.strong}/"><span class="sp-greek" lang="grc">${esc(lemma)}</span></a> <span class="sp-id">${e.strong}</span>　語義${esc(e.sense)}「${esc(e.label)}」</h2>
 <p class="sp-ref">対象箇所（${e.tokens.length}件）：${refs.map((r) => `<a href="${refUrl(r)}">${esc(refJa(r))}</a>`).join('、')}</p>
 <p class="sp-note">${e.kind === 'reading' ? `競合する候補（読み${e.axis ? `。分かれる観点：${esc(e.axis)}` : ''}）` : '競合する候補（語義）'}</p>
 ${cand}

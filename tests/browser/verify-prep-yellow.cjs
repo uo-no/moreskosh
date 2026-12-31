@@ -34,7 +34,7 @@ function audit() {
     const chain = [];
     for (let e = el; e; e = e.parentElement) {
       const cs = getComputedStyle(e); const c = parse(cs.backgroundColor);
-      const g = /gradient/.test(cs.backgroundImage) && cs.webkitBackgroundClip !== 'text' ? stops(cs.backgroundImage) : [];
+      const g = /gradient/.test(cs.backgroundImage) ? stops(cs.backgroundImage) : [];
       if (g.length) { chain.push({ g }); if (g.length > 1) break; }
       if (c && c[3] > 0) { chain.push({ c }); if (c[3] >= 1) break; }
     }
@@ -50,12 +50,10 @@ function audit() {
     const cs = getComputedStyle(el);
     if (cs.visibility !== 'visible') continue;
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
-    let fgs = [parse(cs.color)];
-    const clip = el.closest('.fg-grad, .fg-gradw');
-    if (clip) fgs = stops(getComputedStyle(clip).backgroundImage);
+    const fgs = [parse(cs.color)];
     const size = parseFloat(cs.fontSize); const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
     let worst = 99;
-    for (const bg of bgs(clip ? clip.parentElement : el)) for (const fg of fgs) worst = Math.min(worst, ratio(over(fg, bg), bg));
+    for (const bg of bgs(el)) for (const fg of fgs) worst = Math.min(worst, ratio(over(fg, bg), bg));
     n += 1;
     if (worst < (large ? 3 : 4.5)) low.push(`${el.tagName}.${el.className}「${el.textContent.trim().slice(0, 16)}」${worst.toFixed(2)}`);
   }
@@ -67,7 +65,7 @@ function audit() {
     const r = el.getBoundingClientRect();
     if (c && c[3] > 0.5 && c[0] > 180 && Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 12 && r.width * r.height > 20000) yellow.push(`${el.tagName}.${el.className} ${c.slice(0, 3).join(',')}`);
   }
-  const h = [...document.querySelectorAll('h1, h2, h3')].filter((e) => e.getClientRects().length && !e.closest('.fg-panel, .fg-dark') && !e.querySelector('.fg-grad') && !e.matches('.fg-grad')).map((e) => getComputedStyle(e).color);
+  const h = [...document.querySelectorAll('h1, h2, h3')].filter((e) => e.getClientRects().length && !e.closest('.fg-panel, .fg-dark')).map((e) => getComputedStyle(e).color);
   return { n, low: [...new Set(low)], yellow: [...new Set(yellow)], text: getComputedStyle(document.body).color, h: [...new Set(h)], bg: getComputedStyle(document.body).backgroundColor, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }
 
@@ -101,7 +99,7 @@ function audit() {
       await inspect(s.page, `LP ${w}`, `lp-${w}`);
       const btn = await s.page.$eval('a.fg-btn', (e) => getComputedStyle(e).backgroundColor);
       check(`Y3 LP ${w}：主ボタンは黄土色`, btn === 'rgb(134, 97, 15)', btn);
-      const num = await s.page.$$eval('.fg-step h3', (els) => els.map((e) => getComputedStyle(e, '::before').color));
+      const num = await s.page.$$eval('.fg-step h2', (els) => els.map((e) => getComputedStyle(e, '::before').color));
       check(`Y3 LP ${w}：段階番号は濃い琥珀色`, num.length === 4 && num.every((c) => c === AMBER), num.join());
       await s.ctx.close();
 
