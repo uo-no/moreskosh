@@ -3,7 +3,7 @@
  *
  * 位置づけ：FishGate の作業台（compare-page.js）の旧約の箇所で、本人のアカウント（red_edition_access に行がある）だけに出す「ヘブライ語」のタブの中身。
  * #701：「1節ずつ比較して読む」のタブのヘブライ語の行（verseRowHtml）も、同じ語チップ（chipsHtml）と詳細（detailHtml）を使う。
- * データは Account.redEdition.chapter() が非公開バケットから読む、日本語訳の章ごとのファイル（hebrew/tools/build-deu-delivery.cjs の生成物）。
+ * データは Account.redEdition.chapter() が非公開バケットから読む、日本語訳の章ごとのファイル（hebrew/tools/build-delivery.cjs の生成物）。
  *
  * 決めごと
  *   - 本文の範囲だけを右から左（dir="rtl"）にする。画面全体の向きは変えない。
