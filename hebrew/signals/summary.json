@@ -1,0 +1,61 @@
+{
+ "status": "draft",
+ "undecided": 24179,
+ "entries": 643,
+ "decidable": 2771,
+ "clash": 39,
+ "fewOnly": 6029,
+ "flatOnly": 141,
+ "none": 15199,
+ "byChance": 0,
+ "heldOutChapters": {
+  "tokens": 153738,
+  "predicted": 61239,
+  "right": 58126
+ },
+ "heldOutConditions": {
+  "tokens": 153738,
+  "predicted": 29868,
+  "right": 12346,
+  "senseKept": {
+   "predicted": 21772,
+   "right": 12346
+  }
+ },
+ "read": {
+  "randomDecidable": {
+   "n": 127,
+   "first": 92,
+   "any": 98
+  },
+  "randomDecidableOtherEntries": {
+   "n": 49,
+   "first": 37,
+   "any": 40
+  },
+  "estimatedRight": 2221,
+  "ambiguous": {
+   "無作為・決まる側": 17,
+   "無作為・決まらない側": 25
+  },
+  "merged": {
+   "無作為・決まる側": {
+    "read": 130,
+    "decided": 116,
+    "right": 101
+   },
+   "無作為・決まらない側": {
+    "read": 130,
+    "decided": 47,
+    "right": 44
+   }
+  }
+ },
+ "entryUndecided": {
+  "entries": 261,
+  "tokens": 446
+ },
+ "purityOnly": 3790,
+ "twoSenses": 2824,
+ "bestMerge": 12637
+}
