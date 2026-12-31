@@ -4316,6 +4316,7 @@
   /* #923：辞書の面の「本文の違い」のカード */
   const naBoxHtml = (list) => `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p><ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
   /* #969：注記を見える位置へ寄せて、少しの間だけ色を付ける */
+  let naTimer = 0;
   function naReveal(note) {
     const sc = note.closest('.cmp-page') || note.closest('.cmp-body');
     if (!sc) return;
@@ -4325,7 +4326,8 @@
     sc.scrollTop += (r.top - br.top) - sc.clientHeight / 4;
     main.querySelectorAll('.cmp-nan.is-target').forEach((el) => el.classList.remove('is-target'));
     note.classList.add('is-target');
-    setTimeout(() => note.classList.remove('is-target'), 2400);
+    clearTimeout(naTimer);   /* 続けて押したとき、前の解除で早く消えないように */
+    naTimer = setTimeout(() => note.classList.remove('is-target'), 2400);
   }
   const naShown = (v) => [...document.querySelectorAll(`.cmp-root .cmp-nan[data-v="${v}"]`)].find((x) => x.getClientRects().length);
   /* 本文の印・左の面の節番号から、その節の下の注記へ。見えている面に注記が無いとき（訳を読んでいる・スマホの本文）は比較を開く */

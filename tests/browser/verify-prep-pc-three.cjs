@@ -123,7 +123,8 @@ const ROWS = [row('r1', 'memo', 1, { body: BODY }), row('r2', 'memo', 4, { verse
     check('T2 中央の語 → 右の「辞書」がその語、記録の対象もその語（#941：見出しには出さない）', s.tabs === '比較|関連|辞書*' && (await page.locator('.cmp-pn-tgt').count()) === 0 && /3:12/.test(await page.locator('.cmp-pn-rec [data-pnrec]').getAttribute('aria-label')) && (await page.locator('.cmp-card.is-open, .cmp-card.on, .cmp-card.cmp-sel').count()) >= 0, s.tabs);
     check('T2 右が替わっても、中央の本文は描き直さず位置も保つ', (await scrollMid(page)) === y0 && (await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"] .cmp-body').__same === 1)));
     await act(page, '.cmp-pane[data-idx="0"] .cmp-vd[data-v="16"]');
-    check('T2 中央の「*」 → 右の「比較」のその節', (await st(page)).sel === '16' && (await seen(page, 1, 16)));
+    s = await st(page);
+    check('T2 中央の「*」 → その節の下の注記へ寄る。右のタブは替えない（#969）', s.sel === '16' && s.tabs === '比較|関連|辞書*' && (await page.locator('.cmp-pane[data-idx="0"] .cmp-verse[data-v="16"] .cmp-nan.is-target').isVisible()), [s.sel, s.tabs]);
 
     /* T3：手動の開閉（広い幅で閉じたことは残る） */
     await act(page, '.cmp-side [data-side-act="toggle"]');
