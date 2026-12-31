@@ -93,15 +93,28 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 .dsh-item-m { font-size: var(--text-caption); color: var(--text-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-boot { padding-top: var(--space-lg); }
 .dsh-empty, .dsh-loading { font-size: var(--text-caption); color: var(--text-sub); margin: 0; line-height: 1.7; }
-/* #950：以前のワークスペースの行。行全体が箇所へのリンク。スマホ幅は右端にピン留め（#938 の操作）を重ねた別のボタンで置く（押す範囲は重ならない） */
+/* #950：以前のワークスペースの行。行全体が箇所へのリンク。右端に「…」（#965）を重ねた別のボタンで置く（押す範囲は重ならない） */
 #dsh-recent h3 { font-size: var(--text-caption); font-weight: normal; color: var(--text-sub); margin: 0 0 var(--space-xs); }
 .dsh-row { position: relative; }
 .dsh-row .dsh-item { flex: 1 1 auto; }
-.dsh-row.has-pin { display: flex; }
-.dsh-pin { display: none; }
+.dsh-row.has-more { display: flex; }
+.dsh-row.has-more .dsh-item { padding-right: 52px; }
+.dsh-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; right: calc(-1 * var(--space-sm)); top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-m); color: var(--text-sub); background: transparent; cursor: pointer; }
+.dsh-more:is(:hover, [aria-expanded="true"]) { background: var(--bg-panel); }
+.dsh-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.dsh-rowmenu { position: absolute; right: 0; top: calc(50% + 22px); z-index: 20; min-width: 180px; }
+.dsh-rowmenu.up { top: auto; bottom: calc(50% + 22px); }
 .dsh-pins { margin-bottom: var(--space-md); }
-.dsh-pin-msg { margin: 0; font-size: var(--text-caption); color: var(--color-negative); }
-.dsh-pin-msg:empty { display: none; }
+.dsh-row-msg { margin: 0; font-size: var(--text-caption); color: var(--color-negative); }
+.dsh-row-msg:empty { display: none; }
+/* #965：非表示のワークスペース（畳んだ一覧） */
+.dsh-hidden { margin-top: var(--space-md); }
+.dsh-hidden summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-caption); color: var(--text-sub); cursor: pointer; list-style: none; }
+.dsh-hidden summary::-webkit-details-marker { display: none; }
+.dsh-hidden summary::after { content: "▸"; }
+.dsh-hidden[open] summary::after { content: "▾"; }
+.dsh-row.is-hidden { display: flex; align-items: center; gap: var(--space-md); }
+.dsh-restore { flex: 0 0 auto; }
 .dsh-rec-l { display: none; }   /* #776：続きからの記録を開く（スマホ幅だけ） */
 .dsh-note { margin: var(--space-sm) 0 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .dsh-sec > .dsh-note.top { margin: 0 0 var(--space-sm); }
@@ -132,10 +145,6 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 @media (max-width: 760px) {
   .dsh-wrap { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
   .dsh-rec-l { display: inline-flex; margin-top: var(--space-xs); }
-  /* #938・#950 */
-  .dsh-row.has-pin .dsh-item { padding-right: 52px; }
-  .dsh-pin { display: inline-flex; align-items: center; justify-content: center; position: absolute; right: calc(-1 * var(--space-sm)); top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-m); color: var(--text-hint); background: transparent; cursor: pointer; }
-  .dsh-pin[aria-pressed="true"] { color: var(--fg-btn, var(--text-main)); }
   /* #868：375px 幅でもプレースホルダが切れないように、右の余白を詰め、例の文字だけ一段小さく（入力する文字は 1rem のまま＝iOS が拡大しない） */
   .dsh-find input { padding-right: var(--space-sm); }
   .dsh-find input::placeholder { font-size: var(--text-body); }
@@ -192,7 +201,7 @@ body { margin: 0; background: var(--bg); color: var(--text-main); font-family: v
 
         <section class="dsh-sec" id="dsh-recent-sec" aria-labelledby="dsh-recent-h" hidden>
             <h2 id="dsh-recent-h">以前のワークスペース</h2>
-            <p class="dsh-pin-msg" id="dsh-pin-msg" role="alert"></p>
+            <p class="dsh-row-msg" id="dsh-row-msg" role="alert"></p>
             <div id="dsh-recent"></div>
             <div id="dsh-shelf-notes"></div>
         </section>

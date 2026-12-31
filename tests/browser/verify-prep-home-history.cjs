@@ -3,9 +3,9 @@
  * verify-prep-home-history.cjs — FishGate のホーム（/prep/home）の開いた箇所の履歴とピン留め（キュー #938・#950）
  *
  *   A. 390・375：「以前のワークスペース」に開いた箇所が新しい順に全部出る。「…」のメニュー・全画面の履歴は無い。件数の上限なし。横はみ出しなし
- *   B. 行を押すとその箇所へ移る。行全体は箇所へ、右端はピン留め
- *   C. ピン留め：同じ保存（prep_place_history）へ書き、PC の左の面と同じ内容。PC で付け外ししたピンもスマホに出る。残せなければ元に戻して知らせる
- *   D. PC 幅の行にピン留めのボタンは無い。作業台の「…」に履歴は無い。読めないときは1行で知らせる
+ *   B. 行を押すとその箇所へ移る。行全体は箇所へ、右端は「…」（#965）
+ *   C. ピン留め（「…」のメニューから）：同じ保存（prep_place_history）へ書き、PC の左の面と同じ内容。PC で付け外ししたピンもスマホに出る。残せなければ元に戻して知らせる
+ *   D. PC 幅も行の右端は「…」1つ。ワークスペースの表が無いときの非表示は、保存できないことを知らせる。作業台の「…」に履歴は無い。読めないときは1行で知らせる
  *
  * 実行：node tests/browser/verify-prep-home-history.cjs  （SHOTS=<dir> でスクリーンショット）
  */
@@ -74,6 +74,7 @@ const PC = { width: 1440, height: 900 };
       return out;
     });
   };
+  const rowAct = async (page, name, act = 'pin') => { await page.click(`.dsh-more[aria-label="${name}の操作"]`); await page.click(`.dsh-rowmenu [data-act="${act}"]`); };
   const shot = async (page, n) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, n + '.png') }); };
 
   const SEED = [
@@ -95,11 +96,11 @@ const PC = { width: 1440, height: 900 };
     const { ctx, page } = await device(db, SP);
     await home(page);
     const hit = await page.evaluate(() => {
-      const b = document.querySelector('.dsh-row.has-pin').getBoundingClientRect(), y = b.top + b.height / 2;
-      return [b.left + 6, b.left + b.width / 2, b.right - 20].map((x) => (document.elementFromPoint(x, y).closest('.dsh-item') ? 'go' : document.elementFromPoint(x, y).closest('.dsh-pin') ? 'pin' : 'none'));
+      const b = document.querySelector('.dsh-row.has-more').getBoundingClientRect(), y = b.top + b.height / 2;
+      return [b.left + 6, b.left + b.width / 2, b.right - 20].map((x) => (document.elementFromPoint(x, y).closest('.dsh-item') ? 'go' : document.elementFromPoint(x, y).closest('.dsh-more') ? 'more' : 'none'));
     });
-    check('B 行全体は箇所へ、右端はピン留め', hit.join() === 'go,go,pin', hit);
-    await page.click('.dsh-pin[aria-label="創世記 1:1–5をピン留め"]');
+    check('B 行全体は箇所へ、右端は「…」', hit.join() === 'go,go,more', hit);
+    await rowAct(page, '創世記 1:1–5');
     let s = await sheet(page);
     check('C 付けると「ピン留め済み」に移り、下に重複しない', s.pins.join() === '創世記 1:1–5' && !s.hist.includes('創世記 1:1–5') && s.heads.join() === 'ピン留め済み,最近開いた箇所', s);
     check('C 同じ保存（prep_place_history）に書く', await until(() => db.rows.get('/prep/gen/1-1-5').pinned_at));
@@ -117,8 +118,8 @@ const PC = { width: 1440, height: 900 };
     check('C PC で付け外しした結果がスマホに出て、並びも同じ', s.pins.join() === p.pins.join() && s.pins.join() === 'ルカ 15章' && s.hist.join() === p.hist.join().replace('第一コリント', '1コリント'), [s, p]);
     await d.ctx.close();
     db.failPut = true;
-    await page.click('.dsh-pin[aria-label="ローマ 8:1–11をピン留め"]');
-    check('C 残せなければ元に戻して知らせる', (await until(async () => /ピン留めを保存できませんでした/.test(await page.textContent('#dsh-pin-msg')))) && !(await sheet(page)).pins.includes('ローマ 8:1–11'));
+    await rowAct(page, 'ローマ 8:1–11');
+    check('C 残せなければ元に戻して知らせる', (await until(async () => /ピン留めを保存できませんでした/.test(await page.textContent('#dsh-row-msg')))) && !(await sheet(page)).pins.includes('ローマ 8:1–11'));
     db.failPut = false;
     await page.click('.dsh-item[href="/prep/JHN/3/16-18"]');
     await page.waitForURL((u) => u.pathname === '/prep/JHN/3/16-18');
@@ -144,7 +145,9 @@ const PC = { width: 1440, height: 900 };
     {
       const y = await device(newDb(SEED), PC);
       await home(y.page);
-      check('D PC 幅の行にピン留めのボタンは無い', !(await y.page.isVisible('.dsh-pin')) && !y.page.errors.length, y.page.errors);
+      check('D PC 幅の行の右端も「…」1つ。ピン留めのボタンは無い', await y.page.evaluate(() => [...document.querySelectorAll('#dsh-recent .dsh-row')].every((r) => r.querySelectorAll('button').length === 1 && r.querySelector('.dsh-more')) && !document.querySelector('.dsh-pin')) && !y.page.errors.length, y.page.errors);
+      await rowAct(y.page, 'ローマ 8:1–11', 'hide');
+      check('D ワークスペースの表が無いときの非表示は、保存できないことを知らせ、行は残る', (await y.page.textContent('#dsh-row-msg')) === '非表示は保存できません。' && (await sheet(y.page)).hist.includes('ローマ 8:1–11') && !(await y.page.$('.dsh-hidden')), await sheet(y.page));
       await y.ctx.close();
       const z = await device(newDb(SEED, { failRead: true }), SP);
       await home(z.page);
