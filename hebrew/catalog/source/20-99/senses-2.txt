@@ -76,8 +76,8 @@
 高い所|天や山、町の高く上がった所|high on_high height heights high_places heaven high_heavens lofty aloft remotest upward
 高ぶり、高い地位|身分の高さや、おごった心|pride proudly exalted
 @H	סֹפֵר	5608a	
-書記官|王に仕え、文書や記録をつかさどる役人|secretary secretaries secretary’s scribe’s marshal’s =2SA8:17 =JER36:10 =JER36:26 =JER36:32
-（律法の）学者、書記|文字を書き、律法に通じた者|learned scribal writer =EZR7:6 =EZR7:11 =NEH8:1 =NEH8:4 =NEH8:9 =NEH8:13 =NEH12:26 =NEH12:36 =NEH13:13 =JER8:8 =1CH2:55 =1CH24:6 =1CH27:32 =2CH34:13
+書記官|王に仕え、文書や記録をつかさどる役人|secretary secretaries secretary’s scribe’s marshal’s =2SA8:17 =JER36:10 =JER36:26 =JER36:32 =EZK9:2
+（律法の）学者、書記|文字を書き、律法に通じた者|learned scribal writer =EZR7:6 =EZR7:11 =NEH8:1 =NEH8:4 =NEH8:9 =NEH8:13 =NEH12:26 =NEH12:36 =NEH13:13 =JER8:8 =1CH2:55 =1CH24:6 =1CH27:32 =2CH34:13 
 @H	עֶרְוָה	6172	
 裸、（隠すべき）恥部|おおわれているべき体の部分。「裸をあらわす」は関係をもつことを示す|nakedness naked shame
 恥ずべきこと、見苦しいこと|申命記の「何か恥ずべきこと」|indecent
@@ -252,8 +252,8 @@
 @H	נָדַח	5080a	qal
 （斧を）振るう|木に斧を当てる。申命記20:19|*
 @H	עָבוּר	5668	
-〜のために、〜のゆえに|人や事柄が理由であることを示す|sake sake_of because_of because_of_anger_of on_accout_of for_sake_of account an_account_of
-〜するために、〜するように|目的や結果の節を導く|so_that order_to in_order in_order_to purpose
+〜のために、〜のゆえに|人や事柄が理由であることを示す|sake sake_of because_of because_of_anger_of on_accout_of for_sake_of account an_account_of =PSA106:32
+〜するために、〜するように|目的や結果の節を導く|so_that order_to in_order in_order_to purpose =GEN27:19 =GEN27:31
 @H	עָבוּר	5669	
 土地の産物|カナンの地でとれた穀物。ヨシュア5章|*
 @H	צָרַר	6887a	qal
@@ -311,7 +311,7 @@
 @H	פַּחַד	6344	
 もも|かばのような獣の体の部分。ヨブ40:17|*
 @H	פָּרַר	6565	hiphil
-破る、破棄する|契約や戒めを守らず無効にする|break broken breaking broke annulling put_away
+破る、破棄する|契約や戒めを守らず無効にする|break broken breaking broke annulling put_away =ISA24:5 =ISA33:8
 無効にする、くじく|誓願や計画を成り立たなくする|nullify nullifies nullified void defeat frustrate frustrates frustrated cancels doing_away fail fails put_~_inthe_wrong
 @H	פָּרַר	6565	hophal
 破られる、無効にされる|契約や計画が成り立たなくなる|*
@@ -364,7 +364,7 @@
 乱される|酒のために混乱する。イザヤ28:7|*
 @H	גָּאוֹן	1347	
 高ぶり、おごり|自分を高いとする心|pride proud arrogance pomp
-威光、栄光|神や国の優れた輝き|majesty majestic =ISA4:2 =ISA60:15 =PSA47:5
+威光、栄光|神や国の優れた輝き|majesty majestic =ISA4:2 =ISA60:15 =PSA47:5 =ISA13:19
 （ヨルダン川の）茂み|川岸の草木の深い所|thickets
 @H	דֶּבֶר	1698	
 疫病|多くの人や家畜を倒す病。さばきとして送られる|*
@@ -416,7 +416,7 @@
 過越（の祭り）|エジプトから救い出されたことを記念する祭り|passover
 過越のいけにえ|その祭りにほふる小羊など|passover_lamb passover_lambs passover_offerings
 @H	פָּרַץ	6555	qal
-（壁などを）打ち破る、くずす|城壁や垣を壊して穴をあける|broken_down broke_down break_down breached broken_into gaps tear_down broken breaks_through break_through burst_through cuts destroy
+（壁などを）打ち破る、くずす|城壁や垣を壊して穴をあける|broken_down broke_down break_down breached broken_into gaps tear_down broken breaks_through break_through burst_through cuts destroy =GEN38:29
 （怒りや病が）襲い出る|神が人々を突然打つ|break_out broke_out he_broke_out burst_out breaks_out
 増え広がる|人や財産が多くなって広がる|increased spread spread_out became_~_rich abroad multiply overflow
 強いて勧める|くり返し頼む|urged
@@ -453,9 +453,9 @@
 @H	מִגְדָּל		
 ?N 士師記9章の「シケムの塔（ミグダル・シケム）」の一部で、番号が付いていない
 @H	מַכָּה	4347	
-傷、打たれた所|打撃によって体にできたもの|wound wounds stripes wounded crushed
+傷、打たれた所|打撃によって体にできたもの|wound wounds stripes wounded crushed =ISA30:26
 災い、疫病|神が人々に下す打撃|plague plagues
-打ち破ること、（戦いの）大きな打撃|敵を多く倒すこと|slaughter losses casualties attack striking_of
+打ち破ること、（戦いの）大きな打撃|敵を多く倒すこと|slaughter losses casualties attack striking_of =1SA19:8
 打つこと、むち打ち|人を打つ行い|blow blows beatings struck
 @H	מַעֲלָה	4609	
 階段、段|上るための段。日時計の目盛りも指す|steps stairway dial =2KI20:11
@@ -705,7 +705,7 @@
 @H	אֹכֶל	0400	qal
 ?M 名詞 אֹכֶל（食べ物）または動詞 אָכַל（食べる）と同じ語で、素材の品詞だけが動詞
 @H	חָגַר	2296	qal
-（衣や荒布を）腰に巻く、まとう|悲しみのしるしの荒布や、祭司のエポデなどを身に着ける|put_on wearing wears wear put_on_sackcloth
+（衣や荒布を）腰に巻く、まとう|悲しみのしるしの荒布や、祭司のエポデなどを身に着ける|put_on wearing wears wear put_on_sackcloth =ISA32:11
 （武器を）帯びる|剣を腰につける、武装する|=DEU1:41 =2KI3:21 armed strapped_on strapped strap_on puts_on_armor fastened_~_around
 （腰に帯を）締める|旅や働き、務めの支度をする|gird gird_up girds girded tied belt fastened fasten bind
 ?1 PSA76:11 は「（怒りを）帯とする」とも「祝う」とも読まれる
@@ -767,8 +767,8 @@
 @H	נָקָה	5352	qal
 罰を免れる|エレミヤ49:12|*
 @H	עוּד	5749a	hiphil
-警告する、強く戒める|守るべきことを厳しく言い聞かせる|warn* to_warn he_warned you_warn i_warned give_warning admonish assured
-証言する、証人とする|見聞きしたことを証しし、また証人を立てる|testif* call_~_towitness call_witnesses called_witnesses witness brought_a_charge say_for approved
+警告する、強く戒める|守るべきことを厳しく言い聞かせる|warn* to_warn he_warned you_warn i_warned give_warning admonish assured =NEH9:34 =2KI17:15
+証言する、証人とする|見聞きしたことを証しし、また証人を立てる|testif* call_~_towitness call_witnesses called_witnesses witness brought_a_charge say_for approved =ISA8:2
 @H	עוּד	5749	polel
 支え起こす|主がみなしごや貧しい者を助ける|*
 @H	עוּד	5749	hithpolel
@@ -790,7 +790,7 @@
 @H	קָשַׁר	7194	pual
 強い|群れの丈夫なもの。創世記30:41|*
 @H	רוּעַ	7321	hiphil
-（戦いの）ときの声を上げる|戦いや勝利の時に大声で叫ぶ|raised_~_shout raise_a_war_cry shout_in_triumph =JOS6:5 =JOS6:10 =JOS6:16 =JOS6:20 =1SA17:52 =1SA17:20 =JDG15:14 =2CH13:15
+（戦いの）ときの声を上げる|戦いや勝利の時に大声で叫ぶ|raised_~_shout raise_a_war_cry shout_in_triumph =JOS6:5 =JOS6:10 =JOS6:16 =JOS6:20 =1SA17:52 =1SA17:20 =JDG15:14 =2CH13:15 
 （合図の）音を鳴らす|ラッパで警報を吹く|sound_an_alarm sound_the_alarm sound
 喜び叫ぶ|神をほめて大きな声を出す|shout_joyfully shouted_for_joy make_a_joyful_noise =1SA10:24 =PSA47:2 =ISA44:23 =ZEP3:14 =ZEC9:9 =EZR3:11 =EZR3:13 =1SA4:5
 （悲しみや苦しみで）泣き叫ぶ|つらさのために声を上げる|cry_out cries_out cried_out =MIC4:9
@@ -1055,7 +1055,7 @@
 @H	מַעֲלָל	4611	
 行い、わざ|人のふるまい。悪い行いに多く使う。神のわざも指す|*
 @H	פָּשַׁע	6586	qal
-（神に）背く、罪を犯す|神の定めを破って逆らう|transgress* rebelled do_wrong in_rebellion rebellion committed
+（神に）背く、罪を犯す|神の定めを破って逆らう|transgress* rebelled do_wrong in_rebellion rebellion committed =ISA1:28 =ISA48:8
 （王の支配に）反逆する|従っていた国が離れる|revolted rebelled
 @H	פָּשַׁע	6586	niphal
 傷つけられた、背かれた|兄弟について。箴言18:19|*

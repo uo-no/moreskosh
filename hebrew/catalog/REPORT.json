@@ -32,7 +32,7 @@
     "entries": 931,
     "entryTokens": 253106,
     "verbEntries": 555,
-    "senses": 2116,
+    "senses": 2119,
     "sensesPerEntry": {
       "1": 371,
       "2": 224,
@@ -41,19 +41,20 @@
       "5": 43,
       "6": 14,
       "7": 6,
-      "8": 3,
+      "8": 2,
       "9": 2,
-      "10": 1
+      "10": 1,
+      "11": 1
     },
     "entriesWithNotes": 21,
-    "unclassifiedTokens": 963,
+    "unclassifiedTokens": 582,
     "entriesWithUnclassified": 18,
     "sensesByBasis": {
-      "condition": 1023,
+      "condition": 1026,
       "placesOnly": 202,
       "rest": 891
     },
-    "restTokens": 172874
+    "restTokens": 172746
   },
   "undecided": {
     "entries": 107,

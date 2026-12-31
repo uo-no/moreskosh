@@ -38,13 +38,14 @@ function loadMacula() {
     const book = CODES[+name.slice(0, 2) - 1];
     const doc = new DOMParser({ onError: (level, msg) => { if (level !== 'warning') throw new Error(`${name}: ${msg}`); } })
       .parseFromString(fs.readFileSync(path.join(maculaDir, name), 'utf8'), 'text/xml');
+    const tree = treeOf(doc);
     for (const w of Array.from(doc.getElementsByTagName('w'))) {
       const g = (k) => w.getAttribute(k) || '';
       for (const k of ['sdbh', 'lexdomain', 'coredomain', 'contextualdomain']) for (const v of g(k).split(/\s+/)) if (v.length >= 6) forbidden.add(v);
       const m = /^(\S+) (\d+):(\d+)!(\d+)$/.exec(g('ref'));
       if (!m || toCode(m[1]) !== book) throw new Error('ref が想定外: ' + g('ref'));
       out.push({ id: g('xml:id'), book, verse: `${m[2]}:${m[3]}`, word: +m[4], t: w.textContent, lang: g('lang'), lemma: g('lemma'),
-        sx: g('strongnumberx'), morph: g('morph'), pos: g('pos'), stem: g('stem'), en: g('english').toLowerCase().trim() });
+        sx: g('strongnumberx'), morph: g('morph'), pos: g('pos'), stem: g('stem'), en: g('english').toLowerCase().trim(), ...tree(w) });
     }
   }
   if (new Set(out.map((w) => w.book)).size !== 39) throw new Error('39書そろっていない');
@@ -64,6 +65,50 @@ function loadTahot() {
   }
   for (const a of m.values()) a.sort((x, y) => x.n - y.n);
   return m;
+}
+// 構文（#974）。lowfat の木の形と、frame（動詞の項）・subjref・participantref（指す相手）を条件の照合にだけ使う。生成物には書かない
+//   gv＝語の属する節の動詞／cr＝その節の中での役割／dir＝前置詞句が節にじかに付く（名詞にかかるのではない）／hn＝前置詞句の中心の名詞／hc＝前置詞句の中身が節
+//   host＝前置詞句がかかる名詞／nv＝動詞の無い節／gen＝後ろからかかる名詞（連語の二つ目）の中心／sb・ob＝動詞の主語・目的語／ref＝代名詞の指す相手
+function treeOf() {
+  const at = (e, k) => (e && e.getAttribute ? e.getAttribute(k) || '' : '');
+  const kids = (e) => { const o = []; for (let c = e.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && (c.tagName === 'w' || c.tagName === 'wg')) o.push(c); return o; };
+  const SKIP = new Set(['art', 'om', 'cj']), ID = 'xml:id';
+  const firstOf = (e, f) => { if (e.tagName === 'w') return f(e) ? e : null; for (const c of kids(e)) { const r = firstOf(c, f); if (r) return r; } return null; };
+  const headOf = (e) => {
+    while (e && e.tagName === 'wg') {
+      if (at(e, 'class') === 'cl') return null;
+      const c = kids(e).filter((x) => !SKIP.has(at(x, 'class')) && !(x.tagName === 'w' && x.getAttribute('lemma') === 'כֹּל'));
+      e = (at(e, 'rule') !== 'NPofNP' && c.find((x) => at(x, 'head') === 'true')) || c[0];
+    }
+    return e || null;
+  };
+  const isV = (x) => at(x, 'pos') === 'verb';
+  const verbOf = (cl) => { for (let d = 0; cl && d < 4; d++) { const c = kids(cl), v = c.find((x) => at(x, 'role') === 'v'); if (v) return firstOf(v, isV); cl = c.length === 1 && at(c[0], 'class') === 'cl' ? c[0] : null; } return null; };
+  const ids = (s) => (s.match(/\d{12}/g) || []).map((x) => 'o' + x);
+  return (w) => {
+    const o = {}, P = (e) => (e.parentNode && e.parentNode.tagName === 'wg' ? e.parentNode : null);
+    let x = w, dir = true, host = null;
+    for (let p = P(x); p && at(p, 'class') !== 'cl'; p = P(x)) {
+      if (x !== w && at(p, 'class') !== 'pp' && dir) { dir = false; host = p; }
+      x = p;
+    }
+    const cl = P(x);
+    if (cl) { const v = verbOf(cl); if (v && v !== w) o.gv = at(v, ID); if (!v) o.nv = true; o.cr = at(x, 'role'); }
+    if (at(w, 'class') === 'prep' || at(w, 'morph')[0] === 'R') {
+      o.dir = dir;
+      const c = P(w) ? kids(P(w)) : [], n = c[c.indexOf(w) + 1];
+      if (n) { const h = headOf(n); if (h) o.hn = at(h, ID); else o.hc = true; }
+      if (host) { const h = headOf(host); if (h && h !== w) o.host = at(h, ID); }
+    } else {
+      const p = P(w), c = p ? kids(p) : [], i = c.indexOf(w);
+      if (p && at(p, 'rule') === 'NPofNP' && i === 0 && c[1]) { const h = headOf(c[1]); if (h) o.gen = at(h, ID); }
+    }
+    const fr = at(w, 'frame'), arg = (k) => { const m = new RegExp('A' + k + ':([^A]*)').exec(fr); return m ? ids(m[1]) : []; };
+    if (fr) { const s = arg(0), b = arg(1); if (s.length) o.sb = s; if (b.length) o.ob = b; }
+    if (!o.sb && at(w, 'subjref')) o.sb = ids(at(w, 'subjref'));
+    if (at(w, 'participantref')) o.ref = ids(at(w, 'participantref'));
+    return o;
+  };
 }
 const all = loadMacula();
 const words = group(all, (w) => w.id.slice(0, 12));

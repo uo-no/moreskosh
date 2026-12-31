@@ -56,7 +56,7 @@ const sets = new Map(), extra = new Map();
 const lemmaTest = (x, at) => {
   if (x[0] === '@') { const s = sets.get(x.slice(1)); if (!s) { errors.push(`${at} 語の組が無い: ${x}`); return () => false; } return (w) => s.has(nfc(w.lemma)); }
   if (x === 'sfx') return (w) => w.morph.startsWith('Sp');
-  if (x === 'sfx3') return (w) => /^Sp3/.test(w.morph);
+  if (/^sfx[123]$/.test(x)) return (w) => w.morph.startsWith('Sp' + x[3]);
   if (x === 'np') return (w) => w.morph === 'Np';
   if (x === 'inf') return (w) => /^V.c/.test(w.morph);
   const n = nfc(x); return (w) => nfc(w.lemma) === n;
@@ -67,6 +67,16 @@ const OBJ = nfc('אֵת');
 const after = (w) => {
   const a = near(w, 1), nx = a.filter((x) => x.wid !== w.wid);
   return nx.length === 1 && nfc(nx[0].lemma) === OBJ ? [...a, ...near(nx[0], 1)] : a;
+};
+// 同じ節の後ろ5語以内に、f に当たる語がある
+const ahead = (w, f) => {
+  const seen = new Set();
+  for (let i = index.get(w.id) + 1; all[i] && all[i].book === w.book && all[i].verse === w.verse; i++) {
+    if (all[i].wid !== w.wid) seen.add(all[i].wid);
+    if (seen.size > 5) return false;
+    if (all[i].wid !== w.wid && f(all[i])) return true;
+  }
+  return false;
 };
 // 後ろ3語以内に「בְּ＋心」がある（「心の中で言う」）
 const inHeart = (w) => {
@@ -89,15 +99,41 @@ const before = (w, f) => {
   }
   return false;
 };
+// 構文の部品（#974）。代名詞は指す相手までたどる
+const byId = new Map(all.map((w) => [w.id, w]));
+const whom = (id, d = 0) => { const w = byId.get(id); if (!w) return []; return w.ref && d < 5 ? [w, ...w.ref.flatMap((r) => whom(r, d + 1))] : [w]; };
+const ownSfx = (w) => near(w, 1).filter((y) => y.wid === w.wid && y.morph.startsWith('Sp'));
+const SYN = {
+  v: (w) => (w.gv ? [byId.get(w.gv)] : []), // かかる動詞
+  h: (w) => (w.hn ? [byId.get(w.hn)] : []), // 前置詞句の中心の名詞（代名詞ならその代名詞）
+  hr: (w) => (w.hn ? whom(w.hn) : []), // 同じく、代名詞なら指す相手も
+  host: (w) => (w.host ? [byId.get(w.host)] : []), // 前置詞句がかかる名詞
+  of: (w) => [...(w.gen ? whom(w.gen) : []), ...ownSfx(w).flatMap((y) => whom(y.id))], // 後ろからかかる名詞か接尾辞（その指す相手）
+  s: (w) => (w.sb || []).flatMap((i) => whom(i)), // 動詞の主語
+  o: (w) => (w.ob || []).flatMap((i) => whom(i)), // 動詞の目的語
+  vs: (w) => (w.gv ? SYN.s(byId.get(w.gv)) : []), // かかる動詞の主語
+  vo: (w) => (w.gv ? SYN.o(byId.get(w.gv)) : []), // かかる動詞の目的語
+};
 function atom(x, at) {
   if (x[0] === '!') { const f = atom(x.slice(1), at); return (w) => !f(w); }
   if (x[0] === '-') { const m = PLACE.exec('=' + x.slice(1)); if (!m) { errors.push(`${at} 箇所の書き方が違う: ${x}`); return () => false; } return (w) => !(w.book === m[1] && w.verse === m[2]); }
   if (x === '@inheart') return inHeart;
   if (/^<<./.test(x)) { const f = lemmaTest(x.slice(2), at); return (w) => before(w, f); }
+  if (/^>>./.test(x)) { const f = lemmaTest(x.slice(2), at); return (w) => ahead(w, f); }
+  if (/^>e:./.test(x)) { const f = matcher(x.slice(3)); return (w) => after(w).some(f); }
+  if (/^sfx[123]?$/.test(x)) { const f = lemmaTest(x, at); return (w) => ownSfx(w).some(f); }
+  if (x === 'o0') return (w) => !(w.ob || []).length;
   if (/^[<>]./.test(x)) { const f = lemmaTest(x.slice(1), at), d = x[0] === '>' ? 1 : -1; return x === '>inf' ? (w) => { const n = near(w, 1)[0]; return !!n && f(n); } : (w) => (d > 0 ? after(w) : near(w, -1)).some(f); }
   if (x.startsWith('pre:')) { const f = lemmaTest(x.slice(4), at); return (w) => near(w, -1).some((y) => y.wid === w.wid && f(y)); }
   if (x.startsWith('in:')) { if (!CODES.includes(x.slice(3))) errors.push(`${at} 書コードが違う: ${x}`); return (w) => w.book === x.slice(3); }
   // 名詞・形容詞の形態コード：3文字目が性、4文字目が数。分詞は動詞の3文字目が r（能動）・s（受動）
+  { const m = /^(v|h|hr|host|of|s|o|vs|vo):(.+)$/.exec(x); if (m) { const f = lemmaTest(m[2], at), g = SYN[m[1]]; return (w) => g(w).some((y) => y && f(y)); } }
+  if (x.startsWith('vstem:')) { const r = x.slice(6).split(','); return (w) => !!w.gv && r.includes(byId.get(w.gv).stem); }
+  if (x.startsWith('ven:')) { const f = matcher(x.slice(4)); return (w) => !!w.gv && f(byId.get(w.gv)); }
+  if (x.startsWith('role:')) { const r = x.slice(5); return (w) => w.cr === r; }
+  if (x === 'dir') return (w) => !!w.dir;
+  if (x === 'nv') return (w) => !!w.nv;
+  if (x === 'hc') return (w) => !!w.hc;
   if (x === 'sg') return (w) => /^[NA]..s/.test(w.morph);
   if (x === 'pl') return (w) => /^[NA]..p/.test(w.morph);
   if (x === 'fem') return (w) => /^[NA].f/.test(w.morph);
@@ -261,7 +297,7 @@ ${T(['項目', '数'], [['見出し', c.entries], ['語義', c.senses], ['**対�
 
 ## 割り当ての根拠
 
-${T(['根拠', '用例'], [['条件（英語グロス・TAHOT の意味タグ・隣の語など）', R.assignedBy.condition], ['挙げた箇所', R.assignedBy.place], ['見出しの語義が一つだけ（lemma・Strong・語幹の一致が条件）', R.assignedBy.onlySense], ['条件なし', R.assignedBy.withoutCondition]])}
+${T(['根拠', '用例'], [['条件（英語グロス・TAHOT の意味タグ・隣の語・構文の関係など）', R.assignedBy.condition], ['挙げた箇所', R.assignedBy.place], ['見出しの語義が一つだけ（lemma・Strong・語幹の一致が条件）', R.assignedBy.onlySense], ['条件なし', R.assignedBy.withoutCondition]])}
 
 ## 未決定の理由
 
