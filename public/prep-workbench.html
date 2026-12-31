@@ -666,7 +666,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mpop.is-mobile .cmp-mpop-head { padding-top: calc(var(--space-sm) + env(safe-area-inset-top, 0px)); }
 .cmp-mpop.is-mobile .cmp-mpop-b { padding: var(--space-sm) var(--space-md) var(--space-md); }
 .cmp-na28 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
-.cmp-na28-i.cmp-vsel { background: var(--accent-light); }
 .cmp-na28-h { display: flex; gap: var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-na28-r { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-sm); margin: var(--space-xs) 0 0; }
 .cmp-na28-r dt { color: var(--text-sub); font-size: var(--text-caption); }
@@ -1150,14 +1149,18 @@ a.cmp-btn { text-decoration: none; }
   /* ── #954：閉じた帯とナビの後ろは、画面の下端まで地の色で塞ぐ（送っている本文が、帯・ナビの間と下に見えない）。上の端だけ薄くぼかして本文を終える ── */
   .cmp-root:not(.is-solo):not(.has-pn):has(> .cmp-mnav:not(:empty))::after { content: ''; position: fixed; z-index: 27; left: 0; right: 0; bottom: 0; height: calc(var(--nav-b) + var(--nav-h) + var(--dock-gap) + var(--pill-h) + var(--space-sm)); background: linear-gradient(to bottom, transparent, var(--bg) var(--space-sm)); pointer-events: none; }
 
-  /* ── #726：本文の違い（スマホ幅）。1節ずつ＝その節の頁の翻訳の一覧の上（#898）、本文＝違いのある節の番号の横の「*」（#889。押すと1節ずつのその節へ） ── */
-  .cmp-paged .cmp-na28-i.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
+  /* #969：1節ずつの頁では、注記は SBLGNT の行に続ける（行の間の区切り線は引かない） */
+  .cmp-paged .cmp-verse-b > .cmp-nan { margin-top: var(--space-xs); padding-top: 0; border-top: 0; }
 }
-/* 本文の違い（#726・#901）：比較の各節の箱と、本文の節番号の横の印「*」（スマホ・PC 共通） */
-.cmp-vd-box { align-self: stretch; margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--border-soft); font-size: var(--text-caption); }
+/* #969：本文の違い。SBLGNT の節の下の小さな注記と、本文の節番号の横の印「*」（スマホ・PC 共通）。
+   辞書の面のカードの見出し（.cmp-vd-h）も同じ */
 .cmp-vd-h { margin: 0 0 var(--space-xs); color: var(--text-sub); font-weight: var(--weight-semibold); }
 .cmp-vd-n { font-weight: normal; }
-.cmp-vd-box .cmp-gk-l { font-family: var(--font-greek); font-size: var(--text-body); }
+.cmp-nan { margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1.6; color: var(--text-sub); overflow-wrap: anywhere; }
+.cmp-nan.is-target { background: var(--accent-light); }
+.cmp-nan-i + .cmp-nan-i { margin-top: 2px; }
+.cmp-nan p { margin: 0; }
+.cmp-nan .cmp-gk-l { font-size: 1.15em; color: var(--text-main); }
 /* #889：印は「*」。箱（10px 四方）と ::before の押せる範囲は丸い点のときと同じ。字は ::after で描く（読み上げは aria-label、本文の選択・コピーに混ざらない） */
 .cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; background: none; color: var(--text-sub); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cmp-vd::before { content: ''; position: absolute; inset: -12px -10px; }   /* 見た目は小さい印のまま、押せる範囲を広げる */
@@ -1167,8 +1170,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-verse { position: relative; }
   .cmp-verse > .cmp-vd::before { inset: -10px 0; }   /* 押せる範囲は、隣の節番号と本文の語に掛けない */
   .cmp-verse > .cmp-vd { position: absolute; z-index: 1; left: 20px; top: calc(var(--space-sm) + 6px); margin: 0; }   /* 節番号と本文のすき間に置く（本文の行頭をずらさない） */
-  .cmp-vd-box { margin: 0 0 var(--space-sm); }
-  .cmp-vd-box .app-card { padding: var(--space-xs) var(--space-sm); }
 }
 /* ───── #941：PC の左の面は画面の上端から下端まで。ヘッダーと案内の行は、その右側だけ ─────
    左の面は #cmp-main の子のまま。位置だけを画面の列（.cmp-root）に対して固定する。幅は syncFrame が --cmp-side-w に書く */

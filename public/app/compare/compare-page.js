@@ -27,7 +27,7 @@
  * PC は左の面（件数と節番号だけの行と、最近開いた箇所。#930）と、1〜4つの列（#944）。列の中身は本文・比較・関連・辞書・用例から選ぶ。既定は本文と、タブ［比較｜関連｜辞書］の2列。
  *   辞書の「もう少し見る」で、「用例」の列に語の詳細が出る（#922・#944。スマホ幅はパネルの中で入れ替わる）。
  * スマホは本文を土台に、同じ4つのタブを下のパネルに出す（#775）。
- * 比較はギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ。本文の違いは比較の各節に出し、本文には印だけを付ける。
+ * 比較はギリシャ語・語順・各訳・取り込んだ訳を「材料」として選ぶ。本文の違いは SBLGNT の節の下に小さく常時出し（#969。スマホの本文の段落は除く）、本文の節番号の横に印を付ける。
  * 構成（列の並び・タブ・幅の比、本文の材料・絞り込み・文字サイズ）は localStorage に自動保存し、次回復元する。
  * 枠1「集めたもの」（#589）：語カード（ポインタだけ）・自分のメモ・自分の訳文を箇所ごとにアカウントへ保存し、同じ箇所を開くと戻ってくる
  *   （下の「枠1『集めたもの』」。保存は account.js の Account.collected。本文は保存しない）。
@@ -421,7 +421,7 @@
     searchHit: '',        /* #695：検索結果から開いたときのヒットの語（「節.語の位置」）。再読み込みでも同じ語を選ぶため URL に残す */
     panel: null,          /* #775：スマホ幅のパネルで開いているタブ（'xref'｜'dict'｜'cmp'。null＝閉じている。保存しない） */
     pnR: null,            /* #775：パネルの高さ（画面の高さに対する比）。null＝既定（PN_DEF） */
-    naFocus: null,        /* #726：本文の「本文の違い」の印から1節ずつへ移るとき、その節の「本文の違い」を見える位置へ寄せる */
+    naFocus: null,        /* #969：「*」などから注記の面を開くとき、描き終えたら見える位置へ寄せる節 */
     xrefMore: '',         /* #685：相互参照を全部出している節（「書.章:節」）。既定は CompareLinks.XREF_DEFAULT 件まで */
     relSide: '',          /* #896・#948：「関連箇所」で並行箇所以外を選んでいる側と範囲（「側|書.章:節-節」。側＝xr｜bg）。ほかの範囲では既定の並行箇所 */
     wit: null,            /* #948：全文を開いている「背景と証言」の抜粋ID（PC は4つ目の面、スマホ幅はパネルの「関連」の中身と入れ替わる）。null＝開いていない */
@@ -1613,7 +1613,7 @@
       /* 行を押すと最初の違いの節へ。節が2つ以上あれば、行の下の節番号からも選べる（1つのときも、どの節かを番号で示す） */
       h += row('diff', ICO('diff', 20), '本文の違い', !diff ? '…' : vs.length ? `${vs.length}節` : 'なし', '', diff ? `本文の違い ${vs.length ? `${vs.length}節（${vs.join('・')}節）` : 'なし'}` : '本文の違い')
         .replace('<button ', `<button ${vs.length ? `data-v="${vs[0]}" ` : 'disabled '}`);
-      if (open && vs.length) h += `<div class="cmp-side-vs" role="group" aria-label="本文の違いのある節">${vs.map((v) => `<button type="button" class="cmp-side-v" data-side-act="diff" data-v="${v}" aria-label="${v}節の本文の違い（${diff.get(v).length}件）を比較で開く">${v}節</button>`).join('')}</div>`;
+      if (open && vs.length) h += `<div class="cmp-side-vs" role="group" aria-label="本文の違いのある節">${vs.map((v) => `<button type="button" class="cmp-side-v" data-side-act="diff" data-v="${v}" aria-label="${v}節の本文の違い（${diff.get(v).length}件）の注記へ移る">${v}節</button>`).join('')}</div>`;
     }
     if (pn != null) h += row('par', ICO('layers', 20), '並行箇所', pn);
     h += row('mine', ICO('import', 20), '手元の訳', mine ? 'あり' : 'なし');
@@ -2436,7 +2436,7 @@
     }
     /* #723：スマホの比較は1画面1節のページ送り（本文・注釈を足し終えてから頁に分ける） */
     if (gen === S.gen && isMobile() && !inLayer && !inMine && (unit === 'text' || unit === 'otcmp') && !body.querySelector(':scope > .cmp-empty')) pageify(body, unit);
-    /* #726：本文の違い。1節ずつ（比較）＝その節に「本文の違い」、本文＝違いのある節の番号の横に小さい印 */
+    /* #969：本文の違い。SBLGNT の節の下に注記、本文（読む）は節番号の横にも「*」 */
     if (gen === S.gen && TEXT_UNITS.includes(unit) && !inMine && !inLayer && !S.ot) await naMarks(body, unit, gen);
     if (gen === S.gen) {
       markRecVerses();
@@ -4270,56 +4270,84 @@
       + `<dl class="cmp-na28-r"><dt>SBLGNT</dt>${na28ReadingDd(ex.sbl)}<dt>NA28</dt>${na28ReadingDd(ex.na28)}</dl>`
       + (marked && it.note ? `<p class="cmp-na28-n">${esc(it.note)}</p>` : '') + '</li>';
   }
-  /* #726：本文の違いの置き場所（#901 から PC も同じ形）。
-       1節ずつ（比較）：その節の翻訳の一覧の上に「本文の違い（n件）」（#898。訳文を列で並べているときは、その節の行の下の1段）。
-         節をまたぐ違い（例 22:19-20）は、またぐ各節に出す。
-       本文（読む）：違いのある節の番号の横に「*」（#889）。押すと比較のその節を開き、「本文の違い」を見える位置へ寄せる（naGo）。
-     違いの無い節には何も付けない。データが読めないときも何も出さない（静寂） */
+  /* #969：本文の違いは、SBLGNT の節のすぐ下に小さく常時出す（比較の SBLGNT の行、PC の本文のギリシャ語）。
+       節をまたぐ違い（例 22:19-20）は、またぐ各節に出す。違いの無い節には何も付けない。データが読めないときも何も出さない（静寂）
+       本文（読む）：違いのある節の番号の横に「*」（#889）。押すとその節の下の注記へ寄せる（naGo）。
+       スマホの本文は全節が1つの段落なので注記を差し込まない（2026-12-31 本人の判断）。「*」から比較のその節の注記へ移る */
   async function naMarks(body, unit, gen) {
     const byV = await diffVerses();
     if (gen !== S.gen || !byV || !body.isConnected) return;
-    if (unit === 'text' && !isMobile()) {
-      S.naFocus = null;
+    const read = unit === 'read';
+    if (!read || (!isMobile() && readNow(colAt(body)) === MAT_GREEK)) {
       for (const [v, list] of byV) {
-        const box = document.createElement('div');
-        box.className = 'cmp-vd-box';
-        box.innerHTML = naBoxHtml(list);
-        const sec = body.querySelector(`:scope > .cmp-verse[data-v="${v}"] > .cmp-verse-b`);
-        if (sec) sec.prepend(box);
+        const line = body.querySelector(read ? `.cmp-verse[data-v="${v}"] > .cmp-verse-b > .cmp-run-gk` : `.cmp-verse-b > .cmp-gk[data-v="${v}"]`);
+        if (line) line.insertAdjacentHTML('afterend', naNoteHtml(v, list));
       }
-      return;
     }
-    if (unit === 'text') {
-      const focus = S.naFocus;
-      S.naFocus = null;
-      if (!body.classList.contains('cmp-paged')) return;
-      for (const pg of body.querySelectorAll(':scope > .cmp-page[data-v]')) {
-        const v = Number(pg.dataset.v);
-        const list = byV.get(v);
-        if (!list) continue;
-        const box = document.createElement('div');
-        box.className = 'cmp-vd-box';
-        box.innerHTML = naBoxHtml(list);
-        pg.insertBefore(box, pg.querySelector(':scope > .cmp-verse-b'));
-        if (focus === v) requestAnimationFrame(() => { pg.scrollTop = Math.max(0, box.offsetTop - pg.offsetTop - 8); });
-      }
-      return;
+    if (read) {
+      body.querySelectorAll('.cmp-vh[data-v]').forEach((b) => {
+        const v = Number(b.dataset.v);
+        const n = (byV.get(v) || []).length;
+        if (!n || (b.nextElementSibling && b.nextElementSibling.matches('.cmp-vd'))) return;
+        b.insertAdjacentHTML('afterend', `<button type="button" class="cmp-vd" data-act="vd-go" data-v="${v}" aria-label="${v}節に本文の違いがあります（${n}件）。注記へ移る" title="本文の違い（${n}件）：注記へ"></button>`);
+      });
     }
-    body.querySelectorAll('.cmp-vh[data-v]').forEach((b) => {
-      const v = Number(b.dataset.v);
-      const n = (byV.get(v) || []).length;
-      if (!n || (b.nextElementSibling && b.nextElementSibling.matches('.cmp-vd'))) return;
-      b.insertAdjacentHTML('afterend', `<button type="button" class="cmp-vd" data-act="vd-go" data-v="${v}" aria-label="${v}節に本文の違いがあります（${n}件）。${isMobile() ? '1節ずつ' : '比較'}でその節を開く" title="本文の違い（${n}件）：${isMobile() ? '1節ずつ' : '比較'}で見る"></button>`);
-    });
+    const focus = S.naFocus;
+    const note = focus != null ? body.querySelector(`.cmp-nan[data-v="${focus}"]`) : null;
+    if (note) { S.naFocus = null; requestAnimationFrame(() => naReveal(note)); }
   }
+  /* #969：節の下の注記。違いの部分だけ（CD.na28Excerpt）。SBLGNT の読みは上の本文にあるので繰り返さない。
+     ただし NA28 に無い（欠落）・NA28 の読みが SBLGNT の読みの一部だけのときは、SBLGNT 側が無いと読めないので対で出す。
+     NA28 にだけある語は、置き換えと読み違えないように種類を添える。注記（note）は意味に影響する違いだけ、データのまま */
+  function naLineHtml(it) {
+    const ex = CD.na28Excerpt(it);
+    const words = (x) => x.split(' ').filter((w) => w && w !== '…');
+    const a = words(ex.sbl), b = words(ex.na28);
+    const pair = !b.length || (a.length > b.length && b.every((w) => a.includes(w)));
+    const side = (label, text) => `<span class="cmp-nan-l">${label}：</span>${text ? `<span class="cmp-gk-l" lang="grc">${esc(text)}</span>` : '（なし）'}`;
+    const kind = a.length || !b.length ? '' : `（${esc(it.diffType)}）`;
+    return (pair ? `${side('SBLGNT', ex.sbl)}<span class="cmp-nan-l"> ／ </span>` : '') + side(`NA28${kind}`, ex.na28)
+      + (it.diffType.startsWith('同語') ? `<span class="cmp-nan-l">　${esc(it.diffType)}</span>` : '');
+  }
+  const naNoteHtml = (v, list) => `<div class="cmp-nan" data-v="${v}" role="note" aria-label="${v}節の本文の違い">${list.map((it) => {
+    const marked = it.judgment === 'affects';
+    return `<div class="cmp-nan-i${marked ? ' is-marked' : ''}"><p class="cmp-nan-r">${naLineHtml(it)}</p>${marked && it.note ? `<p class="cmp-nan-n">${esc(it.note)}</p>` : ''}</div>`;
+  }).join('')}</div>`;
+  /* #923：辞書の面の「本文の違い」のカード */
   const naBoxHtml = (list) => `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p><ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
-  /* 本文の印・左の面の節番号から、比較のその節へ */
+  /* #969：注記を見える位置へ寄せて、少しの間だけ色を付ける */
+  let naTimer = 0;
+  function naReveal(note) {
+    const sc = note.closest('.cmp-page') || note.closest('.cmp-body');
+    if (!sc) return;
+    const paged = sc.classList.contains('cmp-page') ? sc.closest('.cmp-body') : null;
+    if (paged) goPage(paged, pageOfVerse(paged, Number(note.dataset.v)), false);
+    const r = note.getBoundingClientRect(), br = sc.getBoundingClientRect();
+    sc.scrollTop += (r.top - br.top) - sc.clientHeight / 4;
+    main.querySelectorAll('.cmp-nan.is-target').forEach((el) => el.classList.remove('is-target'));
+    note.classList.add('is-target');
+    clearTimeout(naTimer);   /* 続けて押したとき、前の解除で早く消えないように */
+    naTimer = setTimeout(() => note.classList.remove('is-target'), 2400);
+  }
+  const naShown = (v) => [...document.querySelectorAll(`.cmp-root .cmp-nan[data-v="${v}"]`)].find((x) => x.getClientRects().length);
+  /* 本文の印・左の面の節番号から、その節の下の注記へ。見えている面に注記が無いとき（訳を読んでいる・スマホの本文）は比較を開く */
   function naGo(v) {
     if (!S.verses.includes(v)) return;
     viewedTrack(viewedVariants(v).then(recordViewed)).catch(() => {});
     selectVerse(v);
-    if (!isMobile()) { openInspector({ tab: 'cmp' }); const p = paneOf('cmp'); if (p) revealVerse($('.cmp-body', p), true); return; }
+    S.naFocus = null;
+    if (!isMobile()) {
+      const here = naShown(v);
+      if (here) { naReveal(here); return; }
+    }
     S.naFocus = v;
+    if (!shownMats().includes(MAT_GREEK)) showToast('本文の違いは、SBLGNT の節の下に出ます。「比較する翻訳」で SBLGNT を選んでください。');
+    if (!isMobile()) {
+      openInspector({ tab: 'cmp' });
+      const there = naShown(v);
+      if (there) { S.naFocus = null; naReveal(there); }
+      return;
+    }
     if (S.panel === 'cmp') renderPanel(); else setPanel('cmp');   /* #775：1節ずつはパネルの「比較」 */
   }
   /* #901（PC）：選んでいる節が面の外にあるときだけ、見える位置まで寄せる（force＝見えていても先頭へ）。描いている途中の面は、描き終わりに寄せる */
@@ -6325,7 +6353,7 @@
     if (tid) main.querySelectorAll(`[data-token-id="${tid}"], [data-seg~="${tid}"]`).forEach((el) => el.classList.add('cmp-sel'));
     /* #771：利用者が選んでいない節（箇所を開いた直後の先頭節）には、選択の見た目を付けない（メモの対象＝この箇所全体と一致させる） */
     if (S.selMade && S.selVerse != null) {
-      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"], .cmp-na28-i[data-v="${S.selVerse}"]:not(.cmp-dna *)`).forEach((el) => el.classList.add('cmp-vsel'));
+      main.querySelectorAll(`.cmp-tr[data-v="${S.selVerse}"], .cmp-vh[data-v="${S.selVerse}"], .cmp-run-v[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));
       if (!isMobile()) main.querySelectorAll(`:scope > .cmp-pane:is([data-idx="0"], [data-insp]) :is(.cmp-verse, .red-view .red-v)[data-v="${S.selVerse}"]`).forEach((el) => el.classList.add('cmp-vsel'));   /* #901：本文の1節の行。#941：比較のタブも */
       main.querySelectorAll('.cmp-role section.sd-sentence[data-vs]').forEach((sec) => {
         if (Number(sec.dataset.vs) <= S.selVerse && Number(sec.dataset.ve) >= S.selVerse) sec.classList.add('cmp-vsel');
