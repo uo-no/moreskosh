@@ -289,7 +289,7 @@
 @H	תְּהוֹם	8415	
 深い淵、深い水|海の底や、地の下の大水|*
 @H	תְּרוּעָה	8643	
-（喜びの）叫び|神や王をほめる大きな声|shout_of_joy shouts_of_joy joyful_shout =1SA4:5 =1SA4:6 =EZR3:11 =EZR3:12 =EZR3:13 =2SA6:15 =1CH15:28 =2CH15:14 =PSA33:3
+（喜びの）叫び|神や王をほめる大きな声|shout_of_joy shouts_of_joy joyful_shout =1SA4:5 =1SA4:6 =EZR3:11 =EZR3:12 =EZR3:13 =2SA6:15 =1CH15:28 =2CH15:14 =PSA33:3 =NUM23:21 =PSA47:6
 （戦いの）ときの声、警報|戦いを知らせる叫びやラッパ|alarm battle_cry war_cries cry =JOS6:5 =JOS6:20 =AMO1:14
 （角笛やラッパの）吹き鳴らし|祭りなどに楽器で出す大きな音|trumpet_blasts blowing_trumpets blasts clashing =LEV25:9
 @H	תִּקְוָה	8615	
@@ -302,7 +302,7 @@
 なつめやし|高く伸びる、実をつける木|*
 @A	עֲבַד	5648	peal
 造る、作る|アラム語。天地や像などを造り出す|made make
-行う、する|アラム語。物事を実行する|done do does carrying_out performs obey celebrated
+行う、する|アラム語。物事を実行する|done do does carrying_out performs obey celebrated =EZR6:13
 @A	עֲבַד	5648	hithpeel
 行われる、なされる|アラム語。命令や仕事が実行される|done made carried_out executed
 （身を）切り裂かれる|アラム語。王の罰として。ダニエル書|torn_limb_from_limb he_will_be_cut_into
@@ -595,9 +595,9 @@
 @H	קְלָלָה	7045	
 のろい|災いを願う言葉や、神のさばきとしての災い。のろいの的となるものも指す|*
 @H	קָנָא	7065	piel
-ねたむ|人の持つものや幸いをうらやみ、憎む|envied envy envious =GEN30:1 =GEN37:11 =PRO3:31 =ISA11:13 =PSA106:16
+ねたむ|人の持つものや幸いをうらやみ、憎む|envied envy envious =GEN30:1 =GEN37:11 =PRO3:31 =ISA11:13 =PSA106:16 =NUM11:29
 （妻の不実を）疑う|夫が激しい思いにかられる。民数記5章|=NUM5:14 =NUM5:30
-（神のために）熱心である|主への激しい思いで行動する|to_be_zealous i_was_zealous zeal =EZK39:25 =JOL2:18 =ZEC8:2 =ZEC1:14
+（神のために）熱心である|主への激しい思いで行動する|to_be_zealous i_was_zealous zeal =EZK39:25 =JOL2:18 =ZEC8:2 =ZEC1:14 =NUM25:11 =NUM25:13
 （神の）ねたみを引き起こす|偶像によって主を怒らせる。列王紀上14:22 など|made_~_jealous provoked_~_tojealousy
 @H	קָנָא	7065	hiphil
 ねたみを起こさせる|偶像によって主を怒らせる|*
@@ -636,7 +636,7 @@
 侍衛（の長）|王を守り、刑を行う者。「侍衛長」の形が多い|guard imperial_guard bodyguard
 料理人|肉などを調理する人|cook
 @H	טוּב	2898	
-良いもの、産物|地や家の良い実り|good_things goods best best_things prosperity
+良いもの、産物|地や家の良い実り|good_things goods best best_things prosperity =ISA1:19
 （神の）恵み深さ|主の善い性質と扱い|goodness
 （心の）喜び|うれしい思い|gladness
 @H	יִצְהָר	3323	
@@ -669,7 +669,7 @@
 @H	מוֹצָא	4161	
 出口、出て行くこと|出る所や、出る動き|exits going_out go_into outlet starting_places stages
 （水の）わき出る所|泉|spring springs
-（口から）出る言葉|唇や口から出たもの|proceeds_out_of word_that_comes_from whatever_comes that_went_forth
+（口から）出る言葉|唇や口から出たもの|proceeds_out_of word_that_comes_from whatever_comes that_went_forth =JER17:16
 （日の）出る所|東の方|rising dawns east
 輸入（する所）|馬の買い入れ。列王紀上10:28|import imported
 @H	פְּנִימִי	6442	
@@ -830,8 +830,8 @@
 @H	מָצוֹר	4692a	
 とりで、守りの固い所|攻撃に備えた町や塔|*
 @H	נִדָּה	5079	
-（月のさわりなどの）汚れ|女の月経と、それによる祭儀上の汚れ|menstruation menstrual* period =LEV15:26
-（罪や異教の）汚れ|道徳や礼拝の上で忌むべき状態|filthy defilement unclean =LEV20:21 =EZR9:11
+（月のさわりなどの）汚れ|女の月経と、それによる祭儀上の汚れ|menstruation menstrual* period =LEV15:26 
+（罪や異教の）汚れ|道徳や礼拝の上で忌むべき状態|filthy defilement unclean =LEV20:21 =EZR9:11 
 （汚れを除く）清めの水|「汚れを清める水」の形で出る|=NUM19:9 =NUM19:13 =NUM19:20 =NUM19:21 =NUM31:23 =ZEC13:1
 @H	נִדָּה	5206	
 ?D 哀歌1:8 の לְנִידָה は「汚れたもの」「あざけりの的」「さまよう者」と読みが分かれる
@@ -953,7 +953,7 @@
 @H	מָנַע	4513	niphal
 差し止められる|雨や光、人の行くことが止められる|*
 @H	סִיר	5518	
-なべ、かま|物を煮る器。祭壇の灰を入れるつぼも指す|pot pots cooking_pot cooking_pots
+なべ、かま|物を煮る器。祭壇の灰を入れるつぼも指す|pot pots cooking_pot cooking_pots =JOB41:23 =EZK11:3 =EZK11:7 =EZK11:11 =EZK24:3 =EZK24:6 =ECC7:6
 （洗うための）たらい|詩篇60:10、108:10|basin_of =PSA108:10
 @H	עֲשִׂירִי	6224	
 第十の、十番目の|順序が十番目であることを示す|tenth

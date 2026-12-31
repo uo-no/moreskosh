@@ -9,10 +9,31 @@
 //   >X・<X＝同じ語の後ろ・前の部分か、次・前の語に lemma X がある（X は lemma・@組・sfx＝接尾辞・sfx3＝三人称の接尾辞・np＝固有名詞・inf＝不定詞。次の語が目的語のしるし אֵת だけなら、その先の語も見る）
 //   pre:X＝同じ語の前の部分に X がある／in:書＝その書／-書章:節＝その箇所を除く／sg・pl・fem・ptc・imp＝単数・複数・女性・分詞・命令形
 //   <<X＝同じ節の前8語以内に lemma X がある
+//   構文の部品（#974。素材の構文木・動詞の項・代名詞の指す相手を使う。代名詞は指す相手までたどる）
+//   v:X＝かかる動詞／vstem:s,s＝その語幹／ven:語＝その英語グロス／h:X＝前置詞句の中心の名詞／hr:X＝同じく、代名詞なら指す相手／host:X＝前置詞句がかかる名詞
+//   of:X＝後ろからかかる名詞か接尾辞の指す相手／s:X・o:X＝動詞の主語・目的語／vs:X・vo:X＝かかる動詞の主語・目的語／role:r＝節の中での役割（s 主語・o 目的語・p 述語）
+//   nv＝動詞の無い節／hc＝前置詞の後ろが節／dir＝前置詞句が節にじかに付く／sfx・sfx1・sfx2・sfx3＝自分の語に付いた接尾辞（人称別）／>e:語＝次の語の英語グロス／o0＝目的語の無い動詞／>>X＝同じ節の後ろ5語以内に lemma X がある
 //   @inheart＝後ろ3語以内に「心の中で」（בְּ＋לֵב・לֵבָב）がある／! ＝否定
 // 末尾の ^＝同じグロスの用例がほかの語義の箇所に挙がっているが、それは挙げた箇所に限った特別な用法と判断して、この条件を使う
 //
 // 目録で「残り」だった語義は、必ずここに見出しを置く。条件の行が無い見出しは「条件化できない」と判断したもの
+$god יהוה אֱלֹהִים אֲדֹנָי אֵל עֶלְיוֹן שַׁדַּי יָהּ אֱלוֹהַּ
+$ever עוֹלָם נֵצַח עַד דּוֹר דֹּר תָּמִיד
+$num אֶחָד שְׁנַיִם שָׁלֹשׁ אַרְבַּע חָמֵשׁ שֵׁשׁ שֶׁבַע שְׁמֹנֶה תֵּשַׁע עֶשֶׂר עָשׂוֹר עֶשְׂרִים שְׁלֹשִׁים אַרְבָּעִים חֲמִשִּׁים שֵׁנִי שְׁלִישִׁי רְבִיעִי חֲמִישִׁי שִׁשִּׁי שְׁבִיעִי שְׁמִינִי תְּשִׁיעִי עֲשִׂירִי
+$when יוֹם שָׁנָה חֹדֶשׁ עֵת לַיְלָה בֹּקֶר עֶרֶב שַׁבָּת מוֹעֵד מָחֳרָת צׇהֳרַיִם צָהֳרַיִם עוֹלָם טֶרֶם רִאשׁוֹן תְּחִלָּה פַּעַם חַג קָצִיר אַחֲרִית רֵאשִׁית זְמָן נְעוּרִים דּוֹר קַיִץ יוֹבֵל שֵׂיבָה שָׁבוּעַ אַחֲרוֹן חֹרֶף זִקְנָה נֶשֶׁף שַׁחַר מָחָר אֶתְמוֹל תְּשׁוּבָה תְּקוּפָה זְקֻנִים קֵץ
+$spot אֶרֶץ עִיר בַּיִת מִדְבָּר הַר שָׂדֶה מָקוֹם שַׁעַר דֶּרֶךְ מַחֲנֶה אֹהֶל מִקְדָּשׁ חָצֵר שָׁמַיִם יָם נַחַל קֶבֶר הֵיכָל גַּן בּוֹר חוּץ רְחוֹב רְחֹב עֵמֶק מִשְׁכָּן אֲדָמָה גְּבוּל פֶּתַח מְדִינָה חֶדֶר סֻכָּה עֲרָבָה שְׁפֵלָה מְעָרָה מִסְתָּר סֵתֶר מְצוּדָה מוֹשָׁב אוֹצָר נֶגֶב גַּיְא יְשִׁימוֹן מָרוֹם מְצָד נָוֶה יַעַר מִישׁוֹר אֳנִיָּה כְּלִי אֲרוֹן סֵפֶר סַל אַמְתַּחַת קְבוּרָה עָפָר מִשְׁמָר אֹרַח מַעְגָּל נָתִיב רַהַט חַלּוֹן בָּמָה מָלוֹן שְׁאוֹל כֶּרֶם מַחְשָׁךְ חֹשֶׁךְ צֵל עָנָן עַמּוּד קָהָל סוֹד שַׁחַק לִשְׁכָּה גֹּרֶן אַרְמוֹן מִגְדָּל יַרְדֵּן נָהָר חוֹמָה מְבוּאָה מָבוֹא מִבְצָר סַף גִּבְעָה שְׁבִי קֶרֶב עֵבֶר קָצֶה פִּנָּה יַרְכָה צֵלָע מַעֲרָכָה דְּבִיר עֲזָרָה אוּלָם אֵילָם בְּאֵר מַעְיָן
+$body עַיִן יָד פֶּה אֹזֶן לֵב לֵבָב חֵיק בֶּטֶן עוֹר בָּשָׂר כַּף רֹאשׁ עֶצֶם מֵעִים לָשׁוֹן שָׂפָה גָּרוֹן צַוָּאר מׇתְנַיִם יָמִין רֶחֶם עֹרֶף כָּנָף אַף
+$state שָׁלוֹם אֱמֶת צְדָקָה צֶדֶק אֱמוּנָה חֵמָה חֳרִי קֶצֶף עֶבְרָה זַעַם שִׂמְחָה רִנָּה תֹּם יֹשֶׁר מֵישָׁרִים יִרְאָה חֶסֶד שֶׁקֶר מִרְמָה שְׁגָגָה קִנְאָה בְּכִי חִפָּזוֹן פֶּרֶךְ חׇזְקָה צוֹם תּוֹדָה תְּרוּעָה שָׂשׂוֹן תְּבוּנָה דַּעַת גַּאֲוָה שַׁלְוָה אַהֲבָה שִׂנְאָה אֵיבָה רַחֲמִים כֹּחַ חֹזֶק גְּבוּרָה עֹז לֵב לֵבָב נֶפֶשׁ מִשְׁפָּט חׇכְמָה גֹּדֶל דְּאָגָה יָגוֹן מַר רָצוֹן קְרִי רֹב צָמָא חׇפְשִׁי שְׁאָט חָזְקָה
+$troop חַיִל רֶכֶב סוּס פָּרָשׁ קָהָל צֹאן בָּקָר רְכוּשׁ עַם צָבָא הָמוֹן מֶרְכָּבָה מַחֲנֶה גָּמָל
+$with מַיִם אֵשׁ אֶבֶן נְחֹשֶׁת בַּרְזֶל קוֹל פֶּה אֶצְבַּע זְרוֹעַ יָד כַּף רֶגֶל עַיִן אֹזֶן שָׂפָה לָשׁוֹן כִּנּוֹר נֵבֶל תֹּף מְצִלְתַּיִם צֶלְצְלִים חֲצֹצְרָה כְּלִי שִׁיר נְגִינָה חֲנִית כִּידוֹן רֹמַח חֵץ עֲבֹת מְגֵרָה עַקְרָב דֶּבֶר רָעָב שְׁחִין שִׁדָּפוֹן יֵרָקוֹן טְחֹרִים סַנְוֵרִים דָּבָר אֵמֶר מִלָּה אֶגְרֹף חֶרֶט עֵט חוֹחַ חַח תַּעַר מַקֶּבֶת מִזְרֶה זֶפֶת חֵמָר נֹפֶךְ מַפֵּץ דָּם שֶׁמֶן חֶרֶב קֶשֶׁת מַטֶּה שֵׁבֶט חֶבֶל קֶרֶן שׁוֹט שׁוֹפָר מַקֵּל גִּלּוּלִים הֶבֶל פָּתִיל קֶרֶס שֵׁן מַרְצֵעַ
+$tell אָמַר נָתַן נָגַד קָרָא שָׁבַע יָדָה חוה קָטַר זָבַח שִׁיר הָלַל זָמַר נָדַר יָהַב סָפַר מָכַר שָׁלֵם שָׁלַם רוּם חָלַק יָלַד נָסַךְ יָדַע עָנָה סָלַח עָזַר בָּרַךְ שָׁמַע רוּעַ דָבַר שָׂחַק לָעַג נָשַׁק קָדַשׁ כָּרַת בָּנָה פָּתַח שָׁאַל שָׁרַת עָבַד גָּמַל צָוָה הָגָה רִיב כָּתַב פָּלַל עָתַר כָּרַע סָגַד שָׁלַח קָרַב נָגַשׁ
+$offer אִשֶּׁה עֹלָה קׇרְבָּן רֵיחַ תְּרוּמָה מִנְחָה זֶבַח חַטָּאת תְּנוּפָה
+$go הלך הָלַךְ בּוֹא יָצָא שׁוּב עָלָה יָרַד רוּץ נוּס עָבַר סָבַב נָפַל נָגַע נָטָה פָּנָה בָּרַח נָסַע נוח קָרַב נָגַשׁ סוּר פָּרַץ הָפַךְ
+$carry בּוֹא יָבַל שׁוּב עָלָה יָצָא יָרַד הָפַךְ זָרָה שָׁלַךְ קָבַץ אָסַף גָּלָה נָגַע סָבַב רוּץ
+$war מִלְחָמָה צָבָא קְרָב
+$cling בָּטַח אָמַן חָסָה חָפֵץ שָׂמַח גִּיל רָנַן בָּחַר מָאַס גָּעַל קוּץ מָשַׁל רָדָה רָצָה שׂוּשׂ עָלַז עָלַץ תָּמַךְ שָׁעַן חָשַׁק
+$toward שָׁמַע חָטָא מָעַל עָשָׂה עָבַד בָּאַשׁ בָּעַר נשׁא שָׁלַח אָמַר דָבַר רָצַע רָעַע יָעַד
+$grip חָזַק אָחַז תָּפַשׂ נָגַע אָכַל שָׁאַל דָּרַשׁ תָּלַל חָתַן קָנָא קָלַס צָחַק לָעַג שָׂחַק עָלַל בָּעַט גָּעַר נוּד פָּגַע בָּגַד אָנַף חָרָה מָרָה מָרַד פָּשַׁע כָּחַשׁ גָּרָה הָתַל מָשַׁשׁ בָּזָה בּוּז קָצַף עָבַר נָשָׁה עוּד בָּחַר דָּבַק מָאַס גָּעַל קוּץ בָּטַח אָמַן
 $time יוֹם שָׁנָה חֹדֶשׁ עֵת לַיְלָה בֹּקֶר עֶרֶב שַׁבָּת מוֹעֵד מָחֳרָת צׇהֳרַיִם עוֹלָם
 $place אֶרֶץ עִיר בַּיִת מִדְבָּר הַר שָׂדֶה מָקוֹם שַׁעַר דֶּרֶךְ מַחֲנֶה אֹהֶל מִקְדָּשׁ חָצֵר שָׁמַיִם יָם נַחַל קֶבֶר הֵיכָל גַּן בּוֹר חוּץ רְחוֹב עֵמֶק מִשְׁכָּן אֲדָמָה גְּבוּל פֶּתַח
 $thing גּוֹי עִיר יָם נָהָר אֶבֶן מִדְבָּר מַכָּה מִלְחָמָה שִׂמְחָה אֵבֶל חַיִל קָהָל מַחֲנֶה רוּחַ סַעַר
@@ -24,37 +45,72 @@ $rule מָלַךְ מֶלֶךְ מָשַׁל נָגִיד פָּקִיד פָּ�
 $cover כָּסָה פָּרַשׂ נָטָה זָרַק סָכַךְ חֹשֶׁךְ שָׁפַךְ עָנָן יָצַק
 $shore יַרְדֵּן יְאֹר נָהָר נַחַל מַיִם יָם עַיִן בְּאֵר פֶּלֶג שַׁעַר פֶּתַח עַמּוּד שָׂדֶה כֶּרֶם דֶּרֶךְ עִיר אֵילָם בְּרֵכָה קִיר מִזְבֵּחַ יָד
 $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
+$ruler מֶלֶךְ פַּרְעֹה שָׁאוּל שְׁלֹמֹה דָּוִד חִירָם אֲבִימֶלֶךְ נְבוּכַדְרֶאצַּר נְבוּכַדְנֶאצַּר אַבְשָׁלֹום אָכִישׁ בֶּן הֲדַד אָמוֹן
+$kin יוֹסֵף יְהוֹנָתָן נַעֲרָה יַעֲקֹב עֵשָׂו יִצְחָק רָחֵל לֵאָה בְּתוּלָה בַּת שִׁמְשׁוֹן גִּדְעוֹן אִשָּׁה אַבְשָׁלֹום תָּמָר רִבְקָה מִיכַל שְׁכֶם יְהוּדָה אֲבִימֶלֶךְ דָּוִד אַבְרָם אַבְרָהָם מֹשֶׁה אַהֲרֹן בִּנְיָמִן רְאוּבֵן שִׁמְעוֹן לֵוִי קַיִן הֶבֶל אוֹנָן יוֹאָב אַבְנֵר אַמְנוֹן אִיּוֹב לָבָן אֲדֹנִיָּהוּ לוֹט
+$beast אַיִל פַּר כֶּבֶשׂ עֵז שָׂעִיר כֶּסֶף קְעָרָה כַּף מִזְרָק קֶרֶשׁ לִשְׁכָּה אַמָּה עֵגֶל שֶׂה גְּדִי תּוֹר כִּכָּר חַלָּה עַמּוּד יְרִיעָה כִּיּוֹר
+$count שְׁנַיִם שָׁלֹשׁ מֵאָה אֶלֶף עֶשֶׂר עֶשְׂרִים שְׁלֹשִׁים אַרְבָּעִים חֲמִשִּׁים שִׁשִּׁים שִׁבְעִים שְׁמֹנִים תִּשְׁעִים
+$fact דָּבָר דֶּרֶךְ חׇכְמָה שֵׁם מָה זֹאת לֵבָב יוֹם מִשְׁפָּט דַּעַת עֵת בִּינָה מַעֲשֶׂה פֶּשַׁע מַחֲשָׁבָה מִי יָד מִסְפָּר אַחֲרִית
+$bigness חֲטָאָה חֵטְא שֶׁבֶר תּוֹעֵבַה מַכָּה צְעָקָה חֵמָה קֶצֶף רָעָה מִלְחָמָה מַעֲשֶׂה אוֹת מוֹפֵת מוֹרָא כֹּחַ חֶסֶד שִׂמְחָה עָוֺן מַגֵּפָה מְהוּמָה טוֹבָה יְשׁוּעָה תְּשׁוּעָה זְעָקָה מִסְפֵּד נֶגַע אַף מִשְׁפָּט דָּבָר רַעַשׁ חֲרָדָה כָּבוֹד
+$folk פְּלִשְׁתִּי עֲמָלֵק עֲמָלֵקִי מוֹאָב אֲרָם אֱדוֹם אֲדֹמִי כְּנַעֲנִי אֱמֹרִי יְבוּסִי מִדְיָן עַמּוֹן פְּלֶשֶׁת גּוֹי עִיר מַחֲנֶה כַּשְׂדִּי מַמְלָכָה
+$people עַם קָהָל בֵּן אָח עֵדָה גּוֹי יִשְׂרָאֵל שְׁאֵרִית מַחֲנֶה אִישׁ
+$peak סִינַי חֶרְמוֹן עֵיבָל גְּרִזִים צִיּוֹן כַּרְמֶל תָּבוֹר הֹר נְבוֹ גִּלְבֹּעַ חוֹרֵב זַיִת
+$seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּדַל קָלַל
 @H	הוּא	1931	
 1|he it they himself him his itself whose he_*
 @H	הַ	1886b	
 1|?
 @H	לְ	3807a	
-~to in on at with against before
-1|to+>sfx
-7|in+>@time on+>@time at+>@time
+~to in on at with against before >פָּנֶה >נֶגֶד >עֻמָּה >בֶּטַח >רֹב >בַּד
+1|to+h:sfx+!v:@go to+h:sfx+v:@go+!vstem:qal,niphal to+v:@tell+!h:sfx+!h:@ever+!h:@war+!h:@spot+!>inf+!>פָּנֶה to+v:עָלָה+h:@god to+v:קָרַב+h:@god to+host:אִשֶּׁה to+nv+h:@god+<<@offer to+v:עָשָׂה+!>inf+!h:sfx+!>פָּנֶה+!h:@ever to+h:@god+!nv+!v:הָיָה+!v:@go+!v:@tell+!v:עָשָׂה+!>פָּנֶה to+v:שִׂיחַ with+v:כָּרַת with+v:עָשָׂה+h:sfx on+v:נָשַׁק at+v:שָׂחַק at+v:לָעַג in+v:אָמַן in+v:יָחַל before+v:חוה+!>פָּנֶה against+v:חָטָא
+2|to+v:@go+vstem:qal,niphal+dir+!h:sfx+!h:זָר+!h:@ever+!>inf+!>פָּנֶה to+v:@carry+!v:שׁוּב+!h:חָרָשׁ+!h:בָּנָה+!vstem:qal,niphal+!h:sfx+!h:@ever+!h:@god+!>inf+!>פָּנֶה on+h:דֶּרֶךְ on+h:אֶרֶץ+v:יָשַׁב on+h:אֶרֶץ+v:שָׁפַךְ ∅+>מַעַל to+>מַעַל ∅+>מַטָּה to+nv+h:אֹהֶל to+v:הָיָה+!>inf+!h:sfx+!h:np+!h:@god+!h:@ever+!h:אִישׁ+!h:בֵּן+!h:עַם+!h:מֶלֶךְ+!h:אָדוֹן
+3|with+v:יָטַב from+<<חָלִילָה
+4|to+ven:belong* to+ven:had+!>inf from+h:מַטֶּה from+h:שֵׁבֶט from+h:בֵּן+nv+in:NUM from+h:np+nv+in:NUM
+5|>inf
+7|in+h:@when on+h:@when at+h:@when to+h:@ever+!v:נָתַן
+9|h:פָּנֶה+!>inf h:נֶגֶד+!>inf h:עֻמָּה+!>inf in+>עַיִן+!>inf before+>עַיִן to+>עַיִן+!>inf on+h:פֵּאָה on+h:רֹאשׁ on+h:קִיר on+h:כִּסֵּא on+h:יָמִין on+h:צָפוֹן on+h:מִזְרָח on+h:חוּץ on+h:עֵבֶר at+h:רֶגֶל at+h:בַּיִת at+h:פֶּתַח at+h:שַׁעַר at+h:יָד at+h:יָמִין at+h:מַטָּה at+h:מַעַל at+h:יַרְכָה at+h:עֵבֶר ∅+>פָּנֶה+!h:פָּנֶה before+>פָּנֶה+!h:פָּנֶה
+10|in+h:בֶּטַח in+h:רֹב in+h:שָׁלוֹם in+h:שָׁוְא in+h:שֶׁקֶר in+h:רִיק ∅+h:בַּד ∅+h:בָּדָד with+h:פֶּה h:בַּד+!for+!>inf h:רֹב+!v:@go+!>inf ∅+>בַּד+!h:בַּד
 @H	בְּ	0871a	
-~at with
-1|in+>@place in+>np+!>יהוה in+>תָּוֶךְ in+>קֶרֶב within+>@place throughout inside at+>np+!>יהוה at+>@place
-2|in+>@time+!>inf on+>@time at+>@time
-3|with+>@tool
+~at with to <בָּטַח <אָמַן <חָסָה <חָזַק <אָחַז
+1|in+>@place+!v:@cling in+>np+!h:@god+!>יהוה+!v:@cling at+>np+!h:@god+!>יהוה at+>@place in+v:מָלַךְ at+v:מָלַךְ to+h:עַיִן in+h:@spot+!v:@cling in+h:@body in+h:np+!h:@god+!v:@cling in+hr:@spot+!v:@cling in+>תָּוֶךְ+!>>לַיְלָה in+>קֶרֶב within+h:@spot throughout inside at+h:np+!h:@god at+h:@spot at+h:רֹאשׁ at+h:רֶגֶל at+h:קֶרֶב at+h:תָּוֶךְ at+h:יָמִין in+h:מִלְחָמָה in+h:קֹדֶשׁ in+h:חֲלוֹם ∅+>תָּוֶךְ from+v:קָרָא at+h:זֶה under+h:צֵל in+h:קֹדֶשׁ in+h:מְלֶאכֶת
+2|in+h:תָּוֶךְ+>>לַיְלָה in+h:חֲצִי at+h:חֲצִי at+h:כֹּל+>>עֵת in+h:@when+!>inf on+h:@when+!>inf at+h:@when+!>inf in+h:@num+>>@when on+h:@num+>>@when of+h:חֹדֶשׁ of+h:שָׁנָה of+hr:חֹדֶשׁ within+h:@when within+h:@num ∅+h:טֶרֶם
+3|with+h:@with+!v:@grip+!nv+!v:@go+!v:@cling with+h:@with+v:@go+vstem:hiphil+!h:כְּלִי with+v:קָנָא+h:לֹא in+h:אֵשׁ+v:שָׂרַף in+h:מַיִם+v:רָחַץ in+h:מַיִם+v:בָּשַׁל in+h:שֵׁם on+h:שֵׁם+v:קָרָא with+v:כָּסָה with+v:נָפַץ with+v:חָתַם with+v:צָפָה with+v:טָמֵא with+v:סָכַךְ with+v:אָסַר+!h:sfx
+4|in+h:@state+!v:@cling+!v:מָלֵא+!v:בּוֹא+!h:לֵב+!h:לֵבָב+!h:נֶפֶשׁ+!h:רֹב with+h:@state+!v:@grip+!v:מָלֵא with+h:כְּלִי+v:יָרַד with+h:@troop+!v:@grip+!v:לָחַם in+h:כָּבוֹד
+5|of+v:שָׁאַר of+v:יָתַר of+v:נָכָה+!h:שָׂדֶה of+v:הָרַג of+host:אֶחָד of+host:כֹּל to+v:נָכָה+h:אֶלֶף to+h:רְבָבָה of+nv+h:בְּהֵמָה
+6|with+v:לָחַם with+v:רִיב
+7|at+h:נֶשֶׁךְ at+h:מְחִיר at+h:נֶפֶשׁ ∅+h:עָבוּר ∅+h:גָּלָל
+8|in+v:הלך+h:@law in+v:הָלַךְ+h:@law
+10|to+v:@go+!v:@grip+!v:@cling to+v:נָתַן in+v:טָבַל in+v:בּוֹא+vstem:qal,hiphil+!h:@when+!h:@state+!h:@spot+!h:sfx+!h:np+!h:כֹּל+!h:רֶכֶב+!h:צָב+!h:מַרְאָה
+11|in+v:@cling+!h:@state+!h:@when+!h:@num+!h:מָקוֹם+!h:שַׁעַר+!h:חוּץ+!h:בַּיִת of+v:@grip+!h:@when+!h:@num+!h:זָהָב with+v:@grip+!v:קָנָא+!v:חָזַק+!v:אָכַל+!v:עָבַר+!v:שָׂחַק+!v:שָׁאַל+!h:כֹּל+!h:רֹאשׁ+!h:@with+!h:@state+!h:@troop+!h:עֵץ at+v:@grip+!h:@when+!h:@num+!h:@spot+!h:np+!>np to+v:@grip to+v:@cling to+v:@toward of+v:@cling+!h:@when with+v:@cling+!v:שָׂמַח+!h:רְעַדָה+!h:@with+!h:@state to+v:רָאָה to+v:בִּין to+v:קָשַׁב at+v:רָאָה+!h:np+!>np+!h:@spot+!h:אֹהֶל+!h:מָקוֹם+!h:שַׁעַר
 @H	אֵת	0853	
-1|∅
+1|∅ to+v:עָנָה to+v:יָשַׁע to+v:רָחַם to+v:שָׁמַע to+v:שָׁרַת to+v:יָטַב
 @H	אֵת	0854	
-1|with together
+1|with together to+v:דָבַר ∅+v:שָׁכַב
+2|∅+v:לָחַם+!pre:מִן
+3|∅+pre:מִן ∅+>פָּנֶה+!pre:מִן in+>פָּנֶה
 @H	מִן	4480	
-1|from from_*+!from_among out_of
+1|from from_*+!from_among out_of of+v:יָצָא of+v:גָּרַשׁ of+v:עָלָה of+v:בּוֹא of+v:שָׁלַח ∅+>לְ
+2|of+<אֶחָד of+v:לָקַח of+v:אָכַל of+v:יָתַר of+v:שָׁאַר of+v:נָתַן of+v:נָפַל of+role:s of+role:o of+host:אִישׁ among+role:s among+v:לָקַח among+v:אָכַל
+5|of+v:בּוֹשׁ of+v:כָּלַם with+v:שָׂבֵעַ with+v:דָּשֵׁן with+v:מָלֵא
+8|∅+h:חוּץ ∅+>חוּץ+!h:חוּץ
 @H	עַל	5921	
 ~above in before over at by with as
-1|on upon on_top_of top at_the_top_of onto over+<<@cover+!<<@rule
-3|over+<<@rule+!<<@cover+!>רֹאשׁ+!>פָּנֶה+!>מַיִם over+>צָבָא+!<<@cover
-6|at+>@shore by+>@shore by+<עָבַר
+1|on upon on_top_of top at_the_top_of onto over+<<@cover+!<<@rule in+v:כָּתַב in+h:אֲדָמָה in+h:עָפָר in+h:כַּף over+h:פָּנֶה over+h:רֹאשׁ+!v:שׂים over+h:מַיִם over+v:עָבַר+h:אֶרֶץ over+v:עָטָה over+v:כָּסָה over+v:פָּסַח over+pre:מִן off+pre:מִן from+pre:מִן above of+h:כָּבֵד
+2|with+v:קָצַף over+v:קוּם+vstem:qal+!h:דָּבָר
+3|over+<<@rule+!<<@cover+!>רֹאשׁ+!>פָּנֶה+!>מַיִם over+>צָבָא+!<<@cover over+v:מָלַךְ over+v:שׂים+!h:פָּנֶה+!h:מַיִם+!h:sfx+!h:פֶּה+!h:בָּשָׂר over+v:קוּם+vstem:hiphil over+nv+h:בַּיִת over+nv+h:אוֹצָר over+h:אוֹצָר over+v:הָיָה+h:בַּיִת of+v:נָצַח of+v:נָצַב of+v:פָּקַד
+4|in+v:שׂוּשׂ over+v:שָׂמַח over+v:שׂוּשׂ over+v:פָּאַר at+v:שָׁמֵם at+v:שָׁרַק
+5|over+v:קין over+v:יָלַל over+v:בָּכָה+!h:צַוָּאר of+v:דָבַר over+v:נָשָׂא+!h:אֶרֶץ+!h:לֵב
+6|at+>@shore by+>@shore by+<עָבַר at+h:שֻׁלְחָן at+h:יָמִין at+h:קָצָה at+h:גְּבוּל at+h:שַׁעַר at+v:עָמַד+!h:מִשְׁמֶרֶת by+v:עָמַד by+v:נָצַב before+v:יָצַב before+h:פָּנֶה
+7|with+v:גָּמַל
 8|with+!pre:מִן+!>הוּא+!<<קָצַף
 9|at+>פֶּה+!>הוּא by+>פֶּה+-ISA19:7+-2SA13:32
 @H	אֶל	0413	
-1|to toward towards on_to
+1|to toward towards on_to of+v:דָּרַשׁ
+5|of+v:דָבַר of+v:נָחַם
 @H	אֲשֶׁר	0834	
 1|that who which whom whose whomever
 4|when+#D
+5|how+<אֵת
+6|what+pre:כְּ
 @H	כֹּל	3605	
 1|all everything all_of in_all total altogether completely everyone’s
 @H	אָמַר	0559	qal
@@ -73,11 +129,13 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	כִּי	3588	
 1|for because since
 @H	הָיָה	1961	qal
-1|be+!>לְ was+!>לְ were+!>לְ he_was+!>לְ there_was+!>לְ been+!>לְ is+!>לְ are+!>לְ there_~_be+!>לְ he_will_be+!>לְ there_is+!>לְ they_were+!>לְ am+!>לְ there_were+!>לְ he_is+!>לְ there_be+!>לְ to_be+!>לְ being+!>לְ she_was+!>לְ they_will_be+!>לְ remain remained remains continue continued stay there_~_been+!>לְ i_was+!>לְ existed exists
+1|be+!>לְ was+!>לְ were+!>לְ he_was+!>לְ there_was+!>לְ been+!>לְ is+!>לְ are+!>לְ there_~_be+!>לְ he_will_be+!>לְ there_is+!>לְ they_were+!>לְ am+!>לְ there_were+!>לְ he_is+!>לְ there_be+!>לְ to_be+!>לְ being+!>לְ she_was+!>לְ they_will_be+!>לְ remain remained remains continue continued stay there_~_been+!>לְ i_was+!>לְ existed exists be+>לְ+>e:before were+>לְ+>e:before was+>לְ+>e:before
+3|be+>לְ+>e:as be+>לְ+>>אִשָּׁה be+>לְ+>>אֱלֹהִים+!<<קָדוֹשׁ be+>לְ+>>עַם+!<<אִישׁ+!<<עֵבֶר+!<אָח
 @H	הָיָה	1961	niphal
 1|happened happen occurred been_done
 @H	כְּ	3509a	
 1|like as such as_if as_though similar such_as resembling similar_to equal_to likewise
+2|∅+>דָבַר ∅+>צָוָה ∅+>אָמַר ∅+>שָׁבַע
 @H	עָשָׂה	6213	qal
 1|do did done doing does act acted acts work worked works acting committed commits accomplish accomplished executed executes carries_out to_do to_carry_out carrying_out behaved labored take_action practice* achieve
 @H	עָשָׂה	6213	niphal
@@ -94,13 +152,15 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 2|land lands countries country country_of region territory districts
 @H	יוֹם	3117	
 1|day_of days_of daylight day+#L+!>זֶה+!pre:הַ
-3|day+#L+>זֶה
+3|day+#L+>זֶה day+pre:הַ+role:adv+!>זֶה+!>הוּא+!<<הָיָה+!pre:כְּ+!pre:לְ+!<כֹּל+!in:JOB
 5|day+#J+<יוֹם day+#J+>יוֹם
 @H	אִישׁ	0376	
 1|man men man’s men’s person persons people male human one man_of men_of fellow fellows
 3|each+#I each_one+#I everyone+#I every_man+#I each_man+#I every_one+#I each_man’s+#I
 @H	פָּנֶה	6440	
-2|∅+pre:לְ before+pre:לְ front+pre:לְ ahead+pre:לְ ahead_of+pre:לְ
+2|∅+pre:לְ before+pre:לְ front+pre:לְ ahead+pre:לְ ahead_of+pre:לְ before+pre:מִן front+<עַל front+<אֶל front+<אֵת
+3|face+<עַל+of:אֲדָמָה^ face+<עַל+of:אֶרֶץ^ face+<עַל+of:תֵּבֵל^ face+<עַל+of:מַיִם^
+5|presence+pre:מִן^ presence+pre:לְ^ presence+<אֵת^
 @H	בַּיִת	1004	
 1|house houses home homes house_of building*
 @H	נָתַן	5414	qal
@@ -110,9 +170,13 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	נָתַן	5414	hophal
 1|given gotten
 @H	עַם	5971	
-1|people+>sfx peoples nations people’s persons
+1|people+>sfx peoples nations people’s persons people+of:יהוה people+of:אֱלֹהִים people+of:יִשְׂרָאֵל people+role:p people+>e:holy people+>>גּוֹי people+<גּוֹי people+pre:לְ+v:הָיָה people+of:כְּמוֹשׁ
+2|people+of:אֶרֶץ
+3|people+v:נָגַף people+>>מִלְחָמָה+v:יָצָא people+>>מִלְחָמָה+v:עָלָה
 @H	יָד	3027	
-1|hand+!pre:בְּ hands fist paw
+1|hand+!pre:בְּ hands fist paw hand+pre:בְּ+v:לָקַח hand+pre:בְּ+v:חָזַק hand+pre:בְּ+v:תָּפַשׂ hand+pre:בְּ+v:נָגַן hand+pre:בְּ+v:אָחַז
+2|hand+pre:בְּ+v:נָתַן
+3|hand+pre:בְּ+v:שָׁלַח+vs:@god hand+pre:בְּ+v:צָוָה hand+pre:בְּ+v:דָבַר hand_of+pre:בְּ+v:שָׁלַח hand_of+pre:בְּ+v:צָוָה hand_of+pre:בְּ+v:דָבַר
 @H	ה	1886c	
 1|to into toward in_the_direction_of in_that_direction
 @H	דָּבָר	1697	
@@ -120,19 +184,23 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 2|word+>יהוה word+>אֱלֹהִים words+>יהוה words+>אֱלֹהִים
 3|events+>יוֹם
 @H	עַד	5704	
-2|to+>@place+!>@time to+>np+!>@time as_far_as as_far_away_as
+1|to+h:@ever to+h:@when
+2|to+>@place+!>@time to+>np+!>@time as_far_as as_far_away_as to+h:@spot to+h:קָצֶה to+h:פֵּאָה to+v:נָגַשׁ to+h:np+!>@time to+v:בּוֹא+!h:@ever+!h:@when+!h:אִשָּׁה
+3|to+h:מְאֹד to+h:גָּדוֹל to+h:בְּהֵמָה
 @H	עַד	5703	
 1|ever forever eternity everlasting always eternal
 @H	רָאָה	7200	qal
-1|see saw seen^ look looked seeing look_at looks looked_at looking looking_at to_see looks_at behold we_saw stare watch watching
+1|see saw seen^ look looked seeing look_at looks looked_at looking looking_at to_see looks_at behold we_saw stare watch watching sees+>אֵת+!s:@god sees+s:צָפָה sees+o:עֶרְוָה
 @H	רָאָה	7200	niphal
 1|appeared appear appears
 @H	רָאָה	7200	hiphil
 1|show showed shown shows displayed
 @H	אָב	0001	
-1|father+>np father’s father_of father+>sfx3+!in:1KI+!in:2KI+!in:2CH
+1|father+>np father’s father_of father+>sfx3+!in:1KI+!in:2KI+!in:2CH father+of:@kin+!<דָּוִד+!in:1KI+!in:2KI+!in:2CH father+<דָּוִד+of:שְׁלֹמֹה father’s fathers+<עָוֺן father+sfx1+!<אֱלֹהִים
+2|fathers+v:שָׁכַב fathers+v:קָבַר fathers+v:אָסַף fathers+<אֱלֹהִים fathers+v:שָׁבַע fathers+sfx+!<עָוֺן+!>>בֵּן fathers+sfx+!<עָוֺן+!>>בֵּן+!>>אָח
+3|fathers’+<בַּיִת
 @H	זֶה	2088	
-1|this these it such
+1|this these it such that+v:הָיָה
 @H	שָׁמַע	8085	qal
 1|heard hear hears hearing to_hear heard_of hear_of i_will_hear he_heard hears_of
 @H	שָׁמַע	8085	hiphil
@@ -148,10 +216,12 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	יָשַׁב	3427	hiphil
 1|settled dwell live settle settles inhabit inhabited
 @H	אִם	0518	
-1|if+!>לֹא+!>יָדַע
+1|if+!>לֹא+!>יָדַע if+>לֹא+pre:וְ
 2|or+#I or+#H
+3|if+>לֹא+<<שָׁבַע
 @H	יָצָא	3318	qal
-1|went_out came_out come_out gone_out going_out goes_out coming_out comes_out left leave leaves leaving departed depart departs go went gone goes going to_go_out went_away get_out proceed proceeds proceeding go_outside go_out+>מִן go+>מִן
+1|went_out came_out come_out gone_out going_out goes_out coming_out comes_out left leave leaves leaving departed depart departs go went gone goes going to_go_out went_away get_out proceed proceeds proceeding go_outside go_out+>מִן go+>מִן go_out+>>פֶּתַח+!>>מִלְחָמָה go_out+>>בַּיִת+!>>מִלְחָמָה go_out+>>חוּץ+!>>מִלְחָמָה go_out+>>שָׂדֶה+!>>מִלְחָמָה go_out+>>שַׁעַר+!>>מִלְחָמָה go_out+>>מִן+!>>מִלְחָמָה+!>>צָבָא go_out+s:אִשָּׁה go_out+s:עֶבֶד+!>>מִלְחָמָה go_out+s:נָשִׂיא+!>>מִלְחָמָה
+2|go_out+>>מִלְחָמָה go_out+>>צָבָא
 @H	יָצָא	3318	hiphil
 1|brought_~_out brought_out bring_~_out bring_out brings_out led_out led_~_out bringing_~_out brings_~_out lead_~_out bringing_out leads_out lead_forth
 @H	הִנֵּה	2009	
@@ -166,16 +236,19 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|with along_with together_with
 @H	הלך	1980	qal
 1|go went departed left gone moved going went_away set_out go_away goes went_off gone_away leaving go_out journeyed journey traveled travel depart leave marched i_will_go moving
+4|come+!imp
 @H	הלך	1980	hiphil
 1|led leads lead bring_~_into send
 @H	אֶחָד	0259	
-1|one_of one+>מִן one+<@time
+1|one_of one+>מִן one+<@time one+<@beast one+>@count one+in:JOS+nv
 @H	לָקַח	3947	qal
 1|took take taken takes taking
 @H	לָקַח	3947	niphal
 1|captured capture
 @H	יָדַע	3045	qal
-1|know+>כִּי knew+>כִּי known knows+>כִּי understand understood know+>הֲ
+1|know+>כִּי knew+>כִּי known knows+>כִּי understand understood know+>הֲ know+o:@fact knows+o:@fact knows+o0+!>inf knew+o0 know+>מָה know+>מִי know+>אֲשֶׁר know+>אַיִן know+o0+!>inf
+2|know+o:@god+!>>כִּי+!>כִּי knew+o:np know+o:np+!o:@god+!>>כִּי+!>כִּי knew+o:np+!>>כִּי
+4|know+>inf knows+>inf know+>inf+!s:@god+!in:NUM
 @H	יָדַע	3045	niphal
 1|known became_known made_known discovered found_out
 @H	שָׁנָה	8141	
@@ -183,7 +256,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	שָׁנָה	8138	piel
 1|change alter changing changed
 @H	עַיִן	5869	
-1|eyes+!>יהוה+!pre:בְּ eye+!pre:בְּ eyesight
+1|eyes+!>יהוה+!pre:בְּ eye+!pre:בְּ eyesight eyes+pre:בְּ+v:רָאָה+!in:PRO
+2|eyes+pre:בְּ+v:@seem eyes+pre:בְּ+v:עָשָׂה
 @H	עָלָה	5927	qal
 1|went_up go_up came_up come_up gone_up goes_up coming_up going_up ascend ascended ascends ascending climb climbed_up climbs climbed climb_up comes_up to_go_up
 @H	עָלָה	5927	hiphil
@@ -191,8 +265,10 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	עָלָה	5927	niphal
 1|get_away got_away withdrew withdrawn
 @H	שֵׁם	8034	
-1|names name’s named name+>np+!>יהוה
-3|name+>יהוה
+1|names name’s named name+>np+!>יהוה name+v:קָרָא+!of:@god+!of:קֹדֶשׁ name+of:np+!of:@god+!of:קֹדֶשׁ name+of:אֵם name+of:אִשָּׁה+!v:מָחָה name+nv+role:s+!of:@god+!of:קֹדֶשׁ name+of:מָקוֹם name+of:נָהָר name+of:בֵּן+nv
+2|name+v:עָשָׂה+!of:@god+!of:קֹדֶשׁ
+3|name+>יהוה name+of:@god name+of:קֹדֶשׁ
+4|name+v:מָחָה+!of:@god name+v:כָּרַת+!of:@god
 @H	שָׁלַח	7971	qal
 1|sent send sending sends sent_out to_send i_sent send_out sends_out
 @H	שָׁלַח	7971	piel
@@ -206,13 +282,17 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	מוּת	4191	hiphil
 1|kill killed killing to_kill kills slays bring_~_death brings_~_death bring_death
 @H	שָׁם	8033	
-1|there+!>ה
+1|there+!>ה it+pre:מִן there+pre:מִן there+v:קָבַר
+2|there+>ה+v:@go
 @H	אָכַל	0398	qal
 1|ate eaten eats eating to_eat ate_up eat_up you_may_eat we_ate he_ate will_eat feast eat+!>פְּרִי^
 @H	אָכַל	0398	niphal
 1|eaten to_be_eaten eat
 @H	עֶבֶד	5650	
-1|slave slaves male_slave*
+1|slave slaves male_slave* servant+of:אַבְרָהָם servant+pre:הַ servants+of:יִצְחָק
+2|servants+of:@ruler+!sfx2 servant+of:@ruler+!sfx2+!sfx1
+3|servant+sfx2+of:@ruler+-1KI11:11 servant+sfx2+of:אָדוֹן servant+sfx2+of:@god+!>מֹשֶׁה+!>דָּוִד+!>יַעֲקֹב+!<מֹשֶׁה+!<דָּוִד+!>אַבְרָהָם
+4|servant+of:@god+!sfx2 servants+of:@god+!sfx2 servant+of:@god+>מֹשֶׁה servant+of:@god+>דָּוִד servant+of:@god+>יַעֲקֹב servant+of:@god+<מֹשֶׁה servant+of:@god+<דָּוִד
 @H	אַיִן	0369	
 1|no there_is_no^ there_was_no none there_is_none there_will_be_no there_is_nothing is_there_no there_is_no_one there_are_no no-one there_was_none there_were_no there_will_be_none there_was_nothing have_none not_one is_gone lack lacks
 @H	כֵּן	3651	
@@ -223,8 +303,9 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|woman women woman’s mother
 @H	קָרָא	7121	qal
 ~called
-1|summoned summon summons summoning called_for called+>אֶל
+1|summoned summon summons summoning called_for called+>אֶל called+>לְ+!in:GEN called+>>מֹשֶׁה+>אֶל call+>לְ+!in:PSA+!>>שֵׁם+!>>שָׁלוֹם
 2|called+>שֵׁם+!>בְּ called+>np+!>יהוה
+4|call+in:PSA call+>אֶל+>>יהוה called+>אֶל+>>יהוה+!s:@god called+>אֶל+>>יהוה+!s:@god+!s:מַלְאָךְ call+in:PSA+!>>שֵׁם called+in:PSA+!s:@god+!>>שֵׁם call+>בְּ+>>שֵׁם+!in:EXO+!in:ISA called+>בְּ+>>שֵׁם+!in:EXO+!in:PSA
 @H	קָרָא	7121	niphal
 1|called named called_out
 @H	קָרָא	7122	qal
@@ -233,6 +314,7 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|called call
 @H	גַּם	1571	
 1|also too likewise
+3|and+<<גַּם
 @H	שְׁנַיִם	8147	
 1|two two_of pair a_couple_of
 @H	נֶפֶשׁ	5315	
@@ -251,22 +333,27 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|?
 @H	נָשָׂא	5375	qal
 1|lift_up lifted_up raise raised take_up took_up i_lifted lifted lifted_~_up lift lift_~_up uttered he_lifted you_lift you_lifted he_lifts lifts_up i_raised i_lift picked_up
+3|bear+o:עָוֺן bear+o:חֵטְא
 @H	נָשָׂא	5375	niphal
 1|lifted_up rose exalted lifted lift_~_up rise_up raised
 @H	נָשָׂא	5375	piel
 1|exalted supported supporting assisted promoted advanced
 @H	אָח	0251	
-1|brother+>np
+1|brother+>np brother+of:@kin brother’s+of:@kin brothers+of:@kin+!in:PSA+!in:LEV+!of:אַהֲרֹן
+5|another+<אֶל another+pre:בְּ another+<אֵת another+pre:מִן
 @H	קוּם	6965	qal
 1|rose rose_up arise+!imp rise+!imp stood_up rises gets_up stand_up arises arisen
+2|arise+imp+>הלך arise+imp+>יָרַד arise+imp+>עָלָה arise+imp+>וְ
 @H	קוּם	6965	hiphil
 1|set_up erected erect raised raise setting_up lift_up lift_~_up
 @H	רֹאשׁ	7218	
-1|head+!pre:בְּ hair hair_of_~_heads
+1|head+!pre:בְּ hair hair_of_~_heads heads+of:חַיָּה heads+v:נוּעַ heads+v:שׁוּב heads+v:חָפָה head+pre:בְּ+v:שׁוּב head+pre:בְּ+v:נָתַן head+pre:בְּ+of:רָשָׁע heads+>>שַׂק
+2|heads+>אָב heads+>בַּיִת+>>אָב
 @H	שָׁלֹשׁ	7969	
 1|three three_of
 @H	בַּת	1323	
-1|daughter+>np daughters granddaughter daughter’s
+1|daughter+>np daughters granddaughter daughter’s daughter+of:np+!of:צִיּוֹן+!of:בָּבֶל+!of:יְרוּשָׁלִַ͏ם+!of:צֹר+!of:אֱדוֹם+!of:מִצְרַיִם+!of:תַּרְשִׁישׁ+!of:יְהוּדָה+!of:כַּשְׂדִּי+!of:צִידוֹן daughter+of:אִישׁ daughter+of:אָב daughter+of:מֶלֶךְ daughter+of:כֹּהֵן daughter+of:אָח daughter+of:אִשָּׁה daughter+v:לָקַח daughter+v:יָלַד
+4|daughter+of:צִיּוֹן daughter+of:בָּבֶל daughter+of:יְרוּשָׁלִַ͏ם daughter+of:צֹר daughter+of:אֱדוֹם daughter+of:מִצְרַיִם daughter+of:עַם+!in:EXO+!in:DEU+!in:LEV daughter+of:תַּרְשִׁישׁ daughter+of:יְהוּדָה daughter+of:צִידוֹן
 @H	לֵב	3820	
 1|heart+!>יָם hearts heart_of+!>יָם heart’s
 @H	שׂים	7760	qal
@@ -278,13 +365,15 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	כֹּה	3541	
 1|thus this so this_is_what
 @H	אָדָם	0120	
-1|man men person anyone someone persons mortal* man’s person’s human_being
+1|man men person anyone someone persons mortal* man’s person’s human_being human+v:נָגַע human+<יָד human+<כֹּל+!pl human+<עֶצֶם human+v:שָׂרַף human+<קוֹל
 @H	גּוֹי	1471	
 1|nation^ nation+sg
+2|nations+pl+<הַ nations+pl+pre:הַ nations+pl+pre:בְּ nations+pl+<כֹּל nations+v:יָרַשׁ
 @H	הַר	2022	
-1|mountain mountains hill hills
+1|mountain mountains hill hills mount+>@peak
 @H	עָבַר	5674	qal
-2|pass_through passed_by pass_by passes_through passed_through passing_by passes_by go_through travel travelers traveled passing_through pass_along passes_along passed_on pass_on went_on go_on
+2|pass_through passed_by pass_by passes_through passed_through passing_by passes_by go_through travel travelers traveled passing_through pass_along passes_along passed_on pass_on went_on go_on pass+>בְּ passed+>בְּ passed+>עַל+!s:@god passed+>בֵּין pass+>עַל
+4|passed+s:@when
 @H	עָבַר	5674	hiphil
 1|led brought_~_over bring_~_over bring_over carry_~_over carried_~_over sent_~_across sent_across led_~_through grant_~_passage pass_through cross
 @H	עָבַר	5674a	hithpael
@@ -292,19 +381,27 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	שֶׁבַע	7651	
 1|seven seven_of
 @H	גָּדוֹל	1419	
-1|great+<@thing large larger high+!<כֹּהֵן+!pre:הַ broad wide vast
+1|great+<@thing large larger high+!<כֹּהֵן+!pre:הַ broad wide vast great+<@bigness great+<@thing great+<גּוֹי great+<הַ+<@bigness great+<<@bigness+!<מֶלֶךְ+!<אִישׁ+!<אֱלֹהִים+!<אֵל
+2|great+<מֶלֶךְ great+<אִישׁ great+<אֱלֹהִים great+<אֵל great+<אִשָּׁה great+pre:הַ+<<מֶלֶךְ+!<<@bigness
 @H	עָמַד	5975	qal
 1|stood+!>פָּנֶה stand+!>פָּנֶה standing+!>פָּנֶה stands stand_up standing_by
+3|stand+>לְ+s:כֹּהֵן stand+>לְ+>>שָׁרַת
+4|stand+>לְ+s:מִי
 @H	עָמַד	5975	hiphil
 1|set_up stand set placed set_~_up erect present presented raise raised
 @H	טוֹב	2896	
-1|better+!>לֵב pleasant favorable attractive
+~#B
+1|better+!>לֵב pleasant favorable attractive good+<אֶרֶץ good+<דָּבָר good+<הַר good+<עֵץ good+<שְׁמוּעָה good+<דֶּרֶךְ good+role:p+!>>עַיִן
+2|good+v:עָשָׂה+role:o+!>>עַיִן good+v:עָשָׂה+!>>עַיִן+pre:הַ good+<עָשָׂה
+4|good+v:רָאָה+role:o good+v:מָצָא+role:o good+v:בּוֹא+role:s #B+!good good+pre:לְ good+v:מָנַע good+v:שָׂבֵעַ
+5|good+>>עַיִן+!v:עָשָׂה good+>>עַיִן+!v:עָשָׂה+!<אֶרֶץ
 @H	טוֹב	2895	qal
 2|good better go_well well_off
 @H	אֶלֶף	0505	
 1|thousand a_thousand thousands one_thousand 1,000 thousand_of
 @H	תַּחַת	8478	
 1|under below beneath underneath at_the_foot_of
+3|for+v:שָׁלֵם for+v:שׁוּב for+>נֶפֶשׁ for+>עַיִן for+>שֵׁן for+>טוֹבָה for+>יָד for+>רֶגֶל
 @H	הָלַךְ	1980	qal
 1|go went gone going goes to_go goes_about you_went went_away goes_away set_out traveled departed leave
 @H	הָלַךְ	1980	hithpael
@@ -316,7 +413,10 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	קוֹל	6963	
 1|voice voices voice_of+sg cry cries
 @H	נָכָה	5221	hiphil
-1|beat beaten beating slapped clap clapped lashes blows beat_down
+1|beat beaten beating slapped clap clapped lashes blows beat_down struck+>>מַיִם+!s:@god struck+>>אָתוֹן strike+>>עָפָר struck+>>עָפָר struck+>>סֶלַע
+2|struck+>>מוּת+!s:@god strike+>>מוּת+!s:@god strike+>>נֶפֶשׁ struck+>>נֶפֶשׁ struck+>>מוּת+!s:@god+!ptc
+3|struck+>>@folk+!s:@god struck+o:@folk+!s:@god strike+o:@folk+!s:@god strike+>>@folk+!s:@god+!>>דֶּבֶר
+4|struck+s:@god+!>>@folk strike+s:@god+!>>@folk
 @H	צָבָא	6635	
 1|army+!in:ISA armies division divisions troops company military forces military_divisions
 @H	צָבָא	6633	qal
@@ -339,13 +439,16 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	רָעָה	7462	qal
 1|pasture+!>עַם pastured tend tending keeping pastures pasturing pasturing_the_flock
 @H	רָעָה	7473	qal
-1|shepherds+!in:EZK+!in:JER+!in:ZEC+!in:ISA+!in:MIC+!in:NAH shepherdess
+1|shepherds+!in:EZK+!in:JER+!in:ZEC+!in:ISA+!in:MIC+!in:NAH shepherdess shepherds+in:EXO shepherd+in:GEN shepherd+in:AMO shepherd+>>עֵדֶר shepherds+in:1SA
+2|shepherds+in:EZK shepherd+in:EZK
 @H	רַב	7227	
 1|many much numerous more more_numerous
 @H	קֹדֶשׁ	6944	
-1|holiness+!pre:בְּ holy+<שֵׁם holy+<הַר holy+<רוּחַ holy+<בֶּגֶד holy+<מִקְרָא holy+<שֶׁמֶן holy+<אֲדָמָה holy+<עִיר
+1|holiness+!pre:בְּ holy+<שֵׁם holy+<הַר holy+<רוּחַ holy+<בֶּגֶד holy+<מִקְרָא holy+<שֶׁמֶן holy+<אֲדָמָה holy+<עִיר holy+role:p holy+<הֵיכָל holy+<מָעוֹן holy+<מִשְׁחָה holy+<זֶרַע holy+<עִיר holy+<בְּרִית holy+v:הָיָה holy+<גְּבוּל holy+<כְּלִי
+3|holy_ones+<קֹדֶשׁ
 @H	שָׁמַר	8104	qal
-2|keep+>@law kept+>@law observe keeping+>@law keeps+>@law observed you_keep you_observe observing diligently_observing obeys keep+!>נֶפֶשׁ+>שַׁבָּת
+1|keep+s:@god+in:PSA keep+s:@god+in:GEN keep+s:@god+in:NUM keeps+o:נֶפֶשׁ
+2|keep+>@law kept+>@law observe keeping+>@law keeps+>@law observed you_keep you_observe observing diligently_observing obeys keep+!>נֶפֶשׁ+>שַׁבָּת keep+o:@law kept+o:@law keeping+o:@law keeps+o:@law
 @H	שָׁמַר	8104	niphal
 1|careful take_care beware guard on_~_guard on_guard take_heed attentive watch make_sure
 @H	אַרְבַּע	0702	
@@ -354,6 +457,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|forty
 @H	מָצָא	4672	qal
 1|found+!>חֵן find+!>חֵן finds+!>חֵן discover discovered found_out find_out find_~_out finding detect
+2|finds+s:יָד
+3|found+>חֵן^ find+>חֵן^ found+o:חֵן^ find+o:חֵן^
 @H	מָצָא	4672	niphal
 1|found+!in:ISA+!in:JER+!in:1CH+!in:2CH to_be_found he_is_found discovered
 @H	מָצָא	4672	hiphil
@@ -361,25 +466,30 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	עוֹלָם	5769	
 1|forever+-EXO21:6+-LEV25:46+-1SA1:22+-1SA27:12+-JOB40:28^ everlasting ever+!pre:מִן+!<מִן perpetual lasting eternity always permanent forevermore eternal
 @H	נָפַל	5307	qal
-1|falls falling fall fallen+!>חֶרֶב falling_down collapse collapsed fall_down_flat fell_down_flat
+1|falls falling fall fallen+!>חֶרֶב falling_down collapse collapsed fall_down_flat fell_down_flat fell+s:אֵשׁ fell+>מִן fell+s:חוֹמָה
+2|fell+>>חֶרֶב
+3|fell+>עַל+>>פָּנֶה
+6|fell+s:חֶבֶל fell+s:גּוֹרָל
 @H	נָפַל	5307	hiphil
 1|fall drop drops bring_down throw caused_~_tofall felled felling throw_down threw_down laid_low thrown
 @H	עַתָּה	6258	
 1|now+!pre:וְ by_now right_now just_now this_time
+2|now+pre:וְ+>הִנֵּה now+pre:וְ+>הלך now+pre:וְ+>שָׁמַע now+pre:וְ+>אַל now+pre:וְ+>לָקַח now+pre:וְ+>שׁוּב now+pre:וְ+>קוּם now+pre:וְ+>שָׁלַח now+pre:וְ+>נָתַן now+pre:וְ+>עָשָׂה now+pre:וְ+>יָרֵא now+pre:וְ+>נָשָׂא now+pre:וְ+>חָזַק now+pre:וְ+>שָׁבַע now+pre:וְ+>אִם now+pre:וְ+>בּוֹא
 @H	מִי	4310	
 1|who whom whose who?
 @H	מִשְׁפָּט	4941	
 3|ordinances ordinance
 @H	שָׁמַיִם	8064	
-1|sky air heavens+<עוֹף heavens+<כּוֹכָב
+1|sky air heavens+<עוֹף heavens+<כּוֹכָב heavens+v:נָטָה heavens+v:עָצַר heavens+v:בָּרָא heavens+v:עָשָׂה heavens+v:קָדַר heavens+>>שֶׁמֶשׁ heavens+>>כּוֹכָב heavens+<<אֶרֶץ heavens+>>אֶרֶץ
 @H	שַׂר	8269	
 2|officials princes+!in:DAN prince officers officer_of official ruler rulers governor
 @H	תָּוֶךְ	8432	
-2|midst+>sfx midst+>בֵּן among inside_of inside within
+2|midst+>sfx midst+>בֵּן among inside_of inside within midst+of:@people+!of:יָם
 @H	חֶרֶב	2719	
 1|sword swords
 @H	עָנָה	6030	qal
-1|answered+!in:PSA+!in:ISA answers+!in:PSA respond responded replied answering have_an_answer
+1|answered+!in:PSA+!in:ISA answers+!in:PSA respond responded replied answering have_an_answer answer+s:np+!s:@god answered+s:np+!s:@god
+2|answer+s:@god answered+s:@god
 @H	עָנָה	6031	piel
 1|afflict+!>נֶפֶשׁ afflicted+!>נֶפֶשׁ oppressed oppress mistreat mistreated oppressors
 @H	עָנָה	6031b	qal
@@ -397,13 +507,16 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	כֶּסֶף	3701	
 2|money price payment payment_of_money
 @H	מָקוֹם	4725	
-1|places site sites localities spot somewhere
+1|places site sites localities spot somewhere place+v:קָרָא+!>>בָּחַר place+pre:הַ+>אֲשֶׁר+!>>בָּחַר+!>>יהוה+!>>שֵׁם place+<הַ+>אֲשֶׁר+!>>בָּחַר+!>>יהוה+!>>שֵׁם places+>אֲשֶׁר place+>אֲשֶׁר+!>>בָּחַר+!>>יהוה+!>>שֵׁם
+2|place+>>בָּחַר place+>קָדוֹשׁ
+3|place+sfx+v:שׁוּב place+sfx+v:הלך
 @H	יָם	3220	
 1|sea+-1KI7:24+-1KI7:25+-1KI7:39+-1KI7:44+-2KI16:17+-2KI25:16+-2CH4:2+-2CH4:3+-2CH4:4+-2CH4:6+-2CH4:10+-2CH4:15+-JER27:19+-JER52:17+-JER52:20^ seas sea_of lake seashore
 @A	לְ	3807b	
-1|to+>sfx to+>np into
+1|to+>sfx to+>np into to+v:סְגִד to+v:יְהַב to+>דִּי+v:יְדַע to+>אֱלָהּ to+>דְּהַב to+>שָׁמַיִן to+>>צְלֵם
 @H	יָרֵא	3372	qal
-1|afraid+!>יהוה dismayed afraid_of
+1|afraid+!>יהוה dismayed afraid_of fear+o:עַם fear+o:מֶלֶךְ fear+o:עוֹג fear+o:רַע fear+<אַל+!o:@god fear+>מִן+!>>@god
+2|fear+o:@god fear+>יהוה fear+>אֱלֹהִים fear+>>יהוה+pre:לְ fear+>>אֱלֹהִים+pre:לְ
 @H	יָרֵא	3373	
 1|fear fears feared revere
 @H	יָרֵא	3372	niphal
@@ -411,7 +524,9 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	יָרֵא	3373	qal
 2|fear feared fears worship
 @H	רוּחַ	7307	
-1|spirit+>יהוה spirit+>אֱלֹהִים spirit+>קֹדֶשׁ
+1|spirit+>יהוה spirit+>אֱלֹהִים spirit+>קֹדֶשׁ spirit+of:@god spirit+v:נוּחַ+>>עַל
+3|breath^ breath+sfx^
+4|spirit+v:עוּר spirit+sfx+!of:@god spirit+of:@ruler+!of:@god
 @H	יָרַד	3381	qal
 1|go_down went_down come_down came_down goes_down gone_down comes_down coming_down going_down descend descending descended to_come_down we_came_down got_down
 @H	יָרַד	3381	hiphil
@@ -419,13 +534,16 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	יָרַד	3381	hophal
 1|brought_down
 @H	בָּנָה	1129	qal
-1|built+!>בַּיִת+!>sfx build+!>בַּיִת+!>sfx building builders builds i_built to_build set_up
+1|built+!>בַּיִת+!>sfx build+!>בַּיִת+!>sfx building builders builds i_built to_build set_up build+o:בַּיִת+!s:@god+!in:DEU+!in:RUT+!in:PRO build+o:מִזְבֵּחַ build+o:הֵיכָל build+o:דָּיֵק built+o:בַּיִת+!s:@god+!in:PRO built+o:מִזְבֵּחַ built+o:דָּיֵק built+o:בָּמָה build+o:בַּיִת+s:@god+>>שֵׁם
+3|built+o:בַּיִת+s:@god build+o:בַּיִת+s:@god+!>>שֵׁם
 @H	בָּנָה	1129	niphal
 1|built rebuilt
 @H	נְאֻם	5002	
 1|declares+>יהוה declares+>אֲדֹנָי
 @H	שַׁעַר	8179	
-1|gate+!<יָשַׁב+!pre:בְּ+!in:DEU+!in:RUT+!in:AMO gates+!in:DEU gateway city_gate city_gates
+1|gate+!<יָשַׁב+!pre:בְּ+!in:DEU+!in:RUT+!in:AMO gates+!in:DEU gateway city_gate city_gates gate+>בִּנְיָמִן gate+of:מֶלֶךְ gate+of:עִיר gate+of:בַּיִת gate+v:עָמַד gate+v:יָצָא gate+v:בּוֹא gate+>הַ+>גַּיְא
+2|gates+pre:בְּ+in:DEU
+3|gate+pre:בְּ+>>זָקֵן+in:RUT gate+in:AMO gate+pre:בְּ+>>מִשְׁפָּט
 @H	נָגַד	5046	hiphil
 1|tell told declared reported telling to_tell tells informed inform announce report reporting to_report he_would_tell we_must_report give
 @H	דָּם	1818	
@@ -435,22 +553,25 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	רַע	7451	
 1|evil wicked corrupt
 @H	אֹהֶל	0168	
-1|tent+!in:EXO+!in:LEV+!in:NUM+!in:2SA+!in:1KI+!in:2CH+!in:1CH+!in:PSA+!in:JOS+!in:DEU+!in:1SA+!in:JOB+!in:ISA tents
-2|tent+>מוֹעֵד tent+>עֵדוּת
+1|tent+!in:EXO+!in:LEV+!in:NUM+!in:2SA+!in:1KI+!in:2CH+!in:1CH+!in:PSA+!in:JOS+!in:DEU+!in:1SA+!in:JOB+!in:ISA tents tent+of:עָכָן tent+v:נוּס+!of:@god tent+of:אִישׁ
+2|tent+>מוֹעֵד tent+>עֵדוּת tent+of:@god tent+>>אֲרוֹן tent+v:עָשָׂה+in:EXO
 @A	דִּי	1768	
 1|that who which whom whose whomever
 @H	סָבִיב	5439	
-1|round around+!>sfx^
+1|round around+!>sfx^ around+v:בָּנָה around+v:עָשָׂה around+>לְ
 @H	בָּרַךְ	1288	piel
-1|bless+>sfx+!in:PSA blessed+>sfx+!in:PSA to_bless blesses blessing i_will_bless pronounce_blessings gave_~_blessing
+1|bless+>sfx+!in:PSA blessed+>sfx+!in:PSA to_bless blesses blessing i_will_bless pronounce_blessings gave_~_blessing bless+s:@god blessed+s:@god+!ptc bless+s:np+o:עַם bless+s:np+o:בַּיִת bless+s:np+o:בֵּן blessed+s:np+o:עַם blessed+s:np+o:קָהָל
+2|bless+o:@god bless+o:שֵׁם blessed+o:@god
 @H	בָּרַךְ	1288	qal
-1|blessed+>אַתָּה+!>יהוה
+1|blessed+>אַתָּה+!>יהוה blessed+>אַתֶּם blessed+>הוּא blessed+>בֵּן blessed+>גֶּבֶר blessed+>עַם blessed+>טֶנֶא blessed+>פְּרִי
+2|blessed+>יהוה blessed+o:@god blessed+>שֵׁם blessed+>אֱלֹהִים blessed+>צוּר blessed+>אֲדֹנָי
 @H	עֵץ	6086	
 1|tree+-DEU21:23+-JOS8:29+-JOS10:26+-JOS10:27+-GEN40:19^
 2|wood+-LEV14:4 timber timbers wooden logs beams
 @H	אָדוֹן	0113	
 1|master^
-2|lord+>מֶלֶךְ
+2|lord+>מֶלֶךְ lord+sfx1+!in:PSA+!in:DAN+!in:ZEC^
+3|lord+of:אֶרֶץ+!in:GEN
 @H	כְּלִי	3627	
 2|utensils articles objects furnishings article furniture object tool instrument
 @H	אוֹ	0176	
@@ -486,7 +607,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	לֶחֶם	3899	
 2|food meal meals provision
 @H	עֵת	6256	
-1|time+pre:בְּ+>הִיא time+>הוּא time_of times+>הֵם
+1|time+pre:בְּ+>הִיא time+>הוּא time_of times+>הֵם time+of:קֵץ time+of:עֶרֶב time+of:זִקְנָה time+of:רָצוֹן time+>מָחָר time+>חַי times+<כֹּל time+pre:בְּ+!of:צָרָה+!of:עָוֺן+!of:רָעָה time+pre:בְּ time+of:עָוֺן time+of:רָעָה time+of:פְּקֻדָּה time+of:צָרָה time+of:נְקָמָה
+3|time+of:צָרָה time+of:נְקָמָה
 @H	הֵמָּה	1992	
 1|they them themselves
 @H	חַטָּאת	2403	
@@ -512,7 +634,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	עֹלָה	5930	
 1|burnt_offering burnt_offerings
 @H	בְּרִית	1285	
-1|covenant+>יהוה covenant+>אֱלֹהִים
+1|covenant+>יהוה covenant+>אֱלֹהִים covenant+of:@god covenant+v:כָּרַת+vs:@god covenant+v:זָכַר+vs:@god covenant+v:שָׁמַר+vs:@god covenant+<<אֲרוֹן covenant+<<לוּחַ covenant+<<דָּם covenant+of:עוֹלָם covenant+in:LEV covenant+in:DEU+!v:כָּרַת
+2|covenant+v:כָּרַת+vs:np+!vs:@god
 @H	חֹדֶשׁ	2320	
 1|month months month_of months_of
 @H	קָרַב	7126	hiphil
@@ -520,12 +643,18 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	קָרַב	7126	qal
 1|come_near came_near approached approach draw_near go_near drew_near approaches comes_near draws_near drawn_near
 @H	צֹאן	6629	
-1|sheep+>בָּקָר sheep+<בָּקָר sheep+!in:PSA+!in:EZK+!in:JER+!in:ISA+!in:ZEC+!in:MIC+!in:2SA+!in:1CH+!in:2CH+!in:1KI+!in:NUM flock+!in:PSA+!in:EZK+!in:JER+!in:ISA+!in:ZEC+!in:MIC flocks
+1|sheep+>בָּקָר sheep+<בָּקָר sheep+!in:PSA+!in:EZK+!in:JER+!in:ISA+!in:ZEC+!in:MIC+!in:2SA+!in:1CH+!in:2CH+!in:1KI+!in:NUM flock+!in:PSA+!in:EZK+!in:JER+!in:ISA+!in:ZEC+!in:MIC flocks flock+pre:מִן flock+v:רָעָה+!in:ZEC+!in:EZK+!in:JER+!in:ISA+!in:MIC sheep+v:זָבַח sheep+v:לָקַח sheep+<גְּדֵרָה sheep+v:שָׁחַט sheep+v:גָּזַז flock+<בֵּן
+2|flock+of:@god sheep+of:@god sheep+>מַרְעִית
 @H	אֶבֶן	0068	
-1|stones+!>יָקָר+!>שֹׁהַם+!>מִלֻּאִים+!in:EXO+!in:EZK+!in:ISA stone+!>יָקָר+!>שֹׁהַם+!in:EXO+!in:EZK+!in:PRO+!in:DEU rock rocks
+1|stones+!>יָקָר+!>שֹׁהַם+!>מִלֻּאִים+!in:EXO+!in:EZK+!in:ISA stone+!>יָקָר+!>שֹׁהַם+!in:EXO+!in:EZK+!in:PRO+!in:DEU rock rocks stone+v:פָּסַל stone+<לוּחַ stone+>גָּזִית stones+>גָּזִית stones+>אֶלְגָּבִישׁ stone+v:עָבַד stone+>מַשְׂכִּית stone+<עֵץ
+2|stones+>יָקָר+!in:1KI stone+>יָקָר+!in:1KI+!in:PRO+!in:ISA stones+>שֹׁהַם stones+>זִכָּרוֹן stones+>מִלֻּאִים stone+>שֹׁהַם stone+>סַפִּיר stone+>תַּרְשִׁישׁ
 @H	לְמַעַן	4616	
 1|so_that in_order_to in_order_that to
 @H	בָּשָׂר	1320	
+1|flesh+of:עׇרְלָה flesh+v:מוּל
+2|flesh+v:אָכַל+!sfx flesh+v:בָּשַׁל
+4|flesh+<כֹּל+!in:LEV+!in:EXO
+5|flesh+<<עֶצֶם+in:GEN flesh+<<עֶצֶם+in:2SA flesh+<<עֶצֶם+in:1CH flesh+<<עֶצֶם+in:JDG
 @H	הֵם	1992	
 1|they them themselves
 @H	חָיָה	2421	qal
@@ -541,11 +670,11 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	מַטֶּה	4294	
 1|tribe tribes
 @H	אֵל	0410	
-1|god+>יִשְׂרָאֵל god+>עֶלְיוֹן god+>חַי god+>שַׁדַּי
+1|god+>יִשְׂרָאֵל god+>עֶלְיוֹן god+>חַי god+>שַׁדַּי god+pre:הַ god+>קַנָּא god+of:דָּוִד god+in:JOB god+in:PSA+!>אַחֵר+!>זָר+!>נֵכָר god+in:GEN god+in:NUM god+in:2SA god+in:JOS
 @H	טָמֵא	2930	piel
 1|defiled defile defiles defiling make_~_unclean polluted
 @H	חֶסֶד	2617	
-1|steadfast_love+>יהוה steadfast_love+>sfx+in:PSA unfailing_love faithful_love
+1|steadfast_love+>יהוה steadfast_love+>sfx+in:PSA unfailing_love faithful_love steadfast_love+of:@god steadfast_love+<<עוֹלָם love+<עוֹלָם love+>עוֹלָם love+of:@god steadfast_love+v:שָׁמַר+vs:@god steadfast_love+v:עָשָׂה+vs:@god steadfast_love+<רַב
 @H	רֶגֶל	7272	
 1|feet foot feet_of foot_of
 @H	חַיִל	2428	
@@ -569,9 +698,12 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	שָׁלוֹם	7965	
 1|peace peacefully peaceful time_of_peace
 @H	מַעֲשֶׂה	4639	
-1|occupation labor
+1|occupation labor work+of:יָד+v:בָּרַךְ
+3|work+of:@god works+of:@god
+4|work+of:יָד+v:כָּעַס work+of:יָד+v:חוה work+>יָד+>>אָדָם work+of:חָשַׁב work+of:רָקַם work+of:חָרָשׁ work+>עֲבֹת work+<שָׁזַר
 @H	זָכַר	2142	qal
-1|remember+>יוֹם remembered+!>בְּרִית+!in:PSA+!in:GEN+!in:EXO
+1|remember+>יוֹם remembered+!>בְּרִית+!in:PSA+!in:GEN+!in:EXO remember+s:יִשְׂרָאֵל remember+s:בֵּן remember+s:עַם remembered+s:np+!s:@god
+2|remember+s:@god remembered+s:@god
 @H	זָכַר	2142	hiphil
 1|mention mentioned invoke make_mention proclaim
 @H	זָכַר	2142	niphal
@@ -585,17 +717,19 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	בַּד	0905a	
 1|poles
 @H	עָוֺן	5771	
-1|sin+!<נָשָׂא sins crime
+1|sin+!<נָשָׂא sins crime iniquity+v:סָלַח iniquity+v:כִּפֶּר iniquity+v:יָדָה iniquity+v:נָשָׂא+vs:@god iniquities+v:יָדָה iniquities+v:סָלַח iniquity+<מִכְשׁוֹל iniquity+v:עָבַר
 @H	זֶרַע	2233	
 1|descendants offspring+>sfx descendant posterity descent children+>sfx
 @H	קֶרֶב	7130	
 1|midst among middle
 @A	בְּ	0871b	
-1|in+>@place in+>np
+1|in+>@place in+>np in+>אֲרַע at+>זְמַן at+>עִדָּן at+>שָׁעָה in+>בַּיִת in+>יוֹם in+>שְׁנָה in+>מְדִינָה in+>הֵיכַל in+>קִרְיָה in+>חֵלֶם
 @H	אֲדָמָה	0127	
 1|soil dust ground fields
 @H	בָּקַשׁ	1245	piel
 1|seek+!in:PSA+!in:2CH+!in:HOS+!in:DEU+!in:ISA+!>נֶפֶשׁ+!in:JER sought+!>נֶפֶשׁ+!in:2CH+!in:PSA look_for searched_for search_for looking_for searched search searching_for looked_for
+2|seek+o:@god sought+o:@god seek+o:פָּנֶה+>>יהוה seek+o:פָּנֶה+in:PSA seek+o:פָּנֶה+in:2CH
+3|seek+o:נֶפֶשׁ+!in:EZK seek+o:רָעָה sought+o:נֶפֶשׁ sought+>>מוּת
 @H	כָּלָה	3615	piel
 ~#J
 1|finished finish completed complete ending
@@ -611,13 +745,15 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	רָבָה	7235	qal
 1|multiply multiplied increase increased increases many numerous
 @H	נַחֲלָה	5159	
-1|inheritance+in:JOS+!>יהוה+-JOS13:14+-JOS13:33+-JOS18:7 inheritance+<אֶרֶץ inheritances inherited territory
+1|inheritance+in:JOS+!>יהוה+-JOS13:14+-JOS13:33+-JOS18:7 inheritance+<אֶרֶץ inheritances inherited territory inheritance+v:נָתַן+!of:@god inheritance+v:נָפַל inheritance+v:גָּרַע inheritance+v:עָבַר inheritance+v:לָקַח+!of:@god inheritance+in:NUM+!of:@god inheritance+in:EZK+!of:@god inheritance+in:DEU+!of:@god+!<עַם inheritance+v:חָלַק
+2|inheritance+of:@god+<<עַם
 @H	מוֹעֵד	4150	
 2|appointed_time seasons season appointed_times appointed set_time time
 @H	אֵם	0517	
 1|mother mother’s mothers mothers’
 @H	תּוֹרָה	8451	
-1|law+>מֹשֶׁה law+>יהוה law+>אֱלֹהִים law+<סֵפֶר
+1|law+>מֹשֶׁה law+>יהוה law+>אֱלֹהִים law+<סֵפֶר law+of:@god law+v:כָּתַב law+in:NEH law+in:DEU law+in:JOS law+in:2KI law+in:EZR law+in:2CH
+3|law+<זֹאת+in:LEV law+<זֹאת+in:NUM law+<זֹאת+in:EZK
 @H	בֶּגֶד	0899	
 1|clothes^ garments garment clothing robes cloak
 @H	כּוּן	3559	hiphil
@@ -627,11 +763,13 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	כּוּן	3559	polel
 1|established establish establishes
 @H	שָׁתָה	8354	qal
-1|drink+>מַיִם drink+<אָכַל drank+!>כּוֹס drinking drinks+!>כּוֹס to_drink
+1|drink+>מַיִם drink+<אָכַל drank+!>כּוֹס drinking drinks+!>כּוֹס to_drink drink+o:מַיִם+!in:JOB drink+s:צֹאן drink+o:יַיִן+!in:JER+!in:PSA+!in:OBA drink+>>אָכַל+!in:OBA+!in:JER drink+in:GEN+!o:כּוֹס^ drink+in:EXO+!o:כּוֹס^ drink+in:NUM+!o:כּוֹס^ drink+in:DEU+!o:כּוֹס^ drink+in:JDG+!o:כּוֹס^ drink+in:RUT+!o:כּוֹס^ drink+in:2SA+!o:כּוֹס^ drink+in:1KI+!o:כּוֹס^ drink+in:2KI+!o:כּוֹס^ drinking+in:1KI drinking+in:1SA drinking+in:GEN
+3|drink+o:כּוֹס+!in:2SA+!in:JER
 @H	עָזַב	5800	qal
 1|forsaken forsake abandoned forsakes forsaking abandon rejected rejects deserted
 @H	בֹּקֶר	1242	
-1|morning+>בֹּקֶר morning+<בֹּקֶר mornings
+1|morning+>בֹּקֶר morning+<בֹּקֶר mornings morning+<<עֶרֶב morning+>>עֶרֶב morning+in:PSA morning+in:PRO morning+in:JOB
+2|morning+v:יָתַר
 @H	מַחֲנֶה	4264	
 1|camp^ camps encamp
 @H	נָטָה	5186	qal
@@ -652,9 +790,11 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	יָסַף	3254	qal
 2|continue again he_repeated they_repeated she_repeated do_~_again he_will_repeat he_continued
 @H	אָהֵב	0157	qal
-1|loving fell_in_love_with fell_in_love
+1|loving fell_in_love_with fell_in_love love+o:np+!o:@god+!s:@god loved+o:np+!s:@god+!o:@god loves+o:np+!s:@god love+o:אִשָּׁה loved+o:אִשָּׁה
+2|love+o:@god loves+s:@god loved+s:@god love+s:@god
 @H	צַדִּיק	6662	
-1|righteous+pl right just
+1|righteous+pl right just righteous+in:PRO righteous+in:EZK righteous+role:s+in:PSA righteous+role:o+in:PSA righteous+>>רָשָׁע+in:GEN righteous+>>רָשָׁע+in:ECC righteous+pre:הַ+in:ECC righteous+pre:הַ+in:GEN
+3|righteous+role:p+<יהוה righteous+role:p+>יהוה righteous+role:p+>>יהוה+>אַתָּה
 @H	זָקֵן	2205	
 2|old aged older oldest
 @H	יָשַׁע	3467	hiphil
@@ -672,11 +812,13 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	אָסַף	0622	piel
 2|gather garner
 @H	שָׁפַט	8199	qal
-1|judge+!>יִשְׂרָאֵל+!>sfx+!ptc judged+!>יִשְׂרָאֵל+!>אֵת decide judging to_judge he_would_judge condemn
+1|judge+!>יִשְׂרָאֵל+!>sfx+!ptc judged+!>יִשְׂרָאֵל+!>אֵת decide judging to_judge he_would_judge condemn judge+s:@god+!>>יָתוֹם+!>>דַּל+!>>עָנִי judge+o:בַּיִת judge+o:מִשְׁפָּט judge+>בֵּין judged+s:@god judge+o:עַם+in:EXO
+2|judge+o:עַם+in:1KI judge+o:עַם+in:2CH judged+o:יִשְׂרָאֵל judge+o:יִשְׂרָאֵל
+3|judge+>>עָנִי judge+>>דַּל
 @H	שָׁפַט	8199	niphal
 1|enter_into_judgment plead pleads argue goes_to_court entering_into_judgment entered_into_judgment
 @H	כָּבוֹד	3519	
-1|glory+>יהוה glory+>אֱלֹהִים
+1|glory+>יהוה glory+>אֱלֹהִים glory+v:רָאָה+!in:ISA^ glory+of:@god^ glory+v:יָהַב^
 2|honor honoring splendid
 @H	לָכֵן	3807a	
 1|therefore ∅ therefore_now thus
@@ -715,8 +857,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	סֵפֶר	5612	
 1|book scroll books
 @H	שָׁבַע	7650	niphal
-1|swore_an_oath took_an_oath took_the_oath takes_an_oath
-2|swore+>יהוה sworn+>יהוה
+1|swore_an_oath took_an_oath took_the_oath takes_an_oath swore+s:np+!s:@god swear+s:np+!s:@god sworn+s:np+!s:@god
+2|swore+>יהוה sworn+>יהוה swore+s:@god sworn+s:@god swear+s:@god
 @H	שָׁבַע	7650	hiphil
 1|swear take_an_oath swear_an_oath to_make_swear he_made_swear put_~_underoath
 @H	אָבַד	0006	qal
@@ -728,7 +870,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	שָׂפָה	8193	
 1|lips mouth mouths
 @H	שָׁאַל	7592	qal
-1|asks asking question questioned to_ask he_asked interrogate
+1|asks asking question questioned to_ask he_asked interrogate asked+o:אִישׁ+!>לְ asked+>>אָמַר
+2|asked+o:חֵפֶץ asked+o:נֶפֶשׁ asked+o:שְׁאֵלָה asked+>מִן+>>יהוה asked+o:דָּבָר+in:1KI
 @H	קָדַשׁ	6942	piel
 1|consecrate consecrated sanctifies sanctify consecrates sanctified made_~_holy
 @H	קָדַשׁ	6942	hiphil
@@ -769,11 +912,16 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|break+!>גָּאוֹן+!in:JER+!in:HOS+!in:LEV broke+!in:PSA torn
 @H	אַחֵר	0312	
 1|other+!<אֱלֹהִים+!in:JER another others different additional
+2|other+<אֱלֹהִים
 @H	בָּחַר	0977	qal
-1|chooses+!>יהוה picked
+1|chooses+!>יהוה picked choose+s:np+!s:@god chose+s:np+!s:@god
+2|chosen+s:@god choose+s:@god chose+s:@god
 @H	דּוֹר	1755	
+1|generation+>אַחֲרוֹן generation+>אַחֵר generation+>שְׁלִישִׁי generation+>עֲשִׂירִי generation+>רְבִיעִי generation+in:GEN
+2|generation+>דּוֹר generation+<דּוֹר generation+>>דּוֹר+pre:לְ generation+<<דּוֹר
+3|generation+>עִקֵּשׁ
 @H	הָרַג	2026	qal
-1|killed+>np killed+>אִישׁ kill+>sfx slain murdered to_kill murderer
+1|killed+>np killed+>אִישׁ kill+>sfx slain murdered to_kill murderer killed+o:np kill+o:np killed+>בְּ+>חֶרֶב killed+>>חֶרֶב kill+>>חֶרֶב killed+s:בֵּן
 @H	הָלַל	1984a	piel
 1|praise+>יהוה praise+>יָהּ praise+>אֱלֹהִים praise+in:PSA praised+>יהוה offered_praise sing_praises sang_praises give_praise
 @H	הָלַל	1984a	hithpael
@@ -781,13 +929,16 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	הָלַל	1984a	pual
 1|praised worthy_to_be_praised
 @H	אוֹר	0216	
-1|light+>נֵר light+>יָרֵחַ lights sunshine
+1|light+>נֵר light+>יָרֵחַ lights sunshine light+in:GEN light+in:EXO light+>חַמָּה light+v:אוֹר+!in:PSA light+>יָרֵחַ
+2|light+>בֹּקֶר
+4|light+>פָּנֶה+in:PSA
 @H	אוֹר	0215	hiphil
 1|give_light+!>עַיִן light give_~_light lit_up gives_light given_~_light he_will_give_light lights_up
 @H	אוֹר	0215	qal
 1|light shining shine
 @H	דָּרַשׁ	1875	qal
-1|seek+>יהוה seek+>אֱלֹהִים sought+>יהוה sought+>אֱלֹהִים inquire+>יהוה inquire_of+>יהוה inquire_of+>אֱלֹהִים seek+>sfx
+1|seek+>יהוה seek+>אֱלֹהִים sought+>יהוה sought+>אֱלֹהִים inquire+>יהוה inquire_of+>יהוה inquire_of+>אֱלֹהִים seek+>sfx inquire+o:@god seek+o:@god sought+o:@god
+4|require+o:דָּם
 @H	דָּרַשׁ	1875	niphal
 2|comes_a_reckoning_for a_search_~_made
 @H	חוּץ	2351	
@@ -809,7 +960,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	נוּס	5127	hiphil
 1|flee put_~_toflight
 @H	מָוֶת	4194	
-1|death+<יוֹם die dies died dead
+1|death+<יוֹם die dies died dead death+<אַחַר death+<עַד+of:np death+v:מוּת death+<מִשְׁפָּט death+<חֵטְא death+of:np
+2|death+<<שְׁאוֹל+in:PSA death+>>שְׁאוֹל+in:PSA death+<שַׁעַר death+<חֶבֶל
 @H	סָבַב	5437	qal
 1|surrounded surround encircle encircled surrounding surrounds
 @H	סָבַב	5437	hiphil
@@ -819,12 +971,14 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	סָבַב	5437	poel
 1|go_around prowling_about go_about
 @H	צְדָקָה	6666	
-1|honesty what_is_right
+1|honesty what_is_right righteousness+v:נָצַל+in:PRO righteousness+v:עָשָׂה+!vs:@god righteousness+of:צַדִּיק righteousness+in:PRO righteousness+in:EZK
+2|righteousness+of:@god+v:נָגַד righteousness+of:@god+v:סָפַר righteousness+of:@god+v:רָנַן righteousness+of:@god+v:נָצַל
 @H	שֵׁנִי	8145	
 ~following
 1|following second+!>פַּעַם+!fem second+<@time second+>@time
 @H	שָׂמַח	8055	qal
-1|rejoiced+!>יהוה enjoy he_was_happy in_glee
+1|rejoiced+!>יהוה enjoy he_was_happy in_glee rejoice+>לְ rejoice+in:PRO rejoice+in:ECC glad+in:PRO glad+s:לֵב
+2|rejoice+>בְּ+>>יהוה glad+>>יהוה+in:PSA rejoice+>>יהוה+in:DEU glad+>בְּ+>>יהוה
 @H	שָׂמַח	8055	piel
 1|make_~_glad makes_~_glad bring_joy made_~_joyful made_~_glad gladden make_glad to_make_glad he_made_glad give_~_gladness make_~_joyful cheers
 @H	צָפוֹן	6828	
@@ -832,7 +986,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	עֵדָה	5712	
 1|congregation community assembly congregation’s
 @H	כָּסָה	3680	piel
-1|cover covers covering closed
+1|cover covers covering closed covered+s:עָנָן covered+s:מַיִם covers+s:חֵלֶב covered+>>שַׂק covered+s:תָּמָר covered+o:פָּנֶה covered+o:עֶרְוָה covers+o:קֶרֶב
+4|covered+s:יָם
 @H	כָּסָה	3680	qal
 2|conceals
 @H	נֶגֶד	5048	
@@ -844,7 +999,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	חׇכְמָה	2451	
 1|wisdom+in:PRO+!pre:הַ+-PRO1:20+-PRO7:4+-PRO8:1+-PRO8:11+-PRO8:12+-PRO9:1^ wisdom+in:ECC wisdom+in:JOB wisdom+>שְׁלֹמֹה
 @H	חַיִּים	2416	
-1|life+<עֵץ life+<מָקוֹר life+<אֹרַח
+1|life+<עֵץ life+<מָקוֹר life+<אֹרַח life+>>מָוֶת life+<<מָוֶת life+in:PRO life+<נְשָׁמָה life+<נֶפֶשׁ
+2|life+<יוֹם life+<שָׁנָה
 @H	רֹב	7230	
 1|abundance+!pre:מִן many+!pre:מִן great multitude greatness number much great_numbers quantity quantities great_quantity great_amount abundant
 @H	נָסַע	5265	qal
@@ -892,7 +1048,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	יֵשׁ	3426	
 1|there_is+!>לְ^ is_there+!>לְ there_are+!>לְ is it_is there_was there_were are_there he_is he_was are
 @H	כִּסֵּא	3678	
-1|throne+>דָּוִד throne+>יִשְׂרָאֵל throne+>מַלְכוּת throne+>מַמְלָכָה throne+>מֶלֶךְ thrones
+1|throne+>דָּוִד throne+>יִשְׂרָאֵל throne+>מַלְכוּת throne+>מַמְלָכָה throne+>מֶלֶךְ thrones throne+of:np+!of:@god+v:יָשַׁב throne+>אָדוֹן throne+of:מֶלֶךְ throne+v:גָּדַל throne+of:שְׁלֹמֹה throne+<מֶלֶךְ
+2|throne+of:@god+!in:1CH throne+in:EZK
 @H	מִסְפָּר	4557	
 1|number+!<אַיִן+!<מַת+!<יוֹם numbers list count
 @H	פָּנָה	6437	qal
@@ -908,13 +1065,15 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	נָשִׂיא	5387	
 1|leader leaders chiefs chief
 @H	עֶרֶב	6153	
-1|evenings
+1|evenings evening+<עֵת evening+v:בּוֹא evening+v:קָטַר evening+v:יָשַׁב evening+<<בֹּקֶר+!in:GEN+!v:טָמֵא evening+v:פָּנָה evening+v:אָכַל+!in:EXO
+2|evening+v:הָיָה+in:GEN+>>בֹּקֶר
 @H	חוֹמָה	2346	
 1|wall^ walls walled
 @H	פֶּן	6435	
 1|or lest so_that_~_not otherwise or_else that_~_not
 @H	שָׁאַר	7604	niphal
-1|remained remain left_behind remains
+1|remained remain left_behind remains left+!ptc
+2|left+ptc+pre:הַ
 @H	שָׁלֵם	7999	piel
 1|repay+!>נֶדֶר repays reward repaid rewarded repaying to_repay he_will_repay
 @H	שָׁלֵם	8003	
@@ -926,7 +1085,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	חֹק	2706	
 1|statutes statute decree decrees ordinance
 @H	שָׁכַן	7931	qal
-1|live lives living settled+!>כָּבוֹד
+1|live lives living settled+!>כָּבוֹד dwell+s:עוֹף dwell+s:יֶפֶת dwell+s:רָשָׁע
+2|dwell+s:@god
 @H	שָׁכַן	7931	piel
 2|settle
 @H	שָׁכַן	7931	hiphil
@@ -978,9 +1138,11 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	נָהָר	5104	
 1|river+!>פְּרָת+!pre:הַ rivers rivers_of canals
 @H	פְּרִי	6529	
-1|fruit+>עֵץ fruit+>אֶרֶץ fruit+>אֲדָמָה fruit+<עֵץ produce
+1|fruit+>עֵץ fruit+>אֶרֶץ fruit+>אֲדָמָה fruit+<עֵץ produce fruit+>אֲדָמָה^ fruit+v:אָכַל+!in:PRO+!in:HOS+!in:ISA+!of:מַעֲלָל^ fruit+pre:מִן+in:GEN^ fruit+v:עָשָׂה+in:GEN^ fruit+in:LEV fruit+in:NUM fruit+in:NEH
+2|fruit+>בֶּטֶן
+3|fruit+>דֶּרֶךְ fruit+>כַּף fruit+>יָד fruit+>צַדִּיק fruit+>מַעֲלָל
 @H	צֶדֶק	6664	
-1|righteous+!<מֹאזְנַיִם justice right+!<@measure
+1|righteous+!<מֹאזְנַיִם justice right+!<@measure righteousness+v:שָׁפַט righteousness+in:PRO righteousness+in:EZK righteousness+in:ECC righteousness+<<מִשְׁפָּט righteousness+>>מִשְׁפָּט righteousness+role:s
 @H	רֶכֶב	7393	
 1|chariots chariot
 @H	בָּטַח	0982	qal
@@ -988,6 +1150,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	פַּעַם	6471	
 1|times twice once
 @H	לָשׁוֹן	3956	
+1|tongue+v:דָּבַק tongue+v:חָרַץ tongue+pre:בְּ+v:לָקַק tongue+<תַּחַת
+2|tongue+of:שֶׁקֶר tongue+of:מִרְמָה
 @H	שָׂרַף	8313	qal
 1|burned burn^ burns to_burn
 @H	תּוֹעֵבַה	8441	
@@ -997,9 +1161,11 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	צוּר	6696	qal
 1|besieged besieging besiege lay_siege laid_siege siege laying_siege
 @H	קָדוֹשׁ	6918	
-2|holy+<מָקוֹם holy+<עַם holy+<גּוֹי holy+<יוֹם
+1|holy+>יִשְׂרָאֵל holy+>אֲנִי holy+v:אָמַר+in:ISA holy+>יַעֲקֹב holy+>הוּא+in:PSA
+2|holy+<מָקוֹם holy+<עַם holy+<גּוֹי holy+<יוֹם holy+v:הָיָה+!in:PSA+!in:ISA+!s:@god holy+<מַחֲנֶה
 @H	נָבָא	5012	niphal
-1|prophesy+!>שֶׁקֶר+!in:JER+!in:EZK prophesied+!in:JER prophesying+!in:JER+!in:EZK prophesies+!in:JER
+1|prophesy+!>שֶׁקֶר+!in:JER+!in:EZK prophesied+!in:JER prophesying+!in:JER+!in:EZK prophesies+!in:JER prophesy+in:EZK+!>>שָׁוְא+imp prophesy+in:AMO prophesied+in:EZK prophesy+s:יִרְמְיָהוּ prophesied+s:יִרְמְיָהוּ
+2|prophesy+>>שֶׁקֶר prophesying+>>שֶׁקֶר prophesied+>>שֶׁקֶר
 @H	נָבָא	5012	hithpael
 1|prophesied prophesying prophesy prophesies
 @H	שָׁפַךְ	8210	qal
@@ -1007,7 +1173,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	אָחוֹת	0269	
 1|sister+!in:SNG+!in:EZK+!in:JER+!in:PRO+!in:HOS sisters+!in:EZK sister’s
 @H	בָּכָה	1058	qal
-1|weeping
+1|weeping wept+<<קוֹל wept+>>קוֹל weep+in:ECC weep+in:NEH wept+in:NEH wept+in:NUM wept+in:HOS weep+in:LAM wept+in:EZR
+2|wept+<<מוּת wept+>>מוּת wept+>>קֶבֶר weep+>>חָלָל weep+>>מוּת
 @H	גָּאַל	1350	qal
 1|redeemed+in:ISA redeemed+in:PSA redeemed+in:EXO
 @H	גָּדַל	1431	qal
@@ -1043,7 +1210,8 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	עַמּוּד	5982	
 1|pillars pillar+!>עָנָן+!>אֵשׁ+!in:EXO+!in:NUM+!in:DEU+!in:2KI+!in:2CH column posts
 @H	שַׁבָּת	7676	
-1|sabbath+<יוֹם sabbaths+>sfx+!in:LEV
+1|sabbath+<יוֹם sabbaths+>sfx+!in:LEV sabbath+in:EXO sabbath+in:JER sabbath+in:ISA sabbath+in:EZK sabbath+in:NEH sabbath+in:2KI sabbath+in:1CH sabbath+in:2CH sabbath+in:AMO sabbath+in:NUM sabbath+in:PSA
+2|sabbath+in:LEV+>>אֶרֶץ sabbath+in:LEV+<<אֶרֶץ
 @H	חַיָּה	2416c	
 1|animals+!>שָׂדֶה+!>אֶרֶץ animal living_thing living_creature living_things
 @H	חַיָּה	2416d	
@@ -1052,14 +1220,17 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 1|rest+!>דָּבָר remnant remainder survivors left remaining
 2|rest+>דָּבָר
 @H	עָפָר	6083	
-1|dirt
+1|dirt dust+>אֶרֶץ+!v:יָשֵׁן dust+>>רֹאשׁ dust+v:עָלָה dust+v:זָרַק dust+v:לָחַךְ
+3|dust+v:שׁוּב+in:ECC dust+v:שׁוּב+in:JOB dust+v:שׁוּב+in:PSA dust+v:שָׁכַב dust+>אֵפֶר dust+v:קוּם+in:1SA
 @H	בּוֹשׁ	0954	qal
 ~worse
 1|put_to_shame shamed in_shame disgraced
 @H	בּוֹשׁ	0954	hiphil
 2|brings_shame acts_shamefully disgraced
 @H	כָּנָף	3671	
-1|winged
+1|winged wings+of:נֶשֶׁר wings+of:חֲסִידָה wing+<כֹּל wings+of:יוֹנָה
+2|wings+of:כְּרוּב wings+of:חַיָּה wings+<<כְּרוּב wings+v:פָּרַשׂ+in:EXO wings+v:פָּרַשׂ+in:1KI wings+v:פָּרַשׂ+in:2CH wings+in:EZK+!of:נֶשֶׁר
+3|wings+<צֵל wings+v:חָסָה wings+of:@god+!in:DEU
 @H	נָחַם	5162	piel
 1|comfort+!ptc comforted console comforts give_~_consolation bring_~_relief
 @H	נָחַם	5162	niphal
@@ -1127,3 +1298,4 @@ $measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
 @H	רֹחַב	7341	
 1|width wide breadth broad deep
 @H	קרא	7122	qal
+1|meet+in:GEN

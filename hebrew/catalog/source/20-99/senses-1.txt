@@ -6,9 +6,9 @@
 彼女たち、それら|三人称複数女性の独立代名詞。すでに話に出た人や物を指す|they them it there nearby to_there
 これらの、それらの|名詞にかかり、または名詞を受けて、すでに話に出たものを指し示す|these those
 @H	הֵנָּה	2008	
-ここへ、こちらへ|話し手のいる場所や近い所を示す|here to_here this_way
-今まで、その時まで|עַד と組んで、時の及ぶ終わりを示す|now then that_time =1SA1:16
-こちら側・あちら側|二度くり返して、両方の側や行き来を示す|to_the_one_side to_the_other on_this_side =DAN12:5
+ここへ、こちらへ|話し手のいる場所や近い所を示す|here to_here this_way =JER50:5
+今まで、その時まで|עַד と組んで、時の及ぶ終わりを示す|now then that_time =1SA1:16 =1SA7:12
+こちら側・あちら側|二度くり返して、両方の側や行き来を示す|to_the_one_side to_the_other on_this_side =DAN12:5 =JOS8:20 =2KI4:35
 @H	הֵנָּה	2004	
 彼女たち、それら|三人称複数女性の代名詞の短い形|*
 @H	שְׁבִיעִי	7637	
@@ -42,7 +42,7 @@
 @H	מָשַׁל	4912	qal
 ?D ヨエル2:17 の לִמְשָׁל־בָּם は「（諸国の）物笑いにする」とも「治める」とも読まれる
 @H	שָׁרַת	8334	piel
-（神に）仕える、務めを行う|祭司やレビ人が、聖所や祭壇で務めをする|minister* ministry attending attendant used service =NUM4:14 =NUM16:9 =DEU10:8 =2CH29:11 =EZK44:11
+（神に）仕える、務めを行う|祭司やレビ人が、聖所や祭壇で務めをする|minister* ministry attending attendant used service =NUM4:14 =NUM16:9 =DEU10:8 =2CH29:11 =EZK44:11 
 （人に）仕える、世話をする|主人や王のそばで用を足す|attended assistant assist servant* take_care_of supplied officials =ISA60:10 =2SA13:17 =1KI1:4 =1KI19:21 =1CH27:1 =1CH28:1 =2CH17:19 =EST1:10
 @H	יָחְדָּו	3162a	
 共に、一緒に|人や物が一つにまとまって、同じ所・同じ時に|together altogether group with together_with with_one_accord one_another
@@ -80,7 +80,7 @@
 燃える|火や燃える物が炎を上げる|burning burn burned blazing caught burned_up burn_up fire heated blazes burns blazed flamed_forth kindles
 （怒りなどが）燃え上がる|神や人の怒りが火のように激しくなる|=PSA2:12 =PSA79:5 =PSA89:47 =ISA30:27 =JER4:4 =JER21:12 =JER44:6 =EST1:12 =LAM2:3 kindled =JER7:20
 @H	בָּעַר	1197a	piel
-除き去る|悪や罪のもと、聖なる物を取り除く|purge removed exterminated
+除き去る|悪や罪のもと、聖なる物を取り除く|purge removed exterminated =1KI14:10
 滅ぼし尽くす、荒らす|人や家を残らず消し去る。畑を食い荒らすことにも使う|graze devoured destroy* consume consumed
 @H	בָּעַר	1197	piel
 火をつける、燃やす|薪や灯に火をともし、燃やし続ける|*
@@ -134,8 +134,8 @@
 @H	כְּרוּב	3742	
 ケルビム（単数ケルブ）|神のそばに仕える翼のある存在。箱の上や幕にその像がある|*
 @H	מַמְלָכָה	4467	
-王国、国|王が治める国や、その領土|kingdoms =ISA19:2 =ISA23:17 =JER18:7 =JER18:9 =2CH32:15 =1KI18:10 =1KI10:20 =2CH9:19 =JER27:8 =EZK29:14 =EZK17:14 =AMO7:13 =AMO9:8 =ISA60:12 =1CH16:20 =PSA105:13
-王権、王としての支配|王の位と、国を治める力|kingship =1SA28:17 =2SA3:10 =1KI2:46 =1KI11:11 =1KI11:13 =1KI11:31 =1KI11:34 =1KI12:26 =1KI14:8 =2KI14:5 =2KI15:19 =2CH11:1 =2CH17:5 =2CH21:3 =2CH21:4 =2CH22:9 =2CH25:3 =1CH29:11
+王国、国|王が治める国や、その領土|kingdoms =ISA19:2 =ISA23:17 =JER18:7 =JER18:9 =2CH32:15 =1KI18:10 =1KI10:20 =2CH9:19 =JER27:8 =EZK29:14 =EZK17:14 =AMO7:13 =AMO9:8 =ISA60:12 =1CH16:20 =PSA105:13 =2CH14:4
+王権、王としての支配|王の位と、国を治める力|kingship =1SA28:17 =2SA3:10 =1KI2:46 =1KI11:11 =1KI11:13 =1KI11:31 =1KI11:34 =1KI12:26 =1KI14:8 =2KI14:5 =2KI15:19 =2CH11:1 =2CH17:5 =2CH21:3 =2CH21:4 =2CH22:9 =2CH25:3 =1CH29:11 =ISA17:3
 王の（都など）|王に属することを示す|royal
 @H	פֶּשַׁע	6588	
 背き、とが|神や人に対して逆らうこと、その罪|transgression* rebellio* offense* rebellious
@@ -165,7 +165,7 @@
 （全体の）中から、一部|全体の中の部分を指す|among part
 （期間の）終わり|日数や年が過ぎた時|=GEN8:3 =DEU14:28 =JOS3:2 =JOS9:16 =2SA24:8 =1KI9:10 =2KI8:3 =2KI18:10 =EZK3:16 =EZK39:14
 @H	זְרוֹעַ	2220	
-腕|人の肩から手までの部分|arms =JDG15:14 =JDG16:12 =2SA1:10 =2KI9:24 =DEU33:20 =SNG8:6 =ISA17:5 =ISA44:12 =EZK4:7 =ZEC11:17
+腕|人の肩から手までの部分|arms =JDG15:14 =JDG16:12 =2SA1:10 =2KI9:24 =DEU33:20 =SNG8:6 =ISA17:5 =ISA44:12 =EZK4:7 =ZEC11:17 =ISA9:19
 （神や人の）力、腕の力|働きや支配の力をたとえて言う|strength power powerful help arm allies =PSA37:17 =EZK30:22 =EZK30:24 =EZK30:25 =DEU33:27 =HOS7:15 =ISA51:5#1 =ISA51:5#2
 軍勢|戦うための兵力。ダニエル書11章|forces
 （いけにえの）肩の肉|祭司に渡される部分|shoulder
@@ -194,8 +194,8 @@
 子、子ども|生まれた子。幼い者から少年までを広く指す|child children boy boys child’s sons young
 若者|成人に近い、または若い男|young_men young_man youth
 @H	עֵצָה	6098	
-助言、はかりごとの勧め|人がどうすべきかについて与える考え|advice counsel_of consultations =JDG20:7 =2SA15:31 =2SA15:34 =2SA17:14 =1CH12:20 =2CH22:5 =EZR10:3 =JOB29:21 =PSA73:24 =PSA107:11 =PRO1:25 =PRO1:30 =PRO27:9 =ISA16:3 =ISA28:29 =ISA40:13 =JER18:18 =JER49:7 =EZK7:26 =EZK11:2 =JOB12:13 =ISA11:2
-計画、はかりごと|成しとげようと定めた考え。神の計画にも、人の企みにも使う|plan plans purpose purposes scheme* strategy plots decision =JOB21:16 =JOB22:18 =JOB38:2 =JOB42:3 =PSA33:10 =PSA33:11 =PSA106:13 =ISA8:10
+助言、はかりごとの勧め|人がどうすべきかについて与える考え|advice counsel_of consultations =JDG20:7 =2SA15:31 =2SA15:34 =2SA17:14 =1CH12:20 =2CH22:5 =EZR10:3 =JOB29:21 =PSA73:24 =PSA107:11 =PRO1:25 =PRO1:30 =PRO27:9 =ISA16:3 =ISA28:29 =ISA40:13 =JER18:18 =JER49:7 =EZK7:26 =EZK11:2 =JOB12:13 =ISA11:2 
+計画、はかりごと|成しとげようと定めた考え。神の計画にも、人の企みにも使う|plan plans purpose purposes scheme* strategy plots decision =JOB21:16 =JOB22:18 =JOB38:2 =JOB42:3 =PSA33:10 =PSA33:11 =PSA106:13 =ISA8:10 =JER32:19 =HOS10:6
 @H	עֵצָה	6098a	
 思い、はかりごと|心の中の考え。詩篇13:3、106:43|*
 @H	עֵצָה	6097	
@@ -275,9 +275,9 @@
 @H	שְׁלִישִׁי	7991	
 ?D サムエル記下23:8 の称号は「三人の長」「三十人の長」など、写本の読みが分かれる
 @H	שִׁית	7896	qal
-置く、据える|物や人をある場所に置く。手を置くことも含む|set put laid place lay positioned fixed_positions sets_up
+置く、据える|物や人をある場所に置く。手を置くことも含む|set put laid place lay positioned fixed_positions sets_up =EXO33:4 =NUM12:11 =EXO23:1 =ISA15:9 =EXO10:1
 〜にする|あるものを別の状態や物に変える|made makes make make_~_turn treat
-定める、任じる|役目や期限を決める|appoint appointed
+定める、任じる|役目や期限を決める|appoint appointed =EXO21:22
 （心を）向ける、心に留める|「心を置く」の形で、注意を払う|consider! >לֵב
 @H	שִׁית	7896	hophal
 課される|賠償として求められる。出エジプト21:30|*
@@ -575,9 +575,9 @@
 聖所|神のために分けられた、礼拝の場所や建物|sanctuary sanctuaries holy_places holy_place temple
 聖なる部分|献げ物のうち、聖別された部分|holy_things part_to_be_consecrated
 @H	נוח	5117	hiphil
-置く、据える|物や人をある場所に置く|put placed place set laid lay stationed put_aside put_~_aside deposit store set_~_down lay_~_down put_~_down
-残す、そのままにしておく|手をつけずに、またはその場に残しておく|leave left leave_~_alone abandon let_~_alone let_go forsake
-許す、させておく|人があることをするのを認める|allowed tolerate permits
+置く、据える|物や人をある場所に置く|put placed place set laid lay stationed put_aside put_~_aside deposit store set_~_down lay_~_down put_~_down =EZK42:14 =ISA14:1
+残す、そのままにしておく|手をつけずに、またはその場に残しておく|leave left leave_~_alone abandon let_~_alone let_go forsake =2KI23:18
+許す、させておく|人があることをするのを認める|allowed tolerate permits =JDG16:26
 @H	נוח	5117	hophal
 空き地|建物のまわりの、何も建てない場所。エゼキエル41章|free_space open_area
 据えられる|ゼカリヤ5:11|placed
@@ -705,14 +705,14 @@
 @H	זָר	2114b	
 よその者、他国人|自分の民や家に属さない人|stranger strangers foreigners foreign foreigners’ alien foes outside another else
 （祭司などの）資格のない者|聖なる務めにあずかれない、部外の人|outsider unqualified layman
-（ささげ方の）正しくない、異なる|許されていない火や香|unauthorized
+（ささげ方の）正しくない、異なる|許されていない火や香|unauthorized =EXO30:9
 ほかの女、姦淫の女|箴言で、人の妻など関わってはならない女|adulteress forbidden
 見知らぬ、異様な|なじみのない物事|distant illegitimate =ISA28:21 =PRO23:33 =ISA17:10
 @H	חֵן	2580	
 好意、恵み|人や神が目をとめて親切にすること。「目の前に恵みを得る」の形が多い|favor grace gracious
 優美さ、魅力|人や言葉、飾りの美しさ|adornment graceful charm alluring magic
 @H	לין	3885a	qal
-夜を過ごす、泊まる|ある所で朝まで過ごす|spend_the_night spent_the_night lodge* spent camp camped lay_all_night all_night
+夜を過ごす、泊まる|ある所で朝まで過ごす|spend_the_night spent_the_night lodge* spent camp camped lay_all_night all_night =NUM22:8 =SNG1:13 =2SA19:8
 （朝まで）残る、とどまる|物や状態が続いてそこにある|remain remains leave_~_overnight abides abide linger endure dwells rests
 @H	לין	3885a	hithpolel
 宿る、とどまる|夜の間そこにいる|*
@@ -887,7 +887,7 @@
 追い払う、逃げさせる|人や敵をその場から去らせる|drove_out put_to_flight drove_~_away flee chases_away
 （横木が）通る|出エジプト26:28|pass_through
 @H	חָלַק	2505	piel
-分ける、分配する|獲物や土地を分けて与える|divide distributed dividing divide_up divides divided apportion portioned_~_out allot_~_aportion distribute divided_up apportions
+分ける、分配する|獲物や土地を分けて与える|divide distributed dividing divide_up divides divided apportion portioned_~_out allot_~_aportion distribute divided_up apportions =EXO15:9 =JOS13:7 =EZK5:1 =EZK47:21 =ISA53:12 =PRO16:19 =PSA22:19
 散らす|怒って人々を散らす。創世記49:7、哀歌4:16|scattered =GEN49:7
 @H	חָלַק	2505	qal
 分ける、割り当てる|土地や物を分けて渡す|divided allotted divide apportioned organized distribute
@@ -1134,7 +1134,7 @@
 @H	גַּיְא		
 ?N 「ヒンノム（の子）の谷」「塩の谷」など地名の一部で、番号が付いていない
 @H	חָדַל	2308	qal
-やめる、とどまる|していることを行わなくなる|cease ceased ceasing stop stopped refrain refrained desist gave_up hold_back rest refuse leave let_~_alone
+やめる、とどまる|していることを行わなくなる|cease ceased ceasing stop stopped refrain refrained desist gave_up hold_back rest refuse leave let_~_alone =JER40:4 =ZEC11:12
 なくなる、絶える|あったものが無くなる|fails failed lacking no_more
 @H	יַעַר	3293	
 森、林|木の茂る所|*

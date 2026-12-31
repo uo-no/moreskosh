@@ -5,15 +5,15 @@
     "entries": 1787,
     "senses": 2757,
     "tokens": 38896,
-    "assigned": 38603,
-    "undecided": 293,
+    "assigned": 38671,
+    "undecided": 225,
     "missing": 0,
     "written": 38896,
-    "assignedPct": 99.2
+    "assignedPct": 99.4
   },
   "assignedBy": {
-    "condition": 21331,
-    "place": 827,
+    "condition": 21328,
+    "place": 898,
     "onlySense": 16445,
     "withoutCondition": 0
   },
@@ -24,11 +24,11 @@
     },
     "S": {
       "label": "条件が分けない：同じ条件（同じ英語グロス・同じ意味タグ）の用例が、ほかの語義の箇所としても挙がっている",
-      "tokens": 35
+      "tokens": 16
     },
     "N": {
       "label": "条件なし：どの語義の条件にも合わない",
-      "tokens": 218
+      "tokens": 169
     },
     "D": {
       "label": "読みが分かれる：目録の「要確認」の注にある箇所",
@@ -42,11 +42,11 @@
     "leftUndecided": 0
   },
   "sensesWithoutTokens": 0,
-  "entriesFullyAssigned": 1659,
+  "entriesFullyAssigned": 1668,
   "entriesFullyUndecided": 0,
   "chapters": {
     "total": 929,
-    "min": 84.6,
+    "min": 86.4,
     "max": 100
   }
 }

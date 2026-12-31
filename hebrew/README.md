@@ -32,6 +32,7 @@
 | `assignments/5-19/` | **5〜19回の lemma の用例割り当ての下書き**（キュー #972）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-5-19.txt` |
 | `catalog/OT-1-4.json`・`catalog/evidence/1-4/`・`catalog/REPORT-1-4.*` | **1〜4回の lemma の語義目録の下書き**（キュー #973）。形は OT-100 と同じ。生成物。原稿は `catalog/source/1-4/senses-*.txt` |
 | `assignments/1-4/` | **1〜4回の lemma の用例割り当ての下書き**（キュー #973）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-1-4.txt` |
+| `assignments/REPORT-974.md`・`UNDECIDED-974.tsv` | **未決定の詰めの記録**（キュー #974）。未決定の開始前・終了後を見出し別・理由別に示し、変えた割り当ての件数と理由を書いたもの。生成器は書き直さない |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
 | `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
 | `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |
@@ -89,7 +90,7 @@ node hebrew/tools/inventory-ot.cjs --macula macula-hebrew/WLC/lowfat --stepbible
 
 `sdbh`・`lexdomain`・`coredomain`・`contextualdomain`（意味領域）、`sensenumber`、`greek`・`greekstrong`（LXX 対応）は**収録しない**。意味領域と LXX 表示は権利確認が済むまで表示・再配布しない決定（2026-12-15）のため。棚卸しでは sensenumber の付いたトークンの**件数だけ**を数えた。
 
-あわせて、本段階で使わない `mandarin`・`frame`・`subjref`・`participantref`、素材に「**」の印や置換文字が混じる値のある `transliteration`、`text` と同じ文字を形態素の切り方だけ変えて持つ `unicode` も収録しない。変換器は許可リスト方式で、想定外の属性が素材に現れたら止まる。
+あわせて、`mandarin`・`frame`・`subjref`・`participantref`（後の三つは #974 から割り当ての条件の照合にだけ使う。データには書かない）、素材に「**」の印や置換文字が混じる値のある `transliteration`、`text` と同じ文字を形態素の切り方だけ変えて持つ `unicode` も収録しない。変換器は許可リスト方式で、想定外の属性が素材に現れたら止まる。
 
 ## 再生成
 
@@ -223,3 +224,12 @@ A="--macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data --band 1-4"
 node hebrew/tools/build-sense-catalog.cjs $A        # 先に目録（--lint・--check も同じ）
 node hebrew/tools/build-assignments.cjs $A
 ```
+
+## 未決定の詰め（キュー #974）
+
+四つの帯の未決定を見直し、根拠を条件に書けるものだけを割り当てた。件数と理由は `assignments/REPORT-974.md`、見出し別の全件は `assignments/UNDECIDED-974.tsv`。割り当てはすべて下書きのまま。
+
+- **条件の部品を足した**：素材の構文木と `frame`・`subjref`・`participantref` から、かかる動詞・前置詞句の中心の名詞・主語・目的語・代名詞の指す相手を引けるようにした。書き方は `assignments/source/conditions.txt` の冒頭。これらの値は照合にだけ使い、生成物には書かない。意味領域（SDBH）・LXX 対応・`sensenumber` は使わない。
+- **目録の区分を変えた**：לְ に「〜に（位置）」「〜で、〜のさまで」、בְּ に「〜に、〜を（動作や思いの対象）」を足した。
+- **すでに割り当てていた用例も変えた**：前置詞の「to」だけで受け手や方向に入れていたものなど。件数と理由は報告にある。
+- 残した未決定は、文脈を読まないと決まらないもの。条件をこれ以上細かくすると、誤った割り当てが増える。
