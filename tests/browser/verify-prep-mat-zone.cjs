@@ -111,12 +111,10 @@ async function ready(page) {
       const v1 = await page.evaluate(() => {
         const pages = [...document.querySelectorAll('.cmp-body.cmp-paged > .cmp-page')];
         const p1 = pages.find((p) => p.dataset.v === '1');
-        const box = p1 && p1.querySelector(':scope > .cmp-vd-box');
-        const rows = p1 ? [...p1.children].map((c) => c.className) : [];
-        return { has: !!box, head: box ? box.querySelector('.cmp-vd-h').textContent : '', na28: box ? box.querySelector('.cmp-na28-r').textContent : '', beforeRows: rows.indexOf('cmp-vd-box') >= 0 && rows.indexOf('cmp-vd-box') === rows.indexOf('cmp-verse-b') - 1,
-          others: pages.filter((p) => p.dataset.v !== '1' && p.querySelector('.cmp-vd-box')).map((p) => p.dataset.v), noteEnd: !!document.querySelector('.cmp-body .cmp-na28-note') };
+        const box = p1 && p1.querySelector('.cmp-verse-b > .cmp-gk + .cmp-nan');
+        return { has: !!box, na28: box ? box.textContent : '', others: pages.filter((p) => p.dataset.v !== '1' && p.querySelector('.cmp-nan')).map((p) => p.dataset.v), card: document.querySelectorAll('.cmp-body .cmp-na28').length };
       });
-      check('Z4 1節ずつ：違いのある節（1:1）の頁の翻訳の一覧の上に「本文の違い」。違いの無い節の頁と本文の末尾には出さない', v1.has && v1.head.startsWith('本文の違い') && /NA28/.test(v1.na28) && v1.beforeRows && !v1.noteEnd && !v1.others.includes('2') && !v1.others.includes('3'), JSON.stringify(v1));
+      check('Z4 1節ずつ：違いのある節（1:1）の頁の SBLGNT のすぐ下に注記。違いの無い節の頁には出さず、カードは無い（#969）', v1.has && /NA28/.test(v1.na28) && v1.card === 0 && !v1.others.includes('2') && !v1.others.includes('3'), JSON.stringify(v1));
 
       /* Z4：本文（読む）の印 → 1節ずつのその節 */
       await closeTab(page);
@@ -127,7 +125,7 @@ async function ready(page) {
         const hit = (m) => { const c = getComputedStyle(m, '::before'), b = m.getBoundingClientRect(); return { w: b.width - parseFloat(c.left) - parseFloat(c.right), h: b.height - parseFloat(c.top) - parseFloat(c.bottom) }; };
         const star = ms.every((m) => getComputedStyle(m, '::after').content === '"*"' && getComputedStyle(m).backgroundColor === 'rgba(0, 0, 0, 0)' && m.textContent === '');
         return { star, hit: ms[0] ? hit(ms[0]) : null, vs: ms.map((m) => m.dataset.v), prevIsVh: ms.every((m) => m.previousElementSibling && m.previousElementSibling.matches('.cmp-vh')), w: r ? Math.round(r.width) : 0, label: ms[0] ? ms[0].getAttribute('aria-label') : '',
-          note: document.querySelectorAll('#cmp-main > .cmp-pane .cmp-na28-note, #cmp-main > .cmp-pane .cmp-vd-box').length };
+          note: document.querySelectorAll('#cmp-main > .cmp-pane .cmp-nan').length };
       });
       check('Z4 本文：違いのある節の番号の横に小さい印だけ（本文の違いの中身は出さない）', marks.vs.includes('1') && !marks.vs.includes('2') && marks.prevIsVh && marks.w <= 12 && marks.note === 0 && /本文の違い/.test(marks.label), JSON.stringify(marks));
       check('Z4 本文：印は丸い点ではなく「*」。押せる範囲は点のとき（30×34px）以上（#889）', marks.star && !!marks.hit && marks.hit.w >= 30 && marks.hit.h >= 34, JSON.stringify({ star: marks.star, hit: marks.hit }));
@@ -139,11 +137,11 @@ async function ready(page) {
         if (!body) return { paged: false };
         const i = Math.round(body.scrollLeft / body.clientWidth);
         const pg = [...body.querySelectorAll(':scope > .cmp-page')][i];
-        const box = pg && pg.querySelector('.cmp-vd-box');
+        const box = pg && pg.querySelector('.cmp-nan');
         const br = box && box.getBoundingClientRect(), pr = pg.getBoundingClientRect();
         return { paged: true, v: pg && pg.dataset.v, sel: window.__compare.state.selVerse, tab: document.querySelector('#cmp-pn .cmp-pn-b.on').dataset.pn, box: !!box, seen: !!br && br.top < pr.bottom && br.bottom > pr.top };
       });
-      check('Z4 印を押すとパネルの比較のその節（1:4）の頁が開き、「本文の違い」が見える', jump.paged && jump.v === '4' && jump.sel === 4 && jump.tab === 'cmp' && jump.box && jump.seen, JSON.stringify(jump));
+      check('Z4 印を押すとパネルの比較のその節（1:4）の頁が開き、その節の下の注記が見える', jump.paged && jump.v === '4' && jump.sel === 4 && jump.tab === 'cmp' && jump.box && jump.seen, JSON.stringify(jump));
       await shot(page, 'sp-compare-vd');
 
       /* Z6：本文の最後の行は帯の上で終わる */
@@ -166,14 +164,13 @@ async function ready(page) {
       await ready(page);
       const r = await page.evaluate((n) => {
         const pg = document.querySelector(`.cmp-body.cmp-paged > .cmp-page[data-v="${n}"]`);
-        const box = pg.querySelector('.cmp-vd-box'), list = pg.querySelector(':scope > .cmp-verse-b');
-        const nav = document.querySelector('.cmp-pg-n').getBoundingClientRect(), pr = pg.getBoundingClientRect();
-        const br = box && box.getBoundingClientRect();
-        return { n: pg.querySelectorAll('.cmp-vd-box').length, inList: list.querySelectorAll('.cmp-vd-box, .cmp-na28').length, under: document.querySelectorAll('.cmp-pane .cmp-na28-note, .cmp-pane .cmp-na28-none').length,
-          head: box ? box.querySelector('.cmp-vd-h').textContent : '', order: !!box && nav.bottom <= br.top && br.bottom <= list.getBoundingClientRect().top, seen: !!br && br.top >= pr.top && br.top < pr.bottom, top: pg.scrollTop, wide: !!box && Math.abs(br.width - list.getBoundingClientRect().width) <= 1 };
+        const box = pg.querySelector('.cmp-verse-b > .cmp-nan'), gk = pg.querySelector('.cmp-verse-b > .cmp-gk');
+        const pr = pg.getBoundingClientRect(), br = box && box.getBoundingClientRect();
+        return { n: pg.querySelectorAll('.cmp-nan').length, under: !!box && box.previousElementSibling === gk, card: document.querySelectorAll('.cmp-pane .cmp-na28').length,
+          seen: !!br && br.top >= pr.top && br.top < pr.bottom, top: pg.scrollTop, wide: !!box && br.width <= pr.width };
       }, v);
-      check(`Z9 マタイ${ch}:${v}：` + (has ? '送りの行の下・最初の翻訳の上に「本文の違い」（翻訳の下には無い）' : '違いが無い節は欄も空の枠も出さない'),
-        has ? r.n === 1 && r.inList === 0 && r.under === 0 && /^本文の違い（\d+件）$/.test(r.head) && r.order && r.seen && r.top === 0 && r.wide : r.n === 0 && r.inList === 0 && r.under === 0, JSON.stringify(r));
+      check(`Z9 マタイ${ch}:${v}：` + (has ? 'SBLGNT のすぐ下に注記（カードは無い）' : '違いが無い節は注記も出さない'),
+        has ? r.n === 1 && r.under && r.card === 0 && r.seen && r.top === 0 && r.wide : r.n === 0 && r.card === 0, JSON.stringify(r));
       await shot(page, `sp-mat-${ch}-${v}`);
       errors.push(...page.errors);
       await ctx.close();
@@ -195,8 +192,8 @@ async function ready(page) {
     {
       const { ctx, page } = await open(browser, base + '/prep/mrk/1-1-8', { vp: PC });
       await page.waitForSelector('.cmp-body .cmp-vd', { timeout: 10000 }).catch(() => {});
-      const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, na28: document.querySelectorAll('.cmp-body .cmp-na28-note').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note').length, vd: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-vd').length }));
-      check('Z8 PC：本文の下には何も付かず、本文の違いは該当節の印 * で示す（スマホと同じ。並行箇所は右の「関連」。#901）', pc.zone === 0 && pc.na28 === 0 && pc.pl === 0 && pc.vd >= 1, JSON.stringify(pc));
+      const pc = await page.evaluate(() => ({ zone: document.querySelectorAll('.cmp-mz').length, card: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-na28').length, nan: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-run-gk + .cmp-nan').length, pl: document.querySelectorAll('.cmp-body .cmp-pl-note').length, vd: document.querySelectorAll('.cmp-pane[data-unit="read"] .cmp-vd').length }));
+      check('Z8 PC：本文の違いは該当節の印 * と、節の下の注記で示す（#969。並行箇所は右の「関連」。#901）', pc.zone === 0 && pc.card === 0 && pc.pl === 0 && pc.vd >= 1 && pc.nan === pc.vd, JSON.stringify(pc));
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       check('Z8 PC：比べるものの一覧に休眠の訳（Karl XII・RVR1909）は出ない', trs.join() === 'tr:JA1955,tr:BUN,tr:WEB', trs.join());
       await shot(page, 'pc-compare');
