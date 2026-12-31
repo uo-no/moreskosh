@@ -30,6 +30,8 @@
 | `assignments/20-99/` | **20〜99回の lemma の用例割り当ての下書き**（キュー #971）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-20-99.txt` |
 | `catalog/OT-5-19.json`・`catalog/evidence/5-19/`・`catalog/REPORT-5-19.*` | **5〜19回の lemma の語義目録の下書き**（キュー #972）。形は OT-100 と同じ。生成物。原稿は `catalog/source/5-19/senses-*.txt` |
 | `assignments/5-19/` | **5〜19回の lemma の用例割り当ての下書き**（キュー #972）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-5-19.txt` |
+| `catalog/OT-1-4.json`・`catalog/evidence/1-4/`・`catalog/REPORT-1-4.*` | **1〜4回の lemma の語義目録の下書き**（キュー #973）。形は OT-100 と同じ。生成物。原稿は `catalog/source/1-4/senses-*.txt` |
+| `assignments/1-4/` | **1〜4回の lemma の用例割り当ての下書き**（キュー #973）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-1-4.txt` |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
 | `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
 | `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |
@@ -201,6 +203,23 @@ node hebrew/tools/build-assignments.cjs $A
 
 ```sh
 A="--macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data --band 5-19"
+node hebrew/tools/build-sense-catalog.cjs $A        # 先に目録（--lint・--check も同じ）
+node hebrew/tools/build-assignments.cjs $A
+```
+
+## 1〜4回の lemma（キュー #973）
+
+上の帯と同じ形で、さらに別のファイルに分けた。`--band 1-4` を付けて動かす。
+
+- **見出しの番号は 5220〜8785**（1〜5219 は上の三つの帯）。上の三つの帯の目録・割り当ては1バイトも変えていない。
+- **用例が少ないので、無理に分けなかった**。目録の3,536見出しのうち3,418は語義が一つだけで、根拠は `o`（lemma・Strong・語幹の一致）。ほかの語義と分ける条件があるわけではない。
+- **意味がはっきりしない語・読みが分かれる語**は、多くを語義一つに寄せ、定義に「意味ははっきりしない」「読みは分かれる」などと書いた。割り当て済みでも、意味が確かという印ではない。
+- **固有名の一部と見た見出し**（「エビル・メロダク」「ミルコム」など）は `N`、二つに分けて書かれ番号もグロスも無い語などは `A`、本文の理解が分かれるものは `D` として、目録に語義を立てず未決定に残した。
+- 語義区分は用例（出現箇所と MACULA の英語グロス）をもとに書いた。**BDB との照合はまだしていない**。確定の前に照合が要る。
+- 標本を口語訳と並べて見たもので、全用例を人が読んで確かめたものではない。
+
+```sh
+A="--macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data --band 1-4"
 node hebrew/tools/build-sense-catalog.cjs $A        # 先に目録（--lint・--check も同じ）
 node hebrew/tools/build-assignments.cjs $A
 ```

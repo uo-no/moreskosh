@@ -1,0 +1,52 @@
+{
+  "status": "draft",
+  "scope": "目録 OT-1-4 の見出しの全用例",
+  "coverage": {
+    "entries": 3536,
+    "senses": 3657,
+    "tokens": 5687,
+    "assigned": 5687,
+    "undecided": 0,
+    "missing": 0,
+    "written": 5687,
+    "assignedPct": 100
+  },
+  "assignedBy": {
+    "condition": 338,
+    "place": 0,
+    "onlySense": 5349,
+    "withoutCondition": 0
+  },
+  "undecidedBy": {
+    "X": {
+      "label": "条件の食い違い：英語グロスと TAHOT の意味タグなど、二つの条件が別の語義を指す",
+      "tokens": 0
+    },
+    "S": {
+      "label": "条件が分けない：同じ条件（同じ英語グロス・同じ意味タグ）の用例が、ほかの語義の箇所としても挙がっている",
+      "tokens": 0
+    },
+    "N": {
+      "label": "条件なし：どの語義の条件にも合わない",
+      "tokens": 0
+    },
+    "D": {
+      "label": "読みが分かれる：目録の「要確認」の注にある箇所",
+      "tokens": 0
+    }
+  },
+  "restSenses": {
+    "total": 3417,
+    "onlySense": 3417,
+    "conditioned": 0,
+    "leftUndecided": 0
+  },
+  "sensesWithoutTokens": 0,
+  "entriesFullyAssigned": 3536,
+  "entriesFullyUndecided": 0,
+  "chapters": {
+    "total": 929,
+    "min": 0,
+    "max": 100
+  }
+}

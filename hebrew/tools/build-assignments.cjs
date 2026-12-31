@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// 赤版・用例割り当ての下作り：目録 OT-100 の見出しの全用例（キュー #969）・OT-20-99 の見出しの全用例（キュー #971、--band 20-99）・OT-5-19 の見出しの全用例（キュー #972、--band 5-19）
+// 赤版・用例割り当ての下作り：目録 OT-100 の見出しの全用例（キュー #969）・OT-20-99 の見出しの全用例（キュー #971、--band 20-99）・OT-5-19 の見出しの全用例（キュー #972、--band 5-19）・OT-1-4 の見出しの全用例（キュー #973、--band 1-4）
 //
 //   node hebrew/tools/build-assignments.cjs --macula <macula-hebrew/WLC/lowfat> \
 //        --stepbible <STEPBible-Data> [--band 20-99] [--check] [--lint]
@@ -9,7 +9,7 @@
 //       割り当て条件の原稿 hebrew/assignments/source/conditions.txt（書き方はその冒頭）
 // 出力：hebrew/assignments/data/<書>.json（用例ごとの割り当て）、conditions.json（語義ごとの条件と件数）、
 //       chapters.json（章ごとの完了率）、REPORT.json・REPORT.md
-// 20〜99回の帯は原稿が source/conditions-20-99.txt、出力が assignments/20-99/。5〜19回の帯は source/conditions-5-19.txt と assignments/5-19/（形は同じ）
+// 20〜99回の帯は原稿が source/conditions-20-99.txt、出力が assignments/20-99/。5〜19回の帯は source/conditions-5-19.txt と assignments/5-19/、1〜4回の帯は source/conditions-1-4.txt と assignments/1-4/（形は同じ）
 //
 // 割り当てはすべて下書き（status: draft）。条件で決まらない用例は未決定のまま残し、「残り」を根拠にした割り当てはしない。
 // 日本語グロスは割り当てた語義のラベルから導くので、用例ごとのグロスは作らない。

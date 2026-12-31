@@ -15,6 +15,8 @@ const BANDS = {
     file: 'OT-20-99', source: 'source/20-99', evidence: 'evidence/20-99', catalogReport: 'REPORT-20-99', assignOut: '20-99', conditions: 'conditions-20-99.txt' },
   '5-19': { min: 5, max: 19, range: '5〜19回', others: 'ほかの帯', othersKey: 'otherBand', catalogQueue: '#972', assignQueue: '#972',
     file: 'OT-5-19', source: 'source/5-19', evidence: 'evidence/5-19', catalogReport: 'REPORT-5-19', assignOut: '5-19', conditions: 'conditions-5-19.txt' },
+  '1-4': { min: 1, max: 4, range: '1〜4回', others: 'ほかの帯', othersKey: 'otherBand', catalogQueue: '#973', assignQueue: '#973',
+    file: 'OT-1-4', source: 'source/1-4', evidence: 'evidence/1-4', catalogReport: 'REPORT-1-4', assignOut: '1-4', conditions: 'conditions-1-4.txt' },
 };
 const bandOf = (args) => { const i = args.indexOf('--band'), b = i < 0 ? '100' : args[i + 1]; if (!BANDS[b]) { console.error('--band は ' + Object.keys(BANDS).join(' か ')); process.exit(2); } return BANDS[b]; };
 
