@@ -86,7 +86,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
         copy: document.querySelector('.fg-copy').textContent,
         core: document.querySelector('.fg-core').textContent,
         desc: document.querySelector('meta[name=description]').content,
-        steps: [...document.querySelectorAll('.fg-step h3')].map((e) => e.textContent),
+        steps: [...document.querySelectorAll('.fg-step h2')].map((e) => e.textContent),
         stepText: [...document.querySelectorAll('.fg-step .fg-words div > p:first-child')].map((e) => e.textContent).join(' '),
         cites: [...document.querySelectorAll('.fg-sp figcaption')].map((e) => e.textContent),
         step3: [...document.querySelectorAll('.fg-step')[2].querySelectorAll('.fg-words > .fg-sp blockquote p')].map((e) => e.textContent),

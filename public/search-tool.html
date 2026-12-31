@@ -456,7 +456,7 @@ body.is-lobby .s-header .s-lang { display: block; }
 .morph-neg-toggle {
     flex: 0 0 auto; min-height: 28px; padding: 3px 10px; border-radius: var(--radius-pill);
     border: 1px solid var(--morph-border); background: var(--bg-paper); color: var(--text-sub);
-    font-family: var(--s-ff-ui); font-size: 0.66rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    font-family: var(--s-ff-ui); font-size: 0.69rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .morph-neg-toggle[aria-pressed="true"] { background: rgba(112,145,119,0.12); border-color: rgba(94,130,102,0.58); color: #45694d; font-weight: 600; }
 .morph-section-toggle {
@@ -668,7 +668,7 @@ body.is-lobby .prox-sub { margin-left: auto; margin-right: auto; }
 .morph-sheet-head, #morph-filter-backdrop { display: none; }
 .morph-hint {
     margin-top: 6px;
-    font-size: 0.60rem; color: var(--morph);
+    font-size: var(--text-caption); color: var(--morph);
  line-height: 1.5;
 }
 /* #149: チップ対象外の分類の注記。読書の邪魔にならない小ささ（ヒントと同サイズ）で、フィルタを開いたときだけ見える。 */
@@ -959,7 +959,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 .results-grid:not(.no-cooc) .cooc-col { display: block; }
 
 .cooc-title {
-    font-size: 0.6rem; font-weight: 700; color: var(--text-hint);
+    font-size: 0.69rem; font-weight: 700; color: var(--text-hint);
     letter-spacing: 0.12em; text-transform: uppercase;
     margin-bottom: 8px;
 }
@@ -1295,7 +1295,7 @@ html.s-boot-failed .s-boot-fail { display: flex; flex-direction: column; align-i
 }
 .s-credit { margin-top: var(--space-lg); text-align: center; font-size: var(--text-caption); line-height: 1.5; color: var(--text-hint); }
 .empty-section-label {
-    font-size: 0.68rem; font-weight: 700;
+    font-size: 0.69rem; font-weight: 700;
     letter-spacing: 0.10em; text-transform: uppercase;
     color: var(--text-hint); margin-bottom: 8px;
 }
@@ -1322,10 +1322,11 @@ body.is-lobby .s-header .share-url-btn { display: none; }
 body.is-lobby .s-header .s-btn-back { min-width: 36px; min-height: 44px; padding: 0; justify-content: center; }
 /* 見出しの中心を画面高の約28%へ（block上端56px＋見出し高の半分≒40px を差し引く） */
 body.is-lobby .s-search-block { padding-top: max(var(--s-sp-7), calc(28vh - 96px)); }
+/* ワードマーク「Greekn」は Gentium Plus Bold（#976）。同じ px では小さく見えるので、和文書体のときより約1割大きくしてある（79・48・26・22px） */
 body.is-lobby .s-search-title {
-    font-family: Arial, Helvetica, 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 72px;
-    font-weight: 500;
+    font-family: var(--font-greek);
+    font-size: 79px;
+    font-weight: var(--weight-bold);
     letter-spacing: -0.03em;
     line-height: 1.1;
     text-align: center;
@@ -1351,7 +1352,7 @@ body.is-lobby .search-input-wrap {
 /* 検索窓の形はロビーが正（#75）：結果画面（PC・モバイル）も同じ値を使う */
 .search-icon-btn { top: 24px; right: 16px; }
 @media (max-width: 700px) {
-    body.is-lobby .s-search-title { font-size: 44px; text-align: center; }
+    body.is-lobby .s-search-title { font-size: 48px; text-align: center; }
     body.is-lobby .s-search-block { padding-top: max(16px, calc(28vh - 72px)); }
 }
 
@@ -1396,9 +1397,9 @@ body.is-lobby .search-input-wrap {
         display: flex;
         align-items: center;
         margin: 0;
-        font-family: Arial, Helvetica, 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-size: 24px;
-        font-weight: 500;
+        font-family: var(--font-greek);
+        font-size: 26px;
+        font-weight: var(--weight-bold);
         letter-spacing: -0.03em;
         line-height: 1;
         text-align: left;
@@ -1465,8 +1466,8 @@ body.is-lobby .search-input-wrap {
     body:not(.is-lobby) .s-head-row > .s-search-title {
         flex: none; height: 48px; margin: 0;
         display: flex; align-items: center;
-        font-family: Arial, Helvetica, 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-size: 20px; font-weight: 500; letter-spacing: -0.03em; line-height: 1;
+        font-family: var(--font-greek);
+        font-size: 22px; font-weight: var(--weight-bold); letter-spacing: -0.03em; line-height: 1;
         text-align: left; white-space: nowrap;
     }
     body:not(.is-lobby) .s-head-row > .search-input-wrap { flex: 1 1 0; min-width: 0; margin-bottom: 0; }
