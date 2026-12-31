@@ -16,6 +16,11 @@
 | `inventory/DEU.md` | 実測値の表（報告用） |
 | `inventory/OT.json`・`OT.md` | 旧約39書の棚卸し実測（キュー #964）。両方とも `tools/inventory-ot.cjs` の生成物 |
 | `tools/inventory-ot.cjs` | 旧約39書の実測。`--check` で再生成結果との一致を確かめる |
+| `catalog/OT-100.json` | **語義目録の下書き**（キュー #968）。旧約全体で100回以上の lemma。見出し・語義・区分の根拠・代表用例と、未決定の見出し。生成物 |
+| `catalog/evidence/*.json` | 用例の束（出現箇所・共起する語・TAHOT の意味タグの記号・MACULA の英語グロスの分布）。生成物。内部材料で、表示用ではない |
+| `catalog/REPORT.md`・`REPORT.json` | 件数報告（全数照合・未決定の一覧）。生成物 |
+| `catalog/source/senses-*.txt` | 語義区分の下書き原稿。**目録を直すときはここを直して再生成する** |
+| `tools/build-sense-catalog.cjs` | 目録の生成。`--lint` で原稿の検査、`--check` で再生成結果との一致確認 |
 | `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
 | `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |
 | `tools/lib.cjs` | 素材の読み込み（MACULA lowfat XML・TVTMS） |
