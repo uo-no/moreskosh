@@ -28,6 +28,8 @@
 | `tools/build-assignments.cjs` | 割り当ての生成。`--lint` で原稿の検査、`--check` で一致確認 |
 | `catalog/OT-20-99.json`・`catalog/evidence/20-99/`・`catalog/REPORT-20-99.*` | **20〜99回の lemma の語義目録の下書き**（キュー #971）。形は OT-100 と同じ。生成物。原稿は `catalog/source/20-99/senses-*.txt` |
 | `assignments/20-99/` | **20〜99回の lemma の用例割り当ての下書き**（キュー #971）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-20-99.txt` |
+| `catalog/OT-5-19.json`・`catalog/evidence/5-19/`・`catalog/REPORT-5-19.*` | **5〜19回の lemma の語義目録の下書き**（キュー #972）。形は OT-100 と同じ。生成物。原稿は `catalog/source/5-19/senses-*.txt` |
+| `assignments/5-19/` | **5〜19回の lemma の用例割り当ての下書き**（キュー #972）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-5-19.txt` |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
 | `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
 | `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |
@@ -182,6 +184,23 @@ node hebrew/tools/build-assignments.cjs $A          # --lint で原稿の検査�
 
 ```sh
 A="--macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data --band 20-99"
+node hebrew/tools/build-sense-catalog.cjs $A        # 先に目録（--lint・--check も同じ）
+node hebrew/tools/build-assignments.cjs $A
+```
+
+## 5〜19回の lemma（キュー #972）
+
+20〜99回の帯と同じ形で、さらに別のファイルに分けた。`--band 5-19` を付けて動かす。
+
+- **見出しの番号は 2923〜5219**（1〜2922 は上の二つの帯）。上の二つの帯の目録・割り当ては1バイトも変えていない。
+- **語義が一つだけの見出しが多い**（1,725見出し）。根拠は `o`（lemma・Strong・語幹の一致）で、ほかの語義と分ける条件があるわけではない。まとめた語義をさらに分けるべき見出しが残っている可能性がある。
+- **固有名の一部と見た見出し**（「バテシバ」「ラブシャケ」など）は目録に語義を立てず、未決定（`N`）に残した。対象外にするかどうかは決めていない。
+- **読みが分かれる箇所**は、目録の「要確認」の注に箇所を書き、割り当てでは未決定（`D`）に残した。
+- 語義区分は用例（出現箇所と MACULA の英語グロス）をもとに書いた。**BDB との照合はまだしていない**。確定の前に照合が要る。
+- 標本を口語訳と並べて見て直したもので、全用例を人が読んで確かめたものではない。
+
+```sh
+A="--macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data --band 5-19"
 node hebrew/tools/build-sense-catalog.cjs $A        # 先に目録（--lint・--check も同じ）
 node hebrew/tools/build-assignments.cjs $A
 ```

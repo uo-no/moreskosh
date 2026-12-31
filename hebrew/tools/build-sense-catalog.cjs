@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 'use strict';
-// 赤版・語義目録の下作り：旧約全体で100回以上現れる lemma（キュー #968）と、20〜99回の lemma（キュー #971、--band 20-99）
+// 赤版・語義目録の下作り：旧約全体で100回以上現れる lemma（キュー #968）・20〜99回の lemma（キュー #971、--band 20-99）・5〜19回の lemma（キュー #972、--band 5-19）
 //
 //   node hebrew/tools/build-sense-catalog.cjs --macula <macula-hebrew/WLC/lowfat> \
 //        --stepbible <STEPBible-Data> [--band 20-99] [--check] [--lint]
 //
 // 入力：素材（MACULA lowfat XML・TAHOT）と、語義区分の下書き原稿 hebrew/catalog/source/senses-*.txt
 // 出力：hebrew/catalog/OT-100.json（目録・未決定）、evidence/*.json（用例の束）、REPORT.json・REPORT.md（件数報告）
-// 20〜99回の帯は OT-20-99.json・source/20-99/・evidence/20-99/・REPORT-20-99.* に分ける（帯の定義は lib-catalog.cjs の BANDS）
+// 20〜99回の帯は OT-20-99.json・source/20-99/・evidence/20-99/・REPORT-20-99.* に分ける。5〜19回の帯も同じく OT-5-19.json などに分ける（帯の定義は lib-catalog.cjs の BANDS）
 //
 // 目録の語義はすべて下書き（status: draft）。用例への割り当てはしない。
 // 語義ごとの件数は「区分の根拠にした用例群」の大きさで、割り当て結果ではない。

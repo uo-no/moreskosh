@@ -1,0 +1,27 @@
+// 割り当て条件の原稿（キュー #972、旧約全体で5〜19回の lemma）。目録 catalog/source/5-19/senses-*.txt の条件に足す分を書く。書き方は conditions.txt の冒頭と同じ
+@H	חָשַׁךְ	2821	qal
+1|darkened^
+@H	חִידָה	2420	
+1|riddle^ riddles^
+@H	עָיֵף	5889	
+1|weary^
+@A	הֵן	2006	
+1|if^
+@H	חֶמְדָּה	2532	
+2|desired^
+@H	יְגִיעַ	3018	
+1|labor^
+@A	חַד	2298	
+1|one^
+@H	מֶמְשֶׁלֶת	4475	
+1|dominion^
+@A	עִדָּן	5732	
+1|time^
+@H	לַחַץ	3906	
+1|oppression^
+@H	יָשָׁן	3465	
+2|old^
+@H	עָשַׁן	6225	qal
+1|smoke^
+@H	עֹמֶד	5977	
+1|place^
