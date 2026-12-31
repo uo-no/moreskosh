@@ -72,6 +72,8 @@ const SHOTS = process.env.SHOTS || '';
     const { ctx, page } = await open(w, NT);
     let s = await heads(page);
     check(`T1・T7 ${w}px：本文＋タブの列`, s.length === 2 && s.every(good) && s[1].x, s);
+    const tops = await page.$$eval('.cmp-main > .cmp-pane > .cmp-body', (a) => a.map((b) => Math.round(b.getBoundingClientRect().top)));
+    check(`T1 ${w}px：本文の列と比較の列で、中身の始まる高さが同じ`, tops.length === 2 && tops[0] === tops[1], tops);
     await pick(page, 'read', 'tr:JA1955'); await pick(page, 'read', 'tr:BUN'); await pick(page, 'read', 'tr:WEB');
     await layout(page, ['read', 'cmp', 'xref', 'dict']);
     s = await heads(page);
