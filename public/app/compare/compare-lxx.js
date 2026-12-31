@@ -174,7 +174,7 @@
   /* 題字・冒頭の文・七十人訳だけにある節の行（節のブロックの中の、対応節の行の前後に置く） */
   function extraHtml(L, list, v) {
     if (!L.ok) return '';
-    return list.map((x) => `<div class="cmp-tr cmp-lxx-x" data-v="${v}" data-code="LXX" data-lxx="${x.kind}" data-lxx-id="${esc(x.id)}">`
+    return list.map((x) => `<div class="cmp-tr cmp-lxx-x app-scripture" data-v="${v}" data-code="LXX" data-lxx="${x.kind}" data-lxx-id="${esc(x.id)}">`
       + `<span class="cmp-lxx-k">${esc(TEXT[x.kind])}</span>${mark(L.book, x.id)}${textHtml(x.verse, x.id)}</div>`).join('');
   }
   /* 本文の終わりに並べる、説明と出典（#954）。どの書も同じ（伝道者の書も印刷版の本文になった。#931） */

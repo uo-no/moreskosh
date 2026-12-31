@@ -453,9 +453,6 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-missing { color: var(--text-sub); font-size: var(--text-caption); }
 
 /* 本文系（本文・ギリシャ語のみ・訳のみ）。文字サイズは3段階（cmp-fs-0／既定／cmp-fs-2） */
-.cmp-textlike { --cmp-gk: calc(var(--text-body-lg) * 1.05); --cmp-tr: var(--text-body); }
-.cmp-fs-0 .cmp-textlike { --cmp-gk: var(--text-body); --cmp-tr: var(--text-caption); }
-.cmp-fs-2 .cmp-textlike { --cmp-gk: calc(var(--text-body-lg) * 1.3); --cmp-tr: var(--text-body-lg); }
 .cmp-verse { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-sm) 0 var(--space-md); border-bottom: 1px solid var(--border-soft); }   /* #660：節の間を少し広く */
 .cmp-verse-b { flex: 1; min-width: 0; }
 .cmp-vh { position: relative; flex: 0 0 auto; min-width: 1.8em; font: inherit; font-size: var(--text-caption); color: var(--text-sub); background: none; border: none; border-radius: var(--radius-s); padding: 2px; cursor: pointer; text-align: right; }
@@ -467,19 +464,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 /* GreekTextRenderer の節番号（.v-num）は使わない（節見出しはこの画面の .cmp-vh） */
 .cmp-gk .v-num { display: none; }
 .cmp-gk .jp-section, .cmp-gk .jp-text { margin: 0; padding: 0; font: inherit; line-height: inherit; }
-.cmp-gk { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); line-height: 2; }
-.cmp-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.9; margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-s); cursor: default; }   /* #616：訳文の箱はクリック不可の見た目 */
+.cmp-gk { font-family: var(--font-greek); }
+.cmp-tr { font-family: var(--font-prose); margin-inline: calc(-1 * var(--space-xs)); padding: 0 var(--space-xs); border-radius: var(--radius-s); cursor: default; }   /* #616：訳文の箱はクリック不可の見た目 */
 .cmp-tr.cmp-vsel { background: var(--highlight-light); }
-.cmp-tr-tag { font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); color: var(--text-sub); margin-right: var(--space-xs); }
-/* #654：ギリシャ語の行の「SBLGNT」札は、訳の札（口語訳・WEB）と同じ大きさ（訳文の文字サイズ）にそろえる */
-.cmp-gk > .cmp-tr-tag { font-size: var(--cmp-tr, var(--text-body)); }
-/* #654：札と本文を同じ行に置く（訳の行と同じ。札の直後の最初の節ブロックだけインラインにして、本文の大きさ・字体は変えない） */
-.cmp-gk > .cmp-tr-tag + .jp-section, .cmp-gk > .cmp-tr-tag + .jp-section > .jp-text { display: inline; }
-.cmp-wo-row { margin-top: var(--space-xs); }
-.cmp-wo-row > .cmp-tr-tag { display: block; }
 /* #666 追記：比較タブの文の構造の行。節番号は行の左の番号で示すので、図の中の番号は出さない（文の構造は節の部分だけ） */
-.cmp-da-row { margin-top: var(--space-xs); }
-.cmp-da-row > .cmp-tr-tag { display: block; }
 .cmp-root .cmp-da-row .da-view { padding: 0; }
 .cmp-root .cmp-da-row .da-sentence { padding: 0; border-bottom: 0; }
 .cmp-root .cmp-da-row .da-sentence .da-ref { display: none; }
@@ -603,7 +591,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-add { display: inline-flex; align-items: baseline; gap: var(--space-xs); }
 .cmp-mine-ed + .cmp-mine-ctl, .cmp-mine-ctl + .cmp-mine-ed { margin-top: var(--space-sm); }
 /* #565 拡張機能から受け取った観察メモ・受け取りの重なりの選択 */
-.cmp-mine-memo { white-space: pre-line; color: var(--text-sub); border-left: 2px solid var(--border); padding-left: var(--space-sm); }
+.cmp-mine-memo { white-space: pre-line; font-size: var(--scripture-sub); color: var(--text-sub); border-left: 2px solid var(--border); padding-left: var(--space-sm); }
 .cmp-mine-memos { margin-top: var(--space-md); }
 .cmp-mine-span { font-size: var(--text-caption); color: var(--text-hint); margin-right: var(--space-xs); }
 .cmp-mine-start { width: 5em; }
@@ -739,7 +727,7 @@ span.cmp-link-t { display: block; }
 .cmp-wit-kind, .cmp-wit-era { margin: 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-wit-who { margin: var(--space-xs) 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }
 .cmp-wit-era { margin-top: var(--space-xs); }
-.cmp-wit-text { margin: var(--space-md) 0; white-space: pre-wrap; font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.9; }
+.cmp-wit-text { margin: var(--space-md) 0; white-space: pre-wrap; font-family: var(--font-prose); font-size: var(--text-body); line-height: 1.9; }
 .cmp-wit-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .cmp-wit-msg { font-size: var(--text-caption); color: var(--text-sub); }
 /* #714：スマホ幅では見出し＋件数の1行に畳む（並行箇所の注釈と同じ折りたたみの形） */
@@ -752,8 +740,8 @@ a.cmp-btn { text-decoration: none; }
 .cmp-bar-break { display: none; }
 /* #666：「○○を読む」は範囲を通して1つの流れで出す（節番号は文の中に小さく置く） */
 .cmp-run { margin: 0; }
-.cmp-run-gk { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); line-height: 2; }
-.cmp-run-tr { font-family: var(--font-prose); font-size: var(--cmp-tr, var(--text-body)); line-height: 1.9; }
+.cmp-run-gk { font-family: var(--font-greek); }
+.cmp-run-tr { font-family: var(--font-prose); }
 .cmp-run-v { border-radius: var(--radius-s); }
 /* #876：訳文の押せる区間（対応するギリシャ語がある所）。見た目は本文のまま、選んだときの印はギリシャ語の語（.gk-word.cmp-sel）と同じ */
 .cmp-seg { border-radius: 3px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -894,6 +882,7 @@ a.cmp-btn { text-decoration: none; }
   /* #880：上端の安全域は画面の列ごと下げる（章の行などが一番上に来ることがあるため） */
   .cmp-root { --top-b: env(safe-area-inset-top, 0px); padding-top: var(--top-b); }
   .cmp-body { padding: var(--space-xs) var(--space-sm) var(--space-lg); }
+  .cmp-body.cmp-textlike, .cmp-pane[data-unit="heb"] > .cmp-body { padding: var(--space-sm) var(--space-md) var(--space-lg); }
   .cmp-pane { border-left: none; border-right: none; }
 
   /* ── #719 段階1：シート（箇所・材料）。下から出る面＋背景。PC の材料メニュー（.cmp-tmenu）と同じ要素を、スマホではシートの見た目にする ── */
@@ -1081,8 +1070,6 @@ a.cmp-btn { text-decoration: none; }
   .cmp-page-h { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-sm); padding-bottom: var(--space-xs); border-bottom: 1px solid var(--border-soft); }
   .cmp-page-ref { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); color: var(--text-sub); }
   .cmp-paged .cmp-verse-b > * + * { margin-top: var(--space-sm); padding-top: var(--space-sm); border-top: 1px solid var(--border-soft); }
-  /* #887：訳の名前は本文より小さく、本文の上の行に置く（訳文の区切り）。本文の文字の大きさは変えない */
-  .cmp-paged .cmp-verse-b > * > .cmp-tr-tag { display: block; margin: 0; font-size: var(--text-caption); line-height: 1.6; }
   .cmp-paged .cmp-tr.cmp-vsel { background: transparent; }   /* 頁＝選択節なので、節の色は付けない */
   .cmp-page-x > .cmp-page-h { font-weight: var(--weight-semibold); }
   .cmp-page-lead { margin-bottom: var(--space-sm); }
@@ -1175,9 +1162,9 @@ a.cmp-btn { text-decoration: none; }
 .cmp-nan p { margin: 0; }
 .cmp-nan .cmp-gk-l { font-size: 1.15em; color: var(--text-main); }
 /* #889：印は「*」。箱（10px 四方）と ::before の押せる範囲は丸い点のときと同じ。字は ::after で描く（読み上げは aria-label、本文の選択・コピーに混ざらない） */
-.cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; background: none; color: var(--accent-dark); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; background: none; color: var(--text-sub); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cmp-vd::before { content: ''; position: absolute; inset: -12px -10px; }   /* 見た目は小さい印のまま、押せる範囲を広げる */
-.cmp-vd::after { content: '*'; position: absolute; top: 0; left: 50%; transform: translateX(-50%); font: var(--weight-semibold) var(--text-title)/1 var(--font-ui); pointer-events: none; }
+.cmp-vd::after { content: '*'; position: absolute; top: 0; left: 50%; transform: translateX(-50%); font: var(--weight-regular) var(--text-body)/1 var(--font-ui); pointer-events: none; }
 .cmp-vd:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 @media (min-width: 761px) {
   .cmp-verse { position: relative; }
@@ -1435,7 +1422,7 @@ a.cmp-btn { text-decoration: none; }
 .cmp-root .wlv-chip { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-pill); cursor: pointer; transition: background var(--transition-fast); position: relative; border: 1px solid transparent; }
 .cmp-root .wlv-chip:hover { background: var(--accent-light); }
 .cmp-root .wlv-chip:active { background: var(--accent-mid); }
-.cmp-root .cmp-textlike :is(.cmp-wo-row, .wlv-flow-stream) :is(.wlv-chip, .wlv-chip-ja) { font-size: var(--cmp-tr, var(--text-body)); }   /* #741：語順チップは訳文の大きさ */
+.cmp-root .cmp-textlike :is(.cmp-wo-row, .wlv-flow-stream) :is(.wlv-chip, .wlv-chip-ja) { font-size: var(--scripture-sub); }   /* #741・#970：語順の日本語は、聖書テキストより一段小さい */
 .cmp-root .wlv-chip-ja { font-size: var(--text-body-lg); font-family: var(--font-prose); color: var(--text-main); line-height: 1.3; letter-spacing: -0.01em; }
 .cmp-root .wlv-phrase-sep { display: inline-block; width: 1px; height: 16px; background: rgba(0,0,0,0.07); margin: 0 var(--space-xs); vertical-align: middle; }
 .cmp-root .wlv-chip.wlv-chip-cont { padding-left: 0; padding-right: 0; }
@@ -1531,11 +1518,11 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 /* #954：訳ごとの説明と出典は、本文の終わりに並べる（同じ大きさ・同じ色・同じ間隔） */
 .red-note, .red-src, .cmp-lxx-guide, .cmp-lxx-credit { margin: 0 0 var(--space-xs); font-size: var(--text-caption); line-height: 1.7; color: var(--text-sub); }
 .red-note, .cmp-lxx-guide { margin-top: var(--space-lg); }
-.red-text { font-family: var(--font-hebrew); font-size: calc(var(--cmp-gk, var(--text-body-lg)) * 1.35); line-height: 2.1; }
+.red-text { font-family: var(--font-hebrew); }
 .red-v { margin: 0 0 var(--space-sm); }
 .red-vn { display: inline-block; font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); vertical-align: super; line-height: 1; margin-inline-end: 2px; }
 .red-nw { white-space: nowrap; }   /* #939：節番号と最初の語を切り離さない */
-.red-vj.cmp-vh { display: inline; min-width: 0; padding: 0 2px; line-height: 1; font-weight: var(--weight-semibold); color: var(--text-main); }   /* #959：ヘブライ語の節番号も押せる（新約と同じ節の選択） */
+.red-vj.cmp-vh { display: inline; min-width: 0; padding: 0 2px; line-height: 1; }   /* #959：ヘブライ語の節番号も押せる（新約と同じ節の選択） */
 .red-vj.cmp-vh.cmp-vsel { font-weight: var(--weight-bold); color: var(--accent-dark); }
 .red-vj.cmp-vh::after { inset: -6px 50% -6px auto; width: max(26px, 100% + 8px); transform: translateX(50%); }
 .red-vh { margin-inline-start: var(--space-xs); color: var(--text-sub); font-family: var(--font-ui); font-size: var(--text-caption); white-space: nowrap; }
@@ -1565,19 +1552,8 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-d-ms th { color: var(--text-sub); font-weight: normal; }
 .red-ml { color: var(--text-sub); }
 .red-none { color: var(--text-hint); }
-/* #701：旧約の「1節ずつ比較して読む」。ヘブライ語の行（札は行の上、本文の範囲だけ右から左）と取り込んだ訳の行を節のブロックに積む */
-.cmp-heb-row { margin-bottom: var(--space-xs); padding: 0 var(--space-xs); }
-.cmp-heb-row > .cmp-tr-tag { display: block; font-size: var(--cmp-tr, var(--text-body)); }   /* 札の大きさは訳の札にそろえる（#654 の SBLGNT と同じ） */
-/* #771：比較の行の名前（SBLGNT・語順・口語訳など）は、本文の文頭に混ぜず左の固定列にそろえる（PC 幅。スマホは1画面1節なので従来どおり） */
-@media (min-width: 761px) {
-  .cmp-verse-b > :has(> .cmp-tr-tag) { position: relative; padding-left: 5.75rem; }   /* #925：内蔵の印の分だけ名前の列を広げる */
-  .cmp-verse-b > * > .cmp-tr-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 5.5rem; margin: 0; padding-left: var(--space-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); line-height: calc(1.9 * var(--cmp-tr, var(--text-body))); }
-  .cmp-verse-b > .cmp-lxx-row > .cmp-tr-tag { white-space: normal; padding-top: 0.4em; line-height: 1.4; }   /* #959：「七十人訳（Swete版）」を途中で切らず、スマホと同じ名前を2行で出す */
-  .cmp-verse-b > .cmp-lxx-row:has(> .cmp-tr-tag) { min-height: calc(3.2 * var(--text-caption)); }
-  .cmp-verse-b > .cmp-gk:has(> .cmp-tr-tag) + .cmp-nan { padding-left: 5.75rem; }   /* #969：比較の行では、本文の頭にそろえる */
-}
 /* #925：内蔵の訳の印（手元の訳には付かない）。「比較する翻訳」の一覧・比較の行の名前・列の見出し */
-.cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-hint, var(--text-caption)); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
+.cmp-root .cmp-tr-tag[data-builtin]::after, .cmp-root .cmp-mat-l[data-builtin]::after { content: '内蔵'; display: inline-block; margin-left: var(--space-xs); padding: 0 3px; border: 1px solid var(--border); border-radius: var(--radius-s); font-family: var(--font-ui); font-size: var(--text-caption); font-weight: normal; line-height: 1.3; color: var(--text-sub); vertical-align: baseline; }
 /* #936：「比較する翻訳」の1つの一覧。行の右端の三本線をつかんで並び替える（指は三本線だけがドラッグ。行を押すのはチェックの切り替え） */
 .cmp-mat-row { display: flex; align-items: center; gap: var(--space-xs); background: var(--bg); }
 .cmp-tmenu .cmp-mat-row > label { flex: 1 1 auto; min-width: 0; }
@@ -1589,12 +1565,9 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .cmp-mat-list.is-sorting > .cmp-mat-row { will-change: transform; }
 .cmp-mat-list.is-sorting > .cmp-mat-row:not(.is-drag) { transition: transform 150ms ease; }
 @media (prefers-reduced-motion: reduce) { .cmp-mat-list.is-sorting > .cmp-mat-row:not(.is-drag) { transition-duration: 1ms; } }
-.cmp-heb-row .red-text { line-height: 1.9; }
 .cmp-heb-row .red-v { margin: 0; }
-/* #919：比較（新約の text・旧約の otcmp）の本文は、言語ごとに拡大せず訳文の大きさ（--cmp-tr）にそろえる。「読む」面は変えない */
-.cmp-root .cmp-pane:is([data-unit="text"], [data-unit="otcmp"]) :is(.cmp-gk, .red-text, .cmp-lxx-t) { font-size: var(--cmp-tr, var(--text-body)); }
 /* #757：七十人訳（LXX）。本文はギリシャ語の字体、番号・種別・補完の印は小さい文字 */
-.cmp-lxx-t { font-family: var(--font-greek); font-size: var(--cmp-gk, var(--text-body-lg)); }
+.cmp-lxx-t { font-family: var(--font-greek); }
 /* #758：七十人訳の語（詳細の箱は .red-detail と共通） */
 .cmp-lxx-w { cursor: pointer; border-radius: var(--radius-s); }
 .cmp-lxx-w:hover { background: var(--accent-light); }
