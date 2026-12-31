@@ -1,0 +1,293 @@
+{
+  "description": "ルツ記のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "RUT",
+  "items": [
+    {
+      "tahotRef": "Rut.1.8#10",
+      "book": "RUT",
+      "chapter": "1",
+      "verse": "8",
+      "chapterJa": "1",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o08001008011",
+      "textIs": "qere",
+      "qere": {
+        "text": "יַ֣עַשׂ",
+        "strong": "H6213A",
+        "morph": "HVqj3ms"
+      },
+      "ketiv": {
+        "text": "יַעֲשֶׂה",
+        "strong": "H6213A",
+        "morph": "HVqi3ms"
+      },
+      "leningrad": "יַ֣עַשׂה"
+    },
+    {
+      "tahotRef": "Rut.2.1#02",
+      "book": "RUT",
+      "chapter": "2",
+      "verse": "1",
+      "chapterJa": "2",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o08002001003",
+      "textIs": "qere",
+      "qere": {
+        "text": "מוֹדַ֣ע",
+        "strong": "H4129",
+        "morph": "HNcmsa"
+      },
+      "ketiv": {
+        "text": "מְיֻדָּע",
+        "strong": "H3045",
+        "morph": "HVprmsa"
+      },
+      "leningrad": "מֹידַ֣ע"
+    },
+    {
+      "tahotRef": "Rut.3.3#04",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "3",
+      "chapterJa": "3",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o08003003005",
+      "textIs": "qere",
+      "qere": {
+        "text": "שִׂמְלֹתַ֛יִךְ",
+        "strong": "H8071/H9022",
+        "morph": "HNcfpc/Sp2fs"
+      },
+      "ketiv": {
+        "text": "שִׂמְלֹתֵךְ",
+        "strong": "H8071/H9022",
+        "morph": "HNcfsc/Sp2fs"
+      },
+      "leningrad": "שִׂמְלֹתִַ֛ךְ"
+    },
+    {
+      "tahotRef": "Rut.3.3#06",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "3",
+      "chapterJa": "3",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o08003003008",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְיָרַ֣דְתְּ",
+        "strong": "H9001/H3381",
+        "morph": "Hc/Vqq2fs"
+      },
+      "ketiv": {
+        "text": "וְיָרַדְתִּי",
+        "strong": "H9001/H3381",
+        "morph": "Hc/Vqq1cs"
+      },
+      "leningrad": "וְיָרַ֣דְתְּי"
+    },
+    {
+      "tahotRef": "Rut.3.4#12",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "4",
+      "chapterJa": "3",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o08003004013",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְשָׁכָ֑בְתְּ",
+        "strong": "H9001/H7901G",
+        "morph": "Hc/Vqq2fs"
+      },
+      "ketiv": {
+        "text": "וְשָׁכָבְתִּי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וְשָׁכָ֑בְתְּי"
+    },
+    {
+      "tahotRef": "Rut.3.5#05",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "5",
+      "chapterJa": "3",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o08003005005",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "תֹּאמְרִ֥י אֵלַ֖י",
+        "strong": "H0559//H0413/H9030",
+        "morph": "HVqi2fs//Rd/Sp1bs"
+      },
+      "ketiv": {
+        "text": "תֹּאמְרִ֥י",
+        "strong": "H0559",
+        "morph": "HVqi2fs"
+      },
+      "leningrad": "תֹּאמְרִ֥יֵַ֖"
+    },
+    {
+      "tahotRef": "Rut.3.12#05",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "12",
+      "chapterJa": "3",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "",
+      "textIs": "",
+      "qere": {
+        "text": "",
+        "strong": "",
+        "morph": ""
+      },
+      "ketiv": {
+        "text": "אִם",
+        "strong": "H0518B",
+        "morph": "HTc"
+      },
+      "leningrad": "אם"
+    },
+    {
+      "tahotRef": "Rut.3.14#02",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "14",
+      "chapterJa": "3",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o08003014003",
+      "textIs": "qere",
+      "qere": {
+        "text": "מַרְגְּלוֹתָיו֙",
+        "strong": "H4772/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "מַרְגְּלֹתוֹ",
+        "strong": "H4772/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "leningrad": "מַרְגְּלוֹתָו֙"
+    },
+    {
+      "tahotRef": "Rut.3.14#06",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "14",
+      "chapterJa": "3",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o08003014008",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּטֶ֛רֶם",
+        "strong": "H9003/H2962",
+        "morph": "HR/Acbsa"
+      },
+      "ketiv": {
+        "text": "בִּטְרוֹם",
+        "strong": "H9003/H2958",
+        "morph": "HR/Ncbsa"
+      },
+      "leningrad": "בְּטֶ֛רֶום"
+    },
+    {
+      "tahotRef": "Rut.3.17#08",
+      "book": "RUT",
+      "chapter": "3",
+      "verse": "17",
+      "chapterJa": "3",
+      "verseJa": "17",
+      "kind": "meaning",
+      "wordId": "o08003017008",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "אָמַ֣ר אֵלַ֔י",
+        "strong": "H0559//H0413/H9030",
+        "morph": "HVqp3ms//Rd/Sp1bs"
+      },
+      "ketiv": {
+        "text": "אָמַ֣ר",
+        "strong": "H0559",
+        "morph": "HVqp3ms"
+      },
+      "leningrad": "אָמַ֣רֵַ֔"
+    },
+    {
+      "tahotRef": "Rut.4.4#20",
+      "book": "RUT",
+      "chapter": "4",
+      "verse": "4",
+      "chapterJa": "4",
+      "verseJa": "4",
+      "kind": "meaning",
+      "wordId": "o08004004021",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְאֵֽדְעָה֙",
+        "strong": "H9002/H3045",
+        "morph": "HC/Vqc1cs"
+      },
+      "ketiv": {
+        "text": "וְאֵדַע",
+        "strong": "H9002/H3045",
+        "morph": "HC/Vqu1cs"
+      },
+      "leningrad": "וְאֵֽדְעָ֙"
+    },
+    {
+      "tahotRef": "Rut.4.5#13",
+      "book": "RUT",
+      "chapter": "4",
+      "verse": "5",
+      "chapterJa": "4",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o08004005014",
+      "textIs": "qere",
+      "qere": {
+        "text": "קָנִ֔יתָה",
+        "strong": "H7069",
+        "morph": "HVqp2ms"
+      },
+      "ketiv": {
+        "text": "קָנִיתִי",
+        "strong": "H7069",
+        "morph": "HVqp1cs"
+      },
+      "leningrad": "קָנִ֔יתָי"
+    },
+    {
+      "tahotRef": "Rut.4.6#05",
+      "book": "RUT",
+      "chapter": "4",
+      "verse": "6",
+      "chapterJa": "4",
+      "verseJa": "6",
+      "kind": "spelling",
+      "wordId": "o08004006006",
+      "textIs": "qere",
+      "qere": {
+        "text": "לִגְאָל",
+        "strong": "H9005/H1350A",
+        "morph": "HR/Vqcc"
+      },
+      "ketiv": {
+        "text": "לִגְאוֹל",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "לִגְאָול־"
+    }
+  ]
+}

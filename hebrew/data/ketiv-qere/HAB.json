@@ -1,0 +1,51 @@
+{
+  "description": "ハバクク書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "HAB",
+  "items": [
+    {
+      "tahotRef": "Hab.3.4#09",
+      "book": "HAB",
+      "chapter": "3",
+      "verse": "4",
+      "chapterJa": "3",
+      "verseJa": "4",
+      "kind": "meaning",
+      "wordId": "o35003004009",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "עֻזּֽוֹ",
+        "strong": "H5797/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "עֻזֹּֽה",
+        "strong": "H5797/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "עֻזֹּֽה׃"
+    },
+    {
+      "tahotRef": "Hab.3.14#04",
+      "book": "HAB",
+      "chapter": "3",
+      "verse": "14",
+      "chapterJa": "3",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o35003014005",
+      "textIs": "qere",
+      "qere": {
+        "text": "פְּרָזָ֔יו",
+        "strong": "H6518/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "פְּרָזוֹ",
+        "strong": "H6518/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "leningrad": "פְּרָזָ֔ו"
+    }
+  ]
+}

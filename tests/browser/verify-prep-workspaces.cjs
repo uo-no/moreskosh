@@ -10,6 +10,7 @@
  *   H. #955 の列（本文2列）が、箇所・ワークスペースの切り替えと再読み込みで残る
  *   E. スマホ幅：箇所シートの中の箇所。端末に残した箇所の引き継ぎ（1度だけ）。横にはみ出さない
  *   F. ホーム：行はワークスペースごと。続きから・以前のワークスペース・件数・過去の記録の行き先。箇所を入れて開くと、あるものを開き直す
+ *   R. ホームの行の「…」（#965）：ピン留め・非表示・復元。メニューの閉じ方。記録だけの行。続きからは変わらない。列が無いとき・保存できないとき
  *   G. 「続きからと履歴を消す」：開いただけのものは消え、中身のあるものは隠れるだけ。元に戻せる。「記録を全部消す」で命題も空になる
  *   N. SQL の実行前（表が無い）：番号を付けず、これまでの画面のまま。読めないとき・保存できないとき
  * 実行：node tests/browser/verify-prep-workspaces.cjs（ONLY=pc,rec… で一部だけ。SHOTS=<dir> でスクリーンショット）
@@ -261,7 +262,7 @@ const PARTS = {
       check(`F2 ${name}：以前のワークスペースは1件1行。どこにも入らない記録は箇所の行で残る`, s.rows.length === 2 && s.rows.some((r) => r[0] === 'ヨハネ 3:16–18' && r[1] === '/prep/JHN/3/16-18?ws=bbbbbbbbbb') && s.rows.some((r) => r[1] === '/prep/ROM/1/16-17'), s.rows);
       await shot(page, `home-${name === 'PC' ? 'pc' : 'sp'}`);
       if (name !== 'PC') {
-        await page.click('.dsh-pin[data-id="bbbbbbbbbb"]', T); await settle(page);
+        await page.click('.dsh-more[data-key="bbbbbbbbbb"]', T); await page.click('.dsh-rowmenu [data-act="pin"]', T); await settle(page);
         check('F3 スマホ幅：ピン留め', !!db.works.rows.get('bbbbbbbbbb').pinned_at && await page.evaluate(() => /ピン留め済み/.test(document.querySelector('#dsh-recent').textContent)));
       } else {
         await page.fill('#dsh-past-q', '乙だけ'); await page.waitForTimeout(300);
@@ -276,6 +277,89 @@ const PARTS = {
       check(`F7 ${name}：続きからが替わり、前のものは一覧へ。はみ出しとエラーは無い`, s.cont === 'ローマ 8:1–4' && s.rows.length === 3 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1) && !page.errors.length, [s, page.errors]);
       await page.context().close();
     }
+  },
+  async hide() {
+    const make = (extra) => newDb(Object.assign({ works: newWorks([{ id: 'aaaaaaaaaa', places: [JHN], opened: 5000 }, { id: 'bbbbbbbbbb', places: [LUK], opened: 60000, proposition: '命題', outline: [{ t: '一', v: [] }] }, { id: 'cccccccccc', places: [DEU], opened: 90000, pinned: true }]),
+      records: [row({ book: 'LUK', chapter: 15, verse: 1, place_from: 1, place_to: 7, workspace_id: 'bbbbbbbbbb' }), row({ book: 'ROM', chapter: 1, verse: 16, place_from: 16, place_to: 17, body: '行き場のない記録' })] }, extra));
+    const load = async (page) => { await page.goto(base + '/prep/home'); await page.waitForSelector('#dsh-recent .dsh-item', T); await page.waitForFunction(() => !document.querySelector('.dsh-wait, .dsh-hold'), null, T); await page.waitForTimeout(400); };
+    const see = (page) => page.evaluate(() => {
+      const t = (q) => [...document.querySelectorAll(q)].map((x) => x.querySelector('.dsh-item-t').textContent);
+      return { cont: document.querySelector('.dsh-cont-p').textContent, pins: t('#dsh-recent .dsh-pins .dsh-row'), rows: t('#dsh-recent > .dsh-list .dsh-row'), hidden: t('.dsh-hidden .dsh-row'), head: !!document.querySelector('.dsh-hidden'), open: !!document.querySelector('.dsh-hidden[open]'), menu: [...document.querySelectorAll('.dsh-rowmenu button')].map((b) => b.textContent), over: document.documentElement.scrollWidth - innerWidth };
+    });
+    const act = async (page, key, a) => { await page.click(`.dsh-more[data-key="${key}"]`, T); await page.click(`.dsh-rowmenu [data-act="${a}"]`, T); await settle(page); };
+    const ROM = '/prep/ROM/1/16-17';
+    for (const [name, opt, tag] of [['PC', {}, 'pc'], ['スマホ幅', MOBILE, 'sp']]) {
+      const db = make();
+      const page = await newPage(browser, db, opt);
+      await load(page);
+      let s = await see(page);
+      check(`R1 ${name}：各行の右端は「…」1つだけ。非表示0件では見出しが無い`, !s.head && s.pins.join() === '申命記 2:24–37' && s.rows.join() === 'ルカ 15:1–7,ローマ 1:16–17' && await page.evaluate(() => [...document.querySelectorAll('#dsh-recent .dsh-row')].every((r) => r.querySelectorAll('button').length === 1 && r.querySelector('.dsh-more[aria-label$="の操作"][aria-expanded="false"]')) && !document.querySelector('.dsh-pin')), s);
+      await page.click('.dsh-more[data-key="bbbbbbbbbb"]', T); await page.waitForTimeout(200);
+      s = await see(page);
+      check(`R2 ${name}：「…」は開かずにメニュー（aria-expanded）`, s.menu.join() === 'ピン留めする,非表示にする' && /\/prep\/home$/.test(page.url()) && await page.getAttribute('.dsh-more[data-key="bbbbbbbbbb"]', 'aria-expanded') === 'true' && s.over <= 0, [s, page.url()]);
+      await shot(page, `home965-${tag}-menu`);
+      await page.keyboard.press('Escape');
+      const esc = !(await see(page)).menu.length && await page.evaluate(() => document.activeElement.dataset.key === 'bbbbbbbbbb');
+      await page.click('.dsh-more[data-key="bbbbbbbbbb"]', T); await page.click('#dsh-recent-h');
+      const out = !(await see(page)).menu.length;
+      await page.click('.dsh-more[data-key="cccccccccc"]', T);
+      const pinned = (await see(page)).menu.join() === 'ピン留めを外す,非表示にする';
+      await page.click('.dsh-more[data-key="cccccccccc"]', T);
+      check(`R3 ${name}：Esc・外側・もう一度の「…」で閉じる。ピン留め中は「外す」`, esc && out && pinned && !(await see(page)).menu.length, [esc, out, pinned]);
+      await act(page, 'cccccccccc', 'hide');
+      s = await see(page);
+      check(`R4 ${name}：非表示にするとピン留め済みからも外れ、畳んだ見出しが出る。ピンは保持・何も消えない`, !s.menu.length && !s.pins.length && !s.rows.includes('申命記 2:24–37') && s.head && !s.open && s.hidden.join() === '申命記 2:24–37' && !!db.works.rows.get('cccccccccc').hidden_at && !!db.works.rows.get('cccccccccc').pinned_at && db.works.rows.size === 3 && db.records.length === 2, [s, db.works.rows.get('cccccccccc')]);
+      await act(page, 'bbbbbbbbbb', 'hide');
+      s = await see(page);
+      check(`R5 ${name}：記録・命題・アウトラインのあるものも、残ったまま非表示。記録の行に化けない`, s.hidden.length === 2 && s.rows.join() === 'ローマ 1:16–17' && s.cont === 'ヨハネ 3:16–18' && db.works.rows.get('bbbbbbbbbb').proposition === '命題' && !!db.works.rows.get('bbbbbbbbbb').outline && db.records.length === 2, s);
+      await load(page);
+      s = await see(page);
+      check(`R6 ${name}：開き直しても非表示のまま（畳んである）`, s.hidden.length === 2 && !s.open && s.rows.join() === 'ローマ 1:16–17', s);
+      await page.click('.dsh-hidden summary', T);
+      await shot(page, `home965-${tag}-hidden`);
+      await page.click('.dsh-restore[data-id="cccccccccc"]', T); await settle(page);
+      s = await see(page);
+      check(`R7 ${name}：復元すると元のまとまり（ピン留め済み）に戻る。一覧は開いたまま`, s.pins.join() === '申命記 2:24–37' && s.hidden.join() === 'ルカ 15:1–7' && s.open && db.works.rows.get('cccccccccc').hidden_at === null, s);
+      await page.click('.dsh-restore[data-id="bbbbbbbbbb"]', T); await settle(page);
+      s = await see(page);
+      check(`R8 ${name}：全部復元すると見出しが消える`, !s.head && s.rows.join() === 'ルカ 15:1–7,ローマ 1:16–17', s);
+      await act(page, ROM, 'hide');
+      s = await see(page);
+      const made = [...db.works.rows.values()].find((r) => r.last_path === '/prep/rom/1-16-17');
+      check(`R9 ${name}：記録だけの行も非表示にできる（その箇所のワークスペースを作る）。続きからは変わらない`, !!made && !!made.hidden_at && s.cont === 'ヨハネ 3:16–18' && s.hidden.join() === 'ローマ 1:16–17' && !s.rows.includes('ローマ 1:16–17') && db.records.length === 2, [s, made]);
+      await load(page); s = await see(page);
+      await page.click('.dsh-hidden summary', T); await page.click('.dsh-restore', T); await settle(page);
+      const back = await see(page);
+      check(`R10 ${name}：読み直しても続きからは同じ。復元すると行が戻る`, s.cont === 'ヨハネ 3:16–18' && !back.head && back.rows.includes('ローマ 1:16–17') && !page.errors.length, [s, back, page.errors]);
+      await page.click('#dsh-recent .dsh-row .dsh-item', T); await page.waitForURL((u) => u.pathname !== '/prep/home');
+      check(`R11 ${name}：行を押すと開く`, true);
+      await page.context().close();
+    }
+    const d2 = make(); d2.works.noHidden = true;
+    const p2 = await newPage(browser, d2);
+    await load(p2);
+    await act(p2, 'bbbbbbbbbb', 'hide');
+    let s = await see(p2);
+    check('R12 非表示の列が無いとき：一覧はそのまま出て、非表示は保存できないと知らせる。何も書かない', await p2.textContent('#dsh-row-msg') === '非表示は保存できません。' && !s.head && s.rows.length === 2 && !d2.log.some((x) => x.path === 'prep_workspaces' && x.method !== 'GET') && !p2.errors.length, [s, p2.errors]);
+    await act(p2, 'bbbbbbbbbb', 'pin');
+    check('R13 非表示の列が無くても、ピン留めはできる', !!d2.works.rows.get('bbbbbbbbbb').pinned_at && (await see(p2)).pins.includes('ルカ 15:1–7') && !(await p2.textContent('#dsh-row-msg')));
+    await p2.context().close();
+    const d3 = make();
+    const p3 = await newPage(browser, d3);
+    await load(p3);
+    d3.fail = { works: 'write' };
+    await act(p3, 'bbbbbbbbbb', 'hide');
+    s = await see(p3);
+    check('R14 保存に失敗したら行を戻して知らせる', /非表示を保存できませんでした/.test(await p3.textContent('#dsh-row-msg')) && !s.head && s.rows.includes('ルカ 15:1–7'), s);
+    await p3.context().close();
+    const d4 = newDb({ works: newWorks([]), records: [row({ book: 'ROM', chapter: 1, verse: 16, place_from: 16, place_to: 17 }), row({ book: 'JHN', chapter: 3, updated_at: '2026-12-01T00:00:00Z', created_at: '2026-12-01T00:00:00Z' })] });
+    const p4 = await newPage(browser, d4);
+    await p4.goto(base + '/prep/home'); await p4.waitForSelector('#dsh-recent .dsh-item', T); await p4.waitForTimeout(600);
+    const before = (await see(p4));
+    await p4.click('.dsh-more', T); await p4.click('.dsh-rowmenu [data-act="hide"]', T); await settle(p4);
+    s = await see(p4);
+    check('R15 ワークスペースが1つも無いときも、続きからは入れ替わらない', s.cont === before.cont && s.hidden.join() === before.rows[0] && !p4.errors.length, [before, s, p4.errors]);
+    await p4.context().close();
   },
   async clear() {
     const db = newDb({ place: { last_path: JHN, last_at: new Date().toISOString(), recent: [], cleared_at: null }, works: newWorks([

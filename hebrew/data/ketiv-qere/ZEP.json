@@ -1,0 +1,51 @@
+{
+  "description": "ゼパニヤ書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "ZEP",
+  "items": [
+    {
+      "tahotRef": "Zep.2.7#17",
+      "book": "ZEP",
+      "chapter": "2",
+      "verse": "7",
+      "chapterJa": "2",
+      "verseJa": "7",
+      "kind": "spelling",
+      "wordId": "o36002007018",
+      "textIs": "qere",
+      "qere": {
+        "text": "שְׁבִיתָֽם",
+        "strong": "H7622/H9028",
+        "morph": "HNcfsc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "שְׁבוּתָם",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "שְׁבִותָֽם׃"
+    },
+    {
+      "tahotRef": "Zep.2.9#27",
+      "book": "ZEP",
+      "chapter": "2",
+      "verse": "9",
+      "chapterJa": "2",
+      "verseJa": "9",
+      "kind": "meaning",
+      "wordId": "o36002009028",
+      "textIs": "qere",
+      "qere": {
+        "text": "גּוֹיִ֖י",
+        "strong": "H1471A/H9020",
+        "morph": "HNcmsc/Sp1bs"
+      },
+      "ketiv": {
+        "text": "גּוֹי",
+        "strong": "H1471A",
+        "morph": "HNcbsc"
+      },
+      "leningrad": "גּוֹיִ֖"
+    }
+  ]
+}

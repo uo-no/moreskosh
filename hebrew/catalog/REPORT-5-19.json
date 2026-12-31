@@ -1,0 +1,98 @@
+{
+  "status": "draft",
+  "scope": "旧約39書で5〜19回現れる lemma（除外前の全トークンで数える）",
+  "coverage": {
+    "frequentLemmas": 2042,
+    "frequentTokens": 19830,
+    "allTokens": 475911,
+    "frequentTokenPct": 4.2,
+    "excludedOnlyLemmas": 546,
+    "excludedTokens": 5544,
+    "excludedByCategory": {
+      "固有名詞（Np）": 5071,
+      "民族名・地名形容（Ng）": 471,
+      "代名詞接尾辞（Sp）": 1,
+      "冠詞（Td）": 1,
+      "接続詞 וְ": 0
+    },
+    "targetLemmas": 1496,
+    "targetUnits": 2297,
+    "targetTokens": 14286,
+    "lemmasInCatalog": 1489,
+    "lemmasPartlyUndecided": 19,
+    "lemmasOnlyUndecided": [
+      "קִרְיַת אַרְבַּע",
+      "רַב שָׁקֵה",
+      "אִישׁ בֹּשֶׁת",
+      "בַּתשֶׁבַע",
+      "בֶּן הִנֹּם",
+      "מֹלֶךְ",
+      "לֹא רֻחָמָה"
+    ],
+    "missingLemmas": 0,
+    "missingUnits": 0,
+    "missingTokens": 0
+  },
+  "catalog": {
+    "entries": 2270,
+    "entryTokens": 14228,
+    "verbEntries": 1077,
+    "senses": 2921,
+    "sensesPerEntry": {
+      "1": 1727,
+      "2": 450,
+      "3": 82,
+      "4": 7,
+      "5": 4
+    },
+    "entriesWithNotes": 34,
+    "unclassifiedTokens": 5,
+    "entriesWithUnclassified": 4,
+    "sensesByBasis": {
+      "condition": 1170,
+      "placesOnly": 26,
+      "rest": 1725
+    },
+    "restTokens": 9219
+  },
+  "undecided": {
+    "entries": 27,
+    "tokens": 58,
+    "byReason": {
+      "A": {
+        "label": "素材の付け違い（lemma と番号・品詞が合わない、番号が空）",
+        "entries": 1,
+        "tokens": 4
+      },
+      "B": {
+        "label": "一つの形態素に二つの番号",
+        "entries": 0,
+        "tokens": 0
+      },
+      "C": {
+        "label": "語幹が素材で不明",
+        "entries": 2,
+        "tokens": 2
+      },
+      "D": {
+        "label": "本文または語の理解が分かれる",
+        "entries": 12,
+        "tokens": 13
+      },
+      "N": {
+        "label": "固有名の一部（対象外にする候補）",
+        "entries": 12,
+        "tokens": 39
+      },
+      "M": {
+        "label": "別の見出しと同じ語（まとめるかどうかの判断待ち）",
+        "entries": 0,
+        "tokens": 0
+      }
+    }
+  },
+  "tahotJoin": {
+    "words": 305517,
+    "joined": 305287
+  }
+}

@@ -248,7 +248,7 @@
   }
   async function putWorkspaces(A, list) {
     for (const w of list || []) {
-      await A.prepWorkspaces.put({ id: w.id, last_path: w.last_path, opened_at: w.opened_at });
+      await A.prepWorkspaces.put(Object.assign({ id: w.id, last_path: w.last_path, opened_at: w.opened_at }, w.hidden_at ? { hidden_at: w.hidden_at } : null));   /* #965：非表示のまま戻す */
       for (const p of w.prep_workspace_places || []) await A.prepWorkspaces.putPlace(w.id, p.path, { added_at: p.added_at });
     }
   }

@@ -1,0 +1,161 @@
+{
+  "description": "ゼカリヤ書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "ZEC",
+  "items": [
+    {
+      "tahotRef": "Zec.1.4#18",
+      "book": "ZEC",
+      "chapter": "1",
+      "verse": "4",
+      "chapterJa": "1",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o38001004019",
+      "textIs": "qere",
+      "qere": {
+        "text": "וּמַֽעֲלְלֵיכֶ֖ם",
+        "strong": "H9002/H4611/H9026",
+        "morph": "HC/Ncmpc/Sp2mp"
+      },
+      "ketiv": {
+        "text": "וּמַעֲלִילֵיכֶם",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וּמַֽעֲלְילֵיכֶ֖ם"
+    },
+    {
+      "tahotRef": "Zec.1.16#14",
+      "book": "ZEC",
+      "chapter": "1",
+      "verse": "16",
+      "chapterJa": "1",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o38001016015",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְקָ֥ו",
+        "strong": "H9002/H6957B",
+        "morph": "HC/Ncmsa"
+      },
+      "ketiv": {
+        "text": "וְקָוָה",
+        "strong": "H9002/H6961",
+        "morph": "HC/Ncbsa"
+      },
+      "leningrad": "וְקָ֥וה"
+    },
+    {
+      "tahotRef": "Zec.2.4(2.8)#02",
+      "book": "ZEC",
+      "chapter": "2",
+      "verse": "8",
+      "chapterJa": "2",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o38002008002",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "אֵלָ֔יו",
+        "strong": "H0413/H9033",
+        "morph": "HR/Sp3ms"
+      },
+      "ketiv": {
+        "text": "אֵלוֹ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "אֵלָ֔ו"
+    },
+    {
+      "tahotRef": "Zec.4.2#06",
+      "book": "ZEC",
+      "chapter": "4",
+      "verse": "2",
+      "chapterJa": "4",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o38004002007",
+      "textIs": "qere",
+      "qere": {
+        "text": "וָאֹמַ֡ר",
+        "strong": "H9001/H0559",
+        "morph": "Hc/Vqw1cs"
+      },
+      "ketiv": {
+        "text": "וַיֹּאמֶר",
+        "strong": "H9001/H0559",
+        "morph": "Hc/Vqw3ms"
+      },
+      "leningrad": "וָיאֹמַ֡ר"
+    },
+    {
+      "tahotRef": "Zec.11.2#15",
+      "book": "ZEC",
+      "chapter": "11",
+      "verse": "2",
+      "chapterJa": "11",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o38011002016",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַבָּצִֽיר",
+        "strong": "H9009/H1210",
+        "morph": "HTd/Ncmsa"
+      },
+      "ketiv": {
+        "text": "הַבָּצוּר",
+        "strong": "H9009/H1208",
+        "morph": "HTd/Aamsa"
+      },
+      "leningrad": "הַבָּצִֽור׃"
+    },
+    {
+      "tahotRef": "Zec.14.2#13",
+      "book": "ZEC",
+      "chapter": "14",
+      "verse": "2",
+      "chapterJa": "14",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o38014002014",
+      "textIs": "qere",
+      "qere": {
+        "text": "תִּשָּׁכַ֑בְנָה",
+        "strong": "H7901I",
+        "morph": "HVNi3fp"
+      },
+      "ketiv": {
+        "text": "תִּשָּׁגַלְנָה",
+        "strong": "H7693",
+        "morph": "HVNi3fp"
+      },
+      "leningrad": "תִּשָּׁגַ֑לְנָה"
+    },
+    {
+      "tahotRef": "Zec.14.6#08",
+      "book": "ZEC",
+      "chapter": "14",
+      "verse": "6",
+      "chapterJa": "14",
+      "verseJa": "6",
+      "kind": "meaning",
+      "wordId": "o38014006009",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְקִפָּאֽוֹן",
+        "strong": "H9002/H7087B",
+        "morph": "HC/Ncmsa"
+      },
+      "ketiv": {
+        "text": "יִקְפְּאוּן",
+        "strong": "H7087B/H9013",
+        "morph": "HVqi3mp/Sn"
+      },
+      "leningrad": "יְקִפָּאֽוֹן׃"
+    }
+  ]
+}

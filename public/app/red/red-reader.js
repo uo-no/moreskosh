@@ -89,7 +89,7 @@
   function textHtml(data, from, to, selId) {
     const vs = versesIn(data, from, to);
     if (!vs.length) return '<p class="cmp-empty">この範囲のヘブライ語本文はありません。</p>';
-    let h = '<div class="red-text" dir="rtl" lang="hbo">';
+    let h = '<div class="red-text app-scripture" dir="rtl" lang="hbo">';
     for (const v of vs) {
       h += `<p class="red-v" data-v="${v.v}">`;
       h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja"><button type="button" class="red-vj cmp-vh" data-v="${esc(v.v)}" aria-label="${esc(v.v)}節を選ぶ">${esc(v.v)}</button>${hebMark(v)}</span>`);
@@ -105,7 +105,7 @@
     const v = versesIn(data, vNum, vNum)[0];
     if (!v) return null;
     const he = v.hc ? `<span class="red-vn" dir="ltr" lang="ja">${hebMark(v)}</span>` : '';
-    return `<div class="red-text" dir="rtl" lang="hbo"><p class="red-v" data-v="${v.v}">${chipsHtml(v, selId, he)}</p></div>`;
+    return `<div class="red-text app-scripture" dir="rtl" lang="hbo"><p class="red-v" data-v="${v.v}">${chipsHtml(v, selId, he)}</p></div>`;
   }
 
   function findWord(data, id) {

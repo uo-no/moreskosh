@@ -1,0 +1,117 @@
+{
+  "description": "ホセア書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "HOS",
+  "items": [
+    {
+      "tahotRef": "Hos.6.10#04",
+      "book": "HOS",
+      "chapter": "6",
+      "verse": "10",
+      "chapterJa": "6",
+      "verseJa": "10",
+      "kind": "spelling",
+      "wordId": "o28006010005",
+      "textIs": "qere",
+      "qere": {
+        "text": "שַׁעֲרֽוּרִיָּ֑ה",
+        "strong": "H8186B",
+        "morph": "HAafsa"
+      },
+      "ketiv": {
+        "text": "שַׁעֲרִירִיָּה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "שַׁעֲרֽיּרִיָּ֑ה"
+    },
+    {
+      "tahotRef": "Hos.8.12#01",
+      "book": "HOS",
+      "chapter": "8",
+      "verse": "12",
+      "chapterJa": "8",
+      "verseJa": "12",
+      "kind": "spelling",
+      "wordId": "o28008012002",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֶ֨כְתָּב",
+        "strong": "H3789",
+        "morph": "HVqi1cs"
+      },
+      "ketiv": {
+        "text": "אֶכְתּוֹב",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "אֶ֨כְתָּוב־"
+    },
+    {
+      "tahotRef": "Hos.8.12#03",
+      "book": "HOS",
+      "chapter": "8",
+      "verse": "12",
+      "chapterJa": "8",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o28008012005",
+      "textIs": "qere",
+      "qere": {
+        "text": "רֻבֵּ֖י",
+        "strong": "H7230",
+        "morph": "HNcmpc"
+      },
+      "ketiv": {
+        "text": "רִבּוֹ",
+        "strong": "H7239",
+        "morph": "HNcbsc"
+      },
+      "leningrad": "רֻבֵּ֖ו"
+    },
+    {
+      "tahotRef": "Hos.9.16#06",
+      "book": "HOS",
+      "chapter": "9",
+      "verse": "16",
+      "chapterJa": "9",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o28009016007",
+      "textIs": "qere",
+      "qere": {
+        "text": "בַֽל",
+        "strong": "H1077",
+        "morph": "HTn"
+      },
+      "ketiv": {
+        "text": "בְלִי",
+        "strong": "H1097",
+        "morph": "HTn"
+      },
+      "leningrad": "בַֽלי־"
+    },
+    {
+      "tahotRef": "Hos.10.10#08",
+      "book": "HOS",
+      "chapter": "10",
+      "verse": "10",
+      "chapterJa": "10",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o28010010009",
+      "textIs": "qere",
+      "qere": {
+        "text": "עוֹנֹתָֽם",
+        "strong": "H5771H/H9028",
+        "morph": "HNcfpc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "עֵינֹתָם",
+        "strong": "H5869K/H9028",
+        "morph": "HNcfpc/Sp3mp"
+      },
+      "leningrad": "עֹינֹתָֽם׃"
+    }
+  ]
+}

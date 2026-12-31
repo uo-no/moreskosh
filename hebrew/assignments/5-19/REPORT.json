@@ -1,0 +1,52 @@
+{
+  "status": "draft",
+  "scope": "目録 OT-5-19 の見出しの全用例",
+  "coverage": {
+    "entries": 2270,
+    "senses": 2921,
+    "tokens": 14228,
+    "assigned": 14194,
+    "undecided": 34,
+    "missing": 0,
+    "written": 14228,
+    "assignedPct": 99.8
+  },
+  "assignedBy": {
+    "condition": 4683,
+    "place": 306,
+    "onlySense": 9205,
+    "withoutCondition": 0
+  },
+  "undecidedBy": {
+    "X": {
+      "label": "条件の食い違い：英語グロスと TAHOT の意味タグなど、二つの条件が別の語義を指す",
+      "tokens": 0
+    },
+    "S": {
+      "label": "条件が分けない：同じ条件（同じ英語グロス・同じ意味タグ）の用例が、ほかの語義の箇所としても挙がっている",
+      "tokens": 0
+    },
+    "N": {
+      "label": "条件なし：どの語義の条件にも合わない",
+      "tokens": 0
+    },
+    "D": {
+      "label": "読みが分かれる：目録の「要確認」の注にある箇所",
+      "tokens": 34
+    }
+  },
+  "restSenses": {
+    "total": 1725,
+    "onlySense": 1725,
+    "conditioned": 0,
+    "leftUndecided": 0
+  },
+  "sensesWithoutTokens": 0,
+  "entriesFullyAssigned": 2243,
+  "entriesFullyUndecided": 0,
+  "chapters": {
+    "total": 929,
+    "min": 0,
+    "max": 100
+  }
+}

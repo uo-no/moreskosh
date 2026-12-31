@@ -1,0 +1,95 @@
+{
+  "description": "ミカ書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "MIC",
+  "items": [
+    {
+      "tahotRef": "Mic.1.3#09",
+      "book": "MIC",
+      "chapter": "1",
+      "verse": "3",
+      "chapterJa": "1",
+      "verseJa": "3",
+      "kind": "spelling",
+      "wordId": "o33001003010",
+      "textIs": "qere",
+      "qere": {
+        "text": "בָּ֥מֳתֵי",
+        "strong": "H1116",
+        "morph": "HNcfpc"
+      },
+      "ketiv": {
+        "text": "בָּמוֹתֵי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "בָּ֥מֳותֵי"
+    },
+    {
+      "tahotRef": "Mic.1.8#06",
+      "book": "MIC",
+      "chapter": "1",
+      "verse": "8",
+      "chapterJa": "1",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o33001008007",
+      "textIs": "qere",
+      "qere": {
+        "text": "שׁוֹלָ֖ל",
+        "strong": "H7758",
+        "morph": "HAamsa"
+      },
+      "ketiv": {
+        "text": "שֵׁילָל",
+        "strong": "H7758",
+        "morph": "HAabsa"
+      },
+      "leningrad": "שֹׁילָ֖ל"
+    },
+    {
+      "tahotRef": "Mic.1.10#10",
+      "book": "MIC",
+      "chapter": "1",
+      "verse": "10",
+      "chapterJa": "1",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o33001010011",
+      "textIs": "qere",
+      "qere": {
+        "text": "הִתְפַּלָּֽשִׁי",
+        "strong": "H6428",
+        "morph": "HVtv2fs"
+      },
+      "ketiv": {
+        "text": "הִתְפַּלָּשְׁתִּי",
+        "strong": "H6428",
+        "morph": "HVtp1cs"
+      },
+      "leningrad": "הִתְפַּלָּֽשִׁתי׃"
+    },
+    {
+      "tahotRef": "Mic.3.2#04",
+      "book": "MIC",
+      "chapter": "3",
+      "verse": "2",
+      "chapterJa": "3",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o33003002005",
+      "textIs": "qere",
+      "qere": {
+        "text": "רָ֑ע",
+        "strong": "H7451B",
+        "morph": "HAamsa"
+      },
+      "ketiv": {
+        "text": "רָעָה",
+        "strong": "H7451B",
+        "morph": "HAafsa"
+      },
+      "leningrad": "רָ֑עה"
+    }
+  ]
+}
