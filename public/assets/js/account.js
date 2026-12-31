@@ -638,29 +638,37 @@
   /* #960：アウトラインの列は後から足した（20261230030000）。SQL の実行前と分かったら、この画面の間は列を外して読む（画面は欄を出さない） */
   let wsOutline = true;
   const noOutline = (e) => !!e && ['42703', 'PGRST204'].includes(e.code) && /outline/.test(String(e.message || ''));
+  /* #965：非表示にした時刻の列も後から足した（20261231000000）。扱いはアウトラインの列と同じ（実行前は非表示を保存できない） */
+  let wsHidden = true;
+  const noHidden = (e) => !!e && ['42703', 'PGRST204'].includes(e.code) && /hidden_at/.test(String(e.message || ''));
   const wsPlaces = () => getClient().from('prep_workspace_places');
   const prepWorkspaces = {
     /* アウトラインの列があるか（list() で読んだ後に決まる） */
     hasOutline: () => wsOutline,
-    /* 行：{ id, proposition, outline?, last_path, opened_at, pinned_at, created_at, prep_workspace_places: [{ path, added_at }] } */
+    hasHidden: () => wsHidden,
+    /* 行：{ id, proposition, outline?, last_path, opened_at, pinned_at, hidden_at?, created_at, prep_workspace_places: [{ path, added_at }] } */
     async list() {
       requireUser();
       const out = [];
       for (let from = 0; ; from += HISTORY_PAGE) {
-        const read = () => wsTable().select(`id,proposition,${wsOutline ? 'outline,' : ''}last_path,opened_at,pinned_at,created_at,prep_workspace_places(path,added_at)`)
+        const read = () => wsTable().select(`id,proposition,${wsOutline ? 'outline,' : ''}last_path,opened_at,pinned_at,${wsHidden ? 'hidden_at,' : ''}created_at,prep_workspace_places(path,added_at)`)
           .order('opened_at', { ascending: false }).order('id').range(from, from + HISTORY_PAGE - 1);
         let { data, error, status } = await read();
-        if (wsOutline && noOutline(error)) { wsOutline = false; ({ data, error, status } = await read()); }
+        /* 列の欠けは1つずつ知らされるので、無い列を外しながら読み直す */
+        while ((wsOutline && noOutline(error)) || (wsHidden && noHidden(error))) {
+          if (noOutline(error)) wsOutline = false; else wsHidden = false;
+          ({ data, error, status } = await read());
+        }
         if (error) { if (notDeployed(error, status)) return null; throw error; }
         if (!Array.isArray(data)) return null;   /* 一覧の形でない応答は、表が無いときと同じに扱う */
         out.push(...data);
         if (data.length < HISTORY_PAGE) return out;
       }
     },
-    /* row：{ id, proposition?, last_path?, opened_at?, pinned_at? } */
+    /* row：{ id, proposition?, last_path?, opened_at?, pinned_at?, hidden_at? } */
     async put(row) {
       const u = requireUser();
-      return wsWrite(wsTable().upsert(Object.assign({ user_id: u.id }, pick(row, ['id', 'proposition', 'last_path', 'opened_at', 'pinned_at'])), { onConflict: 'user_id,id' }));
+      return wsWrite(wsTable().upsert(Object.assign({ user_id: u.id }, pick(row, ['id', 'proposition', 'last_path', 'opened_at', 'pinned_at', 'hidden_at'])), { onConflict: 'user_id,id' }));
     },
     /* アウトライン（#960）：[{ t: 文, v: ['JHN.3.16', …] }]｜null。列が無いときも例外にする（ワークスペースの表が無い、と取り違えない） */
     async putOutline(id, outline) {

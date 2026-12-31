@@ -4,7 +4,7 @@
  * 1つのワークスペースが、箇所を1つ以上と、命題を1つ持つ。記録は作ったワークスペースの番号（collected_items.workspace_id）を持つ。
  * 保存はアカウントだけ（Account.prepWorkspaces → 表 prep_workspaces・prep_workspace_places。設計は docs/development/fishgate-workspaces-958.md）。
  *
- * 行：{ id, prop（命題。まだ書いていなければ null）, outline（#960：アウトライン [{ t, v }]。まだ書いていなければ null）, last（最後に開いた箇所）, opened, pinned, created, places: [{ path, added }] }
+ * 行：{ id, prop（命題。まだ書いていなければ null）, outline（#960：アウトライン [{ t, v }]。まだ書いていなければ null）, last（最後に開いた箇所）, opened, pinned, hidden（#965：ホームの一覧から非表示にした時刻。0＝非表示でない）, created, places: [{ path, added }] }
  *     時刻はミリ秒（pinned 0＝なし）。箇所は画面の URL の形（/prep/DEU/2/24-37）で持ち、アカウントとの出し入れのときに読み替える（place-sync.js）。
  * state：''＝読んでいない｜'ready'｜'none'＝表が無い（SQL の実行前。画面はこれまでどおり箇所ごとに動く）｜'error'＝読めなかった（次の機会に読み直す）
  *
@@ -31,7 +31,7 @@
   function rowOf(x) {
     const places = (x.prep_workspace_places || []).map((p) => ({ path: PP().urlPath(p.path), added: ms(p.added_at) })).filter((p) => p.path)
       .sort((a, b) => a.added - b.added || (a.path < b.path ? -1 : 1));
-    return { id: x.id, prop: typeof x.proposition === 'string' ? x.proposition : null, outline: Array.isArray(x.outline) ? x.outline : null, last: PP().urlPath(x.last_path), opened: ms(x.opened_at), pinned: ms(x.pinned_at), created: ms(x.created_at), places };
+    return { id: x.id, prop: typeof x.proposition === 'string' ? x.proposition : null, outline: Array.isArray(x.outline) ? x.outline : null, last: PP().urlPath(x.last_path), opened: ms(x.opened_at), pinned: ms(x.pinned_at), hidden: ms(x.hidden_at), created: ms(x.created_at), places };
   }
   function now() {
     const m = new Map(W.rows);
@@ -124,10 +124,17 @@
     /* 新しいワークスペース（箇所1つから）。at：開いた時刻（省くと今） */
     create(A, path, at) {
       const id = newId(), t = at || Date.now();
-      const r = { id, prop: null, outline: null, last: path, opened: t, pinned: 0, created: t, places: [{ path, added: t }] };
+      const r = { id, prop: null, outline: null, last: path, opened: t, pinned: 0, hidden: 0, created: t, places: [{ path, added: t }] };
       W.unsent.add(id);
       send(A, { apply: (m) => { if (!m.has(id)) m.set(id, r); } }, () => ensure(A, id), true);
       return r;
+    },
+    /* #965：ホームの記録・訳文だけの行を操作するときに、その箇所のワークスペースを作る。
+       at（その行に最後に触れた時刻）で作るが、今あるもののいちばん新しい時刻より後にはしない（「続きから」を入れ替えない）。戻り値＝番号 */
+    make(A, path, at) {
+      const l = api.view(A) || [];
+      const top = l.length ? l[0].opened - 1 : Date.now();
+      return api.create(A, path, Math.max(Math.min(at || top, top), W.cleared + 1)).id;
     },
     /* 端末に「残した箇所」（#880）を、箇所1つずつのワークスペースにする。順は今あるもののいちばん後ろ */
     adopt(A, paths) {
@@ -158,6 +165,13 @@
     pin(A, id, on) {
       const t = on ? Date.now() : 0;
       return send(A, { apply: edit(id, () => ({ pinned: t })) }, after(A, id, () => A.prepWorkspaces.put({ id, pinned_at: iso(t) })));
+    },
+    /* #965：非表示の列があるか（SQL の実行前は false。非表示は保存できない） */
+    hiddenReady(A) { return api.ready(A) && A.prepWorkspaces.hasHidden(); },
+    /* ホームの一覧から非表示にする・復元する（削除ではない。ピン留めは変えない） */
+    hide(A, id, on) {
+      const t = on ? Date.now() : 0;
+      return send(A, { apply: edit(id, () => ({ hidden: t })) }, after(A, id, () => A.prepWorkspaces.put({ id, hidden_at: iso(t) })));
     },
     setProp(A, id, text) {
       return send(A, { apply: edit(id, () => ({ prop: text })) }, after(A, id, () => A.prepWorkspaces.put({ id, proposition: text })));
