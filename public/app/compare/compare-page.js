@@ -2516,19 +2516,19 @@
     const ents = Object.fromEntries(mineLabs.map((l) => [l, mineEntry(ch, l)]));
     const multi = mats.length > 1;
     /* #925：内蔵の訳の札には印（data-builtin。「内蔵」の字は CSS が足す） */
-    const tag = (t, builtin) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}${builtin ? '（内蔵）' : ''}"${builtin ? ' data-builtin' : ''}>${esc(t)}</span>` : '');
+    const tag = (t, builtin) => (multi ? `<span class="cmp-tr-tag app-scripture-label" title="${esc(t)}${builtin ? '（内蔵）' : ''}"${builtin ? ' data-builtin' : ''}>${esc(t)}</span>` : '');
     /* #771：取り込んだ訳を並べていても、本文の面には取り込みのボタンを置かない（入口は「記録」のタブの1つ） */
     body.classList.add('cmp-textlike');
     let h = '';
     for (const v of S.verses) {
-      h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
+      h += `<section class="cmp-verse app-scripture-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b app-scripture-set">`;
       for (const k of mats) {
-        if (k === MAT_GREEK) h += `<div class="cmp-gk" data-v="${v}">${tag('SBLGNT')}${greekHtml(v)}</div>`;
+        if (k === MAT_GREEK) h += `<div class="cmp-gk app-scripture" data-v="${v}">${tag('SBLGNT')}${greekHtml(v)}</div>`;
         else if (k === MAT_WO) h += `<div class="cmp-wo-row" data-v="${v}">${tag('語順')}${woHtml(v)}</div>`;
         else if (k === MAT_DA) h += `<div class="cmp-da-row" data-v="${v}">${tag('文の構造')}${sd ? '<div class="cmp-da"></div>' : '<span class="cmp-missing">（この章の構文データがありません）</span>'}</div>`;
-        else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short, true)}${trCell(trAt[c], v)}</div>`; }
-        else if (isSlot(k)) h += `<div class="cmp-tr cmp-slot" data-v="${v}" data-code="SLOT" data-slot="${k.slice(5)}">${tag(SLOT_NAMES[k])}<span class="cmp-missing">${esc(SLOT_EMPTY)}</span></div>`;
-        else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }
+        else if (isTrMat(k)) { const c = k.slice(3); h += `<div class="cmp-tr app-scripture" data-v="${v}" data-code="${c}">${tag(TR_BY_CODE[c].short, true)}${trCell(trAt[c], v)}</div>`; }
+        else if (isSlot(k)) h += `<div class="cmp-tr cmp-slot app-scripture" data-v="${v}" data-code="SLOT" data-slot="${k.slice(5)}">${tag(SLOT_NAMES[k])}<span class="cmp-missing">${esc(SLOT_EMPTY)}</span></div>`;
+        else { const l = k.slice(5); h += `<div class="cmp-tr cmp-mine-t app-scripture" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`; }
       }
       if (mineLabs.length) h += mineMemoRows(v);
       h += '</div></section>';
@@ -2554,7 +2554,7 @@
       : parts.map(([v, x]) => `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b"><${tag} class="cmp-run ${cls}">${x}</${tag}></div></section>`).join(''));
     let h = '';
     if (k === MAT_GREEK) {
-      h = run('p', 'cmp-run-gk gk-text', S.verses.map((v) => {
+      h = run('p', 'cmp-run-gk gk-text app-scripture', S.verses.map((v) => {
         const words = versesTokens(v);
         const { rep } = verseRep(v);
         const inner = words.length ? rep.chips.map((c, i) => {
@@ -2573,14 +2573,14 @@
       const [d, al] = await Promise.all([getJson(trUrl(k.slice(3), S.ref.book, S.ref.ch)), alignOf(k.slice(3))]);
       if (gen !== S.gen) return;
       const miss = d == null && isOffline() ? '（オフラインのため、この訳は表示できません。接続してから開いてください）' : '（この訳にこの節はありません）';
-      h = run('p', 'cmp-run-tr', S.verses.map((v) => {
+      h = run('p', 'cmp-run-tr app-scripture', S.verses.map((v) => {
         const t = d && d.verses ? d.verses[String(v)] : null;
         return [v, `<span class="cmp-run-v" data-v="${v}">${vh(v)}${t == null ? `<span class="cmp-missing">${miss}</span>` : trTextHtml(al, v, String(t))}</span>`];
       }));
     } else if (isMineMat(k)) {
       const l = k.slice(5);
       const e = mineEntry(mineChapter(), l);
-      h = run('p', 'cmp-run-tr cmp-mine-t', S.verses.map((v) => [v, `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`]));
+      h = run('p', 'cmp-run-tr cmp-mine-t app-scripture', S.verses.map((v) => [v, `<span class="cmp-run-v" data-v="${v}">${vh(v)}${mineCellHtml(e, v)}</span>`]));
     }
     if (gen !== S.gen) return;
     body.innerHTML = h;
@@ -3200,7 +3200,7 @@
   function mineMemoRows(v) {
     return mineMemosNow().filter((m) => m.v === v).map((m) => {
       const ctx = [MEMO_MODE_JA[m.mode] || m.mode, m.pair && m.pair !== '-' ? m.pair : ''].filter(Boolean).join('・');
-      return `<div class="cmp-tr cmp-mine-memo" data-v="${v}" data-code="MEMO"${ctx ? ` title="拡張機能のメモ（${esc(ctx)}）"` : ''}><span class="cmp-tr-tag">メモ${m.mode === 'greek' ? '（ギリシャ語のみ）' : ''}</span>${esc(m.text)}</div>`;
+      return `<div class="cmp-tr cmp-mine-memo" data-v="${v}" data-code="MEMO"${ctx ? ` title="拡張機能のメモ（${esc(ctx)}）"` : ''}><span class="cmp-tr-tag app-scripture-label">メモ${m.mode === 'greek' ? '（ギリシャ語のみ）' : ''}</span>${esc(m.text)}</div>`;
     }).join('');
   }
   function mineAtText(at) {
@@ -3290,7 +3290,7 @@
         + mineMemoNote();
       for (const v of S.verses) {
         h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`
-          + `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(view)}">${mineCellHtml(e, v)}</div>${mineMemoRows(v)}</div></section>`;
+          + `<div class="cmp-tr cmp-mine-t app-scripture" data-v="${v}" data-code="MINE" data-label="${esc(view)}">${mineCellHtml(e, v)}</div>${mineMemoRows(v)}</div></section>`;
       }
       body.innerHTML = h;
       return;
@@ -3304,7 +3304,7 @@
       + mineMemoNote();
     for (const v of S.verses) {
       h += `<section class="cmp-verse cmp-mine-par" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
-      labels.forEach((l, i) => { h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}"><span class="cmp-tr-tag">${esc(l)}</span>${cell(i, v)}</div>`; });
+      labels.forEach((l, i) => { h += `<div class="cmp-tr cmp-mine-t app-scripture" data-v="${v}" data-code="MINE" data-label="${esc(l)}"><span class="cmp-tr-tag app-scripture-label">${esc(l)}</span>${cell(i, v)}</div>`; });
       h += mineMemoRows(v) + '</div></section>';
     }
     body.innerHTML = h;
@@ -7515,7 +7515,7 @@
     if (!L || !L.ok) { body.innerHTML = failHtml(LX.TEXT.fail) + LX.headHtml(S.ref.book); return; }
     const rows = LX.rowsFor(L, S.verses);
     body.innerHTML = rows.map((r) => `<section class="cmp-verse" data-v="${r.v}"><button type="button" class="cmp-vh" data-v="${r.v}" aria-label="${r.v}節を選ぶ">${r.v}</button><div class="cmp-verse-b">`
-      + `${LX.extraHtml(L, r.before, r.v)}<div class="cmp-tr cmp-lxx-row" data-v="${r.v}" data-code="LXX">${LX.mainHtml(L, r)}</div>${LX.extraHtml(L, r.after, r.v)}</div></section>`).join('') + LX.headHtml(L.book) + LX.creditHtml(L, rows);   /* #954：説明は本文の終わり */
+      + `${LX.extraHtml(L, r.before, r.v)}<div class="cmp-tr cmp-lxx-row app-scripture" data-v="${r.v}" data-code="LXX">${LX.mainHtml(L, r)}</div>${LX.extraHtml(L, r.after, r.v)}</div></section>`).join('') + LX.headHtml(L.book) + LX.creditHtml(L, rows);   /* #954：説明は本文の終わり */
   }
   function renderOtRead(body, lxx) {
     const k = otReadNow(colAt(body));
@@ -7525,13 +7525,13 @@
     if (!code || !S.otTr || !S.otTr[code]) { body.innerHTML = failHtml('この訳の本文を読み込めませんでした。時間をおいて開き直してください。'); return; }
     let h = '';
     if (isMobile()) {   /* #959：スマホ幅は、新約の訳（renderRead）と同じ、続けて読む1つの段落 */
-      body.innerHTML = `<p class="cmp-run cmp-run-tr">${S.verses.map((v) => `<span class="cmp-run-v cmp-ot-tr" data-v="${v}" data-code="${esc(code)}"><button type="button" class="cmp-vh cmp-vh-in" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>${otTrCellHtml(code, v)}</span>`).join(' ')}</p>`;
+      body.innerHTML = `<p class="cmp-run cmp-run-tr app-scripture">${S.verses.map((v) => `<span class="cmp-run-v cmp-ot-tr" data-v="${v}" data-code="${esc(code)}"><button type="button" class="cmp-vh cmp-vh-in" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button>${otTrCellHtml(code, v)}</span>`).join(' ')}</p>`;
       keepVerseNumbers(body);
       return;
     }
     for (const v of S.verses) {
       h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`
-        + `<div class="cmp-tr cmp-ot-tr" data-v="${v}" data-code="${esc(code)}">${otTrCellHtml(code, v)}</div></div></section>`;
+        + `<div class="cmp-tr cmp-ot-tr app-scripture" data-v="${v}" data-code="${esc(code)}">${otTrCellHtml(code, v)}</div></div></section>`;
     }
     body.innerHTML = h;
   }
@@ -7554,7 +7554,7 @@
     const d = ok ? S.heb.data : null;
     const multi = otLanesCount(n) > 1;
     const lxRows = n.lxx && lxx ? (lxx.ok ? LX.rowsFor(lxx, S.verses) : []) : null;   /* #757 */
-    const tag = (t, builtin) => (multi ? `<span class="cmp-tr-tag" title="${esc(t)}${builtin ? '（内蔵）' : ''}"${builtin ? ' data-builtin' : ''}>${esc(t)}</span>` : '');
+    const tag = (t, builtin) => (multi ? `<span class="cmp-tr-tag app-scripture-label" title="${esc(t)}${builtin ? '（内蔵）' : ''}"${builtin ? ' data-builtin' : ''}>${esc(t)}</span>` : '');
     const ch = mineChapter();
     const ents = Object.fromEntries(n.labels.map((l) => [l, mineEntry(ch, l)]));
     body.classList.add('cmp-textlike');
@@ -7565,7 +7565,7 @@
     }
     if (lxRows && !lxx.ok) h += failHtml(`${LX.TEXT.fail}ほかの行はそのまま使えます。`);
     for (const v of S.verses) {
-      h += `<section class="cmp-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b">`;
+      h += `<section class="cmp-verse app-scripture-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b app-scripture-set">`;
       for (const k of n.seq) {   /* #925：「並べる順」で積む */
         if (k === 'heb') {
           const row = ok ? RR.verseRowHtml(d, v, S.heb.sel) : null;
@@ -7575,12 +7575,12 @@
           /* #757：七十人訳だけにある節は、対応節の行のすぐ下（題字は上）に、別の行として置く */
           if (!lxRows) continue;
           const r = lxRows.find((x) => x.v === v) || { v, before: [], main: [], after: [] };
-          h += `${LX.extraHtml(lxx, r.before, v)}<div class="cmp-tr cmp-lxx-row" data-v="${v}" data-code="LXX">${tag(LX.tagName(S.ref.book))}${LX.mainHtml(lxx, r)}</div>${LX.extraHtml(lxx, r.after, v)}`;
+          h += `${LX.extraHtml(lxx, r.before, v)}<div class="cmp-tr cmp-lxx-row app-scripture" data-v="${v}" data-code="LXX">${tag(LX.tagName(S.ref.book))}${LX.mainHtml(lxx, r)}</div>${LX.extraHtml(lxx, r.after, v)}`;
         } else if (k.startsWith('tr:')) {
-          h += `<div class="cmp-tr cmp-ot-tr" data-v="${v}" data-code="${esc(k.slice(3))}">${tag(otTrName(k), true)}${otTrCellHtml(k.slice(3), v)}</div>`;
+          h += `<div class="cmp-tr cmp-ot-tr app-scripture" data-v="${v}" data-code="${esc(k.slice(3))}">${tag(otTrName(k), true)}${otTrCellHtml(k.slice(3), v)}</div>`;
         } else {
           const l = k.slice(5);
-          h += `<div class="cmp-tr cmp-mine-t" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`;
+          h += `<div class="cmp-tr cmp-mine-t app-scripture" data-v="${v}" data-code="MINE" data-label="${esc(l)}">${tag(l)}${mineCellHtml(ents[l], v)}</div>`;
         }
       }
       if (n.labels.length) h += mineMemoRows(v);

@@ -227,6 +227,22 @@ textarea.app-input--sm { padding: var(--space-xs) var(--space-sm); }
 .app-menu-item--side.app-menu-item--2line { min-height: 52px; padding-block: var(--space-xs); }
 
 /* ══════════════════════════════════════════
+   APP-SCRIPTURE — FishGate ワークスペースの聖書テキスト（原語本文・翻訳本文）（キュー #970）
+   決まり（#774 と同じ）：聖書テキストの大きさ・行間、行の名前、節の区切りはここを正とする。ページ側の CSS では上書きしない
+   （書体・置き方だけを書く）。本文のレーンでも比較タブでも、PC でもスマホでも同じ値。
+   文字の大きさの3段（表示の設定）は --scripture-size（聖書テキスト）と --scripture-sub（語順の日本語など、一段小さいもの）だけを替える
+══════════════════════════════════════════ */
+.cmp-root { --scripture-size: calc(var(--text-body-lg) * 1.05); --scripture-sub: var(--text-body); --scripture-line: 2; }
+.cmp-root.cmp-fs-0 { --scripture-size: var(--text-body); --scripture-sub: var(--text-caption); }
+.cmp-root.cmp-fs-2 { --scripture-size: calc(var(--text-body-lg) * 1.3); --scripture-sub: var(--text-body-lg); }
+.app-scripture { font-size: var(--scripture-size); line-height: var(--scripture-line); }
+/* 行の名前（SBLGNT・語順・口語訳など）。本文の上の別の行に置き、本文の左端と折り返しの幅を、名前の無いレーンとそろえる */
+.app-scripture-label { display: block; margin: 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1.6; color: var(--text-sub); }
+/* 比較の節の区切り：段と段のあいだは詰め、節と節のあいだは広く空ける */
+.app-scripture-set > * + * { margin-top: var(--space-xs); }
+section.app-scripture-verse { padding-block: var(--space-sm) var(--space-xl); }
+
+/* ══════════════════════════════════════════
    SYNTAX-PANEL — 構文パターン検索セクション
    使用箇所: search-tool.html 結果パネル内
 ══════════════════════════════════════════ */

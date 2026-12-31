@@ -113,7 +113,7 @@ async function ready(page) {
         const p1 = pages.find((p) => p.dataset.v === '1');
         const box = p1 && p1.querySelector(':scope > .cmp-vd-box');
         const rows = p1 ? [...p1.children].map((c) => c.className) : [];
-        return { has: !!box, head: box ? box.querySelector('.cmp-vd-h').textContent : '', na28: box ? box.querySelector('.cmp-na28-r').textContent : '', beforeRows: rows.indexOf('cmp-vd-box') >= 0 && rows.indexOf('cmp-vd-box') === rows.indexOf('cmp-verse-b') - 1,
+        return { has: !!box, head: box ? box.querySelector('.cmp-vd-h').textContent : '', na28: box ? box.querySelector('.cmp-na28-r').textContent : '', beforeRows: rows.indexOf('cmp-vd-box') >= 0 && rows.indexOf('cmp-vd-box') === rows.findIndex((c) => c.split(' ').includes('cmp-verse-b')) - 1,
           others: pages.filter((p) => p.dataset.v !== '1' && p.querySelector('.cmp-vd-box')).map((p) => p.dataset.v), noteEnd: !!document.querySelector('.cmp-body .cmp-na28-note') };
       });
       check('Z4 1節ずつ：違いのある節（1:1）の頁の翻訳の一覧の上に「本文の違い」。違いの無い節の頁と本文の末尾には出さない', v1.has && v1.head.startsWith('本文の違い') && /NA28/.test(v1.na28) && v1.beforeRows && !v1.noteEnd && !v1.others.includes('2') && !v1.others.includes('3'), JSON.stringify(v1));
