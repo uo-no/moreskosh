@@ -69,6 +69,7 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 7|in+h:@when on+h:@when at+h:@when to+h:@ever+!v:נָתַן
 9|h:פָּנֶה+!>inf h:נֶגֶד+!>inf h:עֻמָּה+!>inf in+>עַיִן+!>inf before+>עַיִן to+>עַיִן+!>inf on+h:פֵּאָה on+h:רֹאשׁ on+h:קִיר on+h:כִּסֵּא on+h:יָמִין on+h:צָפוֹן on+h:מִזְרָח on+h:חוּץ on+h:עֵבֶר at+h:רֶגֶל at+h:בַּיִת at+h:פֶּתַח at+h:שַׁעַר at+h:יָד at+h:יָמִין at+h:מַטָּה at+h:מַעַל at+h:יַרְכָה at+h:עֵבֶר ∅+>פָּנֶה+!h:פָּנֶה before+>פָּנֶה+!h:פָּנֶה
 10|in+h:בֶּטַח in+h:רֹב in+h:שָׁלוֹם in+h:שָׁוְא in+h:שֶׁקֶר in+h:רִיק ∅+h:בַּד ∅+h:בָּדָד with+h:פֶּה h:בַּד+!for+!>inf h:רֹב+!v:@go+!>inf ∅+>בַּד+!h:בַּד
+// #978：#977 の手がかりは別の標本で的中75%（112件中84件）。基準の95%に届かず条件にしていない（REPORT-978.md）
 @H	בְּ	0871a	
 ~at with to <בָּטַח <אָמַן <חָסָה <חָזַק <אָחַז
 1|in+>@place+!v:@cling in+>np+!h:@god+!>יהוה+!v:@cling at+>np+!h:@god+!>יהוה at+>@place in+v:מָלַךְ at+v:מָלַךְ to+h:עַיִן in+h:@spot+!v:@cling in+h:@body in+h:np+!h:@god+!v:@cling in+hr:@spot+!v:@cling in+>תָּוֶךְ+!>>לַיְלָה in+>קֶרֶב within+h:@spot throughout inside at+h:np+!h:@god at+h:@spot at+h:רֹאשׁ at+h:רֶגֶל at+h:קֶרֶב at+h:תָּוֶךְ at+h:יָמִין in+h:מִלְחָמָה in+h:קֹדֶשׁ in+h:חֲלוֹם ∅+>תָּוֶךְ from+v:קָרָא at+h:זֶה under+h:צֵל in+h:קֹדֶשׁ in+h:מְלֶאכֶת
@@ -103,6 +104,7 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 7|with+v:גָּמַל
 8|with+!pre:מִן+!>הוּא+!<<קָצַף
 9|at+>פֶּה+!>הוּא by+>פֶּה+-ISA19:7+-2SA13:32
+// #978：#977 の手がかりは別の標本で的中81%（43件中35件）。基準の95%に届かず条件にしていない（REPORT-978.md）
 @H	אֶל	0413	
 1|to toward towards on_to of+v:דָּרַשׁ
 5|of+v:דָבַר of+v:נָחַם
@@ -296,7 +298,8 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 @H	אַיִן	0369	
 1|no there_is_no^ there_was_no none there_is_none there_will_be_no there_is_nothing is_there_no there_is_no_one there_are_no no-one there_was_none there_were_no there_will_be_none there_was_nothing have_none not_one is_gone lack lacks
 @H	כֵּן	3651	
-1|so thus likewise in_this_way like_this this_way the_same_way in_the_same_way same the_same such
+1|so thus likewise in_this_way like_this this_way the_same_way in_the_same_way same the_same such role:adv role:p
+2|pre:לָכֵן+!so
 @H	כֵּן	3651a	
 1|right correct*
 @H	אִשָּׁה	0802	
@@ -366,6 +369,7 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 1|thus this so this_is_what
 @H	אָדָם	0120	
 1|man men person anyone someone persons mortal* man’s person’s human_being human+v:נָגַע human+<יָד human+<כֹּל+!pl human+<עֶצֶם human+v:שָׂרַף human+<קוֹל
+// #978：#977 の手がかりは別の標本で的中92%（109件中100件）。基準の95%に届かず条件にしていない（REPORT-978.md）
 @H	גּוֹי	1471	
 1|nation^ nation+sg
 2|nations+pl+<הַ nations+pl+pre:הַ nations+pl+pre:בְּ nations+pl+<כֹּל nations+v:יָרַשׁ
@@ -777,7 +781,7 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 @H	נָטָה	5186	hiphil
 3|took_~_aside turned_~_away turn_aside turned_aside turn_~_aside turn_~_away
 @H	מַלְאָךְ	4397	
-2|angel+>יהוה angel+>אֱלֹהִים angels+>אֱלֹהִים
+2|angel angels
 @H	נָצַל	5337	hiphil
 1|deliver delivered rescue save delivers rescued saved to_deliver to_rescue he_will_deliver saves rescues delivering you_rescued
 @H	שָׁכַב	7901	qal

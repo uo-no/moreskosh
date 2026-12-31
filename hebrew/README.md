@@ -33,8 +33,9 @@
 | `catalog/OT-1-4.json`・`catalog/evidence/1-4/`・`catalog/REPORT-1-4.*` | **1〜4回の lemma の語義目録の下書き**（キュー #973）。形は OT-100 と同じ。生成物。原稿は `catalog/source/1-4/senses-*.txt` |
 | `assignments/1-4/` | **1〜4回の lemma の用例割り当ての下書き**（キュー #973）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-1-4.txt` |
 | `assignments/REPORT-974.md`・`UNDECIDED-974.tsv` | **未決定の詰めの記録**（キュー #974）。未決定の開始前・終了後を見出し別・理由別に示し、変えた割り当ての件数と理由を書いたもの。生成器は書き直さない |
+| `assignments/REPORT-978.md`・`READINGS-978.tsv` | **4見出し377件と מַלְאָךְ 42件の確かめ直しの記録**（キュー #978）。別の標本の的中、条件にした・しなかった基準、件数、残した理由。手で書いたもので、生成器は書き直さない |
 | `signals/` | **未決定に効く手がかりの実測**（キュー #977）。まとめは `REPORT-977.md`。測っただけで、割り当てには使っていない。`kinds.txt`（名詞の種類）と `readings.tsv`（読んだ用例）は手で書いたもの、ほかの TSV と `summary.json` は生成物 |
-| `tools/measure-signals.cjs` | 上の実測。`--check` で一致確認 |
+| `tools/measure-signals.cjs` | 上の実測。`--check` は #977 の時点の割り当てでだけ一致する（#978 で割り当てが変わった） |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
 | `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
 | `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |

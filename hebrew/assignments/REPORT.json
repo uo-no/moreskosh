@@ -5,14 +5,14 @@
     "entries": 931,
     "senses": 2119,
     "tokens": 253106,
-    "assigned": 229186,
-    "undecided": 23920,
+    "assigned": 229279,
+    "undecided": 23827,
     "missing": 0,
     "written": 253106,
-    "assignedPct": 90.5
+    "assignedPct": 90.6
   },
   "assignedBy": {
-    "condition": 211804,
+    "condition": 211897,
     "place": 1699,
     "onlySense": 15683,
     "withoutCondition": 0
@@ -28,7 +28,7 @@
     },
     "N": {
       "label": "条件なし：どの語義の条件にも合わない",
-      "tokens": 21869
+      "tokens": 21776
     },
     "D": {
       "label": "読みが分かれる：目録の「要確認」の注にある箇所",
@@ -42,7 +42,7 @@
     "leftUndecided": 1
   },
   "sensesWithoutTokens": 2,
-  "entriesFullyAssigned": 434,
+  "entriesFullyAssigned": 435,
   "entriesFullyUndecided": 0,
   "chapters": {
     "total": 929,
