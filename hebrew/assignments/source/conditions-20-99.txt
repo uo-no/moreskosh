@@ -1,0 +1,182 @@
+// 割り当て条件の原稿（キュー #971、旧約全体で20〜99回の lemma）。書き方は conditions.txt の冒頭と同じ
+// 目録 catalog/source/20-99/senses-*.txt の条件に足す分だけを書く。目録に「残り」は置いていない（語義が一つだけの見出しを除く）
+$water מַיִם יָם נָהָר נַחַל יְאֹר יַרְדֵּן תְּהוֹם
+$cloud עָנָן
+$law2 תּוֹרָה מִצְוָה בְּרִית עֵדוּת עֵדָה פִּקּוּד פִּקּוּדִים חֹק חֻקָּה דֶּרֶךְ דָּבָר מִשְׁפָּט חֶסֶד מִשְׁמֶרֶת
+$garment בֶּגֶד שִׂמְלָה כֻּתֹּנֶת מְעִיל שַׂלְמָה מַד כְּתֹנֶת
+$pain חִיל חֵבֶל רְעָדָה רַעַד שָׁבָץ צִיר
+$spirit רוּחַ
+$refuge מְצוּדָה מָעוֹז צוּר חוֹמָה
+$sack שַׂק
+$heaven שָׁמַיִם
+@H	חֵלֶב	2459	
+1|fat^
+@H	מַמְלָכָה	4467	
+1|kingdoms^
+@H	עֵדוּת	5715	
+~testimony
+1|testimony+in:EXO testimony+in:LEV testimony+in:NUM testimony+in:JOS testimony+in:2CH
+2|testimony+in:PSA
+@H	זָכָר	2145	
+1|male^ males^
+@H	יָבֵשׁ	3001	qal
+~dried_up
+2|dried_up+<<@water dried_up+>@water
+@H	מִשְׁמֶרֶת	4931	
+~charge
+1|charge+>מִקְדָּשׁ
+2|charge+>יהוה
+@H	קֶשֶׁת	7198	
+~bow
+1|bow+!>@cloud
+2|bow+>@cloud
+@H	קֶרֶן	7161	
+~horn horns
+3|horn+in:PSA horns+in:PSA+!>מִזְבֵּחַ horn+in:DAN horns+in:DAN horns+in:ZEC
+@H	בְּרָכָה	1293	
+1|blessing^ blessings^
+@H	עֵד	5707	
+1|witness^
+@H	מָשַׁח	4886	qal
+1|anointed^ anoint^ anointing^
+@H	בּוֹר	0953	
+1|pit^
+@H	נָצַר	5341	qal
+~keep keeps
+2|keep+>@law2 keeps+>@law2
+@H	קָנֶה	7070	
+~reed
+1|reed+!in:EZK
+3|reed+in:EZK+-EZK29:6
+@H	נָטַע	5193	qal
+1|planted^
+@H	מַצָּה	4682	
+~unleavened_bread
+1|unleavened_bread+!<חַג
+2|unleavened_bread+<חַג
+@H	דָּבַק	1692	qal
+~clings
+1|clings+!>יהוה
+@H	עֶרְוָה	6172	
+1|nakedness^
+@H	שֶׁבֶר	7667	
+~broken
+2|broken+in:LEV broken+in:ISA
+@H	צֵל	6738	
+1|shadow^
+@H	מוּסָר	4148	
+1|instruction^ discipline^
+@H	פָּרַר	6565	hiphil
+~broken
+1|broken+!in:ISA
+@H	תָּעָה	8582	qal
+~go_astray
+2|go_astray+!in:EXO
+@H	טַבַּעַת	2885	
+~rings
+1|rings+!<<יָד
+@H	נְבֵלָה	5038	
+~carcass carcasses
+1|carcass+in:LEV carcasses+in:LEV carcass+in:DEU
+@H	מׇתְנַיִם	4975	
+1|loins^
+@H	חָגַר	2296	qal
+1|put_on^
+@H	יָחַל	3176	piel
+~wait
+1|wait+>יהוה
+@H	פָּשַׁע	6586	qal
+~rebelled
+1|rebelled+in:ISA rebelled+in:JER rebelled+in:HOS rebelled+in:ZEP
+2|rebelled+in:2KI
+@H	מָשָׁל	4912	
+~proverb
+1|proverb+!<הָיָה
+@H	זַיִת	2132	
+~olive
+2|olive+<שֶׁמֶן
+@H	עָרֵל	6189	
+1|uncircumcised^
+@H	תּוֹדָה	8426	
+~thanksgiving
+1|thanksgiving+!<זֶבַח
+2|thanksgiving+<זֶבַח
+@H	כִּלְיָה	3629	
+1|kidneys^
+@A	שׂים	7761	peal
+1|made^ make^
+@H	חָתַם	2856	qal
+~sealed
+1|sealed+!>בַּעַד
+@H	טָהֹר	2889	
+1|clean+-JOB14:4^
+2|pure^
+@H	שָׁחַט	7819	qal
+1|slaughtered^ slaughter^
+@H	אֶדֶן	0134	
+1|bases^
+@H	עוֹר	5785	
+1|skin^
+@H	אֱלֹוהַּ	0433	
+1|god^
+@H	קָצֶה	7097	
+1|end^
+@H	זְרוֹעַ	2220	
+2|arm+-ISA9:19^
+1|arms^
+@H	סֶלַע	5553	
+1|rock+-ISA31:9^
+@H	פֶּשַׁע	6588	
+1|transgression^
+@H	לָבֵשׁ	3847	qal
+1|put_on^
+@H	מִשְׁכָּב	4904	
+1|bed^ beds^
+@H	חָזָה	2372	qal
+2|see^ saw^ seen^ sees^
+@H	גָּאוֹן	1347	
+1|pride+-AMO6:8+-AMO8:7+-ISA13:19^
+@H	זָנָה	2181	qal
+2|played_the_whore^
+@H	בָּעַר	1197	qal
+1|burning^ burned^ burn^ burns^ blazed^ flamed_forth^ kindles^
+@H	מָגֵן	4043	
+1|shield^
+@H	מַר	4751	
+2|bitterness^
+@H	קֶדֶם	6924	
+1|east^
+@H	נָשַׂג	5381	hiphil
+1|overtake^
+@H	מָשַׁל	4910	qal
+2|ruler^
+@H	מָכַר	4376	qal
+1|sold^
+@H	נוּחַ	5117	qal
+1|rest^ rested^
+@H	תּוֹלֵדוֹת	8435	
+1|generations^
+@H	טָמַן	2934	qal
+1|hidden^ hid+-GEN35:4^
+@H	אָחַז	0270	qal
+1|seized^ seize^ seizes^
+@H	שָׁוְא	7723	
+2|vain^
+@H	קָרַע	7167	qal
+1|torn^
+@H	תָּפַשׂ	8610	qal
+1|took^
+@H	דָּרַךְ	1869	qal
+1|tread^
+@H	אֹרַח	0734	
+1|path^ way^
+2|paths^ ways^
+3|caravans^
+@H	נָגַף	5062	qal
+1|strike^
+@H	יָסַד	3245	qal
+1|established^
+@H	אָחוֹר	0268	
+1|back^ backs^
+@H	נָדַד	5074	qal
+1|fled^
