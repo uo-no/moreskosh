@@ -1,0 +1,237 @@
+#!/usr/bin/env node
+/**
+ * verify-prep-red-ot.cjs — 赤版・旧約39書の表示と、語義・グロスの下書き（キュー #975、本人のアカウント限定）の検証
+ *
+ * Supabase は Playwright で横取りする（実プロジェクトには接続しない）。配信データは hebrew/tools/build-delivery.cjs の build() でその場で作る。
+ * 申命記の細かい表示は verify-prep-red-deu.cjs。
+ *
+ *   A. データ（39書・929章の全部。ブラウザなし）：章の数が画面の一覧（book-data.js）・account.js と一致。どの形態素にも語義の状態が1つだけあり、
+ *      指す語義・注が同じ章のファイルにある。英語グロスなどの欄が無い。語は変換データと一致。詳細の描画（red-reader.js）に英字の値・undefined が出ない。
+ *   B. 39書すべて：本人で開くと、その章のデータだけを取りに行き、ヘブライ語の本文がデータと一致し、語の詳細が出る。
+ *   C. 語義の状態：割り当て済み（ラベル・定義・下書きの印）、用例の未決定・見出しごとの未決定（理由）、対象外（区分）。グロスの欄＝語義のラベル。
+ *   D. 節番号：詩篇の表題、口語訳が次の節にまとめている節、ヘブライ語の2節が1節に当たる箇所。読む面と比較の面。
+ *   E. 本人以外：ほかのアカウント・未ログインでは、ヘブライ語が出ず、データを取りに行かない。
+ *   F. 語義の入っていない古い配信データ（配置の前）でも、これまでの表示のまま動く。データが無い書は失敗の文。
+ *   G. スマホ幅：本文と詳細が横にはみ出さない。
+ *
+ * 実行：node tests/browser/verify-prep-red-ot.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { signInContext, SB } = require('./lib/account-session.cjs');
+const { serve } = require('./lib/pdf-static-server.cjs');
+const { BOOKS, chapter, object } = require('./lib/red-dist.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const SHOTS = process.env.SHOTS || '';
+const PC = { width: 1400, height: 900 }, PHONE = { width: 390, height: 844 };
+const results = [];
+const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+
+/* ───── A. 全データ ───── */
+function dataChecks() {
+  const appBooks = Object.fromEntries([...read('public', 'app', 'state', 'book-data.js').matchAll(/\{key:'([0-9A-Z]{3})',\s*name:'[^']+',\s*ch:(\d+)\}/g)].map((m) => [m[1], Number(m[2])]));
+  const acct = Object.fromEntries([.../RED_BOOKS = Object\.freeze\(\{([\s\S]*?)\}\)/.exec(read('public', 'assets', 'js', 'account.js'))[1].matchAll(/'?([0-9A-Z]{3})'?: (\d+)/g)].map((m) => [m[1], Number(m[2])]));
+  const keys = Object.keys(BOOKS);
+  check('A 39書の章の数が、画面の書の一覧・account.js・配信データの生成器で一致', keys.length === 39 && Object.keys(acct).length === 39 && keys.every((b) => BOOKS[b] === appBooks[b] && BOOKS[b] === acct[b]));
+
+  const win = {};
+  new Function('window', read('public', 'app', 'red', 'red-reader.js'))(win);
+  const RR = win.RedReader;
+  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0 };
+  const bad = [], latin = new Map(), srcWords = new Set(), outWords = new Set();
+  for (const b of keys) {
+    for (let c = 1; c <= BOOKS[b]; c++) {
+      const d = chapter(b, c);
+      n.ch++;
+      if (/"(english|gloss|sdbh|sensenumber|greek|lexdomain)"/.test(JSON.stringify(d))) bad.push(`${b}/${c} 欄`);
+      for (const v of d.verses) for (const w of v.words) {
+        n.words++; outWords.add(w.id);
+        for (const m of w.m) {
+          n.morph++;
+          const st = ['se', 'un', 'ue', 'ex'].filter((k) => m[k]);
+          if (st.length !== 1) { bad.push(m.id); continue; }
+          n[st[0]]++;
+          if ((m.se && !(d.senses[m.se] && d.senses[m.se][0] && d.senses[m.se][1])) || (m.ue && !d.notes[m.ue])) bad.push(m.id);
+        }
+        const text = RR.detailHtml(d, w.id).replace(/<code>[^<]*<\/code>/g, '').replace(/<[^>]+>/g, ' ');
+        if (/undefined|null|NaN/.test(text)) bad.push(`${w.id} 描画`);
+        for (const x of text.replace(/\bH\d+[a-z]?\b/g, '').match(/[A-Za-z]{3,}/g) || []) if (!['lemma', 'Strong'].includes(x)) latin.set(x, (latin.get(x) || 0) + 1);
+      }
+    }
+    for (const f of fs.readdirSync(path.join(ROOT, 'hebrew', 'data', b))) if (/^\d+\.json$/.test(f)) for (const t of JSON.parse(read('hebrew', 'data', b, f))) srcWords.add(t.wordId);
+  }
+  check('A 929章：どの形態素にも語義の状態がちょうど1つあり、語義・注が同じファイルにある。英語グロス・意味領域・LXX 対応の欄は無い', n.ch === 929 && !bad.length, JSON.stringify(n) + (bad.length ? ' ' + bad.slice(0, 5) : ''));
+  check('A 929章：語が変換データと過不足なく一致（重複なし）', outWords.size === n.words && srcWords.size === n.words && [...srcWords].every((x) => outWords.has(x)), `${n.words}語`);
+  check('A 全語の詳細に、英単語（英語グロス・日本語名の無い形態の値）が出ない', !latin.size, [...latin].slice(0, 8).join(' ') || 'なし');
+}
+
+(async () => {
+  dataChecks();
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+
+  /* who：'owner'｜'other'｜'signedout'。data：配信データの差し替え（name → 文字列 | null） */
+  async function open(url, who, o = {}) {
+    const ctx = await browser.newContext({ viewport: o.viewport || PC });
+    const log = { judge: 0, obj: [] };
+    if (o.store) await ctx.addInitScript((st) => { for (const [k, v] of Object.entries(st)) localStorage.setItem(k, JSON.stringify(v)); }, o.store);
+    if (who !== 'signedout') await signInContext(ctx);
+    else await ctx.route(SB + '/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+    await ctx.route(SB + '/**', (route) => {
+      const u = route.request().url(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+      if (route.request().method() === 'OPTIONS') return route.fallback();
+      const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers, body });
+      if (/\/red_edition_access(\?|$)|\/rpc\/has_red_edition_access$/.test(u)) { log.judge++; return json(200, who === 'owner' ? '[{"user_id":"owner"}]' : '[]'); }
+      const m = /\/storage\/v1\/object\/red-edition\/([^?]+)/.exec(u);
+      if (!m) return route.fallback();
+      log.obj.push(m[1]);
+      const body = who === 'owner' ? (o.data || object)(m[1]) : null;
+      return body ? json(200, body) : json(400, '{"statusCode":"404","error":"not_found"}');
+    });
+    const page = await ctx.newPage();
+    page.errors = [];
+    page.on('pageerror', (e) => page.errors.push(e.message));
+    await page.goto(base + url);
+    if (who === 'signedout') await page.waitForSelector('[data-gate-login]', { timeout: 30000 });
+    else { await page.waitForFunction(() => window.__compare && document.querySelector('.cmp-pane .cmp-body') && !document.querySelector('.cmp-loading'), null, { timeout: 30000 }); await page.waitForTimeout(300); }
+    return { ctx, page, log };
+  }
+  const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+  const READ = '.cmp-pane[data-idx="0"] ';
+  const chips = (page) => page.$$eval(READ + '.red-w', (bs) => bs.map((b) => b.dataset.redW + b.textContent).join('\n'));
+  const wantChips = (d, from = 0) => d.verses.filter((v) => v.v >= from).flatMap((v) => v.words).map((w) => [w.id, w.m.filter((m) => !m.e).map((m) => m.t).join('')]).filter((x) => x[1]).map((x) => x.join('')).join('\n');
+  async function detail(page, id) {
+    await page.click(`${READ}.red-w[data-red-w="${id}"]`);
+    await page.waitForFunction((w) => document.querySelector(`.red-w.on[data-red-w="${w}"]`) && document.querySelector('.red-detail'), id);
+    return page.$eval('.red-detail', (d) => {
+      const dd = d.querySelector('[data-red-state]');
+      return { state: dd.dataset.redState, sense: dd.innerText, at: d.querySelector('.red-d-at').textContent, draft: !!d.querySelector('[data-red-draft]'), nodict: d.querySelector('.red-nodict').textContent,
+        gloss: [...d.querySelectorAll('[data-red-gloss]')].map((x) => [x.dataset.redGloss, x.textContent]), over: d.scrollWidth - d.clientWidth };
+    });
+  }
+  const findWord = (d, f) => { for (const v of d.verses) for (const w of v.words) { const main = [...w.m].reverse().find((m) => !m.e && !/^S/.test(m.mo || '')); if (main && f(main, w)) return { w, main, v }; } return null; };
+
+  const tasks = [];
+  /* ───── B. 39書 ───── 章は各書の真ん中 */
+  for (const b of Object.keys(BOOKS)) tasks.push(async () => {
+    const c = Math.ceil(BOOKS[b] / 2), d = chapter(b, c);
+    const { ctx, page, log } = await open(`/prep/${b}/${c}`, 'owner');
+    const got = await chips(page), hit = findWord(d, (m) => m.se);
+    const x = await detail(page, hit.w.id);
+    check(`B ${b} ${c}章：取得はその章だけ・本文がデータと一致・語義の下書きが出る・エラー無し`,
+      log.obj.join() === `${b}/${c}.json` && got === wantChips(d) && x.state === 'assigned' && x.sense.startsWith(d.senses[hit.main.se][0]) && x.draft && !page.errors.length,
+      `${got.split('\n').length}語 ${x.sense.split('\n')[0]} ${page.errors.join(' / ')}`);
+    await ctx.close();
+  });
+  /* ───── C. 語義の状態 ───── */
+  tasks.push(async () => {
+    const d = chapter('GEN', 1);
+    const { ctx, page } = await open('/prep/GEN/1', 'owner');
+    await shot(page, 'pc-gen-1');
+    const check1 = async (page, ch, d, label, f, ok) => {
+      const hit = findWord(d, f);
+      const at = `C 創世記${ch}章 ${label}`;
+      if (!hit) { check(at, false, '該当の語が無い'); return; }
+      const x = await detail(page, hit.w.id);
+      check(at, ok(x, hit.main), x.sense.replace(/\n/g, '／'));
+      check(`${at}：グロスの欄は形態素ごとに、語義のラベル・未決定・対象外`, x.gloss.length === hit.w.m.length && x.gloss.every(([st, t], i) => { const m = hit.w.m[i]; return m.se ? st === 'assigned' && t === d.senses[m.se][0] : m.ex ? st === 'excluded' && /^対象外/.test(t) : st === 'undecided' && t === '未決定'; }), JSON.stringify(x.gloss));
+      await shot(page, `pc-gen-${ch}-${x.state}`);
+    };
+    await check1(page, 1, d, '割り当て済み：ラベル・定義・下書き', (m) => m.se, (x, m) => x.state === 'assigned' && x.sense.includes(d.senses[m.se][0]) && x.sense.includes('下書き') && x.sense.includes(d.senses[m.se][1]));
+    await check1(page, 1, d, '用例の未決定：「未決定」と理由', (m) => m.un, (x) => x.state === 'undecided' && /^未決定\n.{8,}/.test(x.sense));
+    const g4 = await open('/prep/GEN/4', 'owner');   /* 1章には固有名詞が無い */
+    await check1(g4.page, 4, chapter('GEN', 4), '対象外：固有名詞', (m) => m.ex === 'Np', (x) => x.state === 'excluded' && /^対象外（固有名詞）/.test(x.sense));
+    await g4.ctx.close();
+    await ctx.close();
+  });
+  tasks.push(async () => {
+    const d = chapter('DAN', 2), e = [...Array(12)].map((_, i) => i + 1).concat([]).map((c) => ['DAN', c]).concat([...Array(34)].map((_, i) => ['JOB', i + 1]));
+    const at = e.map(([b, c]) => ({ b, c, hit: findWord(chapter(b, c), (m) => m.ue) })).find((x) => x.hit);
+    const { ctx, page } = await open(`/prep/${at.b}/${at.c}`, 'owner');
+    const x = await detail(page, at.hit.w.id), note = chapter(at.b, at.c).notes[at.hit.main.ue];
+    check(`C 見出しごとの未決定（${at.b} ${at.c}章）：「未決定」と、目録の注`, x.state === 'undecided' && x.sense.includes(note[1]), x.sense.replace(/\n/g, '／'));
+    await ctx.close();
+    const a = await open('/prep/DAN/2', 'owner');
+    const v = findWord(d, (m) => m.se && m.st === 'peal');
+    const y = await detail(a.page, v.w.id);
+    check('C アラム語（ダニエル書2章）：語義と、語幹の日本語名（ペアル）が出る', y.state === 'assigned' && /ペアル/.test(await a.page.$eval('.red-detail', (s) => s.textContent)), y.sense.replace(/\n/g, '／'));
+    await a.ctx.close();
+  });
+  /* ───── D. 節番号 ───── */
+  const heads = (page, sel) => page.$$eval(sel, (ps) => ps.map((p) => ({ v: p.dataset.v, no: (p.querySelector('.red-vn') || {}).textContent || '', btn: !!p.querySelector('.red-vj') })));
+  tasks.push(async () => {
+    const { ctx, page } = await open('/prep/PSA/51', 'owner');
+    const h = await heads(page, READ + '.red-v'), n = chapter('PSA', 51).verses.length;
+    check('D 詩篇51篇：1節の前に表題（ヘブライ語 51:1–2。番号は押せない）、1節＝ヘブライ語 51:3', h.length === n && h[0].no === '表題［ヘブライ語 51:1–2］' && !h[0].btn && h[1].no === '1［ヘブライ語 51:3］' && h[1].btn, JSON.stringify(h.slice(0, 2)));
+    const c = await page.$$eval('.cmp-pane[data-unit="otcmp"] .cmp-heb-row', (rs) => rs.map((r) => [r.dataset.v, r.querySelectorAll('.red-v').length]));   /* 語を押すと右の面が辞書に替わるので、その前に見る */
+    const x = await detail(page, chapter('PSA', 51).verses[0].words[0].id);
+    check('D 詩篇51篇：表題の語の詳細の箇所は「51 表題」', /^51 表題/.test(x.at), x.at);
+    check('D 詩篇51篇：比較の面では、1節の行の先頭に表題が入る', c.length > 1 && (c[0][0] === '1' && c[0][1] === 2 && c.slice(1).every((r) => r[1] === 1)), JSON.stringify(c.slice(0, 3)));
+    await shot(page, 'pc-psa-51');
+    await ctx.close();
+    const p = await open('/prep/PSA/51/3-5', 'owner');
+    check('D 詩篇51:3–5：途中から開いたときは表題を出さない', (await heads(p.page, READ + '.red-v')).map((x2) => x2.v).join() === '3,4,5');
+    await p.ctx.close();
+  });
+  tasks.push(async () => {
+    const { ctx, page } = await open('/prep/NUM/15', 'owner');
+    const h = (await heads(page, READ + '.red-v')).find((x) => x.v === '4');
+    const c = await page.$$eval('.cmp-pane[data-unit="otcmp"] .cmp-heb-row', (rs) => rs.map((r) => [r.dataset.v, [...r.querySelectorAll('.red-v')].map((x) => x.dataset.v).join()]));
+    check('D 民数記15:4（口語訳は5節にまとめている）：読む面に番号つきで出る（押せない）', h && h.no === '4' && !h.btn, JSON.stringify(h));
+    const all = c.flatMap((r) => r[1].split(','));
+    check('D 民数記15章：比較の面でも4節のヘブライ語が失われず、5節の行に入る', c.length && (c.find((r) => r[0] === '5') || [])[1] === '4,5' && all.length === chapter('NUM', 15).verses.length, JSON.stringify(c.slice(2, 6)));
+    await ctx.close();
+    const k = await open('/prep/NUM/26/1-4', 'owner');
+    check('D 民数記26:1：ヘブライ語の2節（章またぎ）に当たる節は範囲で示す', (await heads(k.page, READ + '.red-v'))[0].no === '1［ヘブライ語 25:19–26:1］');
+    await k.ctx.close();
+  });
+  /* ───── E. 本人以外 ───── */
+  tasks.push(async () => {
+    for (const u of ['/prep/GEN/1', '/prep/PSA/51', '/prep/MAL/4']) {
+      const { ctx, page, log } = await open(u, 'other');
+      check(`E ほかのアカウント ${u}：ヘブライ語・選択肢・データの取得が無く、本文は口語訳`, !(await page.$('.red-text, .red-w')) && !log.obj.length && !/ヘブライ語を|"heb"/.test(await page.$eval('.cmp-pane .cmp-pane-h', (x) => x.innerHTML)) && !!(await page.$(READ + '.cmp-ot-tr, ' + READ + '[data-code="JA1955"]')), JSON.stringify(log));
+      await ctx.close();
+    }
+    const { ctx, page, log } = await open('/prep/GEN/1', 'signedout');
+    check('E 未ログイン /prep/GEN/1：ログインの案内だけ。判定もデータの取得も無い', !log.judge && !log.obj.length && !(await page.$('.red-w')), JSON.stringify(log));
+    await ctx.close();
+  });
+  /* ───── F. 配置の前後 ───── */
+  tasks.push(async () => {
+    const old = (name) => { const d = JSON.parse(object(name)); delete d.draft; delete d.senses; delete d.notes; for (const v of d.verses) { delete v.hs; for (const w of v.words) for (const m of w.m) for (const k of ['se', 'un', 'ue', 'ex']) delete m[k]; } return JSON.stringify(d); };
+    const { ctx, page } = await open('/prep/DEU/6', 'owner', { data: old });
+    const x = await detail(page, chapter('DEU', 6).verses[3].words[3].id);
+    check('F 語義の無い古い申命記のデータ：これまでの表示（「旧約の語義はまだありません」「未割り当て」）のまま', x.state === 'unassigned' && x.nodict === '旧約の語義はまだありません' && !x.gloss.length && !page.errors.length, JSON.stringify(x));
+    await ctx.close();
+    const g = await open('/prep/GEN/1', 'owner', { data: () => null });
+    check('F データがまだ無い書：失敗の文を出し、画面は壊れない', /ヘブライ語本文を読み込めませんでした/.test(await g.page.$eval('main', (m) => m.textContent)) && !g.page.errors.length);
+    await g.ctx.close();
+  });
+  /* ───── G. スマホ幅 ───── */
+  tasks.push(async () => {
+    for (const [b, c] of [['GEN', 1], ['PSA', 51], ['DAN', 2]]) {
+      const { ctx, page } = await open(`/prep/${b}/${c}`, 'owner', { viewport: PHONE });
+      const wide = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const same = (await chips(page)) === wantChips(chapter(b, c)), w0 = await wide();
+      await shot(page, `phone-${b.toLowerCase()}-${c}`);
+      const x = await detail(page, findWord(chapter(b, c), (m, w) => m.se && w.m.length >= 3).w.id);
+      check(`G スマホ幅 ${b} ${c}：本文がデータと一致し、本文・詳細とも横にはみ出さない`, same && w0 <= 0 && (await wide()) <= 0 && x.over <= 0, JSON.stringify({ w0, over: x.over }));
+      await shot(page, `phone-${b.toLowerCase()}-${c}-detail`);
+      await ctx.close();
+    }
+  });
+
+  let next = 0;
+  await Promise.all(Array.from({ length: 5 }, async () => { while (next < tasks.length) { const i = next++; try { await tasks[i](); } catch (e) { check(`実行の途中で止まった（${i}）`, false, e.message.split('\n')[0]); } } }));
+  await browser.close();
+  srv.close();
+  const bad = results.filter((x) => !x).length;
+  console.log(bad ? `\nFAIL ${bad}/${results.length}` : `\nALL PASS（${results.length} 項目）`);
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

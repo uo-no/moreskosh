@@ -994,17 +994,22 @@
       } catch (_) { return false; }
     },
   };
-  /* ───────── 赤版（ヘブライ語聖書）・申命記（#693）：本人のアカウントだけが読める ─────────
+  /* ───────── 赤版（ヘブライ語聖書）・旧約39書（#693 は申命記だけ、#975 で39書）：本人のアカウントだけが読める ─────────
      印は red_edition_access に自分の行があること（付け外しは運営者が SQL Editor で）。
      判定（#696）：まず表 red_edition_access の自分の行を読む（RLS で自分の行だけ。#633 pdfUnlimited と同じ形）。
      表を読めなかったときだけ DB の has_red_edition_access() に問い合わせる。
      理由：本番（2026-12-16 実測）で、表とバケットはあるのに API（PostgREST）からこの関数が見えず（PGRST202）、
      本人でも判定が false になって入口が出なかった。表を読む形なら関数の見え方に左右されない（読める範囲は同じ RLS が決める）。
-     データは非公開バケット red-edition の DEU/<日本語訳の章>.json（hebrew/dist/ の配信用ファイル）。読める範囲は Storage の RLS が決める
+     データは非公開バケット red-edition の <書>/<日本語訳の章>.json（hebrew/dist/ の配信用ファイル）。読める範囲は Storage の RLS が決める
      （ここでの判定は入口を出すかどうかにだけ効く）。読めない（未ログイン・印なし・未実行・通信失敗）ときは false ＝入口を出さない（静寂）。
      取得したデータはこの画面の間だけメモリに置く（端末には保存しない） */
   const RED_BUCKET = 'red-edition';
-  const RED_BOOKS = Object.freeze({ DEU: 34 });
+  /* #975：旧約39書（値は日本語訳の章の数）。書を足しても、読める人の範囲は変わらない（判定も RLS もバケット全体に1つ） */
+  const RED_BOOKS = Object.freeze({
+    GEN: 50, EXO: 40, LEV: 27, NUM: 36, DEU: 34, JOS: 24, JDG: 21, RUT: 4, '1SA': 31, '2SA': 24, '1KI': 22, '2KI': 25, '1CH': 29, '2CH': 36,
+    EZR: 10, NEH: 13, EST: 10, JOB: 42, PSA: 150, PRO: 31, ECC: 12, SNG: 8, ISA: 66, JER: 52, LAM: 5, EZK: 48, DAN: 12,
+    HOS: 14, JOL: 3, AMO: 9, OBA: 1, JON: 4, MIC: 7, NAH: 3, HAB: 3, ZEP: 3, HAG: 2, ZEC: 14, MAL: 4,
+  });
   const redCache = { uid: null, ok: null, chapters: new Map() };
   const redEdition = {
     BOOKS: RED_BOOKS,

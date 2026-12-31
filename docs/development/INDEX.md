@@ -276,6 +276,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [comparison-view-phase-a.md](comparison-view-phase-a.md)
 - [fishgate-links.md](fishgate-links.md)（FishGate Phase A・A1：並行箇所（UBS）と相互参照（OpenBible.info）、#685。生成レポートの数値・相互参照の既定件数の根拠・読書モードの「関連する箇所」との整理・DB の本人作業）
 - [red-edition-deu-display.md](red-edition-deu-display.md)（赤版・申命記の基盤表示（段階2、本人のアカウント限定）、#693。本人の判定の別表・非公開バケットでの配信・節番号の表示・本人の作業の順序）
+- [red-edition-ot-display.md](red-edition-ot-display.md)（赤版・旧約39書の表示と語義・グロスの下書き（本人のアカウント限定）、#975。見えない仕組み・配信データの容量・節番号・配置の手順と確認）
 - [fishgate-copy.md](fishgate-copy.md)（FishGate Phase A・A5：記録の書式つきコピー・Markdown コピー、#686。中身の並び・失敗時・判断事項（出典のページ番号・自分の訳文の範囲）・未確認の実機確認）
 - [fishgate-import-review.md](fishgate-import-review.md)（FishGate 取り込み確認の整理、#697。旧約のアプリコピー（経路A・B）の判定、貼り付け画面の要約と主ボタン1つ、確認画面の要約・1節ずつ・一覧と「直す」・判断事項（次とつなぐの意味））
 - [fishgate-mine-popup.md](fishgate-mine-popup.md)（FishGate 自分の訳文の入力をポップアップへ、#708。スマホは全画面の入力画面に、#711。変更前のレーンの入力要素の調査・研究画面は表示と「入れる／直す」だけ・ポップアップの開閉とフォーカス・未保存の確認・新しい文言と i18n の扱い）

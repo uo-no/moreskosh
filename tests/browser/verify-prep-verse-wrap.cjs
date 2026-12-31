@@ -23,7 +23,7 @@ const json = (status, body) => ({ status, contentType: 'application/json', heade
 const WIDTHS = [320, 344, 360, 375, 390, 414, 430, 540, 1280];
 const PLACES = ['mat/25', 'rom/8', 'jhn/1', 'deu/3', 'psa/51'];
 const HEB_PLACES = ['deu/3', 'deu/13', 'deu/32'];   /* deu/13 は日本語訳とヘブライ語の節番号がずれる章 */
-const DIST = path.resolve(__dirname, '..', '..', 'hebrew', 'dist', 'DEU');
+const { object: redObject } = require('./lib/red-dist.cjs');
 /* 読むもの（cfg.read）。旧約の箇所では使えない形は画面が切り替える */
 const READS = ['greek', 'wo', 'tr:JA1955', 'tr:WEB', 'mine', 'heb'];
 const MINE = '自分の訳';
@@ -42,7 +42,7 @@ async function open(browser, width, read, place) {
     if (p === '/rest/v1/red_edition_access') return route.fulfill(json(200, [{ user_id: 'owner' }]));
     if (p === '/rest/v1/rpc/has_red_edition_access') return route.fulfill(json(200, true));
     const obj = /\/storage\/v1\/object\/red-edition\/(.+)$/.exec(p);
-    if (obj) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(DIST, path.basename(obj[1])), 'utf8') });
+    if (obj) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: redObject(obj[1]) });   /* #975：旧約39書 */
     if (p === '/rest/v1/user_settings') return route.fulfill(json(406, { code: 'PGRST116' }));
     return route.fulfill(json(200, /prep_workspaces/.test(route.request().url()) ? null : []));
   });

@@ -13,7 +13,7 @@
  *      タブもデータの取得も無い（従来の「自分の訳文」だけの面）。公開 URL（/hebrew/…・/assets/…）に申命記のデータは無い。
  *   B. 章を読む：本文の範囲だけが右から左（画面は左から右のまま）。語チップは wordId ごとに1つ、本文の語数と一致。吸収された冠詞はチップにならない。
  *   C. 確認箇所：1章・3:1・5章・6章（6:4 の語の切れ目）・日本語訳 12:32〜13章（節番号のずれ）・32章。
- *   D. 語の詳細：本文の形・lemma・Strong 番号（H…）・形態・語幹（動詞）・形態素の内訳・「未割り当て」。英語グロスは出ない。
+ *   D. 語の詳細：本文の形・lemma・Strong 番号（H…）・形態・語幹（動詞）・形態素の内訳・語義の下書き（#975）。英語グロスは出ない。
  *   E. 読めなかったとき：ヘブライ語のタブに失敗の文、自分の訳文のタブは使える。
  *   F. スマホ幅：同じタブと本文、詳細が画面内に出る。下部ナビは増えない。
  *   G. #696 の再発防止：本番で起きた「表はあるのに関数が API から見えない（PGRST202）」状態でも、本人には本文が出る。
@@ -132,6 +132,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       inView: (() => { const r = d.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight && r.height > 40; })(),
     }));
   }
+  /* #975：語義の欄に、割り当て済み（下書き）・未決定・対象外のどれかが出ている（「未割り当て」は語義の無い古いデータだけ） */
+  const senseShown = (d) => /下書き|^未決定|^対象外（/.test(d.dl['語義'] || '');
   /* 英語グロス（素材の english・gloss）が詳細に出ていないか。3文字以上の英単語として現れたら出ているとみなす */
   function englishLeak(detailText, wordMorphIds) {
     const hits = [];
@@ -178,9 +180,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const t = await tabs(page);
     check('A4 本人でも、新約の箇所は従来どおり（ヘブライ語は出ず、本文タブは原語だけ。#966）', t.join() === 'greek' && !(await page.$('.red-text')));
     await ctx.close();
-    const g = await open('/prep/gen/1', 'owner');
-    check('A4 本人でも、申命記以外の旧約は従来どおり（判定もデータの取得もしない）', !(await g.page.$('.red-text, .red-w')) && g.log.rpc === 0 && g.log.tbl === 0 && g.log.obj.length === 0, JSON.stringify(g.log));   /* #730：タブは口語訳のために出るが、ヘブライ語・判定・データ取得は無い */
-    await g.ctx.close();
+    /* 申命記以外の旧約は #975 で本人に開いた。verify-prep-red-ot.cjs が確かめる */
   }
   {
     /* 公開 URL に申命記のデータが無い（hebrew/ は public/ の外。配信用ファイルのコピーも無い） */
@@ -229,7 +229,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       check('C 6:4：素材で空白の無い語の切れ目（שמע｜ישראל）でも、語が別のチップに分かれる', v4.chips.length === 6 && noSpace.includes(v4.chips[0].id) && v4.chips[0].id !== v4.chips[1].id && v4.chips[0].text === t01[0] && v4.chips[1].text === t01[1], `${firstTwo}（素材で語の後ろに空白が無い語：${noSpace.length}）`);
       const d = await detailOf(page, v4.chips[3].id);   /* אֱלֹהֵ֖ינוּ：本体＋代名詞接尾辞 */
       check('C/D 6:4 אֱלֹהֵ֖ינוּ：1つのチップ。詳細で形態素（本体＋接尾辞）に開く', d.word === 'אֱלֹהֵ֖ינוּ' && d.rows.length === 2 && d.rows[0].role === 'main' && d.rows[1].role === 'suffix' && d.rows[1].cells[0] === '接尾辞', JSON.stringify(d.rows.map((r) => [r.role, r.cells[1], r.cells[3]])));
-      check('D 6:4 אֱלֹהֵ֖ינוּ：lemma・Strong 番号（H 付き）・形態・未割り当てが出る', d.dl.lemma === 'אֱלֹהִים' && d.dl['Strong 番号'] === 'H0430' && /^Ncmpc/.test(d.dl['形態']) && /名詞/.test(d.dl['形態']) && d.dl['語義'] === '未割り当て', JSON.stringify(d.dl));
+      check('D 6:4 אֱלֹהֵ֖ינוּ：lemma・Strong 番号（H 付き）・形態・語義の下書き（#975）が出る', d.dl.lemma === 'אֱלֹהִים' && d.dl['Strong 番号'] === 'H0430' && /^Ncmpc/.test(d.dl['形態']) && /名詞/.test(d.dl['形態']) && /^神 下書き/.test(d.dl['語義']), JSON.stringify(d.dl));
       const leak = englishLeak(d.text, dist(6).verses.find((v) => v.v === 4).words[3].m.map((m) => m.id));
       check('D 6:4 אֱלֹהֵ֖ינוּ：英語グロス（素材の english・gloss）が出ていない', leak.length === 0, leak.join(' ') || 'なし');
       const d0 = await detailOf(page, v4.chips[0].id);   /* שְׁמַ֖ע：動詞 */
@@ -266,7 +266,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     }
     if (P.ch === 3) {
       const d = await detailOf(page, got[0].chips[0].id);
-      check('C 3:1：1節だけの範囲で開き、先頭の語の詳細が出る', got.length === 1 && got[0].v === 1 && d.dl['語義'] === '未割り当て' && d.rows.length >= 1, `${got[0].chips.length}語`);
+      check('C 3:1：1節だけの範囲で開き、先頭の語の詳細が出る', got.length === 1 && got[0].v === 1 && senseShown(d) && d.rows.length >= 1, `${got[0].chips.length}語`);
     }
     if (P.ch === 1) {
       /* 固有名詞（複合名を含む）：Strong 番号が無い語は「（番号なし）」 */
@@ -281,7 +281,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     if (P.ch === 5) await shot(page, 'pc-deu-5');
     if (P.ch === 32) {
       const d = await detailOf(page, got[0].chips[0].id);
-      check('C 32章：詩文の章も同じ形で開き、詳細が出る（未割り当て）', got.length === 52 && d.dl['語義'] === '未割り当て', `${got.length}節`);
+      check('C 32章：詩文の章も同じ形で開き、詳細が出る', got.length === 52 && senseShown(d), `${got.length}節`);
       await shot(page, 'pc-deu-32');
     }
     check(`B ${P.name}：ページのエラーが無い`, page.errors.length === 0, page.errors.join(' / '));
@@ -324,7 +324,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('F スマホ幅：横にはみ出さない', over <= 0, `${over}px`);
     await shot(page, 'phone-deu-6');
     const d = await detailOf(page, got[3].chips[3].id);
-    check('F スマホ幅：語を押すと詳細が画面内に出る（形態素の内訳・未割り当て）', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
+    check('F スマホ幅：語を押すと詳細が画面内に出る（形態素の内訳・語義の下書き）', d.inView && d.rows.length === 2 && /^神 下書き/.test(d.dl['語義']), JSON.stringify({ inView: d.inView }));
     await shot(page, 'phone-deu-6-4-detail');
     /* #718：ヘブライ語レーン表示でも、押せない「語」「記録」を押すと理由が1行で出る（何度押しても1行・面は変わらない） */
     await page.click('.cmp-heb-row .red-d-x, [data-red="close"]').catch(() => {});
@@ -350,7 +350,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const got = await shown(page);
     check('G1 関数が API から見えない（本番の状態）でも、本人には申命記 6 章の本文（語チップ）が出る', t.join() === 'heb' && sameText(page, got, expected(6, 1, Infinity)) && JSON.stringify(log.obj) === '["DEU/6.json"]', `節 ${got.length}、${JSON.stringify(log)}`);
     const d = await detailOf(page, got[3].chips[0].id);
-    check('G1 語を押すと語形情報と「未割り当て」が出る', d.dl['Strong 番号'] === 'H8085' && d.dl['語義'] === '未割り当て' && d.rows.length >= 1, JSON.stringify(d.dl));
+    check('G1 語を押すと語形情報と語義の下書きが出る', d.dl['Strong 番号'] === 'H8085' && /^聞く 下書き/.test(d.dl['語義']) && d.rows.length >= 1, JSON.stringify(d.dl));
     check('G1 ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await shot(page, 'pc-deu-6-rpc-hidden');
     await ctx.close();
@@ -424,8 +424,8 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const v4 = got.find((g) => g.v === 4);
     const d = await detailOf(page, v4.heb.chips[3].id);
     const after = await page.evaluate(() => ({ tab: document.querySelector('.cmp-itab.on[data-itab]').dataset.itab, at: [...document.querySelectorAll('.red-detail')].map((x) => x.closest('.cmp-pane').dataset.unit).join(), line: [...document.querySelectorAll('.red-nodict')].map((x) => x.textContent).join() }));
-    check('H2 比較の面で語を押すと、「辞書」の位置に詳細（形態素の内訳・lemma・Strong・未割り当て）が出る', d.word === 'אֱלֹהֵ֖ינוּ' && d.rows.length === 2 && d.dl['Strong 番号'] === 'H0430' && d.dl['語義'] === '未割り当て' && d.inView, JSON.stringify(d));
-    check('H2 詳細は辞書の面に1つだけ。辞書の欄は「旧約の語義はまだありません」の1行', after.tab === 'dict' && after.at === 'dict' && after.line === '旧約の語義はまだありません', JSON.stringify(after));
+    check('H2 比較の面で語を押すと、「辞書」の位置に詳細（形態素の内訳・lemma・Strong・語義の下書き）が出る', d.word === 'אֱלֹהֵ֖ינוּ' && d.rows.length === 2 && d.dl['Strong 番号'] === 'H0430' && /^神 下書き/.test(d.dl['語義']) && d.inView, JSON.stringify(d));
+    check('H2 詳細は辞書の面に1つだけ。辞書の欄は、下書きであることの1行（#975）', after.tab === 'dict' && after.at === 'dict' && /^語義とグロスは下書きです。/.test(after.line), JSON.stringify(after));
     check('H2 英語グロスが出ていない', englishLeak(d.text, dist(6).verses.find((v) => v.v === 4).words[3].m.map((m) => m.id)).length === 0);
     await shot(page, 'pc-deu-6-compare-detail');
     await page.click('[data-red="close"]');
@@ -539,7 +539,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     check('H8 スマホ幅：横にはみ出さない（見出しのタブとメニューも）。下部ナビは3項目（#775）', over <= 0 && headOver <= 0 && nav.length === 3, `${over}px / 見出し ${headOver}px / ${nav.join(' / ')}`);
     await shot(page, 'phone-deu-6-compare');
     const d = await detailOf(page, got[3].heb.chips[3].id);
-    check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && d.dl['語義'] === '未割り当て', JSON.stringify({ inView: d.inView }));
+    check('H8 スマホ幅：比較の面で語を押すと、詳細が画面内に出る', d.inView && d.rows.length === 2 && /^神 下書き/.test(d.dl['語義']), JSON.stringify({ inView: d.inView }));
     await shot(page, 'phone-deu-6-compare-detail');
     await page.click('[data-red="close"]');
     await openTab(page, 'cmp');
