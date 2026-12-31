@@ -12,6 +12,8 @@
 | `data/DEU/verse-map.json` | 節番号の対応。ヘブライ語の「章:節」→ 日本語訳（口語訳・文語訳）の「章:節」。全959節 |
 | `inventory/DEU.json` | 棚卸しの実測値。各項目に数え方の定義（`def`）と値（`value`） |
 | `inventory/DEU.md` | 実測値の表（報告用） |
+| `inventory/OT.json`・`OT.md` | 旧約39書の棚卸し実測（キュー #964）。両方とも `tools/inventory-ot.cjs` の生成物 |
+| `tools/inventory-ot.cjs` | 旧約39書の実測。`--check` で再生成結果との一致を確かめる |
 | `tools/lib.cjs` | 素材の読み込み（MACULA lowfat XML・TVTMS） |
 | `tools/convert-deu.cjs` | 変換。`--check` で、再生成した結果と置いてあるファイルの一致を確かめる |
 | `tools/inventory-deu.cjs` | 実測。`inventory/` の2ファイルのうち JSON を書く（md は手で書いた報告） |
@@ -27,6 +29,14 @@
 - **節番号の対応**（`verse-map.json`）：TVTMS（Translators Versification Traditions with Methodology for Standardisation）, Tyndale House Cambridge / STEPBible.org（**CC BY 4.0**）、https://github.com/STEPBible/STEPBible-Data （コミット `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c`）から作成。
 - **TAHOT**（STEPBible.org, CC BY 4.0）は異読の件数を数えるのにだけ使った。TAHOT のファイル自体は「コピーを他所に置かないでほしい」と求めているので、リポジトリには入れていない（件数と箇所の参照だけを `inventory/` に置く）。
 - 素材のファイル（XML・TSV）はリポジトリに入れていない。MACULA の素材には、権利確認まで再配布しない意味領域（SDBH）と LXX 対応が含まれるため。
+
+旧約39書の実測（キュー #964）は、同じコミットで `WLC/lowfat/` 全体、TAHOT 全4ファイル、TVTMS、TBESH を取得して実行する。
+
+```sh
+git -C macula-hebrew sparse-checkout set --no-cone '/WLC/lowfat/'
+git -C STEPBible-Data sparse-checkout set --no-cone '/Translators Amalgamated OT+NT/TAHOT*' '/Versification/TVTMS*' '/Lexicons/TBESH*'
+node hebrew/tools/inventory-ot.cjs --macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data   # --check で一致確認
+```
 
 ## 形式（`data/DEU/<章>.json`）
 
