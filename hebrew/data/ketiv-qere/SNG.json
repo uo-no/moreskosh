@@ -1,0 +1,95 @@
+{
+  "description": "雅歌のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "SNG",
+  "items": [
+    {
+      "tahotRef": "Sng.1.17#04",
+      "book": "SNG",
+      "chapter": "1",
+      "verse": "17",
+      "chapterJa": "1",
+      "verseJa": "17",
+      "kind": "meaning",
+      "wordId": "o22001017005",
+      "textIs": "qere",
+      "qere": {
+        "text": "רַהִיטֵ֖נוּ",
+        "strong": "H7351/H9025",
+        "morph": "HNcmsc/Sp1bp"
+      },
+      "ketiv": {
+        "text": "רַחִיטֵנוּ",
+        "strong": "H7351/H9025",
+        "morph": "HNcbsc/Sp1bp"
+      },
+      "leningrad": "רַחִיטֵ֖נוּ"
+    },
+    {
+      "tahotRef": "Sng.2.11#03",
+      "book": "SNG",
+      "chapter": "2",
+      "verse": "11",
+      "chapterJa": "2",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o22002011004",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַסְּתָ֖יו",
+        "strong": "H9009/H5638",
+        "morph": "HTd/Ncmsa"
+      },
+      "ketiv": {
+        "text": "הַסְּתָו",
+        "strong": "H9009/H5638",
+        "morph": "HTd/Ncbsa"
+      },
+      "leningrad": "הַסְּתָ֖ו"
+    },
+    {
+      "tahotRef": "Sng.2.13#09",
+      "book": "SNG",
+      "chapter": "2",
+      "verse": "13",
+      "chapterJa": "2",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o22002013010",
+      "textIs": "qere",
+      "qere": {
+        "text": "לָ֛ךְ",
+        "strong": "H9005/H9032",
+        "morph": "HR/Sp2fs"
+      },
+      "ketiv": {
+        "text": "לְכִי",
+        "strong": "H1980G",
+        "morph": "HVqv2fs"
+      },
+      "leningrad": "לָ֛כְי"
+    },
+    {
+      "tahotRef": "Sng.4.9#05",
+      "book": "SNG",
+      "chapter": "4",
+      "verse": "9",
+      "chapterJa": "4",
+      "verseJa": "9",
+      "kind": "meaning",
+      "wordId": "o22004009006",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּאַחַ֣ת",
+        "strong": "H9003/H0259",
+        "morph": "HR/Acfsa"
+      },
+      "ketiv": {
+        "text": "בְּאַחַד",
+        "strong": "H9003/H0259",
+        "morph": "HR/Ncbsc"
+      },
+      "leningrad": "בְּאַחַ֣ד"
+    }
+  ]
+}

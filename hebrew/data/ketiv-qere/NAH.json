@@ -1,0 +1,95 @@
+{
+  "description": "ナホム書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "NAH",
+  "items": [
+    {
+      "tahotRef": "Nam.1.3#04",
+      "book": "NAH",
+      "chapter": "1",
+      "verse": "3",
+      "chapterJa": "1",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o34001003005",
+      "textIs": "qere",
+      "qere": {
+        "text": "וּגְדָל",
+        "strong": "H9002/H1419A",
+        "morph": "HC/Aamsc"
+      },
+      "ketiv": {
+        "text": "וּגְדוֹל",
+        "strong": "H9002/H1419A",
+        "morph": "HC/Aabsc"
+      },
+      "leningrad": "וּגְדָול־"
+    },
+    {
+      "tahotRef": "Nam.1.15(2.1)#17",
+      "book": "NAH",
+      "chapter": "2",
+      "verse": "1",
+      "chapterJa": "1",
+      "verseJa": "15",
+      "kind": "spelling",
+      "wordId": "o34002001018",
+      "textIs": "qere",
+      "qere": {
+        "text": "לַֽעֲבָר",
+        "strong": "H9005/H5674A",
+        "morph": "HR/Vqcc"
+      },
+      "ketiv": {
+        "text": "לַעֲבוֹר",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "לַֽעֲבָור־"
+    },
+    {
+      "tahotRef": "Nam.2.5(2.6)#04",
+      "book": "NAH",
+      "chapter": "2",
+      "verse": "6",
+      "chapterJa": "2",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o34002006005",
+      "textIs": "qere",
+      "qere": {
+        "text": "בַּהֲלִֽיכָתָ֑ם",
+        "strong": "H9003/H1979/H9028",
+        "morph": "HR/Ncfsc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "בַהֲלִכוֹתָם",
+        "strong": "H9003/H1979/H9028",
+        "morph": "HR/Ncfpc/Sp3mp"
+      },
+      "leningrad": "בַּהֲלִֽכָותָ֑ם"
+    },
+    {
+      "tahotRef": "Nam.3.3#14",
+      "book": "NAH",
+      "chapter": "3",
+      "verse": "3",
+      "chapterJa": "3",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o34003003015",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְכָשְׁל֖וּ",
+        "strong": "H9001/H3782",
+        "morph": "Hc/Vqq3cp"
+      },
+      "ketiv": {
+        "text": "יִכְשְׁלוּ",
+        "strong": "H3782",
+        "morph": "HVqi3mp"
+      },
+      "leningrad": "יְכָשְׁל֖וּ"
+    }
+  ]
+}

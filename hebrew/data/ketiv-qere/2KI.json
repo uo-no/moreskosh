@@ -1,0 +1,1657 @@
+{
+  "description": "列王紀下のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "2KI",
+  "items": [
+    {
+      "tahotRef": "2Ki.2.16#26",
+      "book": "2KI",
+      "chapter": "2",
+      "verse": "16",
+      "chapterJa": "2",
+      "verseJa": "16",
+      "kind": "spelling",
+      "wordId": "o12002016027",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַגֵּאָי֑וֹת",
+        "strong": "H9009/H1516R",
+        "morph": "HTd/Ncbpa"
+      },
+      "ketiv": {
+        "text": "הַגְּיָאוֹת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַגֵּיאָ֑וֹת"
+    },
+    {
+      "tahotRef": "2Ki.3.24#12",
+      "book": "2KI",
+      "chapter": "3",
+      "verse": "24",
+      "chapterJa": "3",
+      "verseJa": "24",
+      "kind": "meaning",
+      "wordId": "o12003024013",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיַּכּוּ",
+        "strong": "H9001/H5221",
+        "morph": "Hc/Vhw3mp"
+      },
+      "ketiv": {
+        "text": "וַיָּבוֹ",
+        "strong": "H9001/H0935G",
+        "morph": "Hc/Vqw3mp"
+      },
+      "leningrad": "וַיַּבּוּ־"
+    },
+    {
+      "tahotRef": "2Ki.4.2#11",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "2",
+      "chapterJa": "4",
+      "verseJa": "2",
+      "kind": "spelling",
+      "wordId": "o12004002012",
+      "textIs": "qere",
+      "qere": {
+        "text": "לָ֖ךְ",
+        "strong": "H9005/H9032",
+        "morph": "HR/Sp2fs"
+      },
+      "ketiv": {
+        "text": "לְכִי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "לָ֖כְי"
+    },
+    {
+      "tahotRef": "2Ki.4.3#10",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "3",
+      "chapterJa": "4",
+      "verseJa": "3",
+      "kind": "spelling",
+      "wordId": "o12004003011",
+      "textIs": "qere",
+      "qere": {
+        "text": "שְׁכֵנָ֑יִךְ",
+        "strong": "H7934/H9022",
+        "morph": "HNcmpc/Sp2fs"
+      },
+      "ketiv": {
+        "text": "שִׁכְנָכֵי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "שְׁכֵנָ֑כִי"
+    },
+    {
+      "tahotRef": "2Ki.4.5#12",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "5",
+      "chapterJa": "4",
+      "verseJa": "5",
+      "kind": "spelling",
+      "wordId": "o12004005013",
+      "textIs": "qere",
+      "qere": {
+        "text": "מוֹצָֽקֶת",
+        "strong": "H3332G",
+        "morph": "HVhrfsa"
+      },
+      "ketiv": {
+        "text": "מֵיצָקֶת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "מֹיצָֽקֶת׃"
+    },
+    {
+      "tahotRef": "2Ki.4.7#12",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "7",
+      "chapterJa": "4",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o12004007013",
+      "textIs": "qere",
+      "qere": {
+        "text": "נִשְׁיֵ֑ךְ",
+        "strong": "H5386/H9022",
+        "morph": "HNcmsc/Sp2fs"
+      },
+      "ketiv": {
+        "text": "נִשְׁיֵכִי",
+        "strong": "H5386/H9022",
+        "morph": "HNcbsc/Sp2fs"
+      },
+      "leningrad": "נִשְׁיֵ֑כְי"
+    },
+    {
+      "tahotRef": "2Ki.4.7#14",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "7",
+      "chapterJa": "4",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o12004007016",
+      "textIs": "qere",
+      "qere": {
+        "text": "וּבָנַ֔יִךְ",
+        "strong": "H9002/H1121A/H9022",
+        "morph": "HC/Ncmpc/Sp2fs"
+      },
+      "ketiv": {
+        "text": "בְּנֵיכִי",
+        "strong": "H1121A/H9022",
+        "morph": "HNcmpc/Sp2fs"
+      },
+      "leningrad": "ֻבָנַ֔יִכְי"
+    },
+    {
+      "tahotRef": "2Ki.4.16#06",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "16",
+      "chapterJa": "4",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o12004016007",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַ֖תְּ",
+        "strong": "H0859C",
+        "morph": "HPp2fs"
+      },
+      "ketiv": {
+        "text": "אַתִּי",
+        "strong": "H0859B",
+        "morph": "HPp2fs"
+      },
+      "leningrad": "אַ֖תְּי"
+    },
+    {
+      "tahotRef": "2Ki.4.23#03",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "23",
+      "chapterJa": "4",
+      "verseJa": "23",
+      "kind": "meaning",
+      "wordId": "o12004023004",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַ֣תְּ",
+        "strong": "H0859C",
+        "morph": "HPp2fs"
+      },
+      "ketiv": {
+        "text": "אַתִּי",
+        "strong": "H0859B",
+        "morph": "HPp2fs"
+      },
+      "leningrad": "אַ֣תְּי"
+    },
+    {
+      "tahotRef": "2Ki.4.23#04",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "23",
+      "chapterJa": "4",
+      "verseJa": "23",
+      "kind": "spelling",
+      "wordId": "o12004023006",
+      "textIs": "qere",
+      "qere": {
+        "text": "הֹלֶ֤כֶת",
+        "strong": "H1980G",
+        "morph": "HVqrfsa"
+      },
+      "ketiv": {
+        "text": "הֹלַכְתִּי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הֹלֶ֤כֶתי"
+    },
+    {
+      "tahotRef": "2Ki.4.34#14",
+      "book": "2KI",
+      "chapter": "4",
+      "verse": "34",
+      "chapterJa": "4",
+      "verseJa": "34",
+      "kind": "meaning",
+      "wordId": "o12004034015",
+      "textIs": "qere",
+      "qere": {
+        "text": "כַּפָּ֔יו",
+        "strong": "H3709G/H9023",
+        "morph": "HNcfdc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "כַּפּוֹ",
+        "strong": "H3709G/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "כַּפָּ֔ו"
+    },
+    {
+      "tahotRef": "2Ki.5.9#03",
+      "book": "2KI",
+      "chapter": "5",
+      "verse": "9",
+      "chapterJa": "5",
+      "verseJa": "9",
+      "kind": "meaning",
+      "wordId": "o12005009004",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּסוּסָ֣יו",
+        "strong": "H9003/H5483M/H9023",
+        "morph": "HR/Ncmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "בְּסוּסוֹ",
+        "strong": "H9003/H5483M/H9023",
+        "morph": "HR/Ncmsc/Sp3ms"
+      },
+      "leningrad": "בְּסוּסָ֣ו"
+    },
+    {
+      "tahotRef": "2Ki.5.12#03",
+      "book": "2KI",
+      "chapter": "5",
+      "verse": "12",
+      "chapterJa": "5",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o12005012004",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֲמָנָ֨ה",
+        "strong": "H0549H",
+        "morph": "HNpl"
+      },
+      "ketiv": {
+        "text": "אֲבָנָה",
+        "strong": "H0071",
+        "morph": "HNpl"
+      },
+      "leningrad": "אֲבָנָ֨ה"
+    },
+    {
+      "tahotRef": "2Ki.5.18#23",
+      "book": "2KI",
+      "chapter": "5",
+      "verse": "18",
+      "chapterJa": "5",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "",
+      "textIs": "",
+      "qere": {
+        "text": "",
+        "strong": "",
+        "morph": ""
+      },
+      "ketiv": {
+        "text": "נָא",
+        "strong": "H4994",
+        "morph": "HTj"
+      },
+      "leningrad": "נא"
+    },
+    {
+      "tahotRef": "2Ki.5.25#09",
+      "book": "2KI",
+      "chapter": "5",
+      "verse": "25",
+      "chapterJa": "5",
+      "verseJa": "25",
+      "kind": "meaning",
+      "wordId": "o12005025010",
+      "textIs": "qere",
+      "qere": {
+        "text": "מֵאַ֖יִן",
+        "strong": "H9006/H0370",
+        "morph": "HR/Ti"
+      },
+      "ketiv": {
+        "text": "מֵאָן",
+        "strong": "H9006/H0575",
+        "morph": "HR/Ti"
+      },
+      "leningrad": "מֵאִַ֖ן"
+    },
+    {
+      "tahotRef": "2Ki.6.10#11",
+      "book": "2KI",
+      "chapter": "6",
+      "verse": "10",
+      "chapterJa": "6",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o12006010012",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְהִזְהִיר֖וֹ",
+        "strong": "H9001/H2094B/H9033",
+        "morph": "Hc/Vhq3ms/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְהִזְהִירָהּ",
+        "strong": "H9001/H2094B/H9034",
+        "morph": "Hc/Vhq3ms/Sp3fs"
+      },
+      "leningrad": "וְהִזְהִירֹ֖ה"
+    },
+    {
+      "tahotRef": "2Ki.6.25#16",
+      "book": "2KI",
+      "chapter": "6",
+      "verse": "25",
+      "chapterJa": "6",
+      "verseJa": "25",
+      "kind": "meaning",
+      "wordId": "o12006025018",
+      "textIs": "qere",
+      "qere": {
+        "text": "דִּבְיוֹנִ֖ים",
+        "strong": "H1686",
+        "morph": "HNcmpa"
+      },
+      "ketiv": {
+        "text": "חֲרֵייוֹנִים",
+        "strong": "H2716//H3123",
+        "morph": "HNcmpc//Ncmpa"
+      },
+      "leningrad": "חִרְייוֹנִ֖ים"
+    },
+    {
+      "tahotRef": "2Ki.7.12#23",
+      "book": "2KI",
+      "chapter": "7",
+      "verse": "12",
+      "chapterJa": "7",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o12007012024",
+      "textIs": "qere",
+      "qere": {
+        "text": "בַשָּׂדֶה֙",
+        "strong": "H9003/H7704G",
+        "morph": "HR/Ncmsa"
+      },
+      "ketiv": {
+        "text": "בְהַשָּׂדֶה",
+        "strong": "H9003/H9009/H7704G",
+        "morph": "HR/Td/Ncbsa"
+      },
+      "leningrad": "בַהשָּׂדֶה֙"
+    },
+    {
+      "tahotRef": "2Ki.7.13#16",
+      "book": "2KI",
+      "chapter": "7",
+      "verse": "13",
+      "chapterJa": "7",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o12007013017",
+      "textIs": "qere",
+      "qere": {
+        "text": "הֲמ֤וֹן",
+        "strong": "H1995A",
+        "morph": "HNcmsc"
+      },
+      "ketiv": {
+        "text": "הֶהָמוֹן",
+        "strong": "H9009/H1995A",
+        "morph": "HTd/Ncbsc"
+      },
+      "leningrad": "הֲהמ֤וֹן"
+    },
+    {
+      "tahotRef": "2Ki.7.15#14",
+      "book": "2KI",
+      "chapter": "7",
+      "verse": "15",
+      "chapterJa": "7",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o12007015015",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּחָפְזָ֑ם",
+        "strong": "H9003/H2648/H9048",
+        "morph": "HR/Vqcc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "בְּהֵחָפְזָם",
+        "strong": "H9003/H9009/H2648/H9048",
+        "morph": "HR/Td/VNcc/Sp3mp"
+      },
+      "leningrad": "בְּהחָפְזָ֑ם"
+    },
+    {
+      "tahotRef": "2Ki.8.1#12",
+      "book": "2KI",
+      "chapter": "8",
+      "verse": "1",
+      "chapterJa": "8",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o12008001013",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַ֣תְּ",
+        "strong": "H0859C",
+        "morph": "HPp2fs"
+      },
+      "ketiv": {
+        "text": "אַתִּי",
+        "strong": "H0859B",
+        "morph": "HPp2fs"
+      },
+      "leningrad": "אַ֣תְּי"
+    },
+    {
+      "tahotRef": "2Ki.8.10#06",
+      "book": "2KI",
+      "chapter": "8",
+      "verse": "10",
+      "chapterJa": "8",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o12008010007",
+      "textIs": "qere",
+      "qere": {
+        "text": "ל֖וֹ",
+        "strong": "H9005/H9033",
+        "morph": "HR/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לֹא",
+        "strong": "H3808",
+        "morph": "HTn"
+      },
+      "leningrad": "לֹ֖א"
+    },
+    {
+      "tahotRef": "2Ki.8.17#08",
+      "book": "2KI",
+      "chapter": "8",
+      "verse": "17",
+      "chapterJa": "8",
+      "verseJa": "17",
+      "kind": "meaning",
+      "wordId": "o12008017009",
+      "textIs": "qere",
+      "qere": {
+        "text": "שָׁנִ֔ים",
+        "strong": "H8141",
+        "morph": "HNcmpa"
+      },
+      "ketiv": {
+        "text": "שָׁנָה",
+        "strong": "H8141",
+        "morph": "HNcfsa"
+      },
+      "leningrad": "שָׁנִ֔ה"
+    },
+    {
+      "tahotRef": "2Ki.9.15#27",
+      "book": "2KI",
+      "chapter": "9",
+      "verse": "15",
+      "chapterJa": "9",
+      "verseJa": "15",
+      "kind": "spelling",
+      "wordId": "o12009015028",
+      "textIs": "qere",
+      "qere": {
+        "text": "לְהַגִּ֥יד",
+        "strong": "H9005/H5046",
+        "morph": "HR/Vhcc"
+      },
+      "ketiv": {
+        "text": "לַגִּיד",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "לְַגִּ֥יד"
+    },
+    {
+      "tahotRef": "2Ki.9.25#04",
+      "book": "2KI",
+      "chapter": "9",
+      "verse": "25",
+      "chapterJa": "9",
+      "verseJa": "25",
+      "kind": "meaning",
+      "wordId": "o12009025005",
+      "textIs": "qere",
+      "qere": {
+        "text": "שָֽׁלִשׁ֔וֹ",
+        "strong": "H7991C/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "שְׁלֹשָׁה",
+        "strong": "H7969",
+        "morph": "HNcfsa"
+      },
+      "leningrad": "שָֽׁלִשֹׁ֔ה"
+    },
+    {
+      "tahotRef": "2Ki.9.33#02",
+      "book": "2KI",
+      "chapter": "9",
+      "verse": "33",
+      "chapterJa": "9",
+      "verseJa": "33",
+      "kind": "meaning",
+      "wordId": "o12009033003",
+      "textIs": "qere",
+      "qere": {
+        "text": "שִׁמְט֖וּהָ",
+        "strong": "H8058/H9034",
+        "morph": "HVqv2mp/Sp3fs"
+      },
+      "ketiv": {
+        "text": "שִׁמְטֻהוּ",
+        "strong": "H8058/H9033",
+        "morph": "HVqv2mp/Sp3ms"
+      },
+      "leningrad": "שִׁמְטֻ֖הָו"
+    },
+    {
+      "tahotRef": "2Ki.9.37#01",
+      "book": "2KI",
+      "chapter": "9",
+      "verse": "37",
+      "chapterJa": "9",
+      "verseJa": "37",
+      "kind": "spelling",
+      "wordId": "o12009037002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְֽהָיְתָ֞ה",
+        "strong": "H9001/H1961",
+        "morph": "Hc/Vqq3fs"
+      },
+      "ketiv": {
+        "text": "וְהָיָת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וְֽהָיְתָ֞"
+    },
+    {
+      "tahotRef": "2Ki.10.27#10",
+      "book": "2KI",
+      "chapter": "10",
+      "verse": "27",
+      "chapterJa": "10",
+      "verseJa": "27",
+      "kind": "meaning",
+      "wordId": "o12010027011",
+      "textIs": "qere",
+      "qere": {
+        "text": "לְמֽוֹצָא֖וֹת",
+        "strong": "H9005/H4163",
+        "morph": "HR/Ncfpa"
+      },
+      "ketiv": {
+        "text": "לְמַחֲרָאוֹת",
+        "strong": "H9005/H4280",
+        "morph": "HR/Ncfpa"
+      },
+      "leningrad": "לְמֹֽחָרא֖וֹת"
+    },
+    {
+      "tahotRef": "2Ki.11.1#04",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "1",
+      "chapterJa": "11",
+      "verseJa": "1",
+      "kind": "meaning",
+      "wordId": "o12011001005",
+      "textIs": "qere",
+      "qere": {
+        "text": "רָאֲתָ֖ה",
+        "strong": "H7200G",
+        "morph": "HVqp3fs"
+      },
+      "ketiv": {
+        "text": "וְרָאֲתָה",
+        "strong": "H9002/H7200G",
+        "morph": "HC/Vqp3fs"
+      },
+      "leningrad": "ורָאֲתָ֖ה"
+    },
+    {
+      "tahotRef": "2Ki.11.2#17",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "2",
+      "chapterJa": "11",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o12011002018",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמּ֣וּמָתִ֔ים",
+        "strong": "H9009/H4191",
+        "morph": "HTd/VHsmpa"
+      },
+      "ketiv": {
+        "text": "הַמָּמוֹתְתִים",
+        "strong": "H9009/H4191",
+        "morph": "HTd/VOrmpa"
+      },
+      "leningrad": "הַמֻּ֣מָותִ֔תים"
+    },
+    {
+      "tahotRef": "2Ki.11.4#08",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "4",
+      "chapterJa": "11",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o12011004009",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֵּא֗וֹת",
+        "strong": "H9009/H3967",
+        "morph": "HTd/Ncfpa"
+      },
+      "ketiv": {
+        "text": "הַמֵּאיוֹת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַמֵּאֹ֗יות"
+    },
+    {
+      "tahotRef": "2Ki.11.9#03",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "9",
+      "chapterJa": "11",
+      "verseJa": "9",
+      "kind": "spelling",
+      "wordId": "o12011009004",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֵּא֗וֹת",
+        "strong": "H9009/H3967",
+        "morph": "HTd/Ncfpa"
+      },
+      "ketiv": {
+        "text": "הַמֵּאיוֹת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַמֵּאֹ֗יות"
+    },
+    {
+      "tahotRef": "2Ki.11.10#04",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "10",
+      "chapterJa": "11",
+      "verseJa": "10",
+      "kind": "spelling",
+      "wordId": "o12011010005",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֵּא֗וֹת",
+        "strong": "H9009/H3967",
+        "morph": "HTd/Ncfpa"
+      },
+      "ketiv": {
+        "text": "הַמֵּאיוֹת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַמֵּאֹ֗יות"
+    },
+    {
+      "tahotRef": "2Ki.11.15#06",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "15",
+      "chapterJa": "11",
+      "verseJa": "15",
+      "kind": "spelling",
+      "wordId": "o12011015007",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֵּא֣וֹת",
+        "strong": "H9009/H3967",
+        "morph": "HTd/Ncfpa"
+      },
+      "ketiv": {
+        "text": "הַמֵּיאוֹת",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַמֵּיא֣וֹת׀"
+    },
+    {
+      "tahotRef": "2Ki.11.18#09",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "18",
+      "chapterJa": "11",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "o12011018010",
+      "textIs": "qere",
+      "qere": {
+        "text": "מִזְבְּחֹתָ֤יו",
+        "strong": "H4196/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "מִזְבְּחֹתוֹ",
+        "strong": "H4196/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "leningrad": "מִזְבְּחֹתָ֤ו"
+    },
+    {
+      "tahotRef": "2Ki.11.20#12",
+      "book": "2KI",
+      "chapter": "11",
+      "verse": "20",
+      "chapterJa": "11",
+      "verseJa": "20",
+      "kind": "meaning",
+      "wordId": "o12011020013",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֶּֽלֶךְ",
+        "strong": "H9009/H4428G/H9016/",
+        "morph": "HTd/Ncmsa"
+      },
+      "ketiv": {
+        "text": "מֶלֶךְ",
+        "strong": "H4428G/H9016/",
+        "morph": "HNcbsa"
+      },
+      "leningrad": "ַמֶּֽלֶךְ׃ ס"
+    },
+    {
+      "tahotRef": "2Ki.12.9(12.10)#13",
+      "book": "2KI",
+      "chapter": "12",
+      "verse": "10",
+      "chapterJa": "12",
+      "verseJa": "9",
+      "kind": "meaning",
+      "wordId": "o12012010014",
+      "textIs": "qere",
+      "qere": {
+        "text": "מִיָּמִ֗ין",
+        "strong": "H9006/H3225G",
+        "morph": "HR/Ncfsa"
+      },
+      "ketiv": {
+        "text": "בַּיָּמִין",
+        "strong": "H9003/H3225G",
+        "morph": "HRd/Ncbsa"
+      },
+      "leningrad": "בִיָּמִ֗ין"
+    },
+    {
+      "tahotRef": "2Ki.12.11(12.12)#06",
+      "book": "2KI",
+      "chapter": "12",
+      "verse": "12",
+      "chapterJa": "12",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o12012012007",
+      "textIs": "qere",
+      "qere": {
+        "text": "יְדֵי֙",
+        "strong": "H3027G",
+        "morph": "HNcbdc"
+      },
+      "ketiv": {
+        "text": "יַד",
+        "strong": "H3027G",
+        "morph": "HNcbsc"
+      },
+      "leningrad": "יְדֵ֙"
+    },
+    {
+      "tahotRef": "2Ki.12.11(12.12)#09",
+      "book": "2KI",
+      "chapter": "12",
+      "verse": "12",
+      "chapterJa": "12",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o12012012011",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֻּפְקָדִ֖ים",
+        "strong": "H9009/H6485J",
+        "morph": "HTd/VHsmpa"
+      },
+      "ketiv": {
+        "text": "הַפְּקֻדִים",
+        "strong": "H9009/H6485J",
+        "morph": "HTd/Vqsmpa"
+      },
+      "leningrad": "הַֻפְּקָדִ֖ים"
+    },
+    {
+      "tahotRef": "2Ki.13.6#08",
+      "book": "2KI",
+      "chapter": "13",
+      "verse": "6",
+      "chapterJa": "13",
+      "verseJa": "6",
+      "kind": "spelling",
+      "wordId": "o12013006009",
+      "textIs": "qere",
+      "qere": {
+        "text": "הֶחֱטִ֥יא",
+        "strong": "H2398",
+        "morph": "HVhp3ms"
+      },
+      "ketiv": {
+        "text": "הֶחֱטִי",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הֶחֱטִ֥י"
+    },
+    {
+      "tahotRef": "2Ki.14.2#14",
+      "book": "2KI",
+      "chapter": "14",
+      "verse": "2",
+      "chapterJa": "14",
+      "verseJa": "2",
+      "kind": "meaning",
+      "wordId": "o12014002015",
+      "textIs": "qere",
+      "qere": {
+        "text": "יְהֽוֹעַדָּ֖ן",
+        "strong": "H3086",
+        "morph": "HNpf"
+      },
+      "ketiv": {
+        "text": "יְהוֹעַדִּין",
+        "strong": "H3086",
+        "morph": "HNpf"
+      },
+      "leningrad": "יְהֽוֹעַדָּ֖ין"
+    },
+    {
+      "tahotRef": "2Ki.14.6#28",
+      "book": "2KI",
+      "chapter": "14",
+      "verse": "6",
+      "chapterJa": "14",
+      "verseJa": "6",
+      "kind": "meaning",
+      "wordId": "o12014006029",
+      "textIs": "qere",
+      "qere": {
+        "text": "יוּמָֽת",
+        "strong": "H4191",
+        "morph": "HVHi3ms"
+      },
+      "ketiv": {
+        "text": "יָמוּת",
+        "strong": "H4191",
+        "morph": "HVqi3ms"
+      },
+      "leningrad": "יֻמָֽות׃"
+    },
+    {
+      "tahotRef": "2Ki.14.7#06",
+      "book": "2KI",
+      "chapter": "14",
+      "verse": "7",
+      "chapterJa": "14",
+      "verseJa": "7",
+      "kind": "meaning",
+      "wordId": "o12014007007",
+      "textIs": "qere",
+      "qere": {
+        "text": "מֶ֙לַח֙",
+        "strong": "H4417H",
+        "morph": "HNcmsa"
+      },
+      "ketiv": {
+        "text": "הַמֶּלַח",
+        "strong": "H9009/H4417H",
+        "morph": "HTd/Ncbsa"
+      },
+      "leningrad": "המֶ֙לַח֙"
+    },
+    {
+      "tahotRef": "2Ki.14.12#07",
+      "book": "2KI",
+      "chapter": "14",
+      "verse": "12",
+      "chapterJa": "14",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o12014012008",
+      "textIs": "qere",
+      "qere": {
+        "text": "לְאֹהָלָֽיו",
+        "strong": "H9005/H0168H/H9023",
+        "morph": "HR/Ncmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "לְאָהֳלוֹ",
+        "strong": "H9005/H0168H/H9023",
+        "morph": "HR/Ncmsc/Sp3ms"
+      },
+      "leningrad": "לְאֹהָלָֽו׃"
+    },
+    {
+      "tahotRef": "2Ki.14.13#15",
+      "book": "2KI",
+      "chapter": "14",
+      "verse": "13",
+      "chapterJa": "14",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o12014013016",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיָּבֹא֙",
+        "strong": "H9001/H0935G",
+        "morph": "Hc/Vqw3ms"
+      },
+      "ketiv": {
+        "text": "וַיָּבֹאוּ",
+        "strong": "H9001/H0935G",
+        "morph": "Hc/Vqw3mp"
+      },
+      "leningrad": "וַיָּבֹא֙ו"
+    },
+    {
+      "tahotRef": "2Ki.15.25#11",
+      "book": "2KI",
+      "chapter": "15",
+      "verse": "25",
+      "chapterJa": "15",
+      "verseJa": "25",
+      "kind": "meaning",
+      "wordId": "o12015025012",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַמֶּ֙לֶךְ֙",
+        "strong": "H9009/H4428G",
+        "morph": "HTd/Ncmsa"
+      },
+      "ketiv": {
+        "text": "מֶלֶךְ",
+        "strong": "H4428G",
+        "morph": "HNcbsa"
+      },
+      "leningrad": "ַמֶּ֙לֶךְ֙"
+    },
+    {
+      "tahotRef": "2Ki.16.6#14",
+      "book": "2KI",
+      "chapter": "16",
+      "verse": "6",
+      "chapterJa": "16",
+      "verseJa": "6",
+      "kind": "meaning",
+      "wordId": "o12016006015",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַֽאֲדוֹמִים֙",
+        "strong": "H9002/H0130",
+        "morph": "HC/Ngmpa"
+      },
+      "ketiv": {
+        "text": "וַאֲרַמִּים",
+        "strong": "H9002/H0761I",
+        "morph": "HC/Ngmpa"
+      },
+      "leningrad": "וַֽאֲרֹמִים֙"
+    },
+    {
+      "tahotRef": "2Ki.16.15#01",
+      "book": "2KI",
+      "chapter": "16",
+      "verse": "15",
+      "chapterJa": "16",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o12016015002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיְצַוֶּ֣ה",
+        "strong": "H9001/H6680",
+        "morph": "Hc/Vpw3ms"
+      },
+      "ketiv": {
+        "text": "וַיְצַוֵּהוּ",
+        "strong": "H9001/H6680/H9033",
+        "morph": "Hc/Vpw3ms/Sp3ms"
+      },
+      "leningrad": "וַיְצַוֶּ֣הו"
+    },
+    {
+      "tahotRef": "2Ki.16.17#09",
+      "book": "2KI",
+      "chapter": "16",
+      "verse": "17",
+      "chapterJa": "16",
+      "verseJa": "17",
+      "kind": "meaning",
+      "wordId": "o12016017010",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֶת",
+        "strong": "H0853",
+        "morph": "HTo"
+      },
+      "ketiv": {
+        "text": "וְאֶת",
+        "strong": "H9002/H0853",
+        "morph": "HC/To"
+      },
+      "leningrad": "ואֶת־"
+    },
+    {
+      "tahotRef": "2Ki.16.18#02",
+      "book": "2KI",
+      "chapter": "16",
+      "verse": "18",
+      "chapterJa": "16",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "o12016018003",
+      "textIs": "qere",
+      "qere": {
+        "text": "מוּסַ֨ךְ",
+        "strong": "H4329",
+        "morph": "HNcmsc"
+      },
+      "ketiv": {
+        "text": "מִיסַךְ",
+        "strong": "H4329",
+        "morph": "HNcbsc"
+      },
+      "leningrad": "מיּסַ֨ךְ"
+    },
+    {
+      "tahotRef": "2Ki.17.13#07",
+      "book": "2KI",
+      "chapter": "17",
+      "verse": "13",
+      "chapterJa": "17",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o12017013008",
+      "textIs": "qere",
+      "qere": {
+        "text": "נְבִיאֵ֨י",
+        "strong": "H5030",
+        "morph": "HNcmpc"
+      },
+      "ketiv": {
+        "text": "נְבִיאוֹ",
+        "strong": "H5030/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "נְבִיאֵ֨ו"
+    },
+    {
+      "tahotRef": "2Ki.17.16#10",
+      "book": "2KI",
+      "chapter": "17",
+      "verse": "16",
+      "chapterJa": "17",
+      "verseJa": "16",
+      "kind": "meaning",
+      "wordId": "o12017016011",
+      "textIs": "qere",
+      "qere": {
+        "text": "שְׁנֵ֣י",
+        "strong": "H8147",
+        "morph": "HNcbdc"
+      },
+      "ketiv": {
+        "text": "שְׁנֵים",
+        "strong": "H8147",
+        "morph": "HNcbda"
+      },
+      "leningrad": "שְׁנֵ֣ים"
+    },
+    {
+      "tahotRef": "2Ki.17.21#12",
+      "book": "2KI",
+      "chapter": "17",
+      "verse": "21",
+      "chapterJa": "17",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o12017021013",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיַּדַּ֨ח",
+        "strong": "H9001/H5080",
+        "morph": "Hc/Vhw3ms"
+      },
+      "ketiv": {
+        "text": "וַיַּדֵּא",
+        "strong": "H9001/H5077A",
+        "morph": "Hc/Vhw3ms"
+      },
+      "leningrad": "וַיַּדַּ֨א"
+    },
+    {
+      "tahotRef": "2Ki.17.31#13",
+      "book": "2KI",
+      "chapter": "17",
+      "verse": "31",
+      "chapterJa": "17",
+      "verseJa": "31",
+      "kind": "meaning",
+      "wordId": "o12017031014",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֱלֹהֵ֥י",
+        "strong": "H0430J",
+        "morph": "HNcmpc"
+      },
+      "ketiv": {
+        "text": "אֱלֹהַּ",
+        "strong": "H0433",
+        "morph": "HNcmsc"
+      },
+      "leningrad": "אֱלֹהֵ֥"
+    },
+    {
+      "tahotRef": "2Ki.17.31#14",
+      "book": "2KI",
+      "chapter": "17",
+      "verse": "31",
+      "chapterJa": "17",
+      "verseJa": "31",
+      "kind": "meaning",
+      "wordId": "o12017031016",
+      "textIs": "qere",
+      "qere": {
+        "text": "סְפַרְוָֽיִם",
+        "strong": "H5617",
+        "morph": "HNpl"
+      },
+      "ketiv": {
+        "text": "סְפָרִים",
+        "strong": "H5617",
+        "morph": "HNpl"
+      },
+      "leningrad": "סְפַרְיִָֽם׃"
+    },
+    {
+      "tahotRef": "2Ki.18.27#22",
+      "book": "2KI",
+      "chapter": "18",
+      "verse": "27",
+      "chapterJa": "18",
+      "verseJa": "27",
+      "kind": "meaning",
+      "wordId": "o12018027023",
+      "textIs": "qere",
+      "qere": {
+        "text": "צוֹאָתָ֗ם",
+        "strong": "H6675/H9028",
+        "morph": "HNcfsc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "חֲרֵיהֶם",
+        "strong": "H2716/H9028",
+        "morph": "HNcmpc/Sp3mp"
+      },
+      "leningrad": "חֹרָיהָ֗ם"
+    },
+    {
+      "tahotRef": "2Ki.18.27#25",
+      "book": "2KI",
+      "chapter": "18",
+      "verse": "27",
+      "chapterJa": "18",
+      "verseJa": "27",
+      "kind": "meaning",
+      "wordId": "",
+      "textIs": "",
+      "qere": {
+        "text": "מימֵ֥י רַגְלֵיהֶ֖ם",
+        "strong": "H4325G//H7272/H9028",
+        "morph": "HNcmpc//Ncfdc/Sp3mp"
+      },
+      "ketiv": {
+        "text": "שֵׁינֵיהֶם",
+        "strong": "H7890/H9028",
+        "morph": "HNcbdc/Sp3mp"
+      },
+      "leningrad": "שֵֽׁיַנְיֵהֶ֖ם"
+    },
+    {
+      "tahotRef": "2Ki.19.23#06",
+      "book": "2KI",
+      "chapter": "19",
+      "verse": "23",
+      "chapterJa": "19",
+      "verseJa": "23",
+      "kind": "meaning",
+      "wordId": "o12019023007",
+      "textIs": "qere",
+      "qere": {
+        "text": "בְּרֹ֥ב",
+        "strong": "H9003/H7230",
+        "morph": "HR/Ncmsc"
+      },
+      "ketiv": {
+        "text": "בְּרֶכֶב",
+        "strong": "H9003/H7393G",
+        "morph": "HR/Ncbsc"
+      },
+      "leningrad": "בְּרֹ֥כב"
+    },
+    {
+      "tahotRef": "2Ki.19.23#21",
+      "book": "2KI",
+      "chapter": "19",
+      "verse": "23",
+      "chapterJa": "19",
+      "verseJa": "23",
+      "kind": "meaning",
+      "wordId": "o12019023022",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "קִצּ֔וֹ",
+        "strong": "H7093/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "קִצֹּ֔ה",
+        "strong": "H7093/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "קִצֹּ֔ה"
+    },
+    {
+      "tahotRef": "2Ki.19.31#09",
+      "book": "2KI",
+      "chapter": "19",
+      "verse": "31",
+      "chapterJa": "19",
+      "verseJa": "31",
+      "kind": "meaning",
+      "wordId": "o12019031009",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "יְהוָ֥ה צְבָא֖וֹת",
+        "strong": "H3068G//H6635B",
+        "morph": "HNpt//Ncfpa"
+      },
+      "ketiv": {
+        "text": "יְהוָ֥ה",
+        "strong": "H3068G",
+        "morph": "HNpt"
+      },
+      "leningrad": "יְהוָ֥הֳ֖"
+    },
+    {
+      "tahotRef": "2Ki.19.37#08",
+      "book": "2KI",
+      "chapter": "19",
+      "verse": "37",
+      "chapterJa": "19",
+      "verseJa": "37",
+      "kind": "meaning",
+      "wordId": "o12019037008",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "וְשַׂרְאֶ֤צֶר בָּנָיו֙",
+        "strong": "H9002/H8272G//H1121A/H9023",
+        "morph": "HC/Npm//Ncmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְשַׂרְאֶ֤צֶר",
+        "strong": "H9002/H8272G",
+        "morph": "HC/Npm"
+      },
+      "leningrad": "וְשַׂרְאֶ֤צֶרָָ֙"
+    },
+    {
+      "tahotRef": "2Ki.20.4#05",
+      "book": "2KI",
+      "chapter": "20",
+      "verse": "4",
+      "chapterJa": "20",
+      "verseJa": "4",
+      "kind": "meaning",
+      "wordId": "o12020004006",
+      "textIs": "qere",
+      "qere": {
+        "text": "חָצֵ֖ר",
+        "strong": "H2691A",
+        "morph": "HNcfsa"
+      },
+      "ketiv": {
+        "text": "הָעִיר",
+        "strong": "H9009/H5892B",
+        "morph": "HTd/Ncfsa"
+      },
+      "leningrad": "הָעֵ֖יר"
+    },
+    {
+      "tahotRef": "2Ki.20.13#08",
+      "book": "2KI",
+      "chapter": "20",
+      "verse": "13",
+      "chapterJa": "20",
+      "verseJa": "13",
+      "kind": "meaning",
+      "wordId": "o12020013008",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "נְכֹת֡וֹ",
+        "strong": "H5238/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "נְכֹתֹה",
+        "strong": "H5238/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "נְכֹתֹ֡ה"
+    },
+    {
+      "tahotRef": "2Ki.20.18#07",
+      "book": "2KI",
+      "chapter": "20",
+      "verse": "18",
+      "chapterJa": "20",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "o12020018008",
+      "textIs": "qere",
+      "qere": {
+        "text": "יִקָּ֑חוּ",
+        "strong": "H3947G",
+        "morph": "HVqi3mp"
+      },
+      "ketiv": {
+        "text": "יִקָּח",
+        "strong": "H3947G",
+        "morph": "HVqi3ms"
+      },
+      "leningrad": "יִקָּ֑חֻ"
+    },
+    {
+      "tahotRef": "2Ki.21.12#15",
+      "book": "2KI",
+      "chapter": "21",
+      "verse": "12",
+      "chapterJa": "21",
+      "verseJa": "12",
+      "kind": "meaning",
+      "wordId": "o12021012016",
+      "textIs": "qere",
+      "qere": {
+        "text": "שֹׁ֣מְעָ֔הּ",
+        "strong": "H8085G/H9034",
+        "morph": "HVqrmsc/Sp3fs"
+      },
+      "ketiv": {
+        "text": "שֹׁמְעָיו",
+        "strong": "H8085G/H9033",
+        "morph": "HVqrmpc/Sp3ms"
+      },
+      "leningrad": "שֹׁ֣מְעָ֔יּו"
+    },
+    {
+      "tahotRef": "2Ki.22.5#01",
+      "book": "2KI",
+      "chapter": "22",
+      "verse": "5",
+      "chapterJa": "22",
+      "verseJa": "5",
+      "kind": "spelling",
+      "wordId": "o12022005002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְיִתְּנֻ֗הוּ",
+        "strong": "H9002/H5414G/H9033",
+        "morph": "HC/Vqu3mp/Sp3ms"
+      },
+      "ketiv": {
+        "text": "וְיִתְּנֹה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "וְיִתְּנֻ֗הֻ"
+    },
+    {
+      "tahotRef": "2Ki.22.5#07",
+      "book": "2KI",
+      "chapter": "22",
+      "verse": "5",
+      "chapterJa": "22",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o12022005009",
+      "textIs": "qere",
+      "qere": {
+        "text": "בֵּ֣ית",
+        "strong": "H1004B",
+        "morph": "HNcmsc"
+      },
+      "ketiv": {
+        "text": "בְּבֵית",
+        "strong": "H9003/H1004B",
+        "morph": "HR/Ncbsc"
+      },
+      "leningrad": "בבֵּ֣ית"
+    },
+    {
+      "tahotRef": "2Ki.23.10#06",
+      "book": "2KI",
+      "chapter": "23",
+      "verse": "10",
+      "chapterJa": "23",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o12023010007",
+      "textIs": "qere",
+      "qere": {
+        "text": "בֶן",
+        "strong": "H1121A",
+        "morph": "HNcmsc"
+      },
+      "ketiv": {
+        "text": "בְנֵי",
+        "strong": "H1121A",
+        "morph": "HNcmpc"
+      },
+      "leningrad": "בֶני־"
+    },
+    {
+      "tahotRef": "2Ki.23.33#07",
+      "book": "2KI",
+      "chapter": "23",
+      "verse": "33",
+      "chapterJa": "23",
+      "verseJa": "33",
+      "kind": "meaning",
+      "wordId": "o12023033008",
+      "textIs": "qere",
+      "qere": {
+        "text": "מִמְּלֹ֖ךְ",
+        "strong": "H9006/H4427A",
+        "morph": "HR/Vqcc"
+      },
+      "ketiv": {
+        "text": "בִּמְלֹךְ",
+        "strong": "H9003/H4427A",
+        "morph": "HR/Vqcc"
+      },
+      "leningrad": "בִּמְּלֹ֖ךְ"
+    },
+    {
+      "tahotRef": "2Ki.23.36#14",
+      "book": "2KI",
+      "chapter": "23",
+      "verse": "36",
+      "chapterJa": "23",
+      "verseJa": "36",
+      "kind": "meaning",
+      "wordId": "o12023036015",
+      "textIs": "qere",
+      "qere": {
+        "text": "זְבוּדָּ֥ה",
+        "strong": "H2080",
+        "morph": "HNpf"
+      },
+      "ketiv": {
+        "text": "זְבִידָה",
+        "strong": "H2080",
+        "morph": "HNpf"
+      },
+      "leningrad": "זְביּדָּ֥ה"
+    },
+    {
+      "tahotRef": "2Ki.24.10#03",
+      "book": "2KI",
+      "chapter": "24",
+      "verse": "10",
+      "chapterJa": "24",
+      "verseJa": "10",
+      "kind": "meaning",
+      "wordId": "o12024010004",
+      "textIs": "qere",
+      "qere": {
+        "text": "עָל֗וּ",
+        "strong": "H5927G",
+        "morph": "HVqp3cp"
+      },
+      "ketiv": {
+        "text": "עָלָה",
+        "strong": "H5927G",
+        "morph": "HVqp3ms"
+      },
+      "leningrad": "עָלֻ֗ה"
+    },
+    {
+      "tahotRef": "2Ki.24.14#12",
+      "book": "2KI",
+      "chapter": "24",
+      "verse": "14",
+      "chapterJa": "24",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o12024014013",
+      "textIs": "qere",
+      "qere": {
+        "text": "עֲשֶׂ֤רֶת",
+        "strong": "H6235",
+        "morph": "HNcfsc"
+      },
+      "ketiv": {
+        "text": "עֲשָׂרָה",
+        "strong": "H6235",
+        "morph": "HNcfsa"
+      },
+      "leningrad": "עֲשֶׂ֤רֶה"
+    },
+    {
+      "tahotRef": "2Ki.24.15#14",
+      "book": "2KI",
+      "chapter": "24",
+      "verse": "15",
+      "chapterJa": "24",
+      "verseJa": "15",
+      "kind": "meaning",
+      "wordId": "o12024015015",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֵילֵ֣י",
+        "strong": "H0352C",
+        "morph": "HNcmpc"
+      },
+      "ketiv": {
+        "text": "אֱוִלֵי",
+        "strong": "H0193B",
+        "morph": "HNcmpc"
+      },
+      "leningrad": "אֵולֵ֣י"
+    },
+    {
+      "tahotRef": "2Ki.24.18#14",
+      "book": "2KI",
+      "chapter": "24",
+      "verse": "18",
+      "chapterJa": "24",
+      "verseJa": "18",
+      "kind": "meaning",
+      "wordId": "o12024018015",
+      "textIs": "qere",
+      "qere": {
+        "text": "חֲמוּטַ֥ל",
+        "strong": "H2537",
+        "morph": "HNpf"
+      },
+      "ketiv": {
+        "text": "חֲמִיטַל",
+        "strong": "H2537",
+        "morph": "HNpf"
+      },
+      "leningrad": "חֲמיּטַ֥ל"
+    },
+    {
+      "tahotRef": "2Ki.25.17#13",
+      "book": "2KI",
+      "chapter": "25",
+      "verse": "17",
+      "chapterJa": "25",
+      "verseJa": "17",
+      "kind": "meaning",
+      "wordId": "o12025017014",
+      "textIs": "qere",
+      "qere": {
+        "text": "אַמּוֹת֒",
+        "strong": "H0520A",
+        "morph": "HNcfpa"
+      },
+      "ketiv": {
+        "text": "אַמָּה",
+        "strong": "H0520A",
+        "morph": "HNcfsa"
+      },
+      "leningrad": "אַמֹּה֒"
+    }
+  ]
+}

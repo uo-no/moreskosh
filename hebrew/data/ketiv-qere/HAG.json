@@ -1,0 +1,29 @@
+{
+  "description": "ハガイ書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "HAG",
+  "items": [
+    {
+      "tahotRef": "Hag.1.8#09",
+      "book": "HAG",
+      "chapter": "1",
+      "verse": "8",
+      "chapterJa": "1",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o37001008010",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְאֶכָּבְדָ֖ה",
+        "strong": "H9002/H3513G",
+        "morph": "HC/VNc1cs"
+      },
+      "ketiv": {
+        "text": "וְאֶכָּבֵד",
+        "strong": "H9002/H3513G",
+        "morph": "HC/VNu1cs"
+      },
+      "leningrad": "וְאֶכָּבְדָ֖"
+    }
+  ]
+}

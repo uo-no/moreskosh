@@ -1,0 +1,73 @@
+{
+  "description": "アモス書のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "AMO",
+  "items": [
+    {
+      "tahotRef": "Amo.8.4#06",
+      "book": "AMO",
+      "chapter": "8",
+      "verse": "4",
+      "chapterJa": "8",
+      "verseJa": "4",
+      "kind": "meaning",
+      "wordId": "o30008004007",
+      "textIs": "qere",
+      "qere": {
+        "text": "עֲנִיֵּי",
+        "strong": "H6041",
+        "morph": "HAampc"
+      },
+      "ketiv": {
+        "text": "עַנְוֵי",
+        "strong": "H6035",
+        "morph": "HAampc"
+      },
+      "leningrad": "עֲנִוֵּי־"
+    },
+    {
+      "tahotRef": "Amo.8.8#14",
+      "book": "AMO",
+      "chapter": "8",
+      "verse": "8",
+      "chapterJa": "8",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o30008008015",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְנִשְׁקְעָ֖ה",
+        "strong": "H9001/H8257",
+        "morph": "Hc/VNq3fs"
+      },
+      "ketiv": {
+        "text": "וְנִשְׁקָה",
+        "strong": "H9001/H8248G",
+        "morph": "Hc/VNq3fs"
+      },
+      "leningrad": "וְנִשְׁקְהָ֖"
+    },
+    {
+      "tahotRef": "Amo.9.6#03",
+      "book": "AMO",
+      "chapter": "9",
+      "verse": "6",
+      "chapterJa": "9",
+      "verseJa": "6",
+      "kind": "meaning",
+      "wordId": "o30009006004",
+      "textIs": "qere",
+      "qere": {
+        "text": "מַעֲלוֹתָ֔יו",
+        "strong": "H4609B/H9023",
+        "morph": "HNcfpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "מַעֲלוֹתוֹ",
+        "strong": "H4609B/H9023",
+        "morph": "HNcfsc/Sp3ms"
+      },
+      "leningrad": "מַעֲלוֹתָ֔ו"
+    }
+  ]
+}

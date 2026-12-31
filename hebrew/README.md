@@ -1,6 +1,6 @@
-# 赤版（ヘブライ語聖書）データ：申命記（キュー #684・段階0＋1）
+# 赤版（ヘブライ語聖書）データ：旧約39書（申命記はキュー #684、残り38書は #967）
 
-赤版は FishGate 内のフラグの内側で先に作り、説教準備で使って確かめてから公開を判断する（本人決定 2026-12-14）。このフォルダはその最初の割り当て単位である**申命記34章**の、棚卸し実測（段階0）と変換データ（段階1）を置く。
+赤版は FishGate 内のフラグの内側で先に作り、説教準備で使って確かめてから公開を判断する（本人決定 2026-12-14）。このフォルダは旧約39書の棚卸し実測と変換データを置く。最初に**申命記34章**（段階0＋1）を作り、#967 で残り38書を同じ形で足した。38書ぶんの違いと注意は末尾の「申命記以外の38書」にまとめ、そこに書いていないことは申命記と同じ。
 
 `public/` の外に置いているので、サイトの公開 URL からは見えない。表示（段階2、キュー #693）では、`dist/` の配信用ファイルを Supabase Storage の非公開バケット `red-edition` に置き、**本人のアカウントだけ**が FishGate の作業台で読む（本人決定 2026-12-16。詳細は `docs/development/red-edition-deu-display.md`）。
 
@@ -10,10 +10,14 @@
 | --- | --- |
 | `data/DEU/<章>.json` | 申命記の章ごとのトークン（34ファイル）。形は下の「形式」 |
 | `data/DEU/verse-map.json` | 節番号の対応。ヘブライ語の「章:節」→ 日本語訳（口語訳・文語訳）の「章:節」。全959節 |
+| `data/<書>/<章>.json`・`verse-map.json` | 残り38書（#967）。`tools/convert-ot.cjs` の生成物 |
+| `data/ketiv-qere/<書>.json` | 39書のケティブ／ケレ（#967）。データに保持するだけで、表示には使わない |
 | `inventory/DEU.json` | 棚卸しの実測値。各項目に数え方の定義（`def`）と値（`value`） |
 | `inventory/DEU.md` | 実測値の表（報告用） |
 | `inventory/OT.json`・`OT.md` | 旧約39書の棚卸し実測（キュー #964）。両方とも `tools/inventory-ot.cjs` の生成物 |
 | `tools/inventory-ot.cjs` | 旧約39書の実測。`--check` で再生成結果との一致を確かめる |
+| `tools/convert-ot.cjs`・`tools/lib-ot.cjs` | 38書の変換とケティブ／ケレの抜き出し。`--check` で一致確認。申命記は書かず、既存の章ファイルと1バイトも違わないことを毎回確かめる |
+| `tools/verify-ot.cjs` | 39書の検査（`inventory/OT.json` との件数照合・残渣・収録しない欄・素材との全欄照合） |
 | `tools/lib.cjs` | 素材の読み込み（MACULA lowfat XML・TVTMS） |
 | `tools/convert-deu.cjs` | 変換。`--check` で、再生成した結果と置いてあるファイルの一致を確かめる |
 | `tools/inventory-deu.cjs` | 実測。`inventory/` の2ファイルのうち JSON を書く（md は手で書いた報告） |
@@ -27,7 +31,7 @@
 - **本文・形態・lemma・Strong 番号・英語グロス**：MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ （© 2022-2024 Biblica, Inc.、**CC BY 4.0**）。使った版はコミット `47db250bd55d0d8577f2a94fba114ef16c35b23c` の `WLC/lowfat/05-Deu-*-lowfat.xml`。MACULA の本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible（CC BY 4.0）、英語グロスは Cherith Glosses（Andi Wu, Cherith Analytics, CC BY 4.0）に由来する。
   - 変更点：属性の取捨（下の「収録しないもの」）と欄名の付け替え、トークンを xml:id の順に並べ直したこと、日本語訳の節番号を足したこと。本文の文字は一字も変えていない。
 - **節番号の対応**（`verse-map.json`）：TVTMS（Translators Versification Traditions with Methodology for Standardisation）, Tyndale House Cambridge / STEPBible.org（**CC BY 4.0**）、https://github.com/STEPBible/STEPBible-Data （コミット `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c`）から作成。
-- **TAHOT**（STEPBible.org, CC BY 4.0）は異読の件数を数えるのにだけ使った。TAHOT のファイル自体は「コピーを他所に置かないでほしい」と求めているので、リポジトリには入れていない（件数と箇所の参照だけを `inventory/` に置く）。
+- **TAHOT**（Tyndale House Cambridge / STEPBible.org, CC BY 4.0）は、異読の件数、ケティブ／ケレ（`data/ketiv-qere/`、1,323語）、節の途中で日本語訳の節が変わる箇所の区切りに使った。TAHOT のファイル自体は「コピーを他所に置かないでほしい」と求めているので、リポジトリには入れていない（リポジトリに置くのは、件数・箇所の参照と、ケティブ／ケレの行から抜き出した欄だけ）。
 - 素材のファイル（XML・TSV）はリポジトリに入れていない。MACULA の素材には、権利確認まで再配布しない意味領域（SDBH）と LXX 対応が含まれるため。
 
 旧約39書の実測（キュー #964）は、同じコミットで `WLC/lowfat/` 全体、TAHOT 全4ファイル、TVTMS、TBESH を取得して実行する。
@@ -100,3 +104,41 @@ node hebrew/tools/inventory-deu.cjs --macula $M --tahot "$A" --tvtms "$T" \
 - **複合固有名詞**：`<c>` でまとめられた複合名（קָדֵשׁ בַּרְנֵעַ 等）14箇所は、語ごとに別のトークン（計29）になり、lemma は名前全体（例 `קָדֵשׁ בַּרְנֵעַ`）、strong は空。
 - **代名詞接尾辞の lemma**：人称・性・数によらず `הוּא` が付く（5件は `מִן`）。区別は strong（接尾辞の字ごとの番号。例：ךָ は `H3509b`、כֶם は `H3641b`）と morph（例 `Sp2ms`）にある。
 - **lemma の表記揺れ**：同じ Strong 番号で母音記号の有無だけが違う lemma がある（`הָלַךְ`／`הלך`〈H1980〉、`חָיָה`／`חיה`〈H2421〉等）。
+
+## 申命記以外の38書（キュー #967）
+
+トークンの欄と並びは申命記と同じ。違いは次のとおり。
+
+- **書コード**：`book` はリポジトリの書コード。`ref` は MACULA の値のままなので、ナホム書だけ `book` が `NAH`、`ref` が `NAM …` になる。
+- **アラム語**：`lang` が `A` のトークン（7,549。創世記2・エズラ記1,835・エレミヤ書25・ダニエル書5,687）は `language` を `arc` にした。
+- **`strong` が2値のもの**：素材が `|` で2つ持つ3件は `H…|H…`。
+- **英語グロスの数字**：`english`・`gloss` に「200」のような数字だけの値が18ある（数詞の訳。素材のまま）。
+
+### 節番号（`verse-map.json`・`chapterJa`・`verseJa`）
+
+- **詩篇の表題**は `verseJa` を `"0"` とした（日本語訳では番号が無い）。リポジトリの口語訳・文語訳の JSON は、表題を1節の先頭にかっこ書きで入れているので、訳文を引くときは1節を見る。
+- **1つの節が日本語訳の2つの節に当たる箇所**は59ある（詩篇で表題が1節の中にある53と、列王紀上18:34・20:3・22:21、ネヘミヤ記7:67、詩篇13:6、イザヤ書63:19）。`hebrewToJa` の値は配列になり、`splits` に語の範囲がある。各トークンの `chapterJa`・`verseJa` は語の単位で分けてある。区切りは TAHOT の参照により、表題以外の6箇所は口語訳・文語訳の本文でも同じ位置で切れることを読んで確かめた。
+- **番号は英語 KJV 系**。リポジトリの口語訳（JA1955）の JSON だけの違いは写していない：次の節にまとめられて番号が無い節（民数記15:4、歴代志上16:12、詩篇49:8・58:4・63:5・65:2・76:8・89:50・105:5・106:21・132:3・132:4、箴言26:18、イザヤ書4:3）と、47:9 を2つに分けた詩篇47:10。文語訳は出エジプト記7:25が無い。
+
+### ケティブ／ケレ（`data/ketiv-qere/<書>.json`）
+
+| 欄 | 内容 |
+| --- | --- |
+| `tahotRef` | TAHOT の参照（英語の節番号。違うときはかっこ内にヘブライ語の節番号） |
+| `chapter`・`verse`／`chapterJa`・`verseJa` | ヘブライ語／日本語訳の章節 |
+| `kind` | `meaning`＝TAHOT の Q(K)（意味に関わる違い、1,013）、`spelling`＝Q(k)（綴りだけ、310） |
+| `wordId` | 対応する本文の語。子音字がケレかケティブのどちらかと一致した語だけに付ける。28件は空（ケレが無い語や、切れ目が違って2語に分かれる語など。推測で結ばない） |
+| `textIs` | MACULA の本文がどちらの子音字か（`qere` 1,230・`ketiv` 61・`both` 4・空 28） |
+| `qere`・`ketiv` | `text`・`strong`（TAHOT の番号体系。MACULA の番号とは違う）・`morph`。`spelling` のケティブは TAHOT に番号・形態が無い。ケレが無い語（書かれているが読まない）は `qere` が空 |
+| `leningrad` | レニングラード写本の文字（ケティブの子音字にケレの母音記号） |
+
+申命記の26語もここに入れた（`data/DEU/` は変えていない）。TAHOT の復元（R）と七十人訳からの補い（X）は入れていない。
+
+### 再生成
+
+素材の取得は上の「旧約39書の実測」と同じ（TBESH は不要）。
+
+```sh
+node hebrew/tools/convert-ot.cjs --macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data   # --check で一致確認
+node hebrew/tools/verify-ot.cjs --macula macula-hebrew/WLC/lowfat                              # --macula なしでも件数・形の検査はできる
+```

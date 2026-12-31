@@ -1,0 +1,447 @@
+{
+  "description": "創世記のケティブ／ケレ。データに保持するだけで、表示には使わない。",
+  "source": "TAHOT（Tyndale House Cambridge / STEPBible.org, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data）の本文種別 Q の行から抜き出し。区切り記号（/ と \\）・波括弧と、語の後ろの句読記号・段落記号（とその番号）を外した",
+  "book": "GEN",
+  "items": [
+    {
+      "tahotRef": "Gen.8.17#14",
+      "book": "GEN",
+      "chapter": "8",
+      "verse": "17",
+      "chapterJa": "8",
+      "verseJa": "17",
+      "kind": "spelling",
+      "wordId": "o01008017015",
+      "textIs": "qere",
+      "qere": {
+        "text": "הַיְצֵ֣א",
+        "strong": "H3318H",
+        "morph": "HVhv2ms"
+      },
+      "ketiv": {
+        "text": "הוֹצֵא",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "הַוְצֵ֣א"
+    },
+    {
+      "tahotRef": "Gen.9.21#07",
+      "book": "GEN",
+      "chapter": "9",
+      "verse": "21",
+      "chapterJa": "9",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o01009021007",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "אָהֳלֽוֹ",
+        "strong": "H0168G/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "אָהֳלֹה",
+        "strong": "H0168G/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "אָהֳלֹֽה׃"
+    },
+    {
+      "tahotRef": "Gen.12.8#08",
+      "book": "GEN",
+      "chapter": "12",
+      "verse": "8",
+      "chapterJa": "12",
+      "verseJa": "8",
+      "kind": "meaning",
+      "wordId": "o01012008008",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "אָהְָל֑וֹ",
+        "strong": "H0168G/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "אָהֳלֹה",
+        "strong": "H0168G/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "אָהֳלֹ֑ה"
+    },
+    {
+      "tahotRef": "Gen.13.3#12",
+      "book": "GEN",
+      "chapter": "13",
+      "verse": "3",
+      "chapterJa": "13",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o01013003013",
+      "textIs": "qere",
+      "qere": {
+        "text": "אָֽהֳלוֹ֙",
+        "strong": "H0168G/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "אָהֳלֹה",
+        "strong": "H0168G/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "אָֽהֳלֹה֙"
+    },
+    {
+      "tahotRef": "Gen.14.2#16",
+      "book": "GEN",
+      "chapter": "14",
+      "verse": "2",
+      "chapterJa": "14",
+      "verseJa": "2",
+      "kind": "spelling",
+      "wordId": "",
+      "textIs": "",
+      "qere": {
+        "text": "צְבוֹיִ֔ם",
+        "strong": "H6636",
+        "morph": "HNpl"
+      },
+      "ketiv": {
+        "text": "צְבֹיִים",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "צְבֹייִ֔ם"
+    },
+    {
+      "tahotRef": "Gen.14.8#09",
+      "book": "GEN",
+      "chapter": "14",
+      "verse": "8",
+      "chapterJa": "14",
+      "verseJa": "8",
+      "kind": "spelling",
+      "wordId": "o01014008010",
+      "textIs": "qere",
+      "qere": {
+        "text": "צְבוֹיִ֔ם",
+        "strong": "H6636",
+        "morph": "HNpl"
+      },
+      "ketiv": {
+        "text": "צְבֹיִים",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "צְבֹייִ֔ם"
+    },
+    {
+      "tahotRef": "Gen.24.33#01",
+      "book": "GEN",
+      "chapter": "24",
+      "verse": "33",
+      "chapterJa": "24",
+      "verseJa": "33",
+      "kind": "meaning",
+      "wordId": "o01024033002",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיּוּשַׂ֤ם",
+        "strong": "H9001/H7760H",
+        "morph": "Hc/VHw3ms"
+      },
+      "ketiv": {
+        "text": "וַיֻּישַׂ֤ם",
+        "strong": "H9001/H3455",
+        "morph": "Hc/Vqw3ms"
+      },
+      "leningrad": ""
+    },
+    {
+      "tahotRef": "Gen.25.23#05",
+      "book": "GEN",
+      "chapter": "25",
+      "verse": "23",
+      "chapterJa": "25",
+      "verseJa": "23",
+      "kind": "spelling",
+      "wordId": "o01025023006",
+      "textIs": "qere",
+      "qere": {
+        "text": "גוֹיִם֙",
+        "strong": "H1471A",
+        "morph": "HNcmpa"
+      },
+      "ketiv": {
+        "text": "גֹיִים",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "גֹייִם֙"
+    },
+    {
+      "tahotRef": "Gen.27.3#11",
+      "book": "GEN",
+      "chapter": "27",
+      "verse": "3",
+      "chapterJa": "27",
+      "verseJa": "3",
+      "kind": "meaning",
+      "wordId": "o01027003012",
+      "textIs": "qere",
+      "qere": {
+        "text": "צָֽיִד",
+        "strong": "H6718A",
+        "morph": "HNcmsa"
+      },
+      "ketiv": {
+        "text": "צֵידָה",
+        "strong": "H6720",
+        "morph": "HNcbsa"
+      },
+      "leningrad": "צָֽיִדה׃"
+    },
+    {
+      "tahotRef": "Gen.27.29#03",
+      "book": "GEN",
+      "chapter": "27",
+      "verse": "29",
+      "chapterJa": "27",
+      "verseJa": "29",
+      "kind": "meaning",
+      "wordId": "o01027029004",
+      "textIs": "qere",
+      "qere": {
+        "text": "וְיִֽשְׁתַּחֲו֤וּ",
+        "strong": "H9002/H7812",
+        "morph": "HC/Vvu3mp"
+      },
+      "ketiv": {
+        "text": "וְיִשְׁתַּחוּ",
+        "strong": "H9002/H7812",
+        "morph": "HC/Vvu3ms"
+      },
+      "leningrad": "וְיִֽשְׁתַּחֲוֻ֤"
+    },
+    {
+      "tahotRef": "Gen.30.11#03",
+      "book": "GEN",
+      "chapter": "30",
+      "verse": "11",
+      "chapterJa": "30",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "",
+      "textIs": "",
+      "qere": {
+        "text": "בָּ֣אגָ֑ד",
+        "strong": "H0935G//H1409",
+        "morph": "HVqp3ms//Ncmsa"
+      },
+      "ketiv": {
+        "text": "בְּגָד",
+        "strong": "H9003/H1409",
+        "morph": "HR/Ncfsa"
+      },
+      "leningrad": "בָּ֣גָ֑ד"
+    },
+    {
+      "tahotRef": "Gen.33.4#07",
+      "book": "GEN",
+      "chapter": "33",
+      "verse": "4",
+      "chapterJa": "33",
+      "verseJa": "4",
+      "kind": "spelling",
+      "wordId": "o01033004007",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "צַוָּארָ֖יו",
+        "strong": "H6677A/H9023",
+        "morph": "HNcmpc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "צַוָּארוֹ",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "צַוָּארָ֖ו"
+    },
+    {
+      "tahotRef": "Gen.35.21#04",
+      "book": "GEN",
+      "chapter": "35",
+      "verse": "21",
+      "chapterJa": "35",
+      "verseJa": "21",
+      "kind": "meaning",
+      "wordId": "o01035021004",
+      "textIs": "ketiv",
+      "qere": {
+        "text": "אָֽהֳל֔וֹ",
+        "strong": "H0168G/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "אָהֳלֹה",
+        "strong": "H0168G/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "אָֽהֳלֹ֔ה"
+    },
+    {
+      "tahotRef": "Gen.36.5#04",
+      "book": "GEN",
+      "chapter": "36",
+      "verse": "5",
+      "chapterJa": "36",
+      "verseJa": "5",
+      "kind": "meaning",
+      "wordId": "o01036005005",
+      "textIs": "qere",
+      "qere": {
+        "text": "יְע֥וּשׁ",
+        "strong": "H3266G",
+        "morph": "HNpm"
+      },
+      "ketiv": {
+        "text": "יְעִישׁ",
+        "strong": "H3274",
+        "morph": "HNpm"
+      },
+      "leningrad": "יְע֥יּשׁ"
+    },
+    {
+      "tahotRef": "Gen.36.14#14",
+      "book": "GEN",
+      "chapter": "36",
+      "verse": "14",
+      "chapterJa": "36",
+      "verseJa": "14",
+      "kind": "meaning",
+      "wordId": "o01036014015",
+      "textIs": "qere",
+      "qere": {
+        "text": "יְע֥וּשׁ",
+        "strong": "H3266G",
+        "morph": "HNpm"
+      },
+      "ketiv": {
+        "text": "יְעִישׁ",
+        "strong": "H3274",
+        "morph": "HNpm"
+      },
+      "leningrad": "יְע֥יּשׁ"
+    },
+    {
+      "tahotRef": "Gen.39.20#11",
+      "book": "GEN",
+      "chapter": "39",
+      "verse": "20",
+      "chapterJa": "39",
+      "verseJa": "20",
+      "kind": "meaning",
+      "wordId": "o01039020012",
+      "textIs": "qere",
+      "qere": {
+        "text": "אֲסִירֵ֥י",
+        "strong": "H0615",
+        "morph": "HNcmpc"
+      },
+      "ketiv": {
+        "text": "אֲסוּרֵי",
+        "strong": "H0631",
+        "morph": "HVqsmpc"
+      },
+      "leningrad": "אֲסִורֵ֥י"
+    },
+    {
+      "tahotRef": "Gen.43.28#08",
+      "book": "GEN",
+      "chapter": "43",
+      "verse": "28",
+      "chapterJa": "43",
+      "verseJa": "28",
+      "kind": "meaning",
+      "wordId": "o01043028009",
+      "textIs": "qere",
+      "qere": {
+        "text": "וַיִּֽשְׁתַּחֲוּֽוּ",
+        "strong": "H9001/H7812",
+        "morph": "Hc/Vvw3mp"
+      },
+      "ketiv": {
+        "text": "וַיִּשְׁתַּחוּ",
+        "strong": "H9001/H7812",
+        "morph": "Hc/Vvw3ms"
+      },
+      "leningrad": "וַיִּֽשְׁתַּחֲוֻּֽ׃"
+    },
+    {
+      "tahotRef": "Gen.49.10#11",
+      "book": "GEN",
+      "chapter": "49",
+      "verse": "10",
+      "chapterJa": "49",
+      "verseJa": "10",
+      "kind": "spelling",
+      "wordId": "o01049010012",
+      "textIs": "qere",
+      "qere": {
+        "text": "שִׁיל֔וֹ",
+        "strong": "H7886",
+        "morph": "HNpm"
+      },
+      "ketiv": {
+        "text": "שִׁילֹה",
+        "strong": "",
+        "morph": ""
+      },
+      "leningrad": "שִׁילֹ֔ה"
+    },
+    {
+      "tahotRef": "Gen.49.11#03",
+      "book": "GEN",
+      "chapter": "49",
+      "verse": "11",
+      "chapterJa": "49",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o01049011004",
+      "textIs": "qere",
+      "qere": {
+        "text": "עִיר֔וֹ",
+        "strong": "H5895/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "עִירֹה",
+        "strong": "H5895/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "עִירֹ֔ה"
+    },
+    {
+      "tahotRef": "Gen.49.11#12",
+      "book": "GEN",
+      "chapter": "49",
+      "verse": "11",
+      "chapterJa": "49",
+      "verseJa": "11",
+      "kind": "meaning",
+      "wordId": "o01049011014",
+      "textIs": "qere",
+      "qere": {
+        "text": "סוּתֽוֹ",
+        "strong": "H5497/H9023",
+        "morph": "HNcmsc/Sp3ms"
+      },
+      "ketiv": {
+        "text": "סוּתֹה",
+        "strong": "H5497/H9023",
+        "morph": "HNcbsc/Sp3ms"
+      },
+      "leningrad": "סוּתֹֽה׃"
+    }
+  ]
+}
