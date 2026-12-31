@@ -67,7 +67,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
     /* ── 中身 ── */
     const CORE = '普段使っている翻訳のそばで原文と語の意味を確かめ、気づきを原稿へ運ぶ、みことばを語る者のためのワークスペースです。';
     const STEPS = ['箇所を開く', '語と節を見る', '命題を自分の言葉で書く', '見たものから選んで書き出す'];
-    const CITES = ['第六講', '第五講', '第二十七講'].map((k) => `― スポルジョン『私の学生たちへの講義』${k}（本サイト訳）`);
+    const CITES = ['第六講', '第五講', '第五講', '第二十七講'].map((k) => `― スポルジョン『私の学生たちへの講義』${k}（本サイト訳）`);
+    const STEP3_QUOTE = 'あなたの教えは、明瞭で、間違いようのないものでなければなりません。そのためには、まずあなた自身にとって明瞭でなければなりません。';
     const NEH = JSON.parse(fs.readFileSync(path.join(PUB, 'translations/JA1955/NEH/3.json'), 'utf8')).verses['3'];
     const NOT = ['AIに聖書を訳させたり、解釈や霊的な答えを出させたりしません。', '読むことと検索は無料で、広告は入れません。', 'あなたの訳文・メモ・記録は、解約した後も持ち出せます。'];
     const IMGS = 'pc-columns.png,step-2.png,step-1.png,step-2.png,step-3.png,step-4.png';
@@ -88,6 +89,7 @@ const raw = (base, p) => new Promise((resolve, reject) => {
         steps: [...document.querySelectorAll('.fg-step h3')].map((e) => e.textContent),
         stepText: [...document.querySelectorAll('.fg-step .fg-words div > p:first-child')].map((e) => e.textContent).join(' '),
         cites: [...document.querySelectorAll('.fg-sp figcaption')].map((e) => e.textContent),
+        step3: [...document.querySelectorAll('.fg-step')[2].querySelectorAll('.fg-words > .fg-sp blockquote p')].map((e) => e.textContent),
         quotes: document.querySelectorAll('blockquote').length,
         neh: document.querySelector('.fg-quote p').textContent,
         not: [...document.querySelectorAll('.fg-not li')].map((e) => e.textContent),
@@ -109,7 +111,8 @@ const raw = (base, p) => new Promise((resolve, reject) => {
       check(t('説明は1文。meta description にも同じ文'), info.core === CORE && (info.core.match(/。/g) || []).length === 1 && info.desc.includes(CORE), info.core);
       check(t('流れは4段'), JSON.stringify(info.steps) === JSON.stringify(STEPS), JSON.stringify(info.steps));
       check(t('命題の欄・見たものが自動で残る・書き出し時に最後に選ぶ・ワークスペースごとに分かれる'), ['命題の欄', '自動で残ります', '最後に自分で選びます', 'ワークスペースごとに分かれます'].every((w) => info.stepText.includes(w)), info.stepText);
-      check(t('引用はスポルジョンの3つだけ。マッカーサーは無い'), JSON.stringify(info.cites) === JSON.stringify(CITES) && info.quotes === 3 && !/マッカーサー|MacArthur/i.test(info.text));
+      check(t('引用はスポルジョンの4つだけ。マッカーサーは無い'), JSON.stringify(info.cites) === JSON.stringify(CITES) && info.quotes === 4 && !/マッカーサー|MacArthur/i.test(info.text));
+      check(t('3段目の引用は凍結文そのまま（#963）'), JSON.stringify(info.step3) === JSON.stringify([STEP3_QUOTE]), JSON.stringify(info.step3));
       check(t('ネヘミヤ記 3:3 は口語訳の本文そのまま'), info.neh === NEH, info.neh);
       check(t('しないことの凍結文'), JSON.stringify(info.not) === JSON.stringify(NOT));
       check(t('価格・料金・購入の案内が無い'), !/[¥￥]|[0-9,]+円|料金|価格|月額|年額|プラン|購入/.test(info.text + info.desc));

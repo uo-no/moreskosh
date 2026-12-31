@@ -24,3 +24,11 @@
 - `tests/browser/verify-prep-landing.cjs`：受け入れ条件に合わせて書き直した。
 - `tests/browser/verify-prep-yellow.cjs`：段の数（3→4）と、旧見本画面の確認の削除。
 - `tests/visual-baseline/lp-{sp,pc}.png`：撮り直した（ほかの画面の基準画像は変えていない）。
+
+## 追記：#963 3段目にスポルジョンの引用（2026-12-31、本人決定）
+
+- 3「命題を自分の言葉で書く」の説明文と画面画像の間に、第五講の引用（本サイト訳）を足した。形は1・2・4段と同じ（`figure.fg-sp`）。引用は3つから4つになった。
+- 出典の行の先頭の記号は、仕様の「—」ではなく、他の段と同じ「―」にそろえた。
+- 入口（リンク・ボタン）は増やしていない。取り除く入口は無い。
+- 検査：`verify-prep-landing.cjs` の引用の期待値を4つにし、3段目の凍結文の確認を足した（変更前 51/51、変更後 53/53）。`verify-prep-yellow.cjs` 95/95、`verify-prep-start.cjs` 76/76 は変更前後で同じ。
+- 写真：`dev/fishgate-lp-963/screenshots/`（PC 幅 1280・スマホ幅 375）。iPhone 実機は未確認。
