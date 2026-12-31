@@ -275,6 +275,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [interrogative-relative-morph-rule-design.md](interrogative-relative-morph-rule-design.md)
 - [comparison-view-phase-a.md](comparison-view-phase-a.md)
 - [fishgate-links.md](fishgate-links.md)（FishGate Phase A・A1：並行箇所（UBS）と相互参照（OpenBible.info）、#685。生成レポートの数値・相互参照の既定件数の根拠・読書モードの「関連する箇所」との整理・DB の本人作業）
+- [red-edition-ot-display.md](red-edition-ot-display.md)（赤版・全39書の表示と語義の下書き（本人のアカウント限定）、#975。配置の手順・容量の実測・番号のずれの扱い・本人以外に見えないことの確かめ方）
 - [red-edition-deu-display.md](red-edition-deu-display.md)（赤版・申命記の基盤表示（段階2、本人のアカウント限定）、#693。本人の判定の別表・非公開バケットでの配信・節番号の表示・本人の作業の順序）
 - [fishgate-copy.md](fishgate-copy.md)（FishGate Phase A・A5：記録の書式つきコピー・Markdown コピー、#686。中身の並び・失敗時・判断事項（出典のページ番号・自分の訳文の範囲）・未確認の実機確認）
 - [fishgate-import-review.md](fishgate-import-review.md)（FishGate 取り込み確認の整理、#697。旧約のアプリコピー（経路A・B）の判定、貼り付け画面の要約と主ボタン1つ、確認画面の要約・1節ずつ・一覧と「直す」・判断事項（次とつなぐの意味））

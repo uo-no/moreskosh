@@ -2,7 +2,7 @@
 
 赤版は FishGate 内のフラグの内側で先に作り、説教準備で使って確かめてから公開を判断する（本人決定 2026-12-14）。このフォルダは旧約39書の棚卸し実測と変換データを置く。最初に**申命記34章**（段階0＋1）を作り、#967 で残り38書を同じ形で足した。38書ぶんの違いと注意は末尾の「申命記以外の38書」にまとめ、そこに書いていないことは申命記と同じ。
 
-`public/` の外に置いているので、サイトの公開 URL からは見えない。表示（段階2、キュー #693）では、`dist/` の配信用ファイルを Supabase Storage の非公開バケット `red-edition` に置き、**本人のアカウントだけ**が FishGate の作業台で読む（本人決定 2026-12-16。詳細は `docs/development/red-edition-deu-display.md`）。
+`public/` の外に置いているので、サイトの公開 URL からは見えない。表示（段階2、キュー #693）では、`dist/` の配信用ファイルを Supabase Storage の非公開バケット `red-edition` に置き、**本人のアカウントだけ**が FishGate の作業台で読む（本人決定 2026-12-16、全39書は 2026-12-31。詳細は `docs/development/red-edition-ot-display.md`）。
 
 ## ファイル
 
@@ -40,9 +40,10 @@
 | `tools/convert-deu.cjs` | 変換。`--check` で、再生成した結果と置いてあるファイルの一致を確かめる |
 | `tools/inventory-deu.cjs` | 実測。`inventory/` の2ファイルのうち JSON を書く（md は手で書いた報告） |
 | `tools/verify-deu.cjs` | 変換結果の検査（件数・識別子・残渣・収録しない欄・素材との一字一句の照合） |
-| `dist/DEU/<章>.json` | 配信用（#693）。**日本語訳の章ごと**（34ファイル）。英語グロス・role 等を落とした許可リストの形。ヘブライ語の番号はずれる節にだけ `hc`・`hv` |
-| `tools/build-deu-delivery.cjs` | `data/` → `dist/` の生成。`--check` で一致確認 |
-| `tools/upload-deu.cjs` | `dist/` を非公開バケット `red-edition` の `DEU/<章>.json` に置く（本人が service role の鍵で実行。`--check` で一致確認） |
+| `dist/<書>/<章>.json` | 配信用（申命記 #693、全39書 #975）。**日本語訳の章ごと**（929ファイル）。英語グロス・role 等を落とした許可リストの形に、語義の下書きを足したもの。リポジトリに入れるのは申命記だけ（ほかは生成物で、`.gitignore`） |
+| `tools/build-delivery.cjs` | `data/`・`assignments/`・`catalog/` → `dist/` の生成。`--check` で一致確認、`--stats` で容量と件数 |
+| `tools/upload-delivery.cjs` | 配信用ファイルを非公開バケット `red-edition` に置く（本人が service role の鍵で実行。`--dry-run`・`--check`。手順は `docs/development/red-edition-ot-display.md`） |
+| `tools/build-deu-delivery.cjs`・`tools/upload-deu.cjs` | 上の二つを申命記だけで動かす、前からの入口 |
 
 ## 出典とライセンス
 

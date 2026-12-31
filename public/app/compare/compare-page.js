@@ -561,7 +561,7 @@
   /* 今の画面で表示している単位（PC＝面の割り当て、モバイル＝単独 or 上下分割） */
   function visibleUnits() {
     /* #595：旧約の箇所は、持ち込み本文のレーン（自分の訳文）だけを出す（原語・辞書など新約側のデータは無い）。
-       #693：本人のアカウントで赤版を読める書（申命記）は、同じ1面のタブ［ヘブライ語｜自分の訳文］で切り替える。
+       #693：本人のアカウントで赤版を読める書（#975 から旧約の全39書）は、同じ1面のタブ［ヘブライ語｜自分の訳文］で切り替える。
        #701：そのタブに「1節ずつ比較して読む」（ヘブライ語と取り込んだ訳を節ごとに並べる）を足した［ヘブライ語｜1節ずつ比較して読む｜自分の訳文］ */
     if (S.ot) {
       /* #720：旧約でも「記録」を使える。スマホは記録の1面に切り替える。PC は新約と同じ列（#944） */
@@ -7593,7 +7593,7 @@
     body.dataset.sel = otSel() || '';
     if (S.heb && S.heb.sel && S.heb.data && window.RedReader) body.innerHTML = window.RedReader.detailHtml(S.heb.data, S.heb.sel);
     else if (S.lxxSel) lxxDetail(body);
-    else body.innerHTML = `<p class="cmp-empty">${esc(LX.TEXT.noDict)}</p>`;
+    else body.innerHTML = `<p class="cmp-empty">${S.heb && S.heb.data && S.heb.data.status === 'draft' ? 'ヘブライ語の語を押すと、語義の下書きが出ます' : esc(LX.TEXT.noDict)}</p>`;   /* #975 */
   }
   async function lxxDetail(body) {
     const wid = S.lxxSel, L = S.lxx;
@@ -7703,7 +7703,7 @@
       h += `<section class="cmp-verse app-scripture-verse" data-v="${v}"><button type="button" class="cmp-vh" data-v="${v}" aria-label="${v}節を選ぶ">${v}</button><div class="cmp-verse-b app-scripture-set">`;
       for (const k of n.seq) {   /* #925：「並べる順」で積む */
         if (k === 'heb') {
-          const row = ok ? RR.verseRowHtml(d, v, S.heb.sel) : null;
+          const row = ok ? RR.verseRowHtml(d, v, S.heb.sel, S.chapterVerses) : null;
           const miss = ok ? '（この節のヘブライ語本文はありません）' : '（ヘブライ語本文を読み込めませんでした）';
           h += `<div class="cmp-heb-row" data-v="${v}" data-code="HEB">${tag('ヘブライ語')}${row || `<span class="cmp-missing">${miss}</span>`}</div>`;
         } else if (k === LXX_KEY) {
@@ -7723,7 +7723,7 @@
     }
     /* #959：手元の訳が無い章の案内と持ち込みのボタン（#919）は、新約の比較と同じく本文に置かない。入口は「比較する翻訳」のシートの中の1つ */
     /* #954：訳ごとの説明は、本文の終わりに出典と並べる（ヘブライ語の説明と出典 → 七十人訳の説明と出典） */
-    if (n.heb && ok) h += RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to)) + RR.sourceHtml(d);
+    if (n.heb && ok) h += RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to, S.chapterVerses), S.chapterVerses) + RR.sourceHtml(d);
     if (lxRows) h += LX.headHtml(S.ref.book) + (lxx.ok ? LX.creditHtml(lxx, lxRows) : '');
     body.innerHTML = h;
   }
@@ -7735,7 +7735,7 @@
       return;
     }
     const d = S.heb.data;
-    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel)}${RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to))}${RR.sourceHtml(d)}</div>`;
+    body.innerHTML = `<div class="red-view">${RR.textHtml(d, S.ref.from, S.ref.to, S.heb.sel, S.chapterVerses)}${RR.noteHtml(RR.versesIn(d, S.ref.from, S.ref.to, S.chapterVerses), S.chapterVerses)}${RR.sourceHtml(d)}</div>`;
   }
   /* ───────── 箇所の読み込み ───────── */
   /* #595：旧約の章の節番号は、物差しのデータ（口語訳1955 の旧約の節ごとの文字数）から取る。原語のデータは読まない */
