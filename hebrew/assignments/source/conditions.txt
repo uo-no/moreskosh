@@ -1,0 +1,1129 @@
+// 割り当て条件の原稿（キュー #969）。目録 catalog/source/senses-*.txt の条件に足す分を書く。割り当てを直すときはここを直して再生成する
+//
+// @見出し（言語・lemma・Strong・語幹。目録の原稿と同じキー）
+// 語義の番号|条件 条件 …   どれか一つに合えばその語義。1つの条件の中の + は「かつ」
+// ~条件 条件 …             目録の原稿にある条件のうち、割り当てには粗すぎて使わないもの
+// $組 語 語 …              @組 で引く語の一覧
+//
+// 条件の部品：英単語＝MACULA の英語グロス（空白は _、末尾 * は前方一致、∅ は空）／#X＝TAHOT の意味タグの末尾の英字
+//   >X・<X＝同じ語の後ろ・前の部分か、次・前の語に lemma X がある（X は lemma・@組・sfx＝接尾辞・sfx3＝三人称の接尾辞・np＝固有名詞・inf＝不定詞。次の語が目的語のしるし אֵת だけなら、その先の語も見る）
+//   pre:X＝同じ語の前の部分に X がある／in:書＝その書／-書章:節＝その箇所を除く／sg・pl・fem・ptc・imp＝単数・複数・女性・分詞・命令形
+//   <<X＝同じ節の前8語以内に lemma X がある
+//   @inheart＝後ろ3語以内に「心の中で」（בְּ＋לֵב・לֵבָב）がある／! ＝否定
+// 末尾の ^＝同じグロスの用例がほかの語義の箇所に挙がっているが、それは挙げた箇所に限った特別な用法と判断して、この条件を使う
+//
+// 目録で「残り」だった語義は、必ずここに見出しを置く。条件の行が無い見出しは「条件化できない」と判断したもの
+$time יוֹם שָׁנָה חֹדֶשׁ עֵת לַיְלָה בֹּקֶר עֶרֶב שַׁבָּת מוֹעֵד מָחֳרָת צׇהֳרַיִם עוֹלָם
+$place אֶרֶץ עִיר בַּיִת מִדְבָּר הַר שָׂדֶה מָקוֹם שַׁעַר דֶּרֶךְ מַחֲנֶה אֹהֶל מִקְדָּשׁ חָצֵר שָׁמַיִם יָם נַחַל קֶבֶר הֵיכָל גַּן בּוֹר חוּץ רְחוֹב עֵמֶק מִשְׁכָּן אֲדָמָה גְּבוּל פֶּתַח
+$thing גּוֹי עִיר יָם נָהָר אֶבֶן מִדְבָּר מַכָּה מִלְחָמָה שִׂמְחָה אֵבֶל חַיִל קָהָל מַחֲנֶה רוּחַ סַעַר
+$star כּוֹכָב עוֹף
+$law מִצְוָה חֹק חֻקָּה תּוֹרָה מִשְׁפָּט עֵדָה עֵדוּת פִּקּוּד בְּרִית דָּבָר מִשְׁמֶרֶת
+$tent אֹהֶל מִשְׁכָּן
+$tool חֶרֶב אֵשׁ שֶׁמֶן קֶשֶׁת מַטֶּה שֵׁבֶט חֶבֶל דָּם קֶרֶן שׁוֹט שׁוֹפָר מַקֵּל
+$rule מָלַךְ מֶלֶךְ מָשַׁל נָגִיד פָּקִיד פָּקַד שַׂר מְלוּכָה מַמְלָכָה מַמְלֶכֶת מַלְכוּת שָׁפַט שֹׁפֵט נָצַב מָשַׁח שָׂרַר שָׁלַט מַס כִּסֵּא רָעָה
+$cover כָּסָה פָּרַשׂ נָטָה זָרַק סָכַךְ חֹשֶׁךְ שָׁפַךְ עָנָן יָצַק
+$shore יַרְדֵּן יְאֹר נָהָר נַחַל מַיִם יָם עַיִן בְּאֵר פֶּלֶג שַׁעַר פֶּתַח עַמּוּד שָׂדֶה כֶּרֶם דֶּרֶךְ עִיר אֵילָם בְּרֵכָה קִיר מִזְבֵּחַ יָד
+$measure אֵיפָה הִין אֶבֶן מֹאזְנַיִם
+@H	הוּא	1931	
+1|he it they himself him his itself whose he_*
+@H	הַ	1886b	
+1|?
+@H	לְ	3807a	
+~to in on at with against before
+1|to+>sfx
+7|in+>@time on+>@time at+>@time
+@H	בְּ	0871a	
+~at with
+1|in+>@place in+>np+!>יהוה in+>תָּוֶךְ in+>קֶרֶב within+>@place throughout inside at+>np+!>יהוה at+>@place
+2|in+>@time+!>inf on+>@time at+>@time
+3|with+>@tool
+@H	אֵת	0853	
+1|∅
+@H	אֵת	0854	
+1|with together
+@H	מִן	4480	
+1|from from_*+!from_among out_of
+@H	עַל	5921	
+~above in before over at by with as
+1|on upon on_top_of top at_the_top_of onto over+<<@cover+!<<@rule
+3|over+<<@rule+!<<@cover+!>רֹאשׁ+!>פָּנֶה+!>מַיִם over+>צָבָא+!<<@cover
+6|at+>@shore by+>@shore by+<עָבַר
+8|with+!pre:מִן+!>הוּא+!<<קָצַף
+9|at+>פֶּה+!>הוּא by+>פֶּה+-ISA19:7+-2SA13:32
+@H	אֶל	0413	
+1|to toward towards on_to
+@H	אֲשֶׁר	0834	
+1|that who which whom whose whomever
+4|when+#D
+@H	כֹּל	3605	
+1|all everything all_of in_all total altogether completely everyone’s
+@H	אָמַר	0559	qal
+1|said+!@inheart+!>פֶּן say+!@inheart says+!@inheart saying tell told tells telling spoke speak spoken speaking speaks to_say uttered declare declared to_declare he_said
+5|said+@inheart say+@inheart says+@inheart
+@H	אָמַר	0559	niphal
+1|said told
+@H	לֹא	3808	
+1|not don’t doesn’t haven’t weren’t neither nor there_is_no there_was_no there_will_be_no cannot unable nobody
+@H	בֵּן	1121	
+~#H
+1|son_of+>בֵּן son_of+>הוּא son sons son’s sons’ born child
+3|>שָׁנָה
+4|#H+!>מְרִי+!>פֹּרָת+!>בְּלִיַּעַל+!>שָׁנָה
+5|>בְּלִיַּעַל >נֵכָר >מָוֶת >עַוְלָה >חַיִל >מְרִי
+@H	כִּי	3588	
+1|for because since
+@H	הָיָה	1961	qal
+1|be+!>לְ was+!>לְ were+!>לְ he_was+!>לְ there_was+!>לְ been+!>לְ is+!>לְ are+!>לְ there_~_be+!>לְ he_will_be+!>לְ there_is+!>לְ they_were+!>לְ am+!>לְ there_were+!>לְ he_is+!>לְ there_be+!>לְ to_be+!>לְ being+!>לְ she_was+!>לְ they_will_be+!>לְ remain remained remains continue continued stay there_~_been+!>לְ i_was+!>לְ existed exists
+@H	הָיָה	1961	niphal
+1|happened happen occurred been_done
+@H	כְּ	3509a	
+1|like as such as_if as_though similar such_as resembling similar_to equal_to likewise
+@H	עָשָׂה	6213	qal
+1|do did done doing does act acted acts work worked works acting committed commits accomplish accomplished executed executes carries_out to_do to_carry_out carrying_out behaved labored take_action practice* achieve
+@H	עָשָׂה	6213	niphal
+1|done committed happen happening accomplished executed carried_out practiced takes_place
+@H	אֱלֹהִים	0430	
+1|god+-GEN23:6+-1SA14:15+-PSA36:7+-EXO22:7+-EXO22:27+-PSA82:1+-PSA82:6+-1SA28:13^ god’s godly
+@H	בּוֹא	0935	qal
+1|came come comes coming arrived arrive to_come arrives arrival came_back come_back come_up will_we_come
+@H	בּוֹא	0935	hiphil
+1|brought bring bringing brings
+@H	בּוֹא	0935	hophal
+1|brought
+@H	אֶרֶץ	0776	
+2|land lands countries country country_of region territory districts
+@H	יוֹם	3117	
+1|day_of days_of daylight day+#L+!>זֶה+!pre:הַ
+3|day+#L+>זֶה
+5|day+#J+<יוֹם day+#J+>יוֹם
+@H	אִישׁ	0376	
+1|man men man’s men’s person persons people male human one man_of men_of fellow fellows
+3|each+#I each_one+#I everyone+#I every_man+#I each_man+#I every_one+#I each_man’s+#I
+@H	פָּנֶה	6440	
+2|∅+pre:לְ before+pre:לְ front+pre:לְ ahead+pre:לְ ahead_of+pre:לְ
+@H	בַּיִת	1004	
+1|house houses home homes house_of building*
+@H	נָתַן	5414	qal
+1|give gave given giving gives grant granted to_give yield yields yielded he_gives you_give i_will_give bestow* provide* providing offered distribute
+@H	נָתַן	5414	niphal
+1|given to_be_given give granted he_will_be_given she_will_be_given
+@H	נָתַן	5414	hophal
+1|given gotten
+@H	עַם	5971	
+1|people+>sfx peoples nations people’s persons
+@H	יָד	3027	
+1|hand+!pre:בְּ hands fist paw
+@H	ה	1886c	
+1|to into toward in_the_direction_of in_that_direction
+@H	דָּבָר	1697	
+1|answer said say saying speak speech report reports talk reply sentence conversation word+!>יהוה+!>אֱלֹהִים words+!>יהוה+!>אֱלֹהִים
+2|word+>יהוה word+>אֱלֹהִים words+>יהוה words+>אֱלֹהִים
+3|events+>יוֹם
+@H	עַד	5704	
+2|to+>@place+!>@time to+>np+!>@time as_far_as as_far_away_as
+@H	עַד	5703	
+1|ever forever eternity everlasting always eternal
+@H	רָאָה	7200	qal
+1|see saw seen^ look looked seeing look_at looks looked_at looking looking_at to_see looks_at behold we_saw stare watch watching
+@H	רָאָה	7200	niphal
+1|appeared appear appears
+@H	רָאָה	7200	hiphil
+1|show showed shown shows displayed
+@H	אָב	0001	
+1|father+>np father’s father_of father+>sfx3+!in:1KI+!in:2KI+!in:2CH
+@H	זֶה	2088	
+1|this these it such
+@H	שָׁמַע	8085	qal
+1|heard hear hears hearing to_hear heard_of hear_of i_will_hear he_heard hears_of
+@H	שָׁמַע	8085	hiphil
+1|hear proclaim proclaimed heard proclaiming announce* told declare publish proclaims
+@H	שָׁמַע	8085	niphal
+1|heard hear overheard reported
+@H	דָבַר	1696	piel
+1|spoke speak spoken speaking speaks say said says saying tell told tells telling talk talking talked to_speak to_say he_speaks utter speak_up speak_out
+@H	עִיר	5892	
+1|city cities town towns villages
+@H	יָשַׁב	3427	qal
+2|live lived living lives settled settle dwell dwelling dwells dwelt inhabit inhabited inhabits remained stayed remain staying stays stay abide abides abode resided live_in live_on dwell_in took_up_residence occupied
+@H	יָשַׁב	3427	hiphil
+1|settled dwell live settle settles inhabit inhabited
+@H	אִם	0518	
+1|if+!>לֹא+!>יָדַע
+2|or+#I or+#H
+@H	יָצָא	3318	qal
+1|went_out came_out come_out gone_out going_out goes_out coming_out comes_out left leave leaves leaving departed depart departs go went gone goes going to_go_out went_away get_out proceed proceeds proceeding go_outside go_out+>מִן go+>מִן
+@H	יָצָא	3318	hiphil
+1|brought_~_out brought_out bring_~_out bring_out brings_out led_out led_~_out bringing_~_out brings_~_out lead_~_out bringing_out leads_out lead_forth
+@H	הִנֵּה	2009	
+1|behold look see lo note
+@H	שׁוּב	7725	qal
+1|return returned go_back come_back returns went_back to_return returning came_back coming_back i_will_return gone_back comes_back they_returned to_come_back
+@H	שׁוּב	7725	hiphil
+1|bring_~_back brought_back brought_~_back bring_back turn_back turned_back send_~_back sent_back bringing_~_back bringing_back led_~_back
+@H	שׁוּב	7725	polel
+1|restore restores restored restorer bring_~_back brought_~_back
+@H	עִם	5973	
+1|with along_with together_with
+@H	הלך	1980	qal
+1|go went departed left gone moved going went_away set_out go_away goes went_off gone_away leaving go_out journeyed journey traveled travel depart leave marched i_will_go moving
+@H	הלך	1980	hiphil
+1|led leads lead bring_~_into send
+@H	אֶחָד	0259	
+1|one_of one+>מִן one+<@time
+@H	לָקַח	3947	qal
+1|took take taken takes taking
+@H	לָקַח	3947	niphal
+1|captured capture
+@H	יָדַע	3045	qal
+1|know+>כִּי knew+>כִּי known knows+>כִּי understand understood know+>הֲ
+@H	יָדַע	3045	niphal
+1|known became_known made_known discovered found_out
+@H	שָׁנָה	8141	
+1|year years year_of
+@H	שָׁנָה	8138	piel
+1|change alter changing changed
+@H	עַיִן	5869	
+1|eyes+!>יהוה+!pre:בְּ eye+!pre:בְּ eyesight
+@H	עָלָה	5927	qal
+1|went_up go_up came_up come_up gone_up goes_up coming_up going_up ascend ascended ascends ascending climb climbed_up climbs climbed climb_up comes_up to_go_up
+@H	עָלָה	5927	hiphil
+2|brought_~_up brought_up bring_up bring_~_up carry_~_up bringing_~_up bringing_up carried_~_up brings_up brings_~_up
+@H	עָלָה	5927	niphal
+1|get_away got_away withdrew withdrawn
+@H	שֵׁם	8034	
+1|names name’s named name+>np+!>יהוה
+3|name+>יהוה
+@H	שָׁלַח	7971	qal
+1|sent send sending sends sent_out to_send i_sent send_out sends_out
+@H	שָׁלַח	7971	piel
+~set
+1|let_~_go sent_~_away send_~_away sent_away send_away let_go letting_~_go lets_~_go to_let_go dismiss* release released go_free set_free set_~_free
+4|set+>אֵשׁ
+@H	שָׁלַח	7971	pual
+1|sent
+@H	מוּת	4191	qal
+1|die died to_die dies you_will_die dying they_would_die we_will_die he_must_die you_die we_must_die he_will_die died_naturally one_dying
+@H	מוּת	4191	hiphil
+1|kill killed killing to_kill kills slays bring_~_death brings_~_death bring_death
+@H	שָׁם	8033	
+1|there+!>ה
+@H	אָכַל	0398	qal
+1|ate eaten eats eating to_eat ate_up eat_up you_may_eat we_ate he_ate will_eat feast eat+!>פְּרִי^
+@H	אָכַל	0398	niphal
+1|eaten to_be_eaten eat
+@H	עֶבֶד	5650	
+1|slave slaves male_slave*
+@H	אַיִן	0369	
+1|no there_is_no^ there_was_no none there_is_none there_will_be_no there_is_nothing is_there_no there_is_no_one there_are_no no-one there_was_none there_were_no there_will_be_none there_was_nothing have_none not_one is_gone lack lacks
+@H	כֵּן	3651	
+1|so thus likewise in_this_way like_this this_way the_same_way in_the_same_way same the_same such
+@H	כֵּן	3651a	
+1|right correct*
+@H	אִשָּׁה	0802	
+1|woman women woman’s mother
+@H	קָרָא	7121	qal
+~called
+1|summoned summon summons summoning called_for called+>אֶל
+2|called+>שֵׁם+!>בְּ called+>np+!>יהוה
+@H	קָרָא	7121	niphal
+1|called named called_out
+@H	קָרָא	7122	qal
+1|meet met came_upon
+@H	קָרָא	7121	pual
+1|called call
+@H	גַּם	1571	
+1|also too likewise
+@H	שְׁנַיִם	8147	
+1|two two_of pair a_couple_of
+@H	נֶפֶשׁ	5315	
+5|soul heart mind spirit feelings
+@H	מָה	4100	
+1|what what? what_use what_reason the_what the_what?
+@H	אֵלֶּה	0428	
+1|these those them they
+@H	אַל	0408	
+1|not don’t never
+@H	אַחַר	0310	
+3|following followed follow follows pursuing pursuit
+@H	דֶּרֶךְ	1870	
+1|way+!<כֹּל+!>רָשָׁע+!pre:בְּ road roads highway street track roadside crossroads path passageway
+@H	הֲ	1886b	
+1|?
+@H	נָשָׂא	5375	qal
+1|lift_up lifted_up raise raised take_up took_up i_lifted lifted lifted_~_up lift lift_~_up uttered he_lifted you_lift you_lifted he_lifts lifts_up i_raised i_lift picked_up
+@H	נָשָׂא	5375	niphal
+1|lifted_up rose exalted lifted lift_~_up rise_up raised
+@H	נָשָׂא	5375	piel
+1|exalted supported supporting assisted promoted advanced
+@H	אָח	0251	
+1|brother+>np
+@H	קוּם	6965	qal
+1|rose rose_up arise+!imp rise+!imp stood_up rises gets_up stand_up arises arisen
+@H	קוּם	6965	hiphil
+1|set_up erected erect raised raise setting_up lift_up lift_~_up
+@H	רֹאשׁ	7218	
+1|head+!pre:בְּ hair hair_of_~_heads
+@H	שָׁלֹשׁ	7969	
+1|three three_of
+@H	בַּת	1323	
+1|daughter+>np daughters granddaughter daughter’s
+@H	לֵב	3820	
+1|heart+!>יָם hearts heart_of+!>יָם heart’s
+@H	שׂים	7760	qal
+1|put laid placed lay place puts putting set lays insert stationed
+@H	מַיִם	4325	
+1|water+sg water waters^ rain watering
+@H	מֵאָה	3967	
+1|hundred one_hundred a_hundred 100
+@H	כֹּה	3541	
+1|thus this so this_is_what
+@H	אָדָם	0120	
+1|man men person anyone someone persons mortal* man’s person’s human_being
+@H	גּוֹי	1471	
+1|nation^ nation+sg
+@H	הַר	2022	
+1|mountain mountains hill hills
+@H	עָבַר	5674	qal
+2|pass_through passed_by pass_by passes_through passed_through passing_by passes_by go_through travel travelers traveled passing_through pass_along passes_along passed_on pass_on went_on go_on
+@H	עָבַר	5674	hiphil
+1|led brought_~_over bring_~_over bring_over carry_~_over carried_~_over sent_~_across sent_across led_~_through grant_~_passage pass_through cross
+@H	עָבַר	5674a	hithpael
+1|very_angry angry full_of_wrath provokes_~_toanger
+@H	שֶׁבַע	7651	
+1|seven seven_of
+@H	גָּדוֹל	1419	
+1|great+<@thing large larger high+!<כֹּהֵן+!pre:הַ broad wide vast
+@H	עָמַד	5975	qal
+1|stood+!>פָּנֶה stand+!>פָּנֶה standing+!>פָּנֶה stands stand_up standing_by
+@H	עָמַד	5975	hiphil
+1|set_up stand set placed set_~_up erect present presented raise raised
+@H	טוֹב	2896	
+1|better+!>לֵב pleasant favorable attractive
+@H	טוֹב	2895	qal
+2|good better go_well well_off
+@H	אֶלֶף	0505	
+1|thousand a_thousand thousands one_thousand 1,000 thousand_of
+@H	תַּחַת	8478	
+1|under below beneath underneath at_the_foot_of
+@H	הָלַךְ	1980	qal
+1|go went gone going goes to_go goes_about you_went went_away goes_away set_out traveled departed leave
+@H	הָלַךְ	1980	hithpael
+1|walk walked walks went_about wandering walking_around walking walks_around wandered walked_around walk_around walk_about go_about goes_about roamed moved_about moving_about go_throughout go
+@H	חָמֵשׁ	2568	
+1|five five_of
+@H	חָמֵשׁ	2572	
+1|fifty 50
+@H	קוֹל	6963	
+1|voice voices voice_of+sg cry cries
+@H	נָכָה	5221	hiphil
+1|beat beaten beating slapped clap clapped lashes blows beat_down
+@H	צָבָא	6635	
+1|army+!in:ISA armies division divisions troops company military forces military_divisions
+@H	צָבָא	6633	qal
+1|fight fought fighting wage_war
+@H	פֶּה	6310	
+1|mouth+!pre:כְּ+!pre:לְ+!>חֶרֶב mouths lips beak
+@H	צָוָה	6680	piel
+1|commanded command commanding commands instructed charged gave_orders order ordered gave_an_order gave_command gave_commandment gave_~_orders give_orders forbidden give_the_command gave_~_instruction
+@H	יָלַד	3205	qal
+~labor bring_forth
+1|labor bore gave_birth_to borne give_birth bear gave_birth bears given_birth bore_children bearing_children gives_birth_to give_birth_to given_birth_to gave_~_birth bearing giving_birth bear_a_child gives_birth bear_children bears_a_child give_~_birth
+@H	יָלַד	3205	hiphil
+1|fathered had father had_sons begotten beget begetting fathers became_the_father was_the_father_of had_children
+@H	עוֹד	5750	
+1|still yet
+@H	הִיא	1931a	
+1|she it her herself itself they
+@H	רָעָה	7451b	
+1|disaster disasters trouble troubles calamity calamities misfortune misery harm hurt affliction* adversity ruin
+@H	רָעָה	7462	qal
+1|pasture+!>עַם pastured tend tending keeping pastures pasturing pasturing_the_flock
+@H	רָעָה	7473	qal
+1|shepherds+!in:EZK+!in:JER+!in:ZEC+!in:ISA+!in:MIC+!in:NAH shepherdess
+@H	רַב	7227	
+1|many much numerous more more_numerous
+@H	קֹדֶשׁ	6944	
+1|holiness+!pre:בְּ holy+<שֵׁם holy+<הַר holy+<רוּחַ holy+<בֶּגֶד holy+<מִקְרָא holy+<שֶׁמֶן holy+<אֲדָמָה holy+<עִיר
+@H	שָׁמַר	8104	qal
+2|keep+>@law kept+>@law observe keeping+>@law keeps+>@law observed you_keep you_observe observing diligently_observing obeys keep+!>נֶפֶשׁ+>שַׁבָּת
+@H	שָׁמַר	8104	niphal
+1|careful take_care beware guard on_~_guard on_guard take_heed attentive watch make_sure
+@H	אַרְבַּע	0702	
+1|four four_of fours
+@H	אַרְבַּע	0705	
+1|forty
+@H	מָצָא	4672	qal
+1|found+!>חֵן find+!>חֵן finds+!>חֵן discover discovered found_out find_out find_~_out finding detect
+@H	מָצָא	4672	niphal
+1|found+!in:ISA+!in:JER+!in:1CH+!in:2CH to_be_found he_is_found discovered
+@H	מָצָא	4672	hiphil
+2|befall causes_~_tohappen
+@H	עוֹלָם	5769	
+1|forever+-EXO21:6+-LEV25:46+-1SA1:22+-1SA27:12+-JOB40:28^ everlasting ever+!pre:מִן+!<מִן perpetual lasting eternity always permanent forevermore eternal
+@H	נָפַל	5307	qal
+1|falls falling fall fallen+!>חֶרֶב falling_down collapse collapsed fall_down_flat fell_down_flat
+@H	נָפַל	5307	hiphil
+1|fall drop drops bring_down throw caused_~_tofall felled felling throw_down threw_down laid_low thrown
+@H	עַתָּה	6258	
+1|now+!pre:וְ by_now right_now just_now this_time
+@H	מִי	4310	
+1|who whom whose who?
+@H	מִשְׁפָּט	4941	
+3|ordinances ordinance
+@H	שָׁמַיִם	8064	
+1|sky air heavens+<עוֹף heavens+<כּוֹכָב
+@H	שַׂר	8269	
+2|officials princes+!in:DAN prince officers officer_of official ruler rulers governor
+@H	תָּוֶךְ	8432	
+2|midst+>sfx midst+>בֵּן among inside_of inside within
+@H	חֶרֶב	2719	
+1|sword swords
+@H	עָנָה	6030	qal
+1|answered+!in:PSA+!in:ISA answers+!in:PSA respond responded replied answering have_an_answer
+@H	עָנָה	6031	piel
+1|afflict+!>נֶפֶשׁ afflicted+!>נֶפֶשׁ oppressed oppress mistreat mistreated oppressors
+@H	עָנָה	6031b	qal
+1|sing sang
+@H	עָנָה	6031	niphal
+2|afflicted
+@H	עָנָה	6031	pual
+1|afflicted
+@H	אַף	0639	
+1|anger+!<אֶרֶךְ+-EXO34:6+-NUM14:18+-PSA103:8^ wrath angers anger_of angry temper tempers
+@H	אַף	0637	
+1|also too moreover
+@H	בֵּין	0996	
+1|between
+@H	כֶּסֶף	3701	
+2|money price payment payment_of_money
+@H	מָקוֹם	4725	
+1|places site sites localities spot somewhere
+@H	יָם	3220	
+1|sea+-1KI7:24+-1KI7:25+-1KI7:39+-1KI7:44+-2KI16:17+-2KI25:16+-2CH4:2+-2CH4:3+-2CH4:4+-2CH4:6+-2CH4:10+-2CH4:15+-JER27:19+-JER52:17+-JER52:20^ seas sea_of lake seashore
+@A	לְ	3807b	
+1|to+>sfx to+>np into
+@H	יָרֵא	3372	qal
+1|afraid+!>יהוה dismayed afraid_of
+@H	יָרֵא	3373	
+1|fear fears feared revere
+@H	יָרֵא	3372	niphal
+1|awesome terrible fearfully
+@H	יָרֵא	3373	qal
+2|fear feared fears worship
+@H	רוּחַ	7307	
+1|spirit+>יהוה spirit+>אֱלֹהִים spirit+>קֹדֶשׁ
+@H	יָרַד	3381	qal
+1|go_down went_down come_down came_down goes_down gone_down comes_down coming_down going_down descend descending descended to_come_down we_came_down got_down
+@H	יָרַד	3381	hiphil
+1|bring_~_down brought_~_down lowered brought_down let_~_down bring_down brings_down send_down
+@H	יָרַד	3381	hophal
+1|brought_down
+@H	בָּנָה	1129	qal
+1|built+!>בַּיִת+!>sfx build+!>בַּיִת+!>sfx building builders builds i_built to_build set_up
+@H	בָּנָה	1129	niphal
+1|built rebuilt
+@H	נְאֻם	5002	
+1|declares+>יהוה declares+>אֲדֹנָי
+@H	שַׁעַר	8179	
+1|gate+!<יָשַׁב+!pre:בְּ+!in:DEU+!in:RUT+!in:AMO gates+!in:DEU gateway city_gate city_gates
+@H	נָגַד	5046	hiphil
+1|tell told declared reported telling to_tell tells informed inform announce report reporting to_report he_would_tell we_must_report give
+@H	דָּם	1818	
+1|blood+!>עֵנָב+sg bloodstains blood_of
+@H	מָלַךְ	4427	qal
+1|reigned reign+!>יהוה+!<יהוה reigns+!>יהוה+!<יהוה+!in:PSA be_king king+!in:PSA to_reign to_be_king was_king is_king being_king be_queen
+@H	רַע	7451	
+1|evil wicked corrupt
+@H	אֹהֶל	0168	
+1|tent+!in:EXO+!in:LEV+!in:NUM+!in:2SA+!in:1KI+!in:2CH+!in:1CH+!in:PSA+!in:JOS+!in:DEU+!in:1SA+!in:JOB+!in:ISA tents
+2|tent+>מוֹעֵד tent+>עֵדוּת
+@A	דִּי	1768	
+1|that who which whom whose whomever
+@H	סָבִיב	5439	
+1|round around+!>sfx^
+@H	בָּרַךְ	1288	piel
+1|bless+>sfx+!in:PSA blessed+>sfx+!in:PSA to_bless blesses blessing i_will_bless pronounce_blessings gave_~_blessing
+@H	בָּרַךְ	1288	qal
+1|blessed+>אַתָּה+!>יהוה
+@H	עֵץ	6086	
+1|tree+-DEU21:23+-JOS8:29+-JOS10:26+-JOS10:27+-GEN40:19^
+2|wood+-LEV14:4 timber timbers wooden logs beams
+@H	אָדוֹן	0113	
+1|master^
+2|lord+>מֶלֶךְ
+@H	כְּלִי	3627	
+2|utensils articles objects furnishings article furniture object tool instrument
+@H	אוֹ	0176	
+1|or either either_~_or
+@H	שָׂדֶה	7704	
+1|open_field open_country countryside
+@H	עֶשְׂרִים	6242	
+1|twenty 20
+@H	שֵׁשׁ	8337	
+1|six six_of
+@H	מָלֵא	4390	piel
+1|fill filled filling fills he_will_fill fills_with filled_with
+@H	מָלֵא	4390	qal
+1|filled full full_of fill filled_with he_filled he_is_full
+@H	מָלֵא	4392	
+1|full_of filled_with full
+@H	מָלֵא	4390	niphal
+1|filled filled_with full_of full satisfied
+@H	פָּקַד	6485	qal
+1|enrolled counted numbered numbers enrollment mustered number enroll register registered count recorded call_the_roll called_the_roll
+@H	פָּקַד	6485	hiphil
+1|appointed appoint made_~_overseer assigned put_~_incharge
+@H	פָּקַד	6485	niphal
+1|missing missed empty to_be_missing
+@H	פָּקַד	6485	hophal
+1|have_the_oversight appointed entrusted had_the_oversight overseers
+@H	סוּר	5493	qal
+1|turn turned turning_aside turn_aside+>מִן turned_aside+>מִן
+@H	סוּר	5493	hiphil
+1|remove+!>בֶּגֶד removed^ put_away taken_away cut_off take_away take_~_away took_away removes removing removal get_rid_of set_aside
+@H	מְאֹד	3966	
+1|very greatly utterly exceedingly very_much highly great
+@H	לֶחֶם	3899	
+2|food meal meals provision
+@H	עֵת	6256	
+1|time+pre:בְּ+>הִיא time+>הוּא time_of times+>הֵם
+@H	הֵמָּה	1992	
+1|they them themselves
+@H	חַטָּאת	2403	
+1|sin+!pre:הַ sins sinned wrongdoing sinful_thing
+@H	חָזַק	2388	hiphil
+1|take_hold seized took_hold held hold seizes caught_hold holding lays_hold seize caught grasping grasped grasp grab grabbed gripped take_hold_of taken_hold_of holds
+@H	חָזַק	2388	qal
+1|strong grew_strong grow_strong grow_stronger strengthened made_stronger
+@H	חָזַק	2388	piel
+1|strengthened strengthen strengthens encourage encouraged encourages made_~_strong give_strength
+@H	חָזַק	2388	hithpael
+1|strengthened strengthen courageous took_courage take_courage encouraged
+@H	כָּרַת	3772	qal
+1|cut_down cut cut_~_down cuts_down cutting cut_off cut_~_off
+@H	כָּרַת	3772	hiphil
+1|cut_off cut_~_off destroy destroyed cuts_off cutting_off
+@H	כָּרַת	3772	niphal
+1|cut_off perish to_be_cut_off she_must_be_cut_off
+@H	עָבַד	5647	qal
+1|serve+!>יהוה^ served serving serves
+@H	עָבַד	5647	hiphil
+1|worked work
+@H	עֹלָה	5930	
+1|burnt_offering burnt_offerings
+@H	בְּרִית	1285	
+1|covenant+>יהוה covenant+>אֱלֹהִים
+@H	חֹדֶשׁ	2320	
+1|month months month_of months_of
+@H	קָרַב	7126	hiphil
+1|present presented offer offers offered presents presenting made_offerings presented_an_offering offering
+@H	קָרַב	7126	qal
+1|come_near came_near approached approach draw_near go_near drew_near approaches comes_near draws_near drawn_near
+@H	צֹאן	6629	
+1|sheep+>בָּקָר sheep+<בָּקָר sheep+!in:PSA+!in:EZK+!in:JER+!in:ISA+!in:ZEC+!in:MIC+!in:2SA+!in:1CH+!in:2CH+!in:1KI+!in:NUM flock+!in:PSA+!in:EZK+!in:JER+!in:ISA+!in:ZEC+!in:MIC flocks
+@H	אֶבֶן	0068	
+1|stones+!>יָקָר+!>שֹׁהַם+!>מִלֻּאִים+!in:EXO+!in:EZK+!in:ISA stone+!>יָקָר+!>שֹׁהַם+!in:EXO+!in:EZK+!in:PRO+!in:DEU rock rocks
+@H	לְמַעַן	4616	
+1|so_that in_order_to in_order_that to
+@H	בָּשָׂר	1320	
+@H	הֵם	1992	
+1|they them themselves
+@H	חָיָה	2421	qal
+1|live lived+-2KI13:21+-EZK37:10^ to_live he_will_live lives remained_alive live_on
+@H	חָיָה	2421	piel
+2|revive give_~_life give_life makes_alive gives_~_life given_~_life restored
+@H	חָיָה	2421	hiphil
+1|keep_~_alive keep_alive live kept_~_alive spare spared preserve save_~_life saved_~_lives let_~_live
+@H	רָשָׁע	7563	
+1|wicked wickedness
+@H	לֵבָב	3824	
+1|heart hearts heart_of heart’s
+@H	מַטֶּה	4294	
+1|tribe tribes
+@H	אֵל	0410	
+1|god+>יִשְׂרָאֵל god+>עֶלְיוֹן god+>חַי god+>שַׁדַּי
+@H	טָמֵא	2930	piel
+1|defiled defile defiles defiling make_~_unclean polluted
+@H	חֶסֶד	2617	
+1|steadfast_love+>יהוה steadfast_love+>sfx+in:PSA unfailing_love faithful_love
+@H	רֶגֶל	7272	
+1|feet foot feet_of foot_of
+@H	חַיִל	2428	
+3|valiant valor mighty+<גִּבּוֹר strength valiantly power might
+@H	גְּבוּל	1366	
+1|border boundary borders boundary_marker landmark boundaries
+@H	נַעַר	5288	
+1|boy boys young_man+-GEN22:5 child youth young youths little_boy boy’s children young_people
+@H	חַי	2416	
+1|alive living
+@H	חַי	2416a	
+1|living+!<מַיִם alive live
+@H	חָטָא	2398	qal
+1|sinned sin committed sins sinning commit she_sinned done_wrong
+@H	חָטָא	2398	hiphil
+1|sin commit make_~_sin made_~_tosin
+@H	חָטָא	2398	piel
+1|purify purified purifying
+@H	חָטָא	2398	hithpael
+1|purify purified
+@H	שָׁלוֹם	7965	
+1|peace peacefully peaceful time_of_peace
+@H	מַעֲשֶׂה	4639	
+1|occupation labor
+@H	זָכַר	2142	qal
+1|remember+>יוֹם remembered+!>בְּרִית+!in:PSA+!in:GEN+!in:EXO
+@H	זָכַר	2142	hiphil
+1|mention mentioned invoke make_mention proclaim
+@H	זָכַר	2142	niphal
+1|remembered
+@H	יָרַשׁ	3423	qal
+1|possess take_possession_of took_possession_of took_possession possessed take_possession taken_possession_of possesses possessing taken_possession occupied
+@H	יָרַשׁ	3423	hiphil
+1|drive_out driven_out drove_out drive_~_out driving_~_out to_drive_out he_drove_out dispossess* dispossessing drive
+@H	בַּד	0905	
+1|himself themselves yourself alone myself itself only herself yourselves
+@H	בַּד	0905a	
+1|poles
+@H	עָוֺן	5771	
+1|sin+!<נָשָׂא sins crime
+@H	זֶרַע	2233	
+1|descendants offspring+>sfx descendant posterity descent children+>sfx
+@H	קֶרֶב	7130	
+1|midst among middle
+@A	בְּ	0871b	
+1|in+>@place in+>np
+@H	אֲדָמָה	0127	
+1|soil dust ground fields
+@H	בָּקַשׁ	1245	piel
+1|seek+!in:PSA+!in:2CH+!in:HOS+!in:DEU+!in:ISA+!>נֶפֶשׁ+!in:JER sought+!>נֶפֶשׁ+!in:2CH+!in:PSA look_for searched_for search_for looking_for searched search searching_for looked_for
+@H	כָּלָה	3615	piel
+~#J
+1|finished finish completed complete ending
+3|#J+!>פֵּאָה
+@H	כָּלָה	3615	qal
+1|consumed+!>עַיִן spent gone emptied vanish perish vanishes
+@H	כָּלָה	3617	
+1|end full_end destruction complete_destruction complete_end
+@H	כָּתַב	3789	qal
+1|written^ wrote write^ wrote_down write_down writes writing write_~_down
+@H	רָבָה	7235	hiphil
+1|multiply multiplied increase increased multiplies to_increase make_~_numerous make_many increases i_will_increase made_~_numerous acquire_many
+@H	רָבָה	7235	qal
+1|multiply multiplied increase increased increases many numerous
+@H	נַחֲלָה	5159	
+1|inheritance+in:JOS+!>יהוה+-JOS13:14+-JOS13:33+-JOS18:7 inheritance+<אֶרֶץ inheritances inherited territory
+@H	מוֹעֵד	4150	
+2|appointed_time seasons season appointed_times appointed set_time time
+@H	אֵם	0517	
+1|mother mother’s mothers mothers’
+@H	תּוֹרָה	8451	
+1|law+>מֹשֶׁה law+>יהוה law+>אֱלֹהִים law+<סֵפֶר
+@H	בֶּגֶד	0899	
+1|clothes^ garments garment clothing robes cloak
+@H	כּוּן	3559	hiphil
+1|prepare prepared provided provide prepares made_preparations provides made_~_ready make_preparation made_~_preparations
+@H	כּוּן	3559	niphal
+1|established steadfast firmly_established endure sure
+@H	כּוּן	3559	polel
+1|established establish establishes
+@H	שָׁתָה	8354	qal
+1|drink+>מַיִם drink+<אָכַל drank+!>כּוֹס drinking drinks+!>כּוֹס to_drink
+@H	עָזַב	5800	qal
+1|forsaken forsake abandoned forsakes forsaking abandon rejected rejects deserted
+@H	בֹּקֶר	1242	
+1|morning+>בֹּקֶר morning+<בֹּקֶר mornings
+@H	מַחֲנֶה	4264	
+1|camp^ camps encamp
+@H	נָטָה	5186	qal
+1|stretched_out stretch_out outstretched stretches_out stretch extend stretched_~_out stretch_~_out stretched
+@H	נָטָה	5186	hiphil
+3|took_~_aside turned_~_away turn_aside turned_aside turn_~_aside turn_~_away
+@H	מַלְאָךְ	4397	
+2|angel+>יהוה angel+>אֱלֹהִים angels+>אֱלֹהִים
+@H	נָצַל	5337	hiphil
+1|deliver delivered rescue save delivers rescued saved to_deliver to_rescue he_will_deliver saves rescues delivering you_rescued
+@H	שָׁכַב	7901	qal
+1|lie_down lie lay_down lies lies_down lying_down lying lain_down
+@H	שָׁכַב	7901	hiphil
+1|laid lie_down put
+@H	מִנְחָה	4503	
+@H	יָסַף	3254	hiphil
+2|again longer continue he_repeated i_will_repeat you_will_repeat he_will_repeat do_~_again continued i_will_do_again you_repeat you_must_repeat you_should_repeat he_may_repeat shall_i_repeat they_repeated repeated he_will_do_again they_will_do_again you_will_do_again you_do_again i_will_continue
+@H	יָסַף	3254	qal
+2|continue again he_repeated they_repeated she_repeated do_~_again he_will_repeat he_continued
+@H	אָהֵב	0157	qal
+1|loving fell_in_love_with fell_in_love
+@H	צַדִּיק	6662	
+1|righteous+pl right just
+@H	זָקֵן	2205	
+2|old aged older oldest
+@H	יָשַׁע	3467	hiphil
+1|save+!>יָד saved deliver delivered help rescue saving saves came_to_~_rescue to_help spare
+@H	יָשַׁע	3467a	hiphil
+2|save help saves rescue deliver
+@H	יָשַׁע	3467	niphal
+1|saved safe
+@H	אֲרוֹן	0727	
+1|ark
+@H	אָסַף	0622	qal
+1|gather gathered gathers collected assemble gather_~_together gather_up assembled gathered_together gather_in gathering to_gather i_will_gather
+@H	אָסַף	0622	niphal
+1|gathered+!>אֶל assembled assemble gather gathered_together came_together assembling to_be_gathered gathered_up mustered gather_together gather_around
+@H	אָסַף	0622	piel
+2|gather garner
+@H	שָׁפַט	8199	qal
+1|judge+!>יִשְׂרָאֵל+!>sfx+!ptc judged+!>יִשְׂרָאֵל+!>אֵת decide judging to_judge he_would_judge condemn
+@H	שָׁפַט	8199	niphal
+1|enter_into_judgment plead pleads argue goes_to_court entering_into_judgment entered_into_judgment
+@H	כָּבוֹד	3519	
+1|glory+>יהוה glory+>אֱלֹהִים
+2|honor honoring splendid
+@H	לָכֵן	3807a	
+1|therefore ∅ therefore_now thus
+@H	יָכֹל	3201	qal
+1|able could can we_can he_can they_can i_can to_be_able you_can can_do be_able she_can we_can_do are_~_able were_they_able
+@H	שֶׁמֶן	8081	
+1|oil+!<מִשְׁחָה olive olive_oil wild_olive oils
+@H	חָצֵר	2691	
+1|court courtyard courts courtyards
+@H	כַּף	3709	
+1|hands hand palm palms hand_of
+@H	רוּם	7311	hiphil
+1|raised lift_up raise lifted_up lifts lift lifts_up raised_up lifting lift_~_up held_up
+@H	רוּם	7311	qal
+1|high lofty tall higher lifted_up rose_up taller rose raised_up
+@H	רוּם	7311	polel
+2|exalts exalted lift_~_up set_~_high lifted_up
+@H	רֵעַ	7453	
+1|neighbor neighbor’s neighbors neighbors’ fellow
+@H	בְּהֵמָה	0929	
+2|animals+!>שָׂדֶה animal+!>שָׂדֶה beasts+!>שָׂדֶה beast brute_beast
+@H	שֵׁבֶט	7626	
+1|tribes tribe tribal
+@H	אַיִל	0352	
+1|ram rams
+@H	מִשְׁפָּחָה	4940	
+1|clans clan family families+in:JOS families+in:1CH
+@H	אֹזֶן	0241	
+1|ear ears
+@H	גָּלָה	1540	piel
+1|uncover uncovered exposed uncovering uncovers
+@H	גָּלָה	1540	qal
+1|go_into_exile went_into_exile to_go_into_exile exiled he_will_go_into_exile exile gone_into_exile carried_away departed captivity go_~_intoexile
+@H	גָּלָה	1540	niphal
+1|revealed to_reveal_myself showed
+@H	סֵפֶר	5612	
+1|book scroll books
+@H	שָׁבַע	7650	niphal
+1|swore_an_oath took_an_oath took_the_oath takes_an_oath
+2|swore+>יהוה sworn+>יהוה
+@H	שָׁבַע	7650	hiphil
+1|swear take_an_oath swear_an_oath to_make_swear he_made_swear put_~_underoath
+@H	אָבַד	0006	qal
+1|perish+-PRO10:28+-PRO11:7+-PSA9:19+-JOB8:13^ perished ruined destroyed to_perish you_will_perish perishes to_be_destroyed you_will_be_destroyed
+@H	אָבַד	0006	piel
+1|destroy destroyed annihilate destroys to_destroy you_destroy annihilated destroying wiped_out blot_out
+@H	רִאשׁוֹן	7223	
+1|first
+@H	שָׂפָה	8193	
+1|lips mouth mouths
+@H	שָׁאַל	7592	qal
+1|asks asking question questioned to_ask he_asked interrogate
+@H	קָדַשׁ	6942	piel
+1|consecrate consecrated sanctifies sanctify consecrates sanctified made_~_holy
+@H	קָדַשׁ	6942	hiphil
+1|consecrated dedicated consecrate consecrates dedicate set_apart to_consecrate set_~_apart
+@H	קָדַשׁ	6942	hithpael
+1|consecrate consecrated consecrating purifying sanctify
+@H	קָדַשׁ	6942	niphal
+1|show_~_holy manifest_~_holiness showed_~_holy shows_~_holy
+@H	בִּין	0995	qal
+1|understand understood understanding understands comprehend realize
+@H	בִּין	0995	hiphil
+1|understand understands understood understanding discern
+@H	בִּין	0995	hithpolel
+1|consider ponder look_closely look_carefully looked_~_closely paid_close_attention look
+@H	חוה	7812a	unknown: v
+1|worship+!>sfx worshiped worshiping worships bow_in_worship bow_down+!>sfx
+@H	חוה	7812a	hithpael
+1|worshiped worship bowed_in_worship worships
+@H	בַּעַל	1167	
+1|owner owners possessor
+@H	כָּבֵד	3515	
+1|heavy heavier
+@H	כָּבֵד	3513	piel
+1|honor glorify honors honored honoring give_glory
+@H	כָּבֵד	3513	niphal
+1|honored honorable distinguished held_in_honor renowned
+@H	כָּבֵד	3513	qal
+1|heavy heavier pressed_hard rested_heavily burdensome weigh heavily_loaded
+@H	כָּבֵד	3513	hiphil
+1|made_~_heavy heavy
+@H	כָּבֵד	3516	
+1|liver
+@H	מַעַל	4605	
+1|above over higher high upper (just)_above up
+@H	שָׁבַר	7665	niphal
+1|broken+!>לֵב+!<רוּחַ+!<לֵב+!in:EZK+!in:ZEC+!in:PSA+!in:DAN wrecked shattered broken_down smashed broke cracked
+@H	שָׁבַר	7665	qal
+1|break+!>גָּאוֹן+!in:JER+!in:HOS+!in:LEV broke+!in:PSA torn
+@H	אַחֵר	0312	
+1|other+!<אֱלֹהִים+!in:JER another others different additional
+@H	בָּחַר	0977	qal
+1|chooses+!>יהוה picked
+@H	דּוֹר	1755	
+@H	הָרַג	2026	qal
+1|killed+>np killed+>אִישׁ kill+>sfx slain murdered to_kill murderer
+@H	הָלַל	1984a	piel
+1|praise+>יהוה praise+>יָהּ praise+>אֱלֹהִים praise+in:PSA praised+>יהוה offered_praise sing_praises sang_praises give_praise
+@H	הָלַל	1984a	hithpael
+1|boast glory boasts
+@H	הָלַל	1984a	pual
+1|praised worthy_to_be_praised
+@H	אוֹר	0216	
+1|light+>נֵר light+>יָרֵחַ lights sunshine
+@H	אוֹר	0215	hiphil
+1|give_light+!>עַיִן light give_~_light lit_up gives_light given_~_light he_will_give_light lights_up
+@H	אוֹר	0215	qal
+1|light shining shine
+@H	דָּרַשׁ	1875	qal
+1|seek+>יהוה seek+>אֱלֹהִים sought+>יהוה sought+>אֱלֹהִים inquire+>יהוה inquire_of+>יהוה inquire_of+>אֱלֹהִים seek+>sfx
+@H	דָּרַשׁ	1875	niphal
+2|comes_a_reckoning_for a_search_~_made
+@H	חוּץ	2351	
+1|outside outer outward out
+@H	פֶּתַח	6607	
+1|entrance door doorway doors doorways entrances gate gates
+@H	שִׁיר	7892	
+1|song songs singing
+@H	שִׁיר	7891	qal
+1|sing sang sings singing
+@H	שִׁיר	7891	polel
+1|singers men_singing women_singing singer
+@H	אַךְ	0389	
+2|but however yet nevertheless
+@H	גִּבּוֹר	1368	
+1|warriors warrior warrior’s soldiers mighty+pl mighty_warrior mighty_warriors
+@H	נוּס	5127	qal
+1|fled^ flee^ fleeing flees fugitives fugitive ran to_flee
+@H	נוּס	5127	hiphil
+1|flee put_~_toflight
+@H	מָוֶת	4194	
+1|death+<יוֹם die dies died dead
+@H	סָבַב	5437	qal
+1|surrounded surround encircle encircled surrounding surrounds
+@H	סָבַב	5437	hiphil
+1|turned turn_away turned_~_around turned_away turn_back turned_~_away turn
+@H	סָבַב	5437	niphal
+3|turn+!>גְּבוּל turning turned_over
+@H	סָבַב	5437	poel
+1|go_around prowling_about go_about
+@H	צְדָקָה	6666	
+1|honesty what_is_right
+@H	שֵׁנִי	8145	
+~following
+1|following second+!>פַּעַם+!fem second+<@time second+>@time
+@H	שָׂמַח	8055	qal
+1|rejoiced+!>יהוה enjoy he_was_happy in_glee
+@H	שָׂמַח	8055	piel
+1|make_~_glad makes_~_glad bring_joy made_~_joyful made_~_glad gladden make_glad to_make_glad he_made_glad give_~_gladness make_~_joyful cheers
+@H	צָפוֹן	6828	
+1|north+-ISA14:13+-PSA48:3+-JOB26:7^ northern north_side northerly northern_side north_wind
+@H	עֵדָה	5712	
+1|congregation community assembly congregation’s
+@H	כָּסָה	3680	piel
+1|cover covers covering closed
+@H	כָּסָה	3680	qal
+2|conceals
+@H	נֶגֶד	5048	
+1|before in_the_presence_of in_front_of in_the_sight_of front_of in_~_sight
+@H	נָגַע	5060	qal
+1|touches^ touch touched touching
+@H	נָגַע	5060	hiphil
+3|came come arrived
+@H	חׇכְמָה	2451	
+1|wisdom+in:PRO+!pre:הַ+-PRO1:20+-PRO7:4+-PRO8:1+-PRO8:11+-PRO8:12+-PRO9:1^ wisdom+in:ECC wisdom+in:JOB wisdom+>שְׁלֹמֹה
+@H	חַיִּים	2416	
+1|life+<עֵץ life+<מָקוֹר life+<אֹרַח
+@H	רֹב	7230	
+1|abundance+!pre:מִן many+!pre:מִן great multitude greatness number much great_numbers quantity quantities great_quantity great_amount abundant
+@H	נָסַע	5265	qal
+1|set_out journeyed journeyed_on moved_on journey move_on moved setting_out sets_out marching left departed
+@H	שָׂנֵא	8130	qal
+1|hate+!ptc hated+!ptc hates+!ptc dislikes to_hate
+@H	יָמִין	3225	
+1|right_hand+>sfx+!in:PSA+!in:EXO+!in:ISA+!in:HAB+!in:LAM+!in:JOB right_hands
+@H	עֲבֹדָה	5656	
+1|service+>אֹהֶל service+>מִשְׁכָּן service+>בַּיִת service+in:NUM
+@H	פָּתַח	6605	qal
+1|open opened opens to_open to_be_open you_open
+@H	פָּתַח	6605	piel
+1|loosed loose loosens removed takes_~_off take_off
+@H	פָּתַח	6605	niphal
+1|opened they_are_opened
+@H	חָנָה	2583	qal
+1|camped camp encamped encamp camping pitched remain_in_camp encamps
+@H	רָדַף	7291	qal
+1|pursued pursue+!>צֶדֶק+!>שָׁלוֹם+!in:PSA+!in:HOS+!in:ISA pursuing pursuers chased chase pursuer went_in_pursuit in_pursuit_of
+@H	רָדַף	7291	piel
+1|pursues+!>אֹיֵב
+@H	כְּמוֹ	3644	
+1|like as such_as equal
+@H	אָז	0227	
+1|then at_that_time
+@H	חָלַל	2490	piel
+1|profane profaned profaning defiled defile profanes violate violated polluted desecrate
+@H	חָלַל	2490	hiphil
+1|began begin begun beginning
+@H	שָׁחַת	7843	hiphil
+1|destroy destroyed destroying destroys ruin ravage ravaged destruction
+@H	שָׁחַת	7843	piel
+1|destroy destroyed destroys ruined wasted
+@H	שָׁחַת	7843	niphal
+2|ruined spoiled
+@H	נְחֹשֶׁת	5178	
+1|bronze copper
+@H	מִשְׁכָּן	4908	
+1|tabernacle
+@H	נַחַל	5158	
+2|streams river brook torrent torrents stream torrent-bed
+@H	חָכָם	2450	
+1|wise+in:PRO wise+in:ECC wiser wisest has_wisdom
+@H	יֵשׁ	3426	
+1|there_is+!>לְ^ is_there+!>לְ there_are+!>לְ is it_is there_was there_were are_there he_is he_was are
+@H	כִּסֵּא	3678	
+1|throne+>דָּוִד throne+>יִשְׂרָאֵל throne+>מַלְכוּת throne+>מַמְלָכָה throne+>מֶלֶךְ thrones
+@H	מִסְפָּר	4557	
+1|number+!<אַיִן+!<מַת+!<יוֹם numbers list count
+@H	פָּנָה	6437	qal
+1|turned+!>אַחַר turns turning turned_around turned_toward
+@H	פָּנָה	6437	hiphil
+1|turned
+@H	פָּנָה	6437	piel
+1|prepare prepared empty
+@H	שֶׁמֶשׁ	8121	
+1|sun+!<מִזְרָח+!<מָבוֹא+!>בּוֹא+!<בּוֹא+!>זָרַח+!<זָרַח
+@H	זָבַח	2076	qal
+1|sacrifice+!in:DEU sacrificed offer offered sacrifices sacrificing offered_sacrifices offer_sacrifices offering
+@H	נָשִׂיא	5387	
+1|leader leaders chiefs chief
+@H	עֶרֶב	6153	
+1|evenings
+@H	חוֹמָה	2346	
+1|wall^ walls walled
+@H	פֶּן	6435	
+1|or lest so_that_~_not otherwise or_else that_~_not
+@H	שָׁאַר	7604	niphal
+1|remained remain left_behind remains
+@H	שָׁלֵם	7999	piel
+1|repay+!>נֶדֶר repays reward repaid rewarded repaying to_repay he_will_repay
+@H	שָׁלֵם	8003	
+1|full complete completed
+@H	שָׁלֵם	7999	qal
+1|finished completed ended
+@H	שָׁלֵם	7999	pual
+1|repaid rewarded
+@H	חֹק	2706	
+1|statutes statute decree decrees ordinance
+@H	שָׁכַן	7931	qal
+1|live lives living settled+!>כָּבוֹד
+@H	שָׁכַן	7931	piel
+2|settle
+@H	שָׁכַן	7931	hiphil
+1|settled settle placed
+@H	אֱמֶת	0571	
+1|truth+<דָּבָר
+@H	קָבַץ	6908	piel
+1|gather gathers collected to_bring_together gather_~_in gather_~_up
+@H	כֹּחַ	3581	
+1|strength+-LEV26:20+-JOB31:39^ power might
+@H	עֶצֶם	6106	
+1|bones+!<עֶצֶם+!in:GEN+!in:JDG+!in:2SA+!in:1CH
+@H	חֲצִי	2677	
+1|half one-half
+@H	חֵמָה	2534	
+1|wrath anger fury rage angry furious wrathful
+@H	נָגַשׁ	5066	qal
+1|come_near+!>מִלְחָמָה came_near approached+!>מִלְחָמָה approach+!>אִשָּׁה drew_near+!>מִלְחָמָה draw_near came_forward came_closer
+@H	נָגַשׁ	5066	hiphil
+1|bring brought bringing bring_near brings
+@H	נָגַשׁ	5066	niphal
+1|approached come_near come_forward drew_near came_near draw_near approach
+@H	שָׁלַךְ	7993	hiphil
+1|threw throw cast thrown throw_~_down threw_down threw_~_out cast_~_out threw_~_down cast_out throws throw_away threw_away thrown_away hurled hurls
+@H	חָשַׁב	2803	qal
+1|planned devise devised planning plan devises plans plotted devising plots make_plots
+@H	חָשַׁב	2803	niphal
+1|regarded considered+!>צְדָקָה counted+!>צְדָקָה reckoned+!>צְדָקָה accounted deemed
+@H	חָשַׁב	2803	piel
+3|plot devise plans threatened
+@H	רִיב	7378	qal
+1|contend quarreled quarrel contends contended quarrels to_quarrel he_quarrelled
+@H	רִיב	7379	
+2|strife quarrel dispute disputes contention
+@H	קָהָל	6951	
+1|assembly congregation
+@H	בְּכֹר	1060	
+1|firstborn^ firstlings
+@A	מִן	4481	
+1|from out_of
+@H	לָכַד	3920	qal
+1|captured+>עִיר capture+>עִיר captured+>np
+@H	לָכַד	3920	niphal
+1|captured
+@H	עֲשָׂרָה	6235	
+1|ten
+@H	יָשָׁר	3477	
+2|upright uprightness uprightly honest
+@H	נָהָר	5104	
+1|river+!>פְּרָת+!pre:הַ rivers rivers_of canals
+@H	פְּרִי	6529	
+1|fruit+>עֵץ fruit+>אֶרֶץ fruit+>אֲדָמָה fruit+<עֵץ produce
+@H	צֶדֶק	6664	
+1|righteous+!<מֹאזְנַיִם justice right+!<@measure
+@H	רֶכֶב	7393	
+1|chariots chariot
+@H	בָּטַח	0982	qal
+1|trust trusted trusts rely relying put_confidence put_~_trust trusting confidence depend
+@H	פַּעַם	6471	
+1|times twice once
+@H	לָשׁוֹן	3956	
+@H	שָׂרַף	8313	qal
+1|burned burn^ burns to_burn
+@H	תּוֹעֵבַה	8441	
+1|abomination+!>מִצְרַיִם abominations detestable_thing detestable_things detestable_practices detestable_act abhorrent_thing abhorrent_practices abominable_*
+@H	צוּר	6697	
+1|rock+!in:PSA+!in:DEU+!in:2SA+!in:ISA+!in:1SA+!in:HAB rocks crags rocky
+@H	צוּר	6696	qal
+1|besieged besieging besiege lay_siege laid_siege siege laying_siege
+@H	קָדוֹשׁ	6918	
+2|holy+<מָקוֹם holy+<עַם holy+<גּוֹי holy+<יוֹם
+@H	נָבָא	5012	niphal
+1|prophesy+!>שֶׁקֶר+!in:JER+!in:EZK prophesied+!in:JER prophesying+!in:JER+!in:EZK prophesies+!in:JER
+@H	נָבָא	5012	hithpael
+1|prophesied prophesying prophesy prophesies
+@H	שָׁפַךְ	8210	qal
+1|pour_out+!>חֵמָה+!>רוּחַ+!>זַעַם+!>לֵב poured_out+!>חֵמָה+!>רוּחַ pour
+@H	אָחוֹת	0269	
+1|sister+!in:SNG+!in:EZK+!in:JER+!in:PRO+!in:HOS sisters+!in:EZK sister’s
+@H	בָּכָה	1058	qal
+1|weeping
+@H	גָּאַל	1350	qal
+1|redeemed+in:ISA redeemed+in:PSA redeemed+in:EXO
+@H	גָּדַל	1431	qal
+2|great+>יהוה greater become_great became_great
+@H	גָּדַל	1431	hiphil
+1|great made_great make_~_great increased
+@H	גָּדַל	1431	piel
+2|exalted make_~_great exalt make_great made_~_great promoted honored advanced
+@H	גָּדַל	1431	hithpael
+1|magnify
+@H	יָדָה	3034	hiphil
+1|give_thanks thanksgiving thank give_~_thanks gave_thanks
+@H	יָדָה	3034	hithpael
+1|confess confessing confessed made_confession
+@H	מִגְרָשׁ	4054	
+1|pasturelands+!in:EZK pasture_lands pastureland
+@H	קָטַר	6999	hiphil
+1|burned+>מִזְבֵּחַ burn+>מִזְבֵּחַ burn+<מִזְבֵּחַ
+@H	שֶׁקֶר	8267	
+1|lies lying lie falsehood deceit liar
+@H	בֵּלֶת	1115	
+2|except besides unless other_than
+@H	הֵן	2005	
+1|behold look see
+@H	יָטַב	3190	hiphil
+1|do_good do_~_good dealt_well treated_~_well treat_~_well make_~_moreprosperous i_will_make_prosper done_good doing_good
+@H	יָטַב	3190	qal
+1|go_well goes_well well
+@H	נֶגֶב	5045	
+1|south+!in:GEN+!in:JDG+!in:1SA southern southern_side
+@H	רַק	7535	
+1|only nothing_but
+@H	עַמּוּד	5982	
+1|pillars pillar+!>עָנָן+!>אֵשׁ+!in:EXO+!in:NUM+!in:DEU+!in:2KI+!in:2CH column posts
+@H	שַׁבָּת	7676	
+1|sabbath+<יוֹם sabbaths+>sfx+!in:LEV
+@H	חַיָּה	2416c	
+1|animals+!>שָׂדֶה+!>אֶרֶץ animal living_thing living_creature living_things
+@H	חַיָּה	2416d	
+1|life lives
+@H	יֶתֶר	3499	
+1|rest+!>דָּבָר remnant remainder survivors left remaining
+2|rest+>דָּבָר
+@H	עָפָר	6083	
+1|dirt
+@H	בּוֹשׁ	0954	qal
+~worse
+1|put_to_shame shamed in_shame disgraced
+@H	בּוֹשׁ	0954	hiphil
+2|brings_shame acts_shamefully disgraced
+@H	כָּנָף	3671	
+1|winged
+@H	נָחַם	5162	piel
+1|comfort+!ptc comforted console comforts give_~_consolation bring_~_relief
+@H	נָחַם	5162	niphal
+1|relent relented change_~_mind relents change_~_minds regret regretted regrets relenting repent repented sorry
+@H	נָחַם	5162	hithpael
+1|comforted take_comfort
+@H	סָפַר	5608	piel
+1|told tell declare telling declared proclaim recounted recount recite talk
+@H	סָפַר	5608	qal
+1|count counted number numbered count_off he_took_census_of took_a_census
+@H	שָׂבֵעַ	7646	qal
+1|satisfied+!>יוֹם+!in:LAM+!in:JOB have_plenty_of filled+!in:PSA+!in:LAM full+!>יוֹם have_enough sated had_plenty_of get_enough eat_~_fill
+@H	שָׂבֵעַ	7646	hiphil
+1|satisfy satisfies satisfied
+@H	שָׂבֵעַ	7649	
+1|sated+!>יוֹם satisfied
+@H	גּוּר	1481	qal
+1|sojourn resides settle reside live residing sojourns sojourned stay staying lives lived stayed lived_as_an_alien
+@H	יָתַר	3498	niphal
+1|left remained left_over left_behind remain survived
+@H	יָתַר	3498	hiphil
+1|left left_over leave remain leaving
+@H	אָמַן	0539	hiphil
+1|believe believed trust puts_~_trust trusted believes have_faith had_~_confidence trusts
+@H	אָמַן	0539	niphal
+1|faithful trustworthy reliable
+@H	אָמַן	0539a	qal
+1|nurse guardians bringing_up
+@H	בַּעַד	1157	
+1|for on_behalf_of on_~_behalf for_the_sake_of for_sake_of
+@H	מְלָאכָה	4399	
+1|work works task duty duties
+@H	עֵבֶר	5676	
+1|beyond across other_side the_other_side
+@A	עַל	5922	
+1|over on upon
+@H	חֻקָּה	2708	
+1|statutes+-LEV18:30+-LEV20:23+-2KI17:8+-JER10:3+-MIC6:16^ statute ordinance+!in:JER+!in:JOB
+@H	מַרְאֶה	4758	
+1|appearance looked features
+@H	תָּמִיד	8548	
+1|continually always regularly continuously at_all_times ever
+@H	בָּמָה	1116	
+1|high_places high_place
+@H	צַר	6862a	
+1|foes foe enemies enemy adversaries adversary
+@H	צַר	6862	
+1|distress trouble anguish adversity
+@H	רוּץ	7323	qal
+1|run+!ptc ran runs raced
+@H	שָׁכַח	7911	qal
+1|forgotten+!>יהוה+!>אֱלֹהִים forget+!in:DEU+!in:PSA+!in:HOS+!in:JER+!in:ISA+!in:2KI
+@H	כִּפֶּר	3722	piel
+1|make_atonement made_atonement makes_atonement atonement_~_made
+@H	כִּפֶּר	3722	pual
+1|atoned_for atonement_~_made
+@H	מְעַט	4592	
+1|a_little+!>רֶגַע+!>עוֹד+!in:PSA+!in:HAG+!in:HOS+!in:ISA+!in:JER little few a_few small smaller fewest few_of
+@H	רָעַע	7489	hiphil
+1|do_evil evil act_~_wickedly done_wrong did_~_evil doing_evil to_do_evil you_do_evil done_~_evil to_do_wrong i_did_wrong acted_wickedly do_~_evil
+@H	רָעַע	7489	qal
+2|went_ill
+@H	רָעָב	7458	
+1|famine^
+@H	רֹחַב	7341	
+1|width wide breadth broad deep
+@H	קרא	7122	qal
