@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { bodyChoices } = require('./lib/body-tab.cjs');
 const { openTab, closeTab } = require('./lib/prep-mobile-nav.cjs');
 const { STORAGE_KEY, SB, sessionJson, ACTIVE_SUB } = require('./lib/account-session.cjs');
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -207,8 +208,8 @@ async function ready(page) {
       await ready(page);
       const trs = await page.evaluate(() => { const m = document.querySelector('.cmp-pane .cmp-tmenu'); return m ? [...m.querySelectorAll('input[name="cmp-mat"]')].map((x) => x.value).filter((v) => v.startsWith('tr:')) : []; });
       check('Z8 PC：保存済みの構成で選んでいる休眠の訳（Karl XII）は外せるよう一覧に残り、RVR1909 は出ない', trs.includes('tr:KARLXII1873') && !trs.includes('tr:RVR1909'), trs.join());
-      const opts = await page.evaluate(() => { const s = document.querySelector('.cmp-read-sel'); return s ? [...s.options].map((o) => o.value) : null; });
-      check('Z8 PC：「○○を読む」のプルダウンにも休眠の訳は出ない', !opts || (!opts.includes('tr:RVR1909') && !opts.includes('tr:KARLXII1873')), JSON.stringify(opts));
+      const opts = (await page.$('.cmp-pane[data-col="read"] [data-act="bt-add"]')) ? (await bodyChoices(page)).map((o) => o[0]) : null;
+      check('Z8 PC：「翻訳を追加」の一覧にも休眠の訳は出ない', !opts || (!opts.includes('tr:RVR1909') && !opts.includes('tr:KARLXII1873')), JSON.stringify(opts));
       if (!(await page.$('.cmp-tmenu:not([hidden])'))) await page.click('.cmp-pane .cmp-itab[data-itab="cmp"]');
       await page.waitForTimeout(300);
       await page.click('.cmp-pane .cmp-tmenu:not([hidden]) [data-act="mats-all-tr"]');

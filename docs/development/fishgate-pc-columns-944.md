@@ -4,6 +4,7 @@
 > 対象：`app/compare/compare-page.js`・`app/compare/compare-export.js`・`app/prep/prep-icons.js`・`prep-workbench.html`。検査：`tests/browser/verify-prep-columns.cjs`。
 
 > **#955 で変えた**：＋の位置、×（タブを消す・列を閉じるに分けた）、「同じ中身は2か所に出さない」「×でタブの列へ戻る」「4列のときは右端と入れ替える」。今の形は [fishgate-pc-tabs-955.md](fishgate-pc-tabs-955.md)。
+> **#966 で変えた**：PC の本文の列は、名前の上のプルダウンをやめて**本文タブ**（原語と翻訳。手元の訳を含む。列ごとに `cfg.rt` に保存）にした。タブを足す入口は、どの列の帯にもある「翻訳を追加」（本に＋のアイコン）だけで、本文でない列から押すと主となる本文の列に足す。語順・文の構造・語の役割は帯の切り替え（もう一度押すか本文タブで戻る）。列を追加の＋は帯の右端。本文の列は「列を閉じる」×で閉じる。比較の材料（`cfg.mats`）とスマホの言語タブ（`cfg.tabs`）は別の一覧のまま。検査：`tests/browser/verify-prep-body-tabs.cjs`。
 
 ## 列
 

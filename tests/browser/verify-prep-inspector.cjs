@@ -61,7 +61,7 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     check('AC1 初期表示：中央=本文（面0）／右=比較（面1）', L.panes.length === 2 && a.unit === 'read' && !a.insp && b.insp && b.unit === 'text' && b.left > a.left && L.insp.tab === 'cmp', JSON.stringify(L));
     check('AC1 インスペクタのタブは［比較｜関連｜辞書］（#901）で、比較が押下状態', L.tabs === '比較*|関連|辞書', L.tabs);
     check('AC1 ジャンルのセレクトがどこにも無い', L.genre === 0);
-    check('AC1 本文のタブも×で閉じられる（#944・#955）', (await page.$$('.cmp-pane[data-idx="0"] [data-act="tab-x"]')).length === 1);
+    check('AC1 本文の列は「この列を閉じる」で閉じられる（#966）', (await page.$$('.cmp-pane[data-idx="0"] [data-act="col-x"]:not([hidden])')).length === 1);
     await shot(page, 'ac1-initial');
     check('AC1 ページのエラーなし', page.errors.length === 0, page.errors.join(' / '));
     await ctx.close();
@@ -105,9 +105,9 @@ const DISTS = { author: '著者ごと', cooc: '一緒に出る語', syntax: '役
     }
     await shot(page, 'ac2-word-detail');
     check('AC2 語の詳細を開いても中央の本文面は置き換わらない', await page.evaluate(() => document.querySelector('.cmp-pane[data-idx="0"]').__keep === 1));
-    /* 本文の読み方（中央のプルダウンで文の構造・語の役割）も到達可能。本文の違いは該当節の印（#901） */
-    const ropts = await page.$$eval('.cmp-pane[data-idx="0"] .cmp-read-sel option', (os) => os.map((o) => o.value));
-    check('AC4 本文の読み方（プルダウンに文の構造・語の役割）が中央の面から選べ、比較は右のタブにある', ropts.includes('da') && ropts.includes('role') && !!(await page.$(`${P} .cmp-itab[data-itab="cmp"]`)), JSON.stringify({ ropts }));
+    /* 本文の読み方（帯の切り替えで文の構造・語の役割。#966）も到達可能。本文の違いは該当節の印（#901） */
+    const ropts = await page.$$eval('.cmp-pane[data-idx="0"] :is([data-act="bt-view"], [data-act="role-open"])', (os) => os.map((o) => o.dataset.k || 'role'));
+    check('AC4 本文の読み方（帯に文の構造・語の役割）が中央の面から選べ、比較は右のタブにある', ropts.includes('da') && ropts.includes('role') && !!(await page.$(`${P} .cmp-itab[data-itab="cmp"]`)), JSON.stringify({ ropts }));
     /* 語の詳細を出したまま別の語を選ぶと、辞書も詳細もその語に替わる */
     const vid = await page.evaluate(() => window.__compare.state.range.find((t) => Number(t.verse) === 2).verseId);
     await openWord(page, vid); await settle(page);

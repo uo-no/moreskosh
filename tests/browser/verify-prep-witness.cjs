@@ -203,7 +203,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, mobile: true };
       const cols = await p7.$$eval('.cmp-pane[data-col]', (l) => l.map((x) => x.dataset.col));
       check(n('列表示：本文・タブ・関連・全文の4列が並び、横にはみ出さない'), cols.length === 4 && cols.includes('look') && cols.includes('xref'), cols);
       if (SHOTS) await p7.screenshot({ path: path.join(SHOTS, `${label}-cols.png`) });
-      await p7.click('.cmp-pane[data-col="read"] [data-act="tab-x"]', T);
+      await p7.click('.cmp-pane[data-col="read"] [data-act="col-x"]', T);
       check(n('列表示：本文を閉じても関連と全文が残る'), await p7.isVisible(`${rel} .cmp-wit-lane`) && await p7.isVisible(`${full} .cmp-wit-text`));
       check(n('ページのエラーなし（列表示）'), !p7.errors.length, p7.errors);
       await p7.context().close();

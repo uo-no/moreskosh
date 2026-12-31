@@ -19,6 +19,7 @@
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
+const { bodyNow } = require('./lib/body-tab.cjs');
 const { signInBrowser } = require('./lib/account-session.cjs');
 const { openRecord } = require('./lib/open-mine.cjs');   /* #771：記録の入口は右の欄のタブ（スマホは下部ナビ） */
 const { serve } = require('./lib/pdf-static-server.cjs');
@@ -83,7 +84,7 @@ const SP = { width: 390, height: 844 };
     const tabs = await page.$$eval('.cmp-pane[data-insp="1"] .cmp-itab', (bs) => bs.map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : '')).join('|'));
     check('M4 右の面のタブは［比較｜関連｜辞書］（#901）', tabs === '比較|関連|辞書*', tabs);
     const segs = await page.$$eval('.cmp-pane[data-idx="0"] [role="tab"]', (bs) => bs.length);
-    check('M4 中央の本文にはタブが無い（#901：比較は右の面。読むものはプルダウン）', segs === 0 && await page.$eval('.cmp-pane[data-idx="0"] .cmp-read-sel', (e) => e.value) === 'greek', String(segs));
+    check('M4 中央の本文は本文タブ（#966。比較は右の面）', segs === 0 && await bodyNow(page) === 'greek', String(segs));
     /* M2：アイコンのメニュー */
     await page.click('[data-act="view"]');
     await page.waitForTimeout(300);
