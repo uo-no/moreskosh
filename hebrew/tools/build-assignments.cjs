@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 'use strict';
-// 赤版・用例割り当ての下作り（キュー #969）：目録 OT-100 の見出しの全用例
+// 赤版・用例割り当ての下作り：目録 OT-100 の見出しの全用例（キュー #969）と、OT-20-99 の見出しの全用例（キュー #971、--band 20-99）
 //
 //   node hebrew/tools/build-assignments.cjs --macula <macula-hebrew/WLC/lowfat> \
-//        --stepbible <STEPBible-Data> [--check] [--lint]
+//        --stepbible <STEPBible-Data> [--band 20-99] [--check] [--lint]
 //
 // 入力：素材（MACULA lowfat XML・TAHOT の意味タグの記号）、目録の原稿 hebrew/catalog/source/senses-*.txt、
 //       割り当て条件の原稿 hebrew/assignments/source/conditions.txt（書き方はその冒頭）
 // 出力：hebrew/assignments/data/<書>.json（用例ごとの割り当て）、conditions.json（語義ごとの条件と件数）、
 //       chapters.json（章ごとの完了率）、REPORT.json・REPORT.md
+// 20〜99回の帯は原稿が source/conditions-20-99.txt、出力が assignments/20-99/（形は同じ）
 //
 // 割り当てはすべて下書き（status: draft）。条件で決まらない用例は未決定のまま残し、「残り」を根拠にした割り当てはしない。
 // 日本語グロスは割り当てた語義のラベルから導くので、用例ごとのグロスは作らない。
@@ -22,8 +23,9 @@ const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : nu
 const maculaDir = opt('--macula'), stepDir = opt('--stepbible');
 const CHECK = args.includes('--check'), LINT = args.includes('--lint');
 if (!maculaDir || !stepDir) { console.error('使い方は冒頭のコメントを参照'); process.exit(2); }
-const OUT = path.join(__dirname, '..', 'assignments');
-const L = load(maculaDir, stepDir);
+const band = load.bandOf(args);
+const BASE = path.join(__dirname, '..', 'assignments'), OUT = path.join(BASE, band.assignOut);
+const L = load(maculaDir, stepDir, band);
 const { all, tagOf, forbidden, isExcluded, target, units, order, draft, near, nfc, PLACE, matcher, placeHits } = L;
 const errors = [...L.errors];
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
@@ -32,8 +34,8 @@ const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const sets = new Map(), extra = new Map();
 {
   let cur = null;
-  fs.readFileSync(path.join(OUT, 'source', 'conditions.txt'), 'utf8').split('\n').forEach((l, i) => {
-    const at = `conditions.txt:${i + 1}`;
+  fs.readFileSync(path.join(BASE, 'source', band.conditions), 'utf8').split('\n').forEach((l, i) => {
+    const at = `${band.conditions}:${i + 1}`;
     if (!l.trim() || l.startsWith('//')) return;
     if (l[0] === '$') { const [n, ...v] = l.slice(1).split(/\s+/); sets.set(n, new Set(v.map(nfc))); return; }
     if (l[0] === '@') {
@@ -121,7 +123,7 @@ const WHY = {
 const entries = [], result = new Map();
 order.forEach((k, i) => {
   const d = draft.get(k); if (!d || d.undecided) return;
-  const a = units.get(k), [lang, lemma, strong, stem] = k.split('\t'), no = i + 1, ex = extra.get(k);
+  const a = units.get(k), [lang, lemma, strong, stem] = k.split('\t'), no = L.offset + i + 1, ex = extra.get(k);
   for (const w of a) w.tag = tagOf(w);
   const single = d.senses.length === 1, rest = d.senses.findIndex((s) => s.sel.includes('*'));
   const placed = new Map();
@@ -194,7 +196,7 @@ let written = 0;
 for (const [book, ws] of group(all, (w) => w.book)) {
   const out = [];
   for (const [ch, cs] of group(ws, (w) => w.verse.split(':')[0])) {
-    const c = { book, chapter: ch, tokens: cs.length, assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0, below100: 0 };
+    const c = { book, chapter: ch, tokens: cs.length, assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0, [band.othersKey]: 0 };
     const lines = [];
     for (const [v, vs] of group(cs, (w) => w.verse)) {
       const row = [];
@@ -203,7 +205,7 @@ for (const [book, ws] of group(all, (w) => w.book)) {
         if (r) { row.push([w.id, r.no, r.u ? null : r.j + 1, code(r)]); c[r.u ? 'undecided' : 'assigned']++; written++; }
         else if (isExcluded(w)) c.excluded++;
         else if (targetSet.has(w.id)) c.entryUndecided++;
-        else c.below100++;
+        else c[band.othersKey]++;
       }
       if (row.length) lines.push(`${JSON.stringify(v)}:${JSON.stringify(row)}`);
     }
@@ -213,7 +215,7 @@ for (const [book, ws] of group(all, (w) => w.book)) {
 }
 const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
 for (const c of chapters) c.assignedPct = pct(c.assigned, c.assigned + c.undecided);
-files.set('chapters.json', `{"status":"draft","note":"assigned＝割り当て済み（下書き）、undecided＝用例が未決定、entryUndecided＝見出しごと未決定（目録）、excluded＝対象外の区分、below100＝100回未満の lemma。assignedPct＝割り当て済み÷（割り当て済み＋未決定）","chapters":[\n${rows(chapters)}\n]}\n`);
+files.set('chapters.json', `{"status":"draft","note":"assigned＝割り当て済み（下書き）、undecided＝用例が未決定、entryUndecided＝見出しごと未決定（目録）、excluded＝対象外の区分、${band.othersKey}＝${band.others}の lemma。assignedPct＝割り当て済み÷（割り当て済み＋未決定）","chapters":[\n${rows(chapters)}\n]}\n`);
 
 // ---- 全数照合と件数報告 ----
 const total = sum(entries, (e) => e.tokens), assigned = sum(entries, (e) => e.assigned), undecidedN = sum(entries, (e) => e.undecided);
@@ -221,7 +223,7 @@ const senses = entries.flatMap((e) => e.senses.map((s, j) => ({ e, s, j, isRest:
 const restMulti = senses.filter((x) => x.isRest && !x.e.single);
 const by = { X: 0, S: 0, N: 0, D: 0 }; for (const e of entries) for (const [k, n] of Object.entries(e.undecidedBy || {})) by[k] += n;
 const R = {
-  status: 'draft', scope: '目録 OT-100 の見出しの全用例',
+  status: 'draft', scope: `目録 ${band.file} の見出しの全用例`,
   coverage: { entries: entries.length, senses: senses.length, tokens: total, assigned, undecided: undecidedN, missing: total - assigned - undecidedN, written, assignedPct: pct(assigned, total) },
   assignedBy: {
     condition: assigned - sum(senses, (x) => x.s.byPlace || 0) - sum(entries.filter((e) => e.single && e.rest === 0), (e) => e.assigned - (e.senses[0].byPlace || 0)),
@@ -237,19 +239,19 @@ const R = {
   entriesFullyAssigned: entries.filter((e) => !e.undecided).length, entriesFullyUndecided: entries.filter((e) => !e.assigned).length,
   chapters: { total: chapters.length, min: Math.min(...chapters.map((c) => c.assignedPct)), max: Math.max(...chapters.map((c) => c.assignedPct)) },
 };
-const catalogTokens = JSON.parse(fs.readFileSync(path.join(L.dir, 'REPORT.json'), 'utf8')).catalog.entryTokens;
+const catalogTokens = JSON.parse(fs.readFileSync(path.join(L.dir, `${band.catalogReport}.json`), 'utf8')).catalog.entryTokens;
 if (R.coverage.missing || written !== total || total !== catalogTokens || result.size !== total) throw new Error('全数照合に欠けがある');
 if (sum(senses, (x) => x.s.assigned) !== assigned || sum(chapters, (c) => c.assigned) !== assigned || sum(chapters, (c) => c.undecided) !== undecidedN) throw new Error('件数の内訳が合わない');
-if (sum(chapters, (c) => c.tokens - c.assigned - c.undecided - c.entryUndecided - c.excluded - c.below100)) throw new Error('章の内訳が合わない');
+if (sum(chapters, (c) => c.tokens - c.assigned - c.undecided - c.entryUndecided - c.excluded - c[band.othersKey])) throw new Error('章の内訳が合わない');
 if (sum(senses, (x) => sum(x.s.conditions || [], (c) => c.tokens)) !== R.assignedBy.condition) throw new Error('条件ごとの件数が合わない');
 
 files.set('conditions.json', `{"status":"draft","note":"語義ごとの割り当て条件と件数。if の書き方は source/conditions.txt の冒頭。英語は MACULA の英語グロスで、表示用ではない","sets":${JSON.stringify(Object.fromEntries([...sets].map(([k, v]) => [k, [...v]])))},"undecided":${JSON.stringify(WHY)},\n"entries":[\n${rows(entries.map(({ single, rest, ...e }) => e))}\n]}\n`);
 files.set('REPORT.json', JSON.stringify(R, null, 2) + '\n');
 const name = (e) => `${e.lemma}${e.lang === 'A' ? '（アラム語）' : ''} ${e.strong.replace('|', '／')}${e.stem ? ' ' + e.stem : ''}`;
-const books = [...group(chapters, (c) => c.book)].map(([b, cs]) => { const f = (k) => sum(cs, (c) => c[k]); return { b, a: f('assigned'), u: f('undecided'), x: f('excluded'), l: f('below100'), e: f('entryUndecided') }; });
+const books = [...group(chapters, (c) => c.book)].map(([b, cs]) => { const f = (k) => sum(cs, (c) => c[k]); return { b, a: f('assigned'), u: f('undecided'), x: f('excluded'), l: f(band.othersKey), e: f('entryUndecided') }; });
 const T = (h, r) => `| ${h.join(' | ')} |\n| ${h.map((_, i) => (i ? '---:' : '---')).join(' | ')} |\n${r.map((x) => `| ${x.join(' | ')} |`).join('\n')}`;
 const c = R.coverage, q = R.restSenses;
-files.set('REPORT.md', `# 用例割り当ての下作り：件数報告（キュー #969）
+files.set('REPORT.md', `# 用例割り当ての下作り：件数報告（キュー ${band.assignQueue}）
 
 \`tools/build-assignments.cjs\` の生成物。**割り当てはすべて下書き（draft）で、確定したものは無い。** 条件で決まらない用例は未決定に残した。
 
@@ -287,7 +289,7 @@ ${senses.filter((x) => !x.s.assigned).map((x) => `${x.e.no} ${name(x.e)}「${x.s
 
 完了率＝割り当て済み÷（割り当て済み＋未決定）。章ごとの数は \`chapters.json\`（全${R.chapters.total}章、${R.chapters.min}%〜${R.chapters.max}%）。
 
-${T(['書', '割り当て済み', '未決定', '完了率', '対象外の区分', '100回未満', '見出しが未決定'], books.map((b) => [b.b, b.a, b.u, pct(b.a, b.a + b.u) + '%', b.x, b.l, b.e]))}
+${T(['書', '割り当て済み', '未決定', '完了率', '対象外の区分', band.others, '見出しが未決定'], books.map((b) => [b.b, b.a, b.u, pct(b.a, b.a + b.u) + '%', b.x, b.l, b.e]))}
 `);
 
 // ---- 残渣検査 ----

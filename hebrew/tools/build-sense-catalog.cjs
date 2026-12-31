@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 'use strict';
-// 赤版・語義目録の下作り（キュー #968）：旧約全体で100回以上現れる lemma
+// 赤版・語義目録の下作り：旧約全体で100回以上現れる lemma（キュー #968）と、20〜99回の lemma（キュー #971、--band 20-99）
 //
 //   node hebrew/tools/build-sense-catalog.cjs --macula <macula-hebrew/WLC/lowfat> \
-//        --stepbible <STEPBible-Data> [--check] [--lint]
+//        --stepbible <STEPBible-Data> [--band 20-99] [--check] [--lint]
 //
 // 入力：素材（MACULA lowfat XML・TAHOT）と、語義区分の下書き原稿 hebrew/catalog/source/senses-*.txt
 // 出力：hebrew/catalog/OT-100.json（目録・未決定）、evidence/*.json（用例の束）、REPORT.json・REPORT.md（件数報告）
+// 20〜99回の帯は OT-20-99.json・source/20-99/・evidence/20-99/・REPORT-20-99.* に分ける（帯の定義は lib-catalog.cjs の BANDS）
 //
 // 目録の語義はすべて下書き（status: draft）。用例への割り当てはしない。
 // 語義ごとの件数は「区分の根拠にした用例群」の大きさで、割り当て結果ではない。
@@ -14,18 +15,19 @@
 const fs = require('fs');
 const path = require('path');
 const load = require('./lib-catalog.cjs');
-const { DIR, MIN, group, count, cmp } = load;
+const { DIR, group, count, cmp } = load;
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const maculaDir = opt('--macula'), stepDir = opt('--stepbible');
 const CHECK = args.includes('--check'), LINT = args.includes('--lint');
 if (!maculaDir || !stepDir) { console.error('使い方は冒頭のコメントを参照'); process.exit(2); }
+const band = load.bandOf(args);
 const PER_FILE = 150;     // 用例の束の1ファイルあたりの見出し数
 const TOP_GLOSS = 40, TOP_CO = 15, WINDOW = 3;
 
-const { all, words, verses, w2t, tagOf, forbidden, lkey, EXCLUDED, frequent, target, units, order,
-  REASONS, errors, draft, PLACE, matcher, placeHits, ruleText } = load(maculaDir, stepDir);
+const { all, words, verses, w2t, tagOf, forbidden, lkey, EXCLUDED, frequent, target, units, order, offset,
+  REASONS, errors, draft, PLACE, matcher, placeHits, ruleText } = load(maculaDir, stepDir, band);
 const lint = [];
 const verseLen = (w) => new Set(verses.get(`${w.book} ${w.verse}`).map((x) => x.wid)).size;
 // 代表用例（機械の選択で、確かめたものではない）：原稿で挙げた箇所を先に、足りなければ用例群の多いグロスから、短い節・違う書を優先して最大3件
@@ -48,7 +50,7 @@ const head = (k, no) => { const [lang, lemma, strong, stem] = k.split('\t'); con
 order.forEach((k, i) => {
   const a = units.get(k), d = draft.get(k); if (!d) return;
   for (const w of a) w.tag = tagOf(w);
-  const base = { ...head(k, i + 1), pos: count(a.map((w) => w.pos)).map((x) => x[0]).join('/'), tokens: a.length };
+  const base = { ...head(k, offset + i + 1), pos: count(a.map((w) => w.pos)).map((x) => x[0]).join('/'), tokens: a.length };
   // 用例の束
   const occ = {}; for (const w of a) (occ[w.book] ||= []).push(`${w.verse}!${w.word}`);
   const co = [];
@@ -57,7 +59,7 @@ order.forEach((k, i) => {
     for (const l of new Set(near_.map((x) => x.lemma))) co.push(l);
   }
   const gl = count(a.map((w) => w.en));
-  const ev = { no: i + 1, key: [base.lang, base.lemma, base.strong, base.stem || ''].join('|'), tokens: a.length,
+  const ev = { no: offset + i + 1, key: [base.lang, base.lemma, base.strong, base.stem || ''].join('|'), tokens: a.length,
     glosses: Object.fromEntries(gl.slice(0, TOP_GLOSS).map(([g, n]) => [g || '（空）', n])) };
   if (gl.length > TOP_GLOSS) ev.glossesOmitted = { kinds: gl.length - TOP_GLOSS, tokens: gl.slice(TOP_GLOSS).reduce((s, x) => s + x[1], 0) };
   ev.tahotTags = Object.fromEntries(count(a.map((w) => w.tag || '（なし）')).slice(0, 12));
@@ -110,7 +112,7 @@ const missingUnits = order.length - entries.length - undecided.length;
 const senses = entries.flatMap((e) => e.senses);
 const kinds = (s) => (s.basis.rule.rest ? 'rest' : s.basis.rule.gloss || s.basis.rule.tahot || s.basis.rule.context ? 'condition' : 'placesOnly');
 const R = {
-  status: 'draft', scope: `旧約39書で${MIN}回以上現れる lemma（除外前の全トークンで数える）`,
+  status: 'draft', scope: `旧約39書で${band.range}現れる lemma（除外前の全トークンで数える）`,
   coverage: {
     frequentLemmas: new Set(frequent.map(lkey)).size, frequentTokens: frequent.length, allTokens: all.length,
     frequentTokenPct: Math.round(frequent.length / all.length * 1000) / 10,
@@ -136,7 +138,7 @@ if (missingLemmas.length || missingUnits || R.coverage.missingTokens) throw new 
 
 const c = R.coverage, g = R.catalog, u = R.undecided;
 const name = (e) => `${e.lemma}${e.lang === 'A' ? '（アラム語）' : ''} ${e.strong.replace('|', '／') || '番号なし'}${e.stem ? ' ' + e.stem : ''}`;
-const md = `# 語義目録の下作り：件数報告（キュー #968）
+const md = `# 語義目録の下作り：件数報告（キュー ${band.catalogQueue}）
 
 \`tools/build-sense-catalog.cjs\` の生成物。**目録の語義はすべて下書き（draft）で、確定したものは無い。** 用例への割り当てはしていない。
 
@@ -144,7 +146,7 @@ const md = `# 語義目録の下作り：件数報告（キュー #968）
 
 | 項目 | 数 |
 | --- | ---: |
-| 旧約全体で${MIN}回以上の lemma（言語, lemma） | ${c.frequentLemmas} |
+| 旧約全体で${band.range}の lemma（言語, lemma） | ${c.frequentLemmas} |
 | そのトークン（全${c.allTokens}の${c.frequentTokenPct}%） | ${c.frequentTokens} |
 | うち対象外の区分だけの lemma | ${c.excludedOnlyLemmas} |
 | 対象外のトークン | ${c.excludedTokens} |
@@ -201,12 +203,12 @@ ${entries.filter((e) => e.notes).map((e) => `| ${e.no} | ${name(e)} | ${e.notes.
 // ---- 書き出し ----
 const rows = (a) => a.map((x) => JSON.stringify(x)).join(',\n');
 const files = new Map();
-files.set('OT-100.json', `{"status":"draft","note":"語義はすべて下書き。用例への割り当てではない。basis は区分の根拠にした用例群の条件と件数","versification":"ヘブライ語の節番号","reasons":${JSON.stringify(REASONS)},\n"entries":[\n${rows(entries)}\n],\n"undecided":[\n${rows(undecided)}\n]}\n`);
+files.set(`${band.file}.json`, `{"status":"draft","note":"語義はすべて下書き。用例への割り当てではない。basis は区分の根拠にした用例群の条件と件数","versification":"ヘブライ語の節番号","reasons":${JSON.stringify(REASONS)},\n"entries":[\n${rows(entries)}\n],\n"undecided":[\n${rows(undecided)}\n]}\n`);
 for (let i = 0; i < evidence.length; i += PER_FILE) {
-  files.set(`evidence/${String(i / PER_FILE + 1).padStart(2, '0')}.json`, `{"note":"語義区分の内部材料。glosses は MACULA の英語グロスで、表示用ではない","units":[\n${rows(evidence.slice(i, i + PER_FILE))}\n]}\n`);
+  files.set(`${band.evidence}/${String(i / PER_FILE + 1).padStart(2, '0')}.json`, `{"note":"語義区分の内部材料。glosses は MACULA の英語グロスで、表示用ではない","units":[\n${rows(evidence.slice(i, i + PER_FILE))}\n]}\n`);
 }
-files.set('REPORT.json', JSON.stringify(R, null, 2) + '\n');
-files.set('REPORT.md', md);
+files.set(`${band.catalogReport}.json`, JSON.stringify(R, null, 2) + '\n');
+files.set(`${band.catalogReport}.md`, md);
 
 // ---- 残渣検査 ----
 const glossSet = new Set(all.map((w) => w.en));
@@ -223,10 +225,10 @@ for (const e of entries) for (const s of e.senses) {
 }
 for (const e of evidence) for (const x of Object.keys(e.glosses)) if (x !== '（空）' && !glossSet.has(x)) throw new Error('MACULA に無い英語: ' + x);
 
-const evDir = path.join(DIR, 'evidence');
+const evDir = path.join(DIR, band.evidence);
 if (CHECK) {
   const bad = [...files].filter(([n, s]) => !fs.existsSync(path.join(DIR, n)) || fs.readFileSync(path.join(DIR, n), 'utf8') !== s).map((x) => x[0]);
-  const extra = fs.readdirSync(evDir).filter((f) => !files.has('evidence/' + f));
+  const extra = fs.readdirSync(evDir).filter((f) => f.endsWith('.json') && !files.has(`${band.evidence}/${f}`));
   if (bad.length || extra.length) { console.error('一致しない: ' + [...bad, ...extra].join(', ')); process.exit(1); }
   console.log('再生成結果と一致');
 } else {

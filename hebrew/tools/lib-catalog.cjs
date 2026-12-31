@@ -6,7 +6,15 @@ const path = require('path');
 const { DOMParser } = require('@xmldom/xmldom');
 
 const DIR = path.join(__dirname, '..', 'catalog');
-const MIN = 100;          // 対象 lemma の下限（除外前の全トークンで数える）
+// 帯＝旧約全体での lemma の出現回数の範囲（除外前の全トークンで数える）。帯ごとに原稿と生成物を分け、ほかの帯の生成物を変えない（#971）
+// 見出しの番号は全帯の通し番号で、頻度の高い帯の見出しの続きから始まる
+const BANDS = {
+  '100': { min: 100, max: Infinity, range: '100回以上', others: '100回未満', othersKey: 'below100', catalogQueue: '#968', assignQueue: '#969',
+    file: 'OT-100', source: 'source', evidence: 'evidence', catalogReport: 'REPORT', assignOut: '.', conditions: 'conditions.txt' },
+  '20-99': { min: 20, max: 99, range: '20〜99回', others: 'ほかの帯', othersKey: 'otherBand', catalogQueue: '#971', assignQueue: '#971',
+    file: 'OT-20-99', source: 'source/20-99', evidence: 'evidence/20-99', catalogReport: 'REPORT-20-99', assignOut: '20-99', conditions: 'conditions-20-99.txt' },
+};
+const bandOf = (args) => { const i = args.indexOf('--band'), b = i < 0 ? '100' : args[i + 1]; if (!BANDS[b]) { console.error('--band は ' + Object.keys(BANDS).join(' か ')); process.exit(2); } return BANDS[b]; };
 
 const CODES = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN '
   + 'HOS JOL AMO OBA JON MIC NAH HAB ZEP HAG ZEC MAL').split(' ');
@@ -16,7 +24,7 @@ const count = (list) => { const m = new Map(); for (const k of list) m.set(k, (m
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const cons = (s) => s.replace(/[^\u05D0-\u05EA]/g, '');
 
-module.exports = function load(maculaDir, stepDir) {
+module.exports = function load(maculaDir, stepDir, band = BANDS['100']) {
 // ---- 素材の読み込み ----
 const forbidden = new Set(); // 意味領域の値。末尾の残渣検査でだけ使う
 function loadMacula() {
@@ -100,10 +108,11 @@ const EXCLUDED = [
   ['接続詞 וְ', (w) => w.morph === 'C' && w.lemma === 'וְ'],
 ];
 const isExcluded = (w) => EXCLUDED.some(([, f]) => f(w));
-const frequent = all.filter((w) => freq.get(lkey(w)) >= MIN);
+const frequent = all.filter((w) => { const n = freq.get(lkey(w)); return n >= band.min && n <= band.max; });
 const target = frequent.filter((w) => !isExcluded(w));
 const ukey = (w) => `${lkey(w)}\t${w.sx}\t${w.pos === 'verb' ? w.stem : ''}`;
 const units = group(target, ukey);
+const offset = new Set(all.filter((w) => freq.get(lkey(w)) > band.max && !isExcluded(w)).map(ukey)).size; // 上の帯の見出しの数
 const order = [...units.keys()].sort((a, b) => {
   const [x, y] = [a, b].map((k) => { const [l, m, s, st] = k.split('\t'); return { f: freq.get(`${l}\t${m}`), l, m, s, st, n: units.get(k).length }; });
   return y.f - x.f || cmp(x.l, y.l) || cmp(x.m, y.m) || y.n - x.n || cmp(x.s, y.s) || cmp(x.st, y.st);
@@ -114,9 +123,10 @@ const REASONS = { A: '素材の付け違い（lemma と番号・品詞が合わ�
   D: '本文または語の理解が分かれる', N: '固有名の一部（対象外にする候補）', M: '別の見出しと同じ語（まとめるかどうかの判断待ち）' };
 const errors = [];
 const draft = new Map();
-for (const f of fs.readdirSync(path.join(DIR, 'source')).filter((x) => /^senses-\d+\.txt$/.test(x)).sort()) {
+const SRC = path.join(DIR, band.source);
+for (const f of fs.readdirSync(SRC).filter((x) => /^senses-\d+\.txt$/.test(x)).sort()) {
   let cur = null;
-  fs.readFileSync(path.join(DIR, 'source', f), 'utf8').split('\n').forEach((l, i) => {
+  fs.readFileSync(path.join(SRC, f), 'utf8').split('\n').forEach((l, i) => {
     const at = `${f}:${i + 1}`;
     if (!l.trim() || l.startsWith('//')) return;
     if (l[0] === '@') {
@@ -188,7 +198,7 @@ const ruleText = (sel) => {
   return o;
 };
 
-return { all, words, verses, w2t, tagOf, forbidden, lkey, freq, EXCLUDED, isExcluded, frequent, target, ukey, units, order,
+return { all, words, verses, w2t, tagOf, forbidden, lkey, freq, EXCLUDED, isExcluded, frequent, target, ukey, units, order, offset,
   REASONS, errors, draft, near, nfc, PLACE, matcher, placeHits, ruleText, dir: DIR };
 };
-Object.assign(module.exports, { DIR, MIN, CODES, toCode, group, count, cmp, cons });
+Object.assign(module.exports, { DIR, BANDS, bandOf, CODES, toCode, group, count, cmp, cons });
