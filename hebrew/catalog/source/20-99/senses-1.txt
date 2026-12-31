@@ -1,0 +1,1275 @@
+// 語義区分の下書き原稿（キュー #971、旧約全体で20〜99回の lemma）。書き方は ../senses-1.txt と同じ。直すときはここを直して再生成する
+@H	עוֹר	5785	
+（人の）皮膚|人の体の表面をおおう皮|=EXO34:29 =EXO34:30 =EXO34:35 =JOB7:5 =JOB10:11 =JOB19:26 =JER13:23 =LAM3:4 =LAM5:10 body skin
+（獣の）皮、革|動物からはいだ皮や、それで作った革|leather hide skins =GEN3:21 =LEV7:8 =LEV9:11 =LEV11:32 =JOB40:31
+@H	הֵנָּה	2007	
+彼女たち、それら|三人称複数女性の独立代名詞。すでに話に出た人や物を指す|they them it there nearby to_there
+これらの、それらの|名詞にかかり、または名詞を受けて、すでに話に出たものを指し示す|these those
+@H	הֵנָּה	2008	
+ここへ、こちらへ|話し手のいる場所や近い所を示す|here to_here this_way
+今まで、その時まで|עַד と組んで、時の及ぶ終わりを示す|now then that_time =1SA1:16
+こちら側・あちら側|二度くり返して、両方の側や行き来を示す|to_the_one_side to_the_other on_this_side =DAN12:5
+@H	הֵנָּה	2004	
+彼女たち、それら|三人称複数女性の代名詞の短い形|*
+@H	שְׁבִיעִי	7637	
+第七の、七番目の|順序が七番目であることを示す。日・月・年に多く使う|*
+@H	לָבֵשׁ	3847	qal
+着る、身に着ける|衣服や武具を自分の体にまとう|put_on wear put_~_on putting_on put_on_~_robes worn wore dress dress_~_in put_on_clothes robed put =ISA52:1#2 =2SA13:18 =EZK34:3
+（栄光や恥などを）まとう|人や地が、力・義・恥などを衣のように帯びる|=PSA93:1 =PSA104:1 =JOB29:14 =PSA35:26 =PSA109:18 =PSA132:9 =ISA51:9 =EZK26:16 =ISA59:17 =ISA52:1#1 =2CH6:41 =JOB7:5 =JOB8:22 =PSA65:14 =PSA109:29 =EZK7:27 =JOB40:10
+（霊が人を）おおう、臨む|神の霊が人をとらえて用いる|took_possession_of came_upon =1CH12:19 =2CH24:20
+@H	לָבֵשׁ	3847	hiphil
+着せる|人に衣服を身に着けさせる。救いや恥をまとわせるたとえにも使う|*
+@H	לָבֵשׁ	3847	pual
+装った、衣を着けた|定められた衣服や武具を身に着けている|*
+@H	לָבֵשׁ	3830a	qal
+?M 動詞 לָבֵשׁ（着る、H3847）と同じ語で、番号だけが違う
+@H	מָשַׁל	4910	qal
+治める、支配する|王や人、神が、国や人々の上に権力をもつ|rule ruled rules ruling to_rule will_you_rule has_~_right governors controls have_~_ruler gain_control
+治める者、支配者|分詞で、権力をもつ人を指す|ruler rulers ruler’s master
+つかさどる、管理する|任された家や財産を預かる|charge =GEN24:2 =PSA105:21
+@H	מָשַׁל	4911	qal
+ことわざを言う、たとえを語る|短い決まった言い回しや、たとえ話を口にする|*
+@H	מָשַׁל	4911	niphal
+〜のようになる、〜に等しくなる|ほかのものと比べて同じようなものになる|*
+@H	מָשַׁל	4910	hiphil
+治めさせる、支配を委ねる|権力をもたせる。ヨブ25:2 は「支配」の意味の名詞として使う|*
+@H	מָשַׁל	4911	hiphil
+比べる、なぞらえる|似たものとして並べる。イザヤ46:5|*
+@H	מָשַׁל	4911	hithpael
+〜のようになる|ちりや灰と同じようになる。ヨブ30:19|*
+@H	מָשַׁל	4911	piel
+たとえを語る|たとえ話をくり返し語る。エゼキエル21:5|*
+@H	מָשַׁל	4912	qal
+?D ヨエル2:17 の לִמְשָׁל־בָּם は「（諸国の）物笑いにする」とも「治める」とも読まれる
+@H	שָׁרַת	8334	piel
+（神に）仕える、務めを行う|祭司やレビ人が、聖所や祭壇で務めをする|minister* ministry attending attendant used service =NUM4:14 =NUM16:9 =DEU10:8 =2CH29:11 =EZK44:11
+（人に）仕える、世話をする|主人や王のそばで用を足す|attended assistant assist servant* take_care_of supplied officials =ISA60:10 =2SA13:17 =1KI1:4 =1KI19:21 =1CH27:1 =1CH28:1 =2CH17:19 =EST1:10
+@H	יָחְדָּו	3162a	
+共に、一緒に|人や物が一つにまとまって、同じ所・同じ時に|together altogether group with together_with with_one_accord one_another
+みな同じく、ひとしく|区別なくどれも同じように|alike all both as_well all_the_way
+@A	אֱלָהּ	0426	
+神|アラム語。イスラエルの神、「天の神」を指す|god
+（異教の）神々|アラム語。諸国の人々が拝む神々を指す|gods
+@H	אֹרֶךְ	0753	
+長さ|物や土地の縦の寸法|length length_of base entire
+（日や命の）長いこと|日数や年月が長く続くこと|long endless
+@H	טָהֵר	2891	piel
+清くする、清める|汚れや罪、偶像を取り除いて清い状態にする|cleanse* purif* purge* cleared
+清いと宣言する|祭司が、調べた人や物を清いものと認める|pronounce_~_clean pronouncing_~_clean
+@H	טָהֵר	2891	qal
+清くなる、清い|汚れが除かれ、祭儀や行いの上で清い状態になる|*
+@H	טָהֵר	2891	hithpael
+身を清める|自分を清い状態にする。病や汚れの後の清めの手続きに使う|*
+@H	טָהֵר	2889	
+?M 動詞 טָהֵר（清い）と同じ用法で、素材の品詞だけが形容詞
+@H	טָהֵר	2891	pual
+清められる|汚れを除かれる。エゼキエル22:24|*
+@H	מָלַט	4422	niphal
+逃れる、助かる|危険や敵の手から抜け出して無事である|*
+@H	מָלַט	4422	piel
+救い出す、逃れさせる|危険や死から人を助け出す|save* deliver* rescue to_save i_will_save escape
+そのままにしておく|骨に手を触れずに残す。列王紀下23:18|left_~_undisturbed
+卵を産む|ふくろうなどが巣で産む。イザヤ34:15|lay
+@H	מָלַט	4422	hiphil
+救い出す|敵から助け出す|rescue
+産む|子を産み落とす。イザヤ66:7|delivered
+@H	מָלַט	4422	hithpael
+かろうじて逃れる|ヨブ19:20|escaped
+（火花が）飛び出す|ヨブ41:11|shoot_out
+@H	בָּעַר	1197	qal
+燃える|火や燃える物が炎を上げる|burning burn burned blazing caught burned_up burn_up fire heated blazes burns blazed flamed_forth kindles
+（怒りなどが）燃え上がる|神や人の怒りが火のように激しくなる|=PSA2:12 =PSA79:5 =PSA89:47 =ISA30:27 =JER4:4 =JER21:12 =JER44:6 =EST1:12 =LAM2:3 kindled =JER7:20
+@H	בָּעַר	1197a	piel
+除き去る|悪や罪のもと、聖なる物を取り除く|purge removed exterminated
+滅ぼし尽くす、荒らす|人や家を残らず消し去る。畑を食い荒らすことにも使う|graze devoured destroy* consume consumed
+@H	בָּעַר	1197	piel
+火をつける、燃やす|薪や灯に火をともし、燃やし続ける|*
+@H	בָּעַר	1197	hiphil
+火をつける、焼く|畑や町、子を火で燃やす|*
+@H	בָּעַר	1197b	niphal
+愚かになる、愚かである|物事をわきまえない。獣のような無知をいう|*
+@H	בָּעַר	1197b	qal
+愚かである、獣のようである|悟りがない、または荒々しい|*
+@H	בָּעַר	1197a	hiphil
+（畑を）食い荒らさせる|家畜に畑のものを食べさせる。出エジプト22:4|grazes
+滅ぼし去る|家を一掃する。列王紀上16:3|consume
+@H	בָּעַר	1197	pual
+燃えている|火鉢の火が燃えている。エレミヤ36:22|*
+@H	הָפַךְ	2015	qal
+くつがえす、滅ぼす|町や国をひっくり返して滅ぼす|overthrow overthrew overthrows overturns overthrown overwhelm
+変える|あるものを別のものにする。水を血に、嘆きを喜びになど|changed change restore pervert =LEV13:3 =LEV13:4 =LEV13:10 =LEV13:13 =LEV13:20 =DEU23:6 =NEH13:2 =PSA30:12 =PSA66:6 =PSA78:44 =PSA105:25 =PSA105:29 =PSA114:8 =JER31:13 =AMO5:7 =AMO5:8 =AMO6:12 =AMO8:10
+向きを変える、ひっくり返す|体や手、物の向きを変える|turned_~_down reined_about turn_around turned_back retraced =JOS7:8 =JDG20:39 =JDG20:41 =2KI5:26 =2CH9:12 =1KI22:34 =2KI21:13 =HOS7:8 =LAM3:3
+@H	הָפַךְ	2015	niphal
+変わる、別のものになる|ある状態や物が別のものになる|changed became grew dried_up =EXO7:15 =EXO7:20 =LEV13:16 =LEV13:17 =LEV13:25 =EST9:22 =JOB30:21 =ISA34:9 =JER30:6 =LAM5:15 =JOL3:4 =JER2:21 =JOB20:14 =JOB41:20
+くつがえされる|町が滅ぼされる|overthrown
+向きを変える、（心が）翻る|人や心が向きを変えて逆らう、または動く|turned_back recoils wrung =JOB19:19 =EZK4:8 =PSA78:57
+@H	הָפַךְ	2015	hithpael
+転がり回る、くるくる変わる|向きや形を何度も変える|*
+@H	הָפַךְ	2015	hophal
+（恐れが）向けられる|恐ろしいことが人に向かってくる。ヨブ30:15|*
+@H	חָלָל	2491	
+刺し殺された者、殺された者|戦いや暴力によって倒れた人|slain killed dead who_has_been_killed kill casualties victims slaughter
+傷ついた者|深手を負った人|wounded mortally_wounded
+汚れた者|神の前に汚れた者。エゼキエル21:34 は「殺された者」とも読まれる|profane
+@H	חָלָל	2491a	
+汚された、俗な|聖さを失った状態。女性や君主について言う|*
+@H	טָהֹר	2889	
+（祭儀の上で）清い|人や動物、場所に汚れがなく、祭儀にふさわしい|clean ceremonially_clean =MAL1:11
+（混じりけのない）純粋な|金や香、心に混じり物がない|pure =JOB28:19 =EXO30:35 =PSA51:12 =PSA12:7 =HAB1:13
+@H	שִׂמְחָה	8057	
+喜び、楽しみ|祭りや勝利、神の恵みを喜ぶ心と、その表れ|*
+@H	דַּעַת	1847	
+知識、知ること|物事や神を知ること。またその内容|knowledge know what_~_know information
+（否定と共に）故意でなく|「知らずに」の形で、わざとでないことを示す|premeditation intent intention
+@H	דַּעַת	3045	qal
+?M 名詞 דַּעַת（知識、H1847）または動詞 יָדַע（知る）と同じ語で、素材の番号と品詞が動詞になっている
+@H	דַּעַת	1847a	
+知識|わきまえること。箴言29:7|*
+@H	דַּעַת	1847b	
+知識、知ること|しもべの知識。イザヤ53:11|*
+@H	חֵלֶב	2459	
+脂肪|動物の脂身。いけにえでは主のものとして焼かれる|fat fat_portions
+最も良いもの|地の産物や油の、いちばん良い部分|best finest
+（心や体の）脂肪、鈍さ|肥えて鈍くなったさまをたとえて言う|calloused fatness =PSA17:10 =JOB15:27 =PSA73:7
+@H	כְּרוּב	3742	
+ケルビム（単数ケルブ）|神のそばに仕える翼のある存在。箱の上や幕にその像がある|*
+@H	מַמְלָכָה	4467	
+王国、国|王が治める国や、その領土|kingdoms =ISA19:2 =ISA23:17 =JER18:7 =JER18:9 =2CH32:15 =1KI18:10 =1KI10:20 =2CH9:19 =JER27:8 =EZK29:14 =EZK17:14 =AMO7:13 =AMO9:8 =ISA60:12 =1CH16:20 =PSA105:13
+王権、王としての支配|王の位と、国を治める力|kingship =1SA28:17 =2SA3:10 =1KI2:46 =1KI11:11 =1KI11:13 =1KI11:31 =1KI11:34 =1KI12:26 =1KI14:8 =2KI14:5 =2KI15:19 =2CH11:1 =2CH17:5 =2CH21:3 =2CH21:4 =2CH22:9 =2CH25:3 =1CH29:11
+王の（都など）|王に属することを示す|royal
+@H	פֶּשַׁע	6588	
+背き、とが|神や人に対して逆らうこと、その罪|transgression* rebellio* offense* rebellious
+（人どうしの）不正、侵害|財産や人の権利を損なう行い|breach_of_trust crime =GEN31:36 =GEN50:17 =1SA25:28 =PRO10:12 =PRO17:9 =PRO19:11
+@H	גֵּר	1616	
+寄留者、在留の他国人|自分の土地を離れ、ほかの民の中に住む人|*
+@H	זָנָה	2181	qal
+姦淫を行う、みだらな行いをする|結婚の外で関係をもつ。身を売ることも含む|=GEN38:24 =LEV21:9 =DEU22:21 =NUM25:1 =AMO7:17 prostitution become_a_prostitute to_be_guilty_of_adultery she_is_guilty_of_adultery
+（神を捨てて）ほかの神々を慕う|イスラエルが主を離れることを、姦淫にたとえて言う|played_the_whore prostituted prostituting lusted unfaithful play_the_whore adulterous promiscuous go_astray =EXO34:15 =EXO34:16 =LEV17:7 =LEV20:6 =NUM15:39 =DEU31:16 =EZK23:43 engaged_in_prostitution
+@H	זָנָה	2185	qal
+遊女|身を売る女。神に背いた町や国のたとえにも使う|*
+@H	זָנָה	2181	hiphil
+姦淫を行わせる|娘を遊女にする、また民を神から離れさせる|led_~_intounfaithfulness making_~_aprostitute prostitute
+姦淫を行う|みだらな行いにふける。ホセア書に多い|play_the_whore to_commit_prostitution indulge_in_sexual_orgies played_the_whore
+@H	זָנָה	2185	
+遊女|身を売る女|*
+@H	זָנָה	2181	pual
+（ほかの者が）姦淫を求めて来る|エゼキエル16:34|*
+@H	כֶּרֶם	3754	
+ぶどう畑|ぶどうの木を植えて育てる畑。イスラエルのたとえにも使う|*
+@H	עֹז	5797	
+力、強さ|神や人のもつ強い力|strength power might strong mighty
+堅固な、とりで|攻めにくい守りの固い所|fortified stronghold strongholds
+（顔の）こわばり、（声の）大きさ|伝道の書8:1、歴代志下30:21 など|hardness loud
+@H	קָצֶה	7097	
+端、果て|土地や物の終わる所、外側の境|end edge ends outskirts border extrem* tip outposts farthest frontier foot mouth other
+（全体の）中から、一部|全体の中の部分を指す|among part
+（期間の）終わり|日数や年が過ぎた時|=GEN8:3 =DEU14:28 =JOS3:2 =JOS9:16 =2SA24:8 =1KI9:10 =2KI8:3 =2KI18:10 =EZK3:16 =EZK39:14
+@H	זְרוֹעַ	2220	
+腕|人の肩から手までの部分|arms =JDG15:14 =JDG16:12 =2SA1:10 =2KI9:24 =DEU33:20 =SNG8:6 =ISA17:5 =ISA44:12 =EZK4:7 =ZEC11:17
+（神や人の）力、腕の力|働きや支配の力をたとえて言う|strength power powerful help arm allies =PSA37:17 =EZK30:22 =EZK30:24 =EZK30:25 =DEU33:27 =HOS7:15 =ISA51:5#1 =ISA51:5#2
+軍勢|戦うための兵力。ダニエル書11章|forces
+（いけにえの）肩の肉|祭司に渡される部分|shoulder
+@H	מַלְכוּת	4438	
+王国、国|王の治める国とその領土|kingdom kingdoms realm
+治世、王の在位|王が治めている期間|reign
+王の位、王権|王の身分や権威。「王の〜」と訳される形も含む|royal royal_position throne rule
+@H	תָּמִים	8549	
+傷のない、欠けのない|いけにえの動物に欠陥がない|without_defect without_blemish unblemished
+全き、とがめのない|人の歩みや神のわざに曲がったところがない|blameless* perfect integrity sincerity truth
+丸ごとの、満ちた|時や物が欠けずにそろっている|full whole entire complete
+@H	חָרָה	2734	qal
+（怒りが）燃える、怒る|人や神が激しく怒る。多くは「鼻（怒り）が燃える」と言う|*
+@H	חָרָה	2734	hithpael
+いら立つ、腹を立てる|悪者のことで心を乱す|=PSA37:1 =PSA37:7 =PSA37:8 =PRO24:19
+@H	חָרָה	2734	hiphil
+熱心に行う|ネヘミヤ3:20。写本の読みに揺れがある|zealously
+（怒りを）燃やす|ヨブ19:11|kindled
+@H	חָרָה	2734	niphal
+怒る、いきり立つ|人に対して怒りを燃やす|*
+@H	שָׁמַד	8045	hiphil
+滅ぼす、絶やす|人や民、町、偶像の場所を残らず消し去る|*
+@H	שָׁמַד	8045	niphal
+滅ぼされる、絶やされる|人や民、場所が残らず消し去られる|*
+@H	יֶלֶד	3206	
+子、子ども|生まれた子。幼い者から少年までを広く指す|child children boy boys child’s sons young
+若者|成人に近い、または若い男|young_men young_man youth
+@H	עֵצָה	6098	
+助言、はかりごとの勧め|人がどうすべきかについて与える考え|advice counsel_of consultations =JDG20:7 =2SA15:31 =2SA15:34 =2SA17:14 =1CH12:20 =2CH22:5 =EZR10:3 =JOB29:21 =PSA73:24 =PSA107:11 =PRO1:25 =PRO1:30 =PRO27:9 =ISA16:3 =ISA28:29 =ISA40:13 =JER18:18 =JER49:7 =EZK7:26 =EZK11:2 =JOB12:13 =ISA11:2
+計画、はかりごと|成しとげようと定めた考え。神の計画にも、人の企みにも使う|plan plans purpose purposes scheme* strategy plots decision =JOB21:16 =JOB22:18 =JOB38:2 =JOB42:3 =PSA33:10 =PSA33:11 =PSA106:13 =ISA8:10
+@H	עֵצָה	6098a	
+思い、はかりごと|心の中の考え。詩篇13:3、106:43|*
+@H	עֵצָה	6097	
+木、材木|攻め落とすために切り倒す木。エレミヤ6:6|*
+@H	שֶׁקֶל	8255	
+シケル（重さの単位）|銀や金などの重さをはかる単位。約十一グラム|*
+@H	דֶּלֶת	1817	
+戸、扉|家や門、神殿の入口を閉じるもの|doors door gates leaves gateway leaves_of_a_door
+（箱の）ふた、（巻物の）欄|戸に似た平らなもの|lid columns
+@H	עָנָן	6051	
+雲|空の雲。神がそこに現れるしるしにも使う|*
+@H	קָנָה	7069	qal
+買う|代価を払って自分のものにする|buy bought purchased buys to_buy to_pay bought_back
+買い手、持ち主|分詞で、買う人や所有者を指す|buyer purchaser owner
+得る、手に入れる|知恵や悟りなどを自分のものにする|get gets acquire* gains
+（民を）取り戻す、あがなう|神が自分の民を得る|recover =EXO15:16 =PSA74:2 =PSA78:54
+@H	קָנָה	7069a	qal
+造る、造り主|天地や人を造った神について言う|maker created
+得る|子を授かる。創世記4:1|gotten
+?1 PRO8:22 は「造った」とも「所有していた」とも読まれる
+@H	קָנָה	7069	niphal
+買われる|畑が売買される。エレミヤ32章|*
+@H	קָנָה	7069	hiphil
+売る、（奴隷として）買い取る|ゼカリヤ13:5。語形と意味の理解に幅がある|*
+@H	שֶׁלֶם	8002	
+和解のいけにえ|神との交わりを表し、一部を献げた者も食べる献げ物。「酬恩祭」とも訳される|*
+@H	שָׁמֵם	8074	qal
+荒れ果てる、荒廃した|土地や町に人がいなくなり荒れる|desolat* devastations lies_desolate laid_desolate makes_desolate
+おののく、ぼう然とする|恐ろしいことを見て言葉を失う|appalled
+@H	שָׁמֵם	8074	niphal
+荒らされる、人けがなくなる|道や町、地が荒れてだれもいなくなる|desolate* made_desolate deserted become_desolate is_emptied ruined in_ruins perish
+おののく|さばきを見て驚き恐れる|appalled
+@H	שָׁמֵם	8074	hiphil
+荒らす|土地や町を荒れ果てさせる|laid_waste devastate* lay_waste make_~_desolate bring_desolation making_~_desolate
+おののかせる、ぼう然とする|人を恐れ驚かせる。またはその状態を示す|appalled terrified appalled_~_fate stunned
+@H	שָׁמֵם	8074	hithpolel
+ぼう然とする、うろたえる|心が打ちのめされる|appalled dismayed
+自分を滅ぼす|伝道の書7:16|destroy
+@H	שָׁמֵם	8074	poel
+ぼう然としている|驚きのあまり動けない。エズラ9章|appalled
+荒らすもの|ダニエル書で、聖所を荒らすものを指す|desolates desolation
+@H	שָׁמֵם	8074	hophal
+荒れ果てている|民が去った後の地のさま|*
+@H	שָׁמֵם	8076	
+荒れ果てた|人けのない地や聖所のさま|*
+@H	יְהוּדִי	3064	
+ユダヤ人|ユダの民に属する人。エステル記|*
+@H	לָמַד	3925	piel
+教える|おきてや技術を人に身につけさせる|teach* taught instructors
+訓練する|戦いなどに慣れさせる|trains
+@H	לָמַד	3925	qal
+学ぶ、習う|教えられて身につける。神を恐れることを学ぶ場合に多い|*
+@H	לָמַד	3925	pual
+訓練された、教え込まれた|歌や戦いなどに慣れている|*
+@H	פֵּאָה	6285	
+（建物や土地の）側|方角を示して、一つの側を指す|side sides border
+端、隅|畑やひげ、寝台の端の部分|corner* edge*
+こめかみ、額|頭の横や前の部分|temples forehead
+@H	חָפֵץ	2654	qal
+喜ぶ、好む|人や物事を気に入り、心を向ける|delight* pleased take_~_pleasure have_~_pleasure find_~_pleasure to_take_pleasure favors liked =PSA40:7 =PSA51:8 =PSA73:25 =HOS6:6
+望む、したいと思う|あることをしようと願う|wishes want wish wished desired meant willing the_will =DEU25:8 =JOB13:3 =JOB33:32 =JER42:22
+（神が）御心のままに行う|神が良しとすることを行う|pleases =ISA55:11 =PRO21:1
+@H	חָפֵץ	2655	
+喜ぶ、望む（者）|気に入って心を向けている、または進んでしようとしている|*
+@H	חָפֵץ	2655	qal
+喜ぶ|神がいつくしみを喜ぶ。ミカ7:18|*
+@H	רָחֹוק	7350	
+遠い、遠く|場所が離れている|far distance far_away afar distant far_off away farthest
+（時が）遠い、昔の|過去または未来の離れた時を指す|long_ago long_time_ago great_while_to_come future
+@H	שְׁכֶם	7926	
+肩|首の下から背の上の部分。荷を負う所|shoulder shoulders back backs
+（山の）尾根、分け前|創世記48:22。地名シケムを指すとも読まれる|mountain_slope
+心を合わせて（一つの肩で）|ゼパニヤ3:9|accord
+@H	שְׁלִישִׁי	7992	
+第三の、三番目の|順序が三番目であることを示す|third third_time
+三つのもの、三つ組|三つに分けた一つ、または三つ組|three
+@H	שְׁלִישִׁי	7991	
+?D サムエル記下23:8 の称号は「三人の長」「三十人の長」など、写本の読みが分かれる
+@H	שִׁית	7896	qal
+置く、据える|物や人をある場所に置く。手を置くことも含む|set put laid place lay positioned fixed_positions sets_up
+〜にする|あるものを別の状態や物に変える|made makes make make_~_turn treat
+定める、任じる|役目や期限を決める|appoint appointed
+（心を）向ける、心に留める|「心を置く」の形で、注意を払う|consider! >לֵב
+@H	שִׁית	7896	hophal
+課される|賠償として求められる。出エジプト21:30|*
+@H	שִׁית	7897	
+衣、装い|身に着けるもの|*
+@H	שָׁחַט	7819	qal
+ほふる|いけにえや食用の動物を、のどを切って殺す|slaughtered slaughter slaughters offer
+（人を）殺す|敵や子どもを殺す|executed slaughtering =2KI10:7 =2KI25:7 =JER39:6 =JER41:7 =JER52:10 =JDG12:6 =1KI18:40 =2KI10:14 =EZK16:21 =EZK23:39 =GEN22:10 =ISA57:5 =NUM14:16
+?1 JER9:7 は「殺す（矢）」とも「打ち延ばした（矢）」とも読まれる
+@H	שָׁחַט	7820	qal
+打ち延ばした（金）|槌で薄く延ばされた金属|*
+@H	שָׁחַט	7819	niphal
+ほふられる|動物が殺される|*
+@H	לָבָן	3836	
+白い|雪や乳、羊の毛のような色|*
+@H	פָּלַל	6419	hithpael
+祈る|神に向かって語り、願い、とりなす|*
+@H	פָּלַל	6419	piel
+とりなす、さばく|間に立って裁き、または願う|intercede intervened brought_~_judgment
+思う、予期する|創世記48:11|expected
+@H	סָגַר	5462	qal
+閉じる|戸や門、町、胎などを開かないようにする|shut closed close closed_up shut_~_in shut_up imprisons =JOS6:1
+（ぴったり）閉じ合わせた|鱗などがすき間なく接している。ヨブ41:7|=JOB41:7
+@H	סָגַר	5462	hiphil
+（敵の手に）引き渡す|人を他の者の力に委ねる|surrender hand_over delivered gave_~_over given_~_up give_up deliver hands_~_over gave_over handing_~_over delivered_up deliver_up
+閉じ込める、隔離する|病の疑いのある人や物を、祭司が一定の日数隔てる|confine quarantine shut_up put_~_aside imprisons
+@H	סָגַר	5462	niphal
+閉じられる、閉め出される|門が閉まる、人が外や中に留め置かれる|*
+@H	סָגַר	5462	pual
+閉ざされている|門や家が閉じて入れない|*
+@H	סָגַר	5462	piel
+（手に）引き渡す|敵を人の手に渡す|*
+@H	סָגַר	5462a	qal
+?D 詩篇35:3 の וּסְגֹר は「（道を）ふさげ」とも、武器の名「投げ槍」とも読まれる
+@H	עֵדוּת	5715	
+あかし（十戒の板とその箱・幕屋）|契約の板を指し、それを納めた箱や幕屋の呼び名になる|testimony eduth
+さとし、あかしの定め|守るべきものとして神が与えた言葉|testimonies decrees warnings decree ordinance testimony
+@H	צָפָה	6823	piel
+（金属などで）おおう、張る|金や青銅、木を表面にかぶせる|overlaid overlay covered
+飾る|宝石で飾る、目を化粧する|adorned
+@H	צָפָה	6822	qal
+見張りの者|分詞で、敵や知らせを見張る人を指す。預言者のたとえにも使う|watchman watchmen lookouts sentinel
+見張る、見守る|遠くや人のようすを注意して見る|watch watches standing_watch keep_watch keeping_watch looks looking
+?1 JOB15:22 は「（剣に）定められている」と読まれ、語形の理解が分かれる
+@H	צָפָה	6822	piel
+見張る、待ち望む|知らせや助けを求めて見つめる|*
+@H	צָפָה	6823	pual
+おおわれた|金や銀の上張りをされた|*
+@H	צָפָה	6823	qal
+?D イザヤ21:5 の צָפֹה הַצָּפִית は「敷物を広げる」とも「見張りを立てる」とも読まれる
+@H	צָפָה	6824	
+?D エゼキエル32:6 の צָפָה は「流れ出るもの」とも「あふれ」とも読まれ、ここにしか出ない
+@A	כֹּל	3606	
+すべて、全部|アラム語。数や範囲の全体を示す|all everything every whole everywhere
+どんな〜でも、（否定と共に）何も〜ない|アラム語。範囲を限らず任意のものを指す|any any_of anyone
+@A	כֹּל	3606	peal
+すべて|アラム語。ダニエル7:23。素材の品詞だけが動詞|*
+@A	לָא	3809	
+〜ない|アラム語の否定の語。文や語を打ち消す|*
+@H	הָמוֹן	1995	
+群衆、大軍|人の多い集まりや軍勢|multitude multitudes hordes horde troops crowd population populous many great rushing herds
+どよめき、騒ぎ|大勢の人や水の立てる音|tumult noise commotion tumultuous thunder rumbling
+豊かさ、富|物が多くあること|abundance wealth
+（心の）動き、あわれみ|イザヤ63:15|yearning
+@H	זָכָר	2145	
+男、男の子|女に対する性としての男|males man son male_child male
+（動物の）雄|雌に対する性としての雄|=GEN6:19 =GEN7:3 =GEN7:9 =GEN7:16 =EXO12:5 =EXO13:12 =EXO13:15 =LEV1:3 =LEV1:10 =LEV3:1 =LEV3:6 =LEV4:23 =LEV22:19 =DEU15:19 =MAL1:14
+@H	פֹּה	6311	
+ここに、ここで|話し手のいる場所を示す|here
+（こちら側・あちら側の）側|くり返して両側を示す。エゼキエル書の神殿の記述に多い|side either_side one_side
+@H	קָלַל	7043	piel
+のろう|人や神に災いを願う言葉を言う|*
+@H	קָלַל	7043	hiphil
+軽くする|荷や負担を減らす|lighten easier
+軽んじる、はずかしめる|人を値打ちのないものとして扱う|treat_~_withcontempt treated_with_contempt humbled humble
+@H	קָלַל	7043	qal
+速い|鷲や馬などより速く動く|swifter
+（水が）引く|洪水の水が減る|subsided
+軽んじられる、取るに足りない|値打ちがないとされる|became_contemptible lightly_esteemed insignificant worthless
+@H	קָלַל	7043	niphal
+たやすい、小さなことである|わざわざ言うほどでない|easy seem_~_alittle_thing light_thing a_trifle small light
+速い|馬の足が速い。イザヤ30:16|swift
+手軽に、うわべだけ|民の傷を軽くいやす。エレミヤ書|superficially one_not_being_serious
+身を低くする|サムエル記下6:22|make_~_contemptible
+@H	קָלַל	7043	pual
+のろわれる|災いを受けるものとされる|*
+@H	קָלַל	7043	pilpel
+とぐ、磨く|刃を鋭くする。伝道の書10:10|sharpen
+振る|占いのために矢を振る。エゼキエル21:26|shakes
+@H	קָלַל	7043	hithpalpel
+揺れ動く|丘が震える。エレミヤ4:24|*
+@H	הֶבֶל	1892	
+空しいこと、むなしさ|長く残らず、実りのないこと。伝道の書に多い|vanity vanities in_vain futility futile vain meaningless empty_nothings empty_talk fraud worthless
+息、つかの間のもの|吐く息のようにすぐ消えるもの|breath vapor fleeting
+（むなしい）偶像|力のないほかの神々を指す|idols worthless_idols
+@H	יָבֵשׁ	3001	qal
+枯れる、しおれる|草や木、骨、人の力が水気を失う|wither* withered parched to_be_withered she_will_wither to_wither =ISA27:11 =LAM4:8 =PSA22:16 =JER23:10 =EZK37:11 =HOS9:16 =JOL1:12
+乾く|水や地が干上がる|dried_up dry_up dries_up =GEN8:14 =JOS9:5 =JOS9:12 =JOL1:20
+@H	יָבֵשׁ	3001	hiphil
+干上がらせる、枯らす|海や川、木から水気を奪う|dried_up dry_up make_~_dry dries_up
+枯れる|実りや喜びがしおれる。ヨエル1章|withers
+@H	יָבֵשׁ	0954	hiphil
+恥を受ける、恥ずべきことをする|当てが外れて恥じ、または恥となる行いをする|*
+@H	יָבֵשׁ	3002	
+乾いた、枯れた|水気のない状態。草や骨などについて言う|*
+@H	יָבֵשׁ	3001	piel
+枯らす、乾かす|水気を失わせる|*
+@H	סָתַר	5641	hiphil
+隠す|物や人、また顔を見えないようにする。神が顔を隠すのは恵みを退けることを示す|*
+@H	סָתַר	5641	niphal
+身を隠す、隠れる|人が見つからないようにする|hide hid hides
+隠されている|知られず、見えない状態にある|hidden absent undetected secret concealed
+@H	סָתַר	5641	hithpael
+身を隠している|見つからないように隠れる、または見えなくなる|*
+@H	סָתַר	5641	piel
+かくまう|追われた者を隠す。イザヤ16:3|*
+@H	סָתַר	5641	pual
+隠された|外に表されない。箴言27:5|*
+@H	עָזַר	5826	qal
+助ける|力の足りない人に手を貸す。神が民を助ける場合に多い|*
+@H	עָזַר	5826	niphal
+助けられる|神や人から力を受ける|*
+@H	עָזַר	5826	hiphil
+助ける|歴代志下28:23 に二度出る|*
+@H	עוּר	5782	hiphil
+奮い立たせる、起こす|霊や力、人を動かして行動させる|stir* rouse arouse
+目を覚まさせる、目覚める|眠りから覚ます、または覚める|awake awakens wake_up awaking wakened
+@H	עוּר	5782	qal
+目を覚ます、奮い立つ|眠りから覚める。神や人に「起きよ」と呼びかける形が多い|*
+@H	עוּר	5782	polel
+呼び覚ます、奮い立たせる|人や力、眠るものを起こす|awaken rouse raised stir_up stirs_up awakened rouses raise
+（槍を）振るう|武器を振り上げる|wielded wield
+@H	עוּר	5782	niphal
+起こされる、奮い立つ|眠りから、または行動へと動かされる|*
+@H	עוּר	5782	hithpolel
+奮い立つ、勢いづく|自分から心を起こす|*
+@H	עוּר	5783	niphal
+（弓が）むき出しにされる|おおいを取られる。ハバクク3:9|*
+@H	הֵיכָל	1964	
+（主の）神殿、宮|神を礼拝するための建物|temple temples
+本堂、聖所の広間|神殿の中の、いちばん奥の前にある大きな部屋|nave
+宮殿|王の住まい|palace palaces
+@H	חֹשֶׁךְ	2822	
+闇、暗さ|光のない状態。わざわいや無知、死のたとえにも使う|*
+@H	מָכַר	4376	qal
+売る|代価を取って物や人を渡す|sell sold sells selling make_a_sale to_sell
+売り手|分詞で、売る人を指す|seller sellers
+（敵の手に）売り渡す|神が民を敵の支配に委ねる|=JDG2:14 =JDG3:8 =JDG4:2 =JDG10:7 =1SA12:9 =DEU32:30 enslaves =PSA44:13
+@H	מָכַר	4376	niphal
+売られる|物や人が代価と引き換えに渡される|*
+@H	מָכַר	4376	hithpael
+自分を売り渡す|悪を行うことに身を委ねる|sold
+身を売りに出す|奴隷として自分を売る。申命記28:68|offer_~_forsale
+@H	קׇרְבָּן	7133	
+献げ物|神の前に持って来るものの総称|*
+@H	אָוֶן	0205	
+不義、悪|正しくないこと、人を害する行い|iniquity evil wicked wickedness wrong crime unrighteous injustice mischief deceit
+災い、苦しみ|身に受ける不幸や悲しみ|misfortune affliction trouble sorrow calamity disaster distress harm
+むなしいもの、偶像|実のない、力のないもの|delusion idol nothing
+地名アベン|エゼキエル書・アモス書・ホセア書に見られる名|aven
+@H	אָוֶן	0202	
+富|箴言11:7 では「力」とも「不義」とも関わる語とされる|*
+@H	אוֹצָר	0214	
+宝、蓄えた富|たくわえた金銀や大切な物|treasure treasures
+宝物倉、倉|宝や穀物、武具を納めておく所|treasury treasuries storehouse* stores cellars armory storage
+@H	אוֹת	0226	
+しるし、不思議なわざ|神の力や約束を示すために与えられる出来事や物|sign signs omens
+目じるし、旗じるし|人や部族を見分けるための印|mark banners emblems
+@H	יָעַץ	3289	qal
+助言する|人にどうすべきかを告げる|give_~_advice gave given counsel advised counseled advise counsels
+計画する、定める|あることをしようと決める|planned plans devised determined plan plotted planning drawn_up
+@H	יָעַץ	3289	niphal
+相談する、協議する|互いに考えを出し合う|consulted took_counsel consult taken_counsel confer conspire* take_advice
+（相談して）勧める、決める|話し合いの結果として意見を出す|advise decided
+@H	יָעַץ	3289a	qal
+助言者、議官|王や民に助言する人|*
+@H	יָעַץ	3289	hithpael
+互いにはかる|共に企む。詩篇83:4|*
+@H	שׁוֹר	7794	
+牛|雄牛や雌牛を含む、一頭の牛|*
+@H	חָנַן	2603	qal
+恵む、あわれむ|困っている人に好意を示す。神の恵みに多く使う|*
+@H	חָנַן	2603	hithpael
+あわれみを請う、嘆願する|神や人に願い求める|*
+@H	חָנַן	2603	hophal
+あわれみを受ける|好意を示される|*
+@H	חָנַן	2603	piel
+優しくする、恵み深い|好意ある態度や声を示す|*
+@H	חָנַן	2603	poel
+あわれむ|弱い者や町をいたわる|*
+@H	חָנַן	0584	niphal
+?D エレミヤ22:23 の語形は「うめく」とも「恵まれる」とも読まれる
+@H	חָנַן	2603a	qal
+いとわしい|においや息がいやがられる。ヨブ19:17|*
+@H	יְשׁוּעָה	3444	
+救い、助け|危険や敵から助け出されること。神による救いに多い|salvation help deliverance savior prosperity helping save deliver
+勝利|戦いで敵に勝つこと|victory victories
+@H	מִשְׁמֶרֶת	4931	
+務め、任務|聖所や王宮で果たすべき仕事|charge duties responsibility responsibilities service responsible duty offices =NUM18:8 =EZK40:45 =EZK40:46 =EZK44:8 =EZK44:14 =EZK44:15 =EZK44:16 =1CH23:32
+守るべき定め|神が守るよう命じた事柄|charge requirements =GEN26:5 =LEV8:35 =LEV18:30 =LEV22:9 =NUM9:19 =NUM9:23 =DEU11:1 =JOS22:3 =1KI2:3 =2CH13:11 =EZK48:11
+見張り、警備の持ち場|守りにつく場所や人|post guard guards posts guard_post duty_of_watching
+保管されるもの|取っておかれるもの|kept keep safe
+@H	נֶגַע	5061	
+（皮膚などの）病、患部|祭司が調べる、人や布・家に出る病の症状|disease infection diseased sore contamination contaminated infectious condition outbreak
+災い、打撃|神や人が与える打撃や苦しみ|plague plagues assault affliction blows stroke stripes wounds stricken
+@H	קִיר	7023	
+壁|家や神殿の壁、また仕切りの面|*
+@H	רָכַב	7392	qal
+乗る|馬やろば、車などに乗って進む|riding ride rode rides mounted ridden got_into_~_chariot one_riding pace
+乗り手、騎兵|分詞で、馬などに乗る人を指す|rider riders
+@H	רָכַב	7392	hiphil
+乗せる|人を馬や車に乗せて行かせる|ride carried_~_ina_chariot carried put set lead led_~_onhorseback
+（手を弓に）当てる|列王紀下13:16|lay
+（牛に）くびきを付ける|ホセア10:11|harness
+@H	תֵּשַׁע	8672	
+九つ|数の九。十と組んで十九になる|nine nine_of
+第九の|順序が九番目であることを示す|ninth
+@H	תֵּשַׁע	8673	
+九十|数の九十|*
+@H	גּוֹרָל	1486	
+くじ|神の決定を知るため、または物を分けるために引くもの|lot lots
+（くじで割り当てられた）分け前、土地|くじによって定まった取り分|allotted* allotment territory_allotted land_allotted
+@H	תְּפִלָּה	8605	
+祈り|神に向ける願いやとりなしの言葉|*
+@H	בְּאֵר	0875	
+井戸|地を掘って水をくむ所|well wells
+穴|地に掘られた深い穴|pit pits pits_of
+@H	בַּרְזֶל	1270	
+鉄|金属の鉄。強さや苦しみのたとえにも使う|iron
+鉄の道具、斧|鉄で作った刃物など|iron_tool head axe_head irons ax axe
+@H	מִקְנֶה	4735	
+家畜、家畜の群れ|牛や羊など、財産として飼う動物|*
+@H	מָאַס	3988	qal
+退ける、捨てる|神が人を、または人が神やおきてを受け入れず捨てる|reject* you_rejected to_reject
+さげすむ、いとう|値打ちのないものとして嫌う|despise* loathe* disdained
+@H	מָאַס	3988	niphal
+退けられる、捨てられる|値打ちがないとされる|*
+@H	מָאַס	3988a	niphal
+溶け去る、流れ出る|皮膚がくずれ、水のように消える|*
+@H	קֶשֶׁת	7198	
+弓|矢を射る武器。力のたとえにも使う|bow bows archers arrow arrows
+虹|雲に現れる弓の形のもの|bow rainbow
+@H	קָרֹוב	7138	
+（場所が）近い|そばにある、離れていない|near nearer close close_to nearby approach draw_near next at_hand
+（時が）近い|まもなく来る|soon recent_times short
+近い親族、隣人|血のつながりや住む所の近い人|nearest relatives neighbor neighbors closer close_relative related
+@H	תְּרוּמָה	8641	
+献納物、ささげ物|収穫や財産から取り分けて、主や祭司に渡すもの|contribution* offering* portion donation special_portion holy_portion
+（聖なる）献納地|エゼキエル書で主のために分ける土地|district allotments
+わいろ、取り立て|箴言29:4|bribes
+@H	חָלָה	2470	qal
+病む、弱る|病気や傷、疲れで力を失う|sick became_sick ill become_weak faint fell_sick diseased injured wounded became_~_ill hurt woman_in_labor weak
+（ひどく）痛ましい、いとわしい|災いが重い|grievous
+心を痛める|人のことを気の毒に思う|sorry
+@H	חָלָה	2470a	piel
+（顔を）和らげる、恩恵を請う|神や有力者の好意を求めて願う|*
+@H	חָלָה	2470	niphal
+病み疲れる、弱る|体の力がなくなる|weak exhausted lay_sick
+いやしがたい、重い（傷）|治りにくい打撃や傷|grievous incurable fatal disease
+心を痛める|ヨセフの破れを悲しむ。アモス6:6|grieved
+@H	חָלָה	2470	hiphil
+病気にする|打って病ませる、弱らせる|*
+@H	חָלָה	2470	hithpael
+病気になる、病気のふりをする|アムノンの話で使う|*
+@H	חָלָה	2470	hophal
+傷を負う|戦いで重い傷を受ける|*
+@H	חָלָה	2470	piel
+（病で）苦しめる|主が地に病を起こす。申命記29:21|*
+@H	חָלָה	2470	pual
+弱くされる|力を失う。イザヤ14:10|*
+@H	חָלָה	2490a	qal
+?D 詩篇77:11 の חַלּוֹתִי は「わたしの悲しみ」「わたしの嘆願」「刺し貫かれること」と読みが分かれる
+@H	יָרָה	3384b	hiphil
+教える、示す|進む道やおしえを人に知らせる|*
+@H	יָרָה	3384	qal
+（矢を）射る|弓で矢を飛ばす|shoot shot
+投げる、（くじを）引く|石やくじを投げる|cast throws threw_~_down to_be_shot
+据える|石や柱を置く|set_up laid
+@H	יָרָה	3384	hiphil
+（矢を）射る、射手|弓で矢を飛ばす。またそうする人|shoot archers shot
+投げ込む|泥の中に落とす。ヨブ30:19|cast
+@H	יָרָה	3384a	hiphil
+（雨が）潤す、降らせる|地に雨を与える。ホセア書|*
+@H	יָרָה	3384c	qal
+射手|弓を射る者|*
+@H	יָרָה	3384	niphal
+射殺される|矢などで殺される。出エジプト19:13|*
+@H	יָרָה	4175	
+?M 動詞 יָרָה（射る、H3384）の分詞「射手」と同じ語で、素材の番号と品詞だけが違う
+@H	כְּסִיל	3684	
+愚かな者|悟りや教えを軽んじる人。箴言・伝道の書に多い|*
+@H	כְּסִיל	3685	
+オリオン座、星座|天の星の並び。イザヤ13:10 は複数形で星座一般を指す|*
+@H	מִקְדָּשׁ	4720	
+聖所|神のために分けられた、礼拝の場所や建物|sanctuary sanctuaries holy_places holy_place temple
+聖なる部分|献げ物のうち、聖別された部分|holy_things part_to_be_consecrated
+@H	נוח	5117	hiphil
+置く、据える|物や人をある場所に置く|put placed place set laid lay stationed put_aside put_~_aside deposit store set_~_down lay_~_down put_~_down
+残す、そのままにしておく|手をつけずに、またはその場に残しておく|leave left leave_~_alone abandon let_~_alone let_go forsake
+許す、させておく|人があることをするのを認める|allowed tolerate permits
+@H	נוח	5117	hophal
+空き地|建物のまわりの、何も建てない場所。エゼキエル41章|free_space open_area
+据えられる|ゼカリヤ5:11|placed
+@H	עָנִי	6041	
+貧しい、苦しむ（者）|財産や力がなく、しいたげられている人|poor afflicted oppressed
+へりくだった|自分を低くする|humble
+@H	עָרַךְ	6186	qal
+（戦いの）陣を敷く|兵を並べて戦う備えをする|drew_up arrayed took_up_positions draw_up joined formed_~_line formed drew_up_~_forces set_~_inarray set_~_forth array take_up_~_positions set_in_array drawn_up equipped
+並べる、整える|薪やパン、食卓などを順序よく置く|arrange* prepare* spread set set_out laid_out ordered lay set_~_inorder keep tend
+比べる、匹敵する|並べて同じものとみなす|compare equal
+（言葉を）並べ立てる|訴えや言い分を述べる|plead_~_case lay_the_charge directed
+@H	עָרַךְ	6186	hiphil
+値積もりする|祭司などが価値を定める|value assesses
+（税を）割り当てる|列王紀下23:35|taxed
+@H	קֶרֶן	7161	
+（獣の）角|牛や羊などの頭の角。油の入れ物や吹き物にも使う|=GEN22:13 =DEU33:17 =JOS6:5 =1SA16:1 =1SA16:13 =1KI1:39 =1KI22:11 =2CH18:10 =PSA22:22 =EZK34:21
+（祭壇の）角|祭壇の四隅に突き出た部分|>מִזְבֵּחַ =EXO27:2 =EXO30:2 =EXO30:3 =EXO30:10 =EXO37:25 =EXO37:26 =EXO38:2 =EZK43:15 =EZK43:20
+力、（力ある）王|力や、王・国を角にたとえて言う|might strength horn horns =1SA2:1 =1SA2:10 =2SA22:3 =1CH25:5 =JER48:25 =EZK29:21 =MIC4:13 =PSA75:11#1 =PSA75:11#2
+角の形のもの|丘、象牙、光線など|hill tusks rays
+@H	מִזְרָח	4217	
+東|日の出る方角|east east_side eastern
+（日の）出る所|太陽が昇る所。多く「日の」と組む|rise_of sunrise rising ~rise_of ∅
+@H	נָצַב	5324	niphal
+立つ、立っている|ある場所に身を置いて立つ|standing stood stand stands stood_upright waiting wait stood_up present attending takes_~_stand rises firmly_fixed stationed set
+監督する者、代官|分詞で、上に立って監督する人を指す|officers in_charge deputies governors deputy leading
+@H	נָצַב	5324	hiphil
+立てる、据える|柱や門、境などをまっすぐ立てる|*
+@H	נָצַב	5324	hophal
+立てられている|はしごが地に立つ。創世記28:12|set
+?1 NAH2:8 は「定められた」とも人の名とも読まれ、読みが分かれる
+@H	נָצַב	5324a	niphal
+?D ゼカリヤ11:16 の הַנִּצָּבָה は「立っているもの」「健やかなもの」「弱ったもの」と読みが分かれる
+@H	סֶלָה	5542	
+セラ|詩篇とハバクク3章に出る、歌や奏楽に関する指示の語。はっきりした意味は分かっていない|*
+@H	עֵז	5795	
+やぎ|家畜のやぎ、特に雌やぎ|goats goat female_goat* goats’
+やぎの毛|幕や布にする毛|goat_hair goats’_hair
+@H	אֶרֶז	0730	
+香柏（レバノン杉）|レバノンに育つ大きな針葉樹。その材木も指す|*
+@H	בֶּטֶן	0990	
+胎|女の人が子をやどす所|womb womb_of birth born pregnancy
+腹|人の体の前の、胸より下の部分|belly bellies stomach abdomen =PSA31:10
+心の奥、内側|人の内にある思いの場所|inmost_being within heart =PRO18:8 =PRO26:22
+（身の）子、実り|「胎の実」のように、体から出るもの|body bodies =PSA132:11 =MIC6:7
+（柱の）ふくらみ|列王紀上7:20|rounded_projection
+@H	בַּל	1077	
+〜ない（詩の否定）|詩や預言で使う否定の語。文や語を打ち消す|not no cannot never none nothing
+〜するかしないうちに|打ち消しをくり返して、まだ間もないことを示す。イザヤ40:24|hardly
+@H	גָּד	1409	
+幸運|レアがガドの名を付けた時の言葉。創世記30:11|*
+@H	חֶרְפָּה	2781	
+恥、はずかしめ|人の前で面目を失うこと、その原因|disgrace shame
+そしり、あざけり|人をさげすむ言葉や態度|insults scorn taunt contempt scoff mocked taunting insolence =1SA25:39 =NEH5:9 =PSA15:3 =PSA69:8 =PSA69:11 =PSA69:20 =PSA79:12 =ISA51:7 =JER15:15 =JER20:8 =EZK21:33 =ZEP3:18
+そしりの的|人々にあざけられる人や民|object_of_scorn scorned =PSA31:12 =JER29:18 =JER44:8 =EZK5:15 =JOL2:17
+@H	שָׁלָל	7998	
+分捕り物、戦利品|戦いで敵から奪った物や人|spoil plunder booty prize_of_war plundered goods
+もうけ、利益|働いて得るもの。箴言31:11|gain
+@H	בְּרָכָה	1293	
+祝福|神や人が良いものを与え、幸いを願うこと|blessing blessings
+贈り物|好意のしるしとして渡す物|gift =2KI5:15
+和を結ぶこと|列王紀下18:31 など|peace
+気前のよいこと|箴言11:25|generous
+@H	זָעַק	2199	qal
+叫ぶ、助けを求めて呼ぶ|苦しみの中で神や人に大声で訴える|*
+@H	זָעַק	2199	hiphil
+召集する、呼び集める|人を戦いなどのために集める|summon*
+叫ぶ、ふれ告げる|大声を上げ、または布告を出す|cry_out cried_out issued_a_proclamation
+@H	זָעַק	2199	niphal
+呼び集められる|戦いのために人が集められる|*
+@H	מַדּוּעַ	4069	
+なぜ、どうして|理由を問う語|*
+@H	רָחַץ	7364	qal
+洗う、水を浴びる|体や手足、いけにえの部分を水で洗う|*
+@H	רָחַץ	7364	pual
+洗われる|汚れを水で落とされる|*
+@H	רָחַץ	7364	hithpael
+身を洗う|自分の体を洗う。ヨブ9:30|*
+@H	שֹׁופָר	7782	
+角笛|雄羊などの角で作った笛。合図や祭りに吹く|*
+@A	אֲמַר	0560	peal
+言う|アラム語。言葉を口にする|said saying spoke say speak speaks in_reply declared asked
+告げる、知らせる|アラム語。夢や内容を人に話す|tell told related applied
+命じる|アラム語。人に行うことを言いつける|commanded gave_orders command gave_the_command
+@A	הוה	1934	peal
+〜である、ある|アラム語。物事の状態や存在を示す|be was he_was were are they_may_be been had
+〜し続ける|アラム語。分詞と組んで、続いている動作を示す|kept keep continued remain
+〜になる、起こる|アラム語。ある状態に変わる、事が起こる|became happen
+@H	עוֹף	5775	
+鳥、飛ぶもの|空を飛ぶ生き物。鳥の類と、羽のある虫も含む|birds bird
+羽のある（虫）|レビ記などで、羽のある群がるもの|winged winged_creature
+@H	פָּלָא	6381	niphal
+不思議なわざ、驚くべきこと|人の力を超えた神のわざ|wonders wondrous* wonderful marvelous* miracles fearful horrendous
+難しすぎる、できない|人の力や理解に余る|difficult impossible hard
+@H	פָּלָא	6381	hiphil
+驚くべきことを行う|人を驚かせるほどのことをする|wonderful overwhelm wonders marvelously wondrously_shown do_amazing_things wonder wondrously
+特別の（誓願を）立てる|ふつうでない誓いをする|makes_~_special special
+@H	פָּלָא	6381	piel
+（誓願を）果たす|特別な誓いのいけにえをささげる|*
+@H	פָּלָא	6381	hithpael
+驚くべき力を現す|神がヨブに向かって行う。ヨブ10:16|*
+@H	צָרָה	6869	
+苦しみ、悩み|追いつめられた状態。敵や災いによる苦しさ|*
+@H	צָרָה	6869a	
+競い合う女、もうひとりの妻|同じ夫をもち、苦しめる相手。サムエル記上1:6|*
+@H	שָׁבַת	7673	hiphil
+終わらせる、やめさせる|続いていることを止める|put_an_end stop stopped cease to_cease bring_to_an_end puts_an_end put_a_stop silence bring
+取り除く、なくす|物や人をある所から除く|remove removed eliminate blot_out did_away_with do_away_with rid cut_off omit left
+@H	שָׁבַת	7673	qal
+やむ、終わる|続いていたことがとまる|ceased cease ceases stop stilled left
+休む|働きをやめて休む。安息日を守る|rested rest have_the_rest observe kept_sabbath
+@H	שָׁבַת	7673	niphal
+絶える、終わる|続いていたものがなくなる|*
+@H	שֻׁלְחָן	7979	
+食卓、机|食事をとる台。聖所の供えのパンの机も指す|*
+@H	אָסַר	0631	qal
+縛る、つなぐ|ひもや鎖で人や動物を動けなくする|bound bind binds tied binding to_tie_up we_will_tie_up to_tie tie_~_up put_~_inbondage held_captive strapped instruct
+閉じ込める、捕らわれた者|獄に入れる。分詞で囚人を指す|confined prisoners prison
+（車に）馬や牛をつなぐ|出かける用意をする|made_ready hitch hitched prepare_~_chariot get_ready got_~_ready harness
+（戦いを）始める|戦いを仕掛ける|begin engaged_in
+@H	אָסַר	0631	niphal
+縛られる|ひもで動けなくされる|bound
+留め置かれる、獄に入れられる|兄弟が捕らえられて残される。創世記42章|kept_in_prison stay
+@H	אָסַר	0631	pual
+捕らえられる|弓を使わずに捕らえられる。イザヤ22:3|*
+@H	זָר	2114b	
+よその者、他国人|自分の民や家に属さない人|stranger strangers foreigners foreign foreigners’ alien foes outside another else
+（祭司などの）資格のない者|聖なる務めにあずかれない、部外の人|outsider unqualified layman
+（ささげ方の）正しくない、異なる|許されていない火や香|unauthorized
+ほかの女、姦淫の女|箴言で、人の妻など関わってはならない女|adulteress forbidden
+見知らぬ、異様な|なじみのない物事|distant illegitimate =ISA28:21 =PRO23:33 =ISA17:10
+@H	חֵן	2580	
+好意、恵み|人や神が目をとめて親切にすること。「目の前に恵みを得る」の形が多い|favor grace gracious
+優美さ、魅力|人や言葉、飾りの美しさ|adornment graceful charm alluring magic
+@H	לין	3885a	qal
+夜を過ごす、泊まる|ある所で朝まで過ごす|spend_the_night spent_the_night lodge* spent camp camped lay_all_night all_night
+（朝まで）残る、とどまる|物や状態が続いてそこにある|remain remains leave_~_overnight abides abide linger endure dwells rests
+@H	לין	3885a	hithpolel
+宿る、とどまる|夜の間そこにいる|*
+@H	לין	3807a	
+?A lemma は動詞だが、番号と品詞は前置詞 לְ のもの
+@H	לין	3885	qal
+?D 詩篇59:16 の וַיָּלִינוּ は「つぶやく」とも「夜を過ごす」とも読まれる
+@H	עֵד	5707	
+証人|見聞きしたことを証しする人|witness witnesses
+証拠となるもの|契約の石塚など、証しとなる物|evidence =GEN31:44 =GEN31:48 =GEN31:52 =DEU31:19 =DEU31:21 =DEU31:26 =JOS22:27 =JOS22:28 =JOS22:34
+@H	עֵד	5703	
+とこしえ|終わりのない時。イザヤ30:8。「証し」と読む伝承もある|*
+@H	אַלּוּף	0441	
+族長、首長|エドムなどの氏族のかしら|*
+?1 ZEC9:7 と ZEC12:5 と ZEC12:6 は「氏族」と読まれることもある
+@H	אַלּוּף	0441a	
+親しい友、仲間|心を許した近しい人|friend companion partner close_friends allies
+（家畜の）牛|詩篇144:14|cattle
+おとなしい、なれた|飼いならされた子羊。エレミヤ11:19|gentle
+@H	חֵלֶק	2506	
+分け前、取り分|分配によって人の受けるもの|portion portions share lot benefit reward
+土地の区画|割り当てられた土地や畑|territory plot_of_ground tribal_portions fields land divisions
+（人の受ける）定め|その人に決められた運命|fate
+仲間に加わること|詩篇50:18|company
+@H	חֵלֶק	2506a	
+なめらかな言葉、へつらい|箴言7:21|*
+@H	מִדְיָן	4079	
+争い、いさかい|人の間の言い争い。「争い好きの妻」の形が多い|*
+@H	מָשַׁח	4886	qal
+油を注ぐ（任じる）|王や祭司、聖所の器を、油を注いで聖別する|anointed anoint anointing
+塗る|パンや盾、体、壁に油や色を塗り付ける|spread oil painting =ISA21:5 =AMO6:6
+@H	מָשַׁח	4886	niphal
+油を注がれる|祭司や王として任じられる|*
+@H	מוּל	4136	
+〜の前に、〜に面して|向かい合う位置や、前の側を示す|*
+@H	מוּל	4135	niphal
+割礼を受ける|包皮を切り取られる|*
+@H	מוּל	4135	qal
+割礼を施す|包皮を切り取る。心の割礼のたとえにも使う|*
+@H	מוּל	4135a	hiphil
+?D 詩篇118篇の אֲמִילַם は「断ち滅ぼす」「追い払う」など、語根の理解が分かれる
+@H	מוּל	4135	
+?A 番号は動詞「割礼を行う」のものだが、素材の品詞が前置詞になっている
+@H	נָבַט	5027	hiphil
+見る、目を向ける|目をその方に向けてよく見る|look looked looks look_down looks_down looked_back see seen watch watches beholds beheld behold look_at stare gaze fix_~_eyeson tolerate
+顧みる、心にとめる|関心をもって注意を払う|consider regard have_regard have_~_regard note
+@H	נָבַט	5027	piel
+見る|地をながめる。イザヤ5:30|*
+@H	עֵמֶק	6010	
+谷、低地|山の間の広く平らな低い土地|*
+@H	עֵמֶק		
+?N 地名「ベト・エメク」「エメク・ケチツ」などの一部で、番号が付いていない
+@H	קָדִים	6921	
+東|日の出る方角。エゼキエル書の神殿の記述に多い|east east_side eastern eastward eastern_side
+東風|砂漠から吹く、草木を枯らす熱い風|east_wind desert_wind
+@H	רָפָא	7495	qal
+いやす、治す|病や傷、また民の背きを直す|heal healed heals healing cure
+医者|分詞で、病を治す人を指す|physicians physician
+@H	רָפָא	7495	niphal
+いやされる、治る|病や傷がよくなる|healed
+（水や器が）良くなる、元どおりになる|悪い水が良い水に変わる、器が直る|become_fresh wholesome repaired
+@H	רָפָא	7495	piel
+治す、手当てをする|傷や病を治療する|healed treated heal to_see_healed he_must_see_healed
+（祭壇を）修復する|列王紀上18:30|repaired
+@H	רָפָא	7495	hithpael
+傷をいやす|治るまで養生する。ヨラム王の話で使う|*
+@H	אָחַז	0270	qal
+つかむ、捕らえる|手で握り、また人を取り押さえる|seize seized seizes hold took grasp* caught take_hold took_hold held taken_hold_of takes_hold hold_~_out held_fast lay_hold catch take_hold_of handle taken_hold
+（恐れや苦しみが）襲う|恐怖や痛みが人をとらえる|=EXO15:14 =EXO15:15 =PSA48:7 =ISA13:8 =ISA21:3 =ISA33:14 =JER13:21 =JER49:24 =2SA1:9 =JOB18:20 =JOB21:6 =PSA119:53 =JOB30:16
+（梁などを）つなぐ、固定する|物を組み合わせて留める|supports inserted joined bar fastened
+（くじで）取り分ける|多くの中から選び取る|taken chosen drawn_by_lot drawn
+@H	אָחַז	0270	niphal
+（やぶなどに）捕らえられる|動けなくなる|caught
+土地を得る|所有地を持って住みつく|acquire_property acquired_property have_possessions acquired take_possession
+@H	אָחַז	0270a	hophal
+取り付けられている|足台が王座につながっている。歴代志下9:18|*
+@H	אָחַז	0270a	piel
+おおい隠す|神が御座の面を隠す。ヨブ26:9|*
+@H	גֶּבֶר	1397	
+男、人|力のある者としての男。詩文に多い|*
+@H	כִּכָּר	3603	
+タラント（重さの単位）|金銀をはかる大きな単位。約三十四キログラム|talent talents
+（ヨルダン川の）低地|川のまわりの円い平地|plain surrounding_area circuit
+（丸い）パン一つ|円い形のパン|loaf loaves
+（円い）ふた|鉛のふた。ゼカリヤ5:7|cover
+@H	מַשָּׂא	4853	
+荷、重荷|運ぶ物。また負わされる重い務め|burden burdens load loads things_~_tocarry
+運ぶこと、担う務め|聖所の器などを担うこと|carry carrying
+（歌の）調べ|歴代志上15章で、レビ人の歌の務め|singing
+貢ぎ物|歴代志下17:11|tribute
+（心の）あこがれ|エゼキエル24:25|longing
+?1 「主の重荷」の言葉（JER23:33 JER23:34 JER23:36 JER23:38）は「重荷」と「託宣」の両方をかけている
+@H	מַשָּׂא	4853a	
+託宣、宣告|預言者に与えられた言葉。多くは国々へのさばき|*
+@H	נוּחַ	5117	hiphil
+休ませる、安らぎを与える|敵や労苦から解いて平安にする|given_~_rest gave_~_rest give_~_rest gives_~_rest given_rest gives_rest give_rest rest set_~_atrest providing_~_aplace_of_rest
+置く、下ろす|物を下に置く。手を下ろす|set_~_down lowered lays
+（怒りを）しずめる、満たす|激しい思いを果たして静まる|satisfy satisfied vent
+@H	נוּחַ	5117	qal
+休む、安らぐ|働きや苦しみをやめて静かにしている|rest gained_relief at_rest have_~_rest wait_quietly waited rested
+とどまる、降りる|ある所に降りて、そこに落ち着く|came_to_rest settled settle lodges =NUM11:25 =NUM11:26 =2KI2:15 =ISA11:2 =EXO10:14 =JOS3:13 =2SA21:10 =NUM10:36 =ISA25:10 =PSA125:3 =PRO21:16 =PRO14:33
+@H	נוּחַ	5117	
+?M 動詞 נוּחַ（休む、H5117）と同じ語で、素材の品詞だけが名詞
+@H	נוּחַ	5117	hophal
+休みを与えられる|労苦の中で休めない。哀歌5:5|*
+@H	נוּחַ	5118	
+休み場|主の箱がとどまる所。歴代志下6:41|*
+@H	נוּחַ	5168	qal
+?D サムエル記下17:12 の וְנַחְנוּ は「われわれは」とも「降りかかる」とも読まれる
+@H	כָּתֵף	3802	
+肩|首の横から腕までの部分|shoulder shoulders backs shoulder_blade
+（建物や土地の）側面、斜面|人の肩に見立てた横の面|side slope slopes flank sidewalls side_walls
+（祭司のエポデの）肩ひも|前後の布をつなぐ部分|shoulder_pieces
+（台の）支え|洗盤の車の四隅の支え|supports
+@H	נַעֲרָה	5291	
+若い女、少女|まだ若い、または結婚前の女|girl girl’s girls young_wom* woman young young_~_woman
+侍女|女主人に仕える若い女|maids servant-girls servant_girls attendants
+@H	פָּרַשׂ	6566	qal
+広げる|布や翼、手、網などを伸ばして開く|spread* outstretched extended stretch* displays opens unrolled scatters
+（手を）差し伸べて与える|貧しい者に施す。箴言31:20|gives =PRO31:20
+切り分ける|鍋に入れる肉を分ける。ミカ3:3|chop_~_up
+@H	פָּרַשׂ	6566	piel
+（手を）伸べ広げる|祈りや願いのために手を伸ばす|spread_out stretch* spreads_out
+散らす|民を四方に散らす|scattered
+@H	פָּרַשׂ	6566	niphal
+散らされる|残った者が風に散らされる。エゼキエル17:21|*
+@H	קֵץ	7093	
+（時の）終わり|定まった期間や命、世の終わる時|end end_of final course
+（物や場所の）果て、限り|いちばん遠い、または高い所|limit farthest height quarter
+@H	קֶבֶר	6913	
+墓|死者を葬る所|*
+@H	תָּקַע	8628	qal
+（角笛を）吹き鳴らす|角笛やラッパで合図の音を出す|blow blew blown sounded blowing blows sound
+打ち込む、突き刺す|釘や槍を力をこめて入れる|fastened drove thrust drive driven
+（天幕を）張る|くいを打って宿営する|pitched pitch camped
+（手を）打つ、保証する|手を打ち合わせて、喜びや約束を示す|clap pledges give_a_pledge bound
+@H	תָּקַע	8628	niphal
+（角笛が）吹き鳴らされる|合図の音が出る|blown
+手を打って保証する|ヨブ17:3|put_up_security
+@H	אֲחֻזָּה	0272	
+所有地、財産|自分のものとして持つ土地。約束の地にも使う|*
+@H	בּוֹר	0953	
+穴、くぼみ|地に掘られた深い穴|pit pits
+水ため|雨水をたくわえるために掘った穴|cistern cisterns well
+牢、地下牢|穴を使って人を閉じ込める所|dungeon prison
+（死者の下る）穴|陰府をたとえて言う|death =PSA28:1 =PSA30:4 =PSA88:5 =PSA88:7 =PSA143:7 =PRO1:12 =ISA14:15 =ISA14:19 =ISA38:18 =EZK26:20 =EZK31:14 =EZK31:16 =EZK32:18 =EZK32:23 =EZK32:24 =EZK32:25 =EZK32:29 =EZK32:30
+@H	מָהַר	4116	piel
+急ぐ、すばやく行う|時間をかけずに動く|hurry hurried hurried_out act_quickly hasten make_haste rush rushing bring_quickly bring_~_quickly come_quickly approaches_~_quickly swift
+急いで、すぐに|ほかの動詞にかかり、間をおかないことを示す|quickly soon hurriedly immediately quick
+@H	מָהַר	4116	niphal
+せっかちな、気の早い|よく考えずに急ぐ、または心が騒ぐ|rash anxious impetuous
+すぐに終わらされる|はかりごとが早くもくずれる。ヨブ5:13|brought_to_a_quick_end
+@H	מָהַר	4117	qal
+花嫁料を払って妻にする|出エジプト22:15|to_pay he_must_pay_price_of
+（ほかの神を）追い求める、取り替える|詩篇16:4。意味の理解に幅がある|run_after
+@H	עֲרָבָה	6160	
+荒れ地、荒野|草木の少ない乾いた平地|desert deserts wasteland wilderness
+（ヨルダン川沿いの）低地、アラバ|死海の南北に続く谷の平地|arabah plains plain fords beth-arabah
+雲|詩篇68:5。「荒野」とも読まれる|clouds
+@H	עֲרָבָה	6155	
+柳、ポプラ|水辺に育つ木|*
+@H	שְׁאֵרִית	7611	
+残りの者、生き残り|さばきや戦いの後に残った人々|remnant who_had_escaped left survivors
+残り、残りの部分|物や人のほかの部分|rest
+@H	אִשֶּׁה	0801	
+火で焼く献げ物|祭壇で焼いて主にささげるもの。語の由来には別の理解もある|*
+@H	בָּרַח	1272	qal
+逃げる|危険な人や所から急いで離れる|fled flee fleeing flee_away flees running_away ran_away run_away in_headlong_flight
+（横木が）通る|幕屋の板を貫く。出エジプト36:33|pass_through
+急いで来る|雅歌8:14|make_haste
+@H	בָּרַח	1272	hiphil
+追い払う、逃げさせる|人や敵をその場から去らせる|drove_out put_to_flight drove_~_away flee chases_away
+（横木が）通る|出エジプト26:28|pass_through
+@H	חָלַק	2505	piel
+分ける、分配する|獲物や土地を分けて与える|divide distributed dividing divide_up divides divided apportion portioned_~_out allot_~_aportion distribute divided_up apportions
+散らす|怒って人々を散らす。創世記49:7、哀歌4:16|scattered =GEN49:7
+@H	חָלַק	2505	qal
+分ける、割り当てる|土地や物を分けて渡す|divided allotted divide apportioned organized distribute
+分け前を受ける、分かち合う|取り分にあずかる|share took_a_portion give_~_ashare partner
+@H	חָלַק	2505a	hiphil
+（言葉を）なめらかにする、へつらう|人の気に入ることを言う|flatters flatter smooth
+（金属を）平らにする|イザヤ41:7|smooths
+@H	חָלַק	2505	niphal
+分けられる、分かれる|土地や人が区分される|*
+@H	חָלַק	2505	pual
+分けられる|獲物や土地が分配される|*
+@H	חָלַק	2505a	qal
+なめらかである|言葉がやわらかい。詩篇55:22|smooth
+偽りがある、分かれている|心が二つである。ホセア10:2|false
+@H	חָלַק	2505	hiphil
+?D エレミヤ37:12 の לַחֲלִק は「分け前を受ける」「逃れる」など理解が分かれる
+@H	חָלַק	2505	hithpael
+互いに分け合う|土地を分ける。ヨシュア18:5|*
+@H	יְאֹר	2975	
+（エジプトの）ナイル川|エジプトを流れる大きな川|river nile
+川、水路|ナイルの分かれた流れや掘り割り|streams canals channels rivers
+@H	נָצַח	5329	piel
+聖歌隊の指揮者|詩篇の表題などで、歌や奏楽を導く者|director choir_director
+監督する、指図する|工事や務めの上に立つ|supervise supervised lead have_charge overseers supervisors took_charge
+@H	נָצַח	5329	niphal
+絶え間ない|背きがいつまでも続く。エレミヤ8:5|*
+@H	שְׁאוֹל	7585	
+?M 名詞 שְׁאוֹל（陰府）の、つづりを変えた形
+@H	שָׁכַם	7925	hiphil
+朝早く起きる|日の出のころに起きて行動する|rose_early got_up_early early rise_early got_up arose_early early_~_arose get_up_early rise_up_early early_in_the_morning get_up arise_early morning start_early go_early rising_early
+くり返し、しきりに|何度も熱心に行うことを示す。エレミヤ書に多い|over_and_over_again persistently time_and_time_again eager
+@H	תָּפַשׂ	8610	qal
+捕らえる、つかむ|人を取り押さえ、手で握る|seize seized seizes take took caught arrested grasped take_hold taken laid_hold_of take_hold_of hold took_hold to_capture =1SA15:8 =1SA23:26 =2KI14:13 =2KI25:6 =2CH25:23 =JER52:9
+（町を）攻め取る|戦って自分のものにする|taken_over occupy =DEU20:19 =JOS8:8 =2KI14:7 =2KI16:9 =2KI18:13 =ISA36:1
+（道具や武器を）扱う|楽器や弓、かまなどを使いこなす|handle play engaged wields wielding
+（神の名を）汚す|箴言30:9|profane
+張り付けた|金銀をかぶせた。ハバクク2:19|plated
+@H	תָּפַשׂ	8610	niphal
+捕らえられる、攻め取られる|人や町が敵の手に落ちる|*
+@H	תָּפַשׂ	8610	piel
+（手で）つかむ|やもりなどが手を使う。箴言30:28|*
+@H	חֲלוֹם	2472	
+夢|眠っている間に見るもの。神が知らせを与える手段ともなる|*
+@H	טוֹבָה	2896b	
+良いこと、幸い|人にとって益となる事柄や、栄えること|good good_thing goods prosperity prospering welfare bounty well happiness enjoyment
+親切、好意|人に対する良い扱い|kindly gracious good_deeds goodness pleasure
+@H	נֶסֶךְ	5262	
+注ぎの献げ物|ぶどう酒などを祭壇に注いでささげるもの|*
+@H	נֶסֶךְ	5262a	
+鋳た像|金属を溶かして作った偶像|*
+@A	כְּ	3509d	
+〜のように|アラム語。似ていることを示す|like
+〜に従って|アラム語。よりどころや基準を示す|according_to as
+〜の時に|アラム語。時を示す|at when after
+@H	אָרַר	0779	qal
+のろう、のろわれた|災いを受けるものと定める。「のろわれよ」の形が多い|*
+@H	אָרַר	0779	piel
+のろいをもたらす|苦い水や、のろわれた地について使う|*
+@H	אָרַר	0779	hophal
+のろわれる|民数記22:6|*
+@H	אָרַר	0779	niphal
+のろいを受けている|マラキ3:9|*
+@H	מָגֵן	4043	
+盾|矢や剣から身を守る武具|shield shields small_shields buckler armed
+守り手、支配者|神や王を盾にたとえて言う|rulers =GEN15:1 =DEU33:29 =PSA3:4 =PSA18:3 =PSA18:31 =PSA28:7 =PSA33:20 =PSA84:12 =PSA115:9 =PSA115:10 =PSA115:11 =PSA119:114 =PSA144:2 =PRO30:5 =2SA22:3 =2SA22:31 =PSA59:12 =PSA84:10 =PSA7:11 =PSA89:19 =PRO2:7
+@H	סֶלַע	5553	
+岩、岩山|大きな岩やがけ|rock rocks cliff cliffs rocky crags mountain
+（よりどころとしての）岩|身を守ってくれる神のたとえ|=PSA18:3 =2SA22:2 =PSA31:4 =PSA42:10 =PSA71:3
+@H	קָרַע	7167	qal
+裂く、破る|衣や紙を引き裂く。悲しみの表れにもなる|tore torn tear rend tear_open tear_off cut_~_off cuts_out enlarge
+（国を）奪い去る|王の手から王国を取り去る|tear_~_away tear_away to_tear_away tore_~_away =1SA15:28 =1SA28:17 =2KI17:21
+@H	קָרַע	7167	niphal
+裂ける、破れる|衣や祭壇が割れる|*
+@H	שִׁפְחָה	8198	
+はしため、女奴隷|女主人や家に仕える女。へりくだって自分を指すこともある|*
+@H	דָּרַךְ	1869	qal
+踏む、歩む|地や敵を足で踏んで進む|tread treads trodden trod set_foot marches march_on step walks trampled come_out
+（弓を）張る|弓を足で押さえて弦をかける|bend bent bent_~_bow drew archer aim aims
+（ぶどうを）踏む|酒ぶねで実を踏んで汁を出す|treader treading treads_out =JER48:33 =ISA16:10 =NEH13:15 =JOB24:11 =JER25:30 =MIC6:15
+@H	דָּרַךְ	1869	hiphil
+導く、歩ませる|正しい道に進ませる|lead leads led guide walk walk_through
+踏みつける|敵や麦打ち場を踏む|trod_~_down trodden trampled
+（舌を）弓のように張る|エレミヤ9:2|bend
+@H	חַג	2282	
+祭り|定まった時に集まって主の前で祝うこと|*
+@H	כָּשַׁל	3782	qal
+つまずく、倒れる|足を取られて倒れる。罪や敵の力で倒れるたとえにも使う|stumble stumbled stumbles stumbling fall stagger
+弱る|力が衰える|feeble failing fails weak
+@H	כָּשַׁל	3782	niphal
+つまずく、倒れる|さばきや敵の前で倒れる|stumble stumbles fall overthrown brought_down fail
+弱った者|力の衰えた人|feeble feeblest
+@H	כָּשַׁל	3782	hiphil
+つまずかせる、倒れさせる|人を倒し、滅びに至らせる|*
+@H	כָּשַׁל	3782	hophal
+つまずかせられる|倒された者とされる。エレミヤ18:23|*
+@H	מְלֶאכֶת	4399	
+仕事、働き|人が行うわざや務め。安息日に休むべき仕事も含む|work service business occupation
+（作られた）物、細工|皮などで作られた品|made crafted kind
+財産、持ち物|人の所有する物や家畜|property
+@H	נָצַר	5341	qal
+守る、見張る|人や町、畑を害から保つ|guard guards guarded watcher watchman protect preserve preserves preserved keep_watch guarding keep_watch_over tends keeper watch_over ones_watching watchmen spared =PSA34:14 =PRO4:23 =PRO24:12 =ISA26:3 =ISA49:8
+（教えや契約を）守り行う|教えや戒めを心にとめて行う|keep observe keeps kept =PSA25:10 =PSA78:7 =PSA119:2 =PSA119:33 =PSA119:34 =PSA119:69 =PSA119:100 =PSA119:115 =PSA119:129 =PSA119:145 =PRO3:1 =PRO3:21 =PRO6:20 =PRO28:7
+（町を）囲む|攻めるために見張る|besieged besiegers
+ずるい、隠された|心の内を表さない|wily hidden
+@H	פּוּץ	6327	hiphil
+散らす|民を諸国の間に、また羊や種をまき散らす|*
+@H	פּוּץ	6327	niphal
+散らされる|民や羊がばらばらになる|*
+@H	פּוּץ	6327	qal
+散る、ちらばる|まとまっていた人々が離れ離れになる|scattered disperse dispersed
+あふれる|町々が良いもので満ちる。ゼカリヤ1:17|overflow
+@H	קָנֶה	7070	
+葦|水辺に育つ、茎の長い草|reed reeds
+（燭台の）枝|聖所の燭台から出る腕の部分|branch branches socket
+測りざお|長さを測るさお。エゼキエル書の神殿の記述に出る|rod cubits reed
+（麦の）茎、（燭台の）幹|まっすぐ立つ軸の部分|stalk shaft
+（香の材料の）菖蒲|かおりのよい葦|cane calamus sweet_cane
+（はかりの）さお|イザヤ46:6|scales
+@H	שָׂכַל	7919	hiphil
+悟る、よく考える|物事を注意して見て理解する|understand understands understanding study insight have_~_insight ponder regard had_~_regard attentive giving_attention observes
+賢く行う|わきまえをもって行動する|wise wisely prudent deals_wisely act_wisely versed performed_skillfully
+栄える、成功する|行うことがうまくいく|prosper prospered successful had_success succeed
+悟らせる、教える|人に知恵を与える|instruct instructs instructed make_~_wise give_~_insight
+@H	שָׂכַל	7919	qal
+成功する、賢く行う|ダビデが戦いで功を立てる。サムエル記上18:30|*
+@H	שָׂכַל	7919a	piel
+（手を）交差させる|ヤコブが孫を祝福する時のしぐさ。創世記48:14|*
+@H	שָׂכַל	7921	hiphil
+?D エレミヤ50:9 は「巧みな（勇士）」とも「子を失わせる（勇士）」とも読まれる
+@H	תָּמַם	8552	qal
+終わる、完了する|事が最後まで行き着く|finished end ended come_to_an_end came_to_an_end over cease completed completely very_last utterly
+尽きる、滅びる|物や人がなくなる|perished perish spent gone consumed vanished destroyed fallen wiped_out fail
+全き者となる|とがのない状態になる。詩篇19:14|blameless perfected
+@H	תָּמַם	8552	hiphil
+終わらせる、片付ける|事を最後まで行う|settled ceased put_an_end boil_~_well reached_~_fullmeasure purge
+（道を）全うする|とがなく歩む。ヨブ22:3|make_~_blameless
+（銀を）数えて渡す|列王紀下22:4|count
+@H	תָּמַם	8552	hithpael
+全き者として向き合う|全き人に対して神が全き者であること|*
+@H	אֵיךְ	0349	
+どうして〜か|理由や方法を問う。責めや驚きをこめることが多い|how why what
+@H	אֵצֶל	0681	
+〜のそばに、〜の隣に|人や物の近くの位置を示す|*
+@H	אֶבְיוֹן	0034	
+貧しい者、乏しい者|暮らしに必要なものがなく、助けを要する人|*
+@H	אַחֲרִית	0319	
+終わり、結末|物事や時の最後の部分|end outcome last least
+後の日、将来|今より後に来る時|future latter to_come latter_days later_~_period
+子孫、残る者|後に続く人々|descendants survivors rest
+（海の）果て|詩篇139:9|far_side
+@H	גְּבוּרָה	1369	
+力、勇気|戦う力や、神の大いなる力|might strength power mighty mighty_strength mighty_power victory
+力あるわざ|力によって成しとげられた行い|mighty_acts mighty_deeds
+勇士|イザヤ3:25|warriors
+@H	דּוֹד	1730	
+愛する者|雅歌で、女が恋人の男を呼ぶ言葉|beloved
+おじ、父の兄弟|父方の親族の男|uncle uncle’s father’s_brothers cousin relative
+愛、愛の交わり|男女の間の愛|love love’s
+@H	קֶדֶם	6924	
+東|日の出る方角|east eastern
+昔、いにしえ|遠い過去の時|old of_old ancient ancient_times long_ago gone_by former beginning eternal everlasting
+前に|詩篇139:5 など、前の方|=PSA139:5 =JOB23:8 =ISA9:11
+@H	קֶדֶם	6924a	
+東側|民数記34:11|*
+@H	שָׁקָה	8248	hiphil
+（人に）飲ませる|水や酒を与えて飲ませる|drink give_~_todrink given_~_todrink make_~_drink gave_~_adrink made_~_drink give_drink giving_~_adrink drinks_~_served give_~_drink gave_~_todrink gave_~_drink
+（家畜に）水を飲ませる、（地を）潤す|群れや畑に水を与える|water watered irrigated waters irrigate drench
+@H	שָׁקָה	8248	pual
+潤っている|骨の髄がみずみずしい。ヨブ21:24|*
+@H	חָמָס	2555	
+暴虐、不法|人を力で害すること、不正な扱い|*
+@H	נֵר	5216	
+ともしび|油を入れて火をともす器。命や導きのたとえにも使う|*
+@H	נֶדֶר	5088	
+誓願|神に約束してささげると誓うこと|vow vows
+誓願の献げ物|誓いを果たすためにささげる物|votive_gifts votive votive_offerings vow_offerings
+@H	קְטֹרֶת	7004	
+香|祭壇で焚く、かおりのよいもの。その煙も指す|*
+@H	שָׂעִיר	8163a	
+雄やぎ|罪のためのいけにえなどに使うやぎ|male_goat* goat goats goat’s male he-goat
+（荒れ地の）やぎの姿の霊|荒れた町に住むとされるもの|wild_goat wild_goats
+@H	שָׂעִיר	8163	
+毛深い|毛の多いさま|*
+@H	שָׂעִיר	8163b	
+やぎの姿の悪霊|民が拝んではならないとされたもの|*
+@H	שָׂעִיר	8164	
+小雨|若草に降る細かな雨。申命記32:2|*
+@H	אֹרַח	0734	
+道、小道|人や旅人の通る所|path road way =PSA19:6 =PSA8:9 =JOL2:7 =JOB30:12 =JDG5:6#2
+生き方、歩み|命の道、正しい者の道など、人の行い|paths ways conduct =PSA16:11 =PRO2:19 =PRO5:6 =PRO15:24 =PRO10:17 =PSA119:9 =PSA119:101 =PSA119:104 =PSA119:128 =PRO8:20 =PRO12:28 =PRO15:10 =PRO15:19 =PRO4:14 =PRO4:18 =PSA27:11 =JOB22:15 =ISA26:7 =ISA26:8 =ISA30:11 =ISA40:14 =PSA44:19
+旅の一行、旅人|道を行く人々|caravans traveler
+（女の）常のこと|月のさわり。創世記18:11|=GEN18:11
+@H	אֹרַח	0732	qal
+?D 詩篇139:3 の אָרְחִי は「わたしの歩み」とも動詞「旅する」とも読まれる
+@H	הָרָה	2029	qal
+身ごもる|子を胎にやどす。悪を宿すたとえにも使う|*
+@H	הָרָה	2030	
+身ごもっている|胎に子がある状態|*
+@H	הָרָה	2029	poel
+（偽りを）心に宿す|イザヤ59:13|*
+@H	הָרָה	2029	pual
+胎に宿される|ヨブ3:3|*
+@H	יָכַח	3198	hiphil
+戒める、責める|誤りを指摘して正す|rebuke* reprove* to_rebuke he_would_rebuke punish reproof accuse refuted
+さばく、裁定する|どちらが正しいかを決める|decide arbitrate judge umpire arbiter
+論じる、弁明する|言い分を述べて争う|argue argues prove defend maintain_~_right make_~_anargument complained
+定める|イサクの妻を神が定める。創世記24章|appointed
+@H	יָכַח	3198	niphal
+論じ合う|互いに言い分を述べる|reason
+正しさを認められる|創世記20:16。意味の理解に幅がある|vindicated
+@H	יָכַח	3198	hithpael
+論じ合う、争う|主がイスラエルと言い争う。ミカ6:2|*
+@H	יָכַח	3198	hophal
+懲らしめられる|痛みによって戒められる。ヨブ33:19|*
+@H	נָחַל	5157	qal
+受け継ぐ、自分のものとする|嗣業として土地や物を得る|inherit* receive received* take_possession_of have* take_~_as_~_possession possess heritage
+（嗣業として）分け与える|土地を分配する|apportion_~_forinheritance distributing_~_asinheritances divide
+@H	נָחַל	5157	hiphil
+受け継がせる|土地や物を嗣業として渡す|*
+@H	נָחַל	5157	hithpael
+自分のものとして受け継ぐ|土地などを所有する|inherit obtained possess
+（嗣業として）分ける、残す|子や部族に渡す|bequeath distribute divide_~_foran_inheritance
+@H	נָחַל	5157	piel
+（嗣業として）分け与える|くじなどで土地を割り当てる|*
+@H	נָחַל	5157	hophal
+（苦しみを）割り当てられる|ヨブ7:3|*
+@H	קָטֹן	6996a	
+小さい、わずかな|大きさや量、重要さが少ない|small little minor lesser brief least
+年下の、末の|兄弟の中で若い|youngest younger young
+@H	קָטֹן	6994	qal
+小さい、ふさわしくない|取るに足りない、値しない|*
+@H	קָטֹן	6994	hiphil
+（升を）小さくする|不正に量を減らす。アモス8:5|*
+@H	קָטֹן	6996	
+いちばん小さい者|歴代志上12:15|*
+@A	דְּנָה	1836	
+これ、この|アラム語。近くの物や事柄を指す|*
+@H	בְּלִי	1097	
+〜なしに、〜がなく|物や事がないことを示す|without no lack_of lack there_is_no no_more there_was_no
+〜ない|動詞や文を打ち消す|not not_anything
+滅び、無|イザヤ38:17 など|destruction nothing
+@H	גַּיְא	1516	
+谷|両側を山にはさまれた低い土地|*
+@H	גַּיְא		
+?N 「ヒンノム（の子）の谷」「塩の谷」など地名の一部で、番号が付いていない
+@H	חָדַל	2308	qal
+やめる、とどまる|していることを行わなくなる|cease ceased ceasing stop stopped refrain refrained desist gave_up hold_back rest refuse leave let_~_alone
+なくなる、絶える|あったものが無くなる|fails failed lacking no_more
+@H	יַעַר	3293	
+森、林|木の茂る所|*
+@H	יַעַר	3293a	
+蜜の巣|雅歌5:1|*
+@H	נָטַע	5193	qal
+植える|木やぶどうを地に植える。民を土地に住まわせるたとえにも使う|plant plants planters replanted planted firmly_embedded
+（天幕を）張る|ダニエル11:45|pitch
+@H	נָטַע	5193	niphal
+植えられる|イザヤ40:24|*
+@H	פָּדָה	6299	qal
+あがなう、買い戻す|代価や代わりを出して、または力によって救い出す|*
+@H	פָּדָה	6299	niphal
+あがなわれる|代価によって自由にされる|*
+@H	פָּדָה	6299	hiphil
+あがなわせる|女奴隷を買い戻させる。出エジプト21:8|*
+@H	פָּדָה	6299	hophal
+あがなわれる|レビ19:20|*
+@H	רֵיחַ	7381	
+かおり、におい|鼻で感じるもの。いけにえの「なだめのかおり」に多い|aroma fragrance smell scent fragrant
+悪いにおい、悪評|人にいやがられること。出エジプト5:21|bad_odor
+@A	אֱדַיִן	0116	
+その時、そこで|アラム語。話の次の出来事を導く|*
+@A	מַלְכוּ	4437	
+王国、国|アラム語。王の治める国や民|kingdom kingdoms realm
+王の位、治世|アラム語。王としての権威や、その期間|reign royal sovereignty
+@H	אֱלֹוהַּ	0433	
+神|イスラエルの神を指す。ヨブ記に多い|god =JOB12:4 god’s
+（異教の）神|諸国の人の拝む神や、力を神とすること|=2CH32:15 =DAN11:37 =DAN11:38 =DAN11:39 =HAB1:11 =JOB12:6
+@H	אֶדֶן	0134	
+（幕屋の）台座|板や柱を立てるための土台|bases base
+（祭壇などの）土台|物の基となる部分|=JOB38:6 =SNG5:15
+@H	אַתְּ	0859b	
+あなた（女性）|二人称単数女性の独立代名詞|*
+@H	מִזְמוֹר	4210	
+賛歌、詩|楽器に合わせて歌う詩。詩篇の表題に使う|*
+@H	פָּרָשׁ	6571	
+騎兵、馬に乗る者|戦いで馬を使う兵|horsemen cavalry horseman
+（乗用の）馬|戦車や乗用の馬|horses war_horses steeds
+@H	רָחַק	7368	qal
+遠い、遠ざかる|場所や関わりが離れている|far far_away far_off went_far keep_far keep_aloof stays_far refrain drive_~_far go_far shunned repugnant
+（建物が）広がる|エゼキエル8:6 など、遠くへ離れる|=EZK8:6
+@H	רָחַק	7368	hiphil
+遠ざける、取り除く|人や物を離れた所にやる|removed remove_~_far keep_~_far put_~_faraway withdraw_~_far put_~_far drives_~_far sent_~_faraway caused_~_toshun extended
+遠くへ行く、遠く離れる|離れた所まで進む|away very_far to_go_far you_must_go_far far_off go_~_far gone_some_distance far_away
+@H	רָחַק	7368	piel
+遠くに移す、広げる|人や境を離れた所にやる|*
+@H	שָׁדַד	7703	qal
+滅ぼす、荒らす|力ずくで奪い、壊す|destroy destroys destroying despoil destroyed devastated ravage devastate doomed_to_destruction to_be_ruined dead
+滅ぼす者、略奪者|分詞で、襲い荒らす者を指す|destroyer destroyers robbers plunderers
+@H	שָׁדַד	7703	pual
+荒らされる、滅ぼされる|町や国、畑が壊される|*
+@H	שָׁדַד	7703	piel
+荒らす、乱暴を働く|人や家に害を加える|*
+@H	שָׁדַד	7703	qal passive
+滅ぼされる|力ずくで荒らされる|*
+@H	שָׁדַד	7703	niphal
+滅ぼされる|ミカ2:4|*
+@H	שָׁדַד	7703	poel
+壊す|石の柱を打ちこわす。ホセア10:2|*
+@H	תְּהִלָּה	8416	
+賛美、誉れ|神をほめたたえること、その歌。またほめられるべきこと|*
+@H	אַלְמָנָה	0490	
+やもめ|夫を亡くした女。守りの必要な人の代表とされる|*
+@H	אַלְמָנָה	0488a	
+?D イザヤ13:22・エゼキエル19:7 の語は「宮殿」「やぐら」「やもめ」など読みが分かれる
+@H	אָמָה	0519	
+はしため、女奴隷|家に仕える女。女がへりくだって自分を指すこともある|*
+@H	זָרַע	2232	qal
+種をまく|畑に種を落とす。行いの結果を招くたとえにも使う|sow sown sowed sows sower plant planted plant_seed
+（種を）生じる|植物が種をつける。創世記1:29|yielding bears
+@H	זָרַע	2232	niphal
+（種が）まかれる|地や種について言う|sown planted
+子を宿す|民数記5:28|conceive
+（名が）続く|ナホム1:14|perpetuated
+@H	זָרַע	2232	hiphil
+（種を）生じる|植物が種をつける。創世記1章|yielding
+身ごもる|レビ12:2|becomes_pregnant
+@H	זָרַע	2232	pual
+（種が）まかれる|イザヤ40:24|*
+@H	חָזָק	2389	
+強い、力ある|力や勢いの大きい|mighty strong stronger loud might
+激しい、ひどい|戦いや飢饉、病の程度が大きい|severe fiercest
+（顔や心が）かたくなな|人の言うことを聞かない|hard harder ones_stubborn_of
+@H	טֶרֶם	2962	
+〜する前に、まだ〜ない|ある事が起こるより先であることを示す|*
+@H	מַצָּה	4682	
+種入れぬパン|酵母を入れずに焼いたパン。過越の祭りで食べる|unleavened_bread unleavened unleavened_cakes
+種入れぬパンの祭り|過越に続く七日の祭り|feast_of_unleavened_bread unleavened_bread
+@H	מַצָּה	4683	
+争い|人と人が言い争うこと|*
+@H	עֶשֶׂר	6235	
+十|数の十|*
+@H	עָמָל	5999	
+骨折り、労苦|つらい働きと、それによって得たもの|toil work hard_labor wearisome_task what_~_worked
+苦しみ、悩み|人の身に受けるつらさ|trouble misery hardship miserable anguish
+害悪、悪事|人を苦しめる行い|mischief oppressive wrongdoing
+@H	פָּעַל	6466	qal
+行う、する|事を成しとげる。神のわざにも、悪を行うことにも使う|do done did does accomplish accomplished working practice performed act deal doing work works deeds
+行う者|分詞で、ある事をする人を指す。「不義を行う者」の形が多い|workers instigators doers men_doing_of
+造る|物を作り出す|made maker making makes devise
+@H	רְבִיעִי	7243	
+第四の、四番目の|順序が四番目であることを示す|fourth
+四分の一|全体を四つに分けた一つ|a_quarter
+四角の|四つの面をもつ|four-sided square
+@H	רָמָה	7411a	piel
+欺く、裏切る|偽りの言葉や行いで人をだます|*
+@H	רָמָה	7413	
+高い所|町などの高くなった所。礼拝の場所にもなる|*
+@H	רָמָה	7411	qal
+投げ込む|馬と乗り手を海に投げる|hurled
+（弓を）射る|矢を放つ|ones_shooting_of one_shooting_of
+@H	רָצָה	7521	qal
+喜んで受け入れる|献げ物や人を良しとして受ける|accept accepts received_~_favorably approve approved
+喜ぶ、好意をもつ|人や物事を気に入る|pleased take_pleasure_in takes_pleasure took_pleasure take_pleasure please pleasing pleased_with popular favorite enjoy take_delight delighted_in delights in_~_delights hold_~_dear pleasure devotion favorable showed_favor
+@H	רָצָה	7521	niphal
+受け入れられる|献げ物が良しとされる|*
+@H	רָצָה	7521a	qal
+（安息を）楽しむ、取り戻す|地が休みの年を受ける|enjoy enjoyed
+（罪の）償いをする|受けるべき罰を負う|make_amends pay_for
+@H	רָצָה	7521	hithpael
+気に入られるようにする|主君と和らぐ。サムエル記上29:4|*
+@H	רָצָה	7521a	hiphil
+（安息を）楽しむ|地が休む。レビ26:34|*
+@H	רָצָה	7521a	niphal
+償われる|とがの負い目が果たされる。イザヤ40:2|*
+@H	רָצָה	7521a	piel
+?D ヨブ20:10 の יְרַצּוּ は「（貧しい者の）好意を求める」とも「償う」とも読まれる
+@H	רָצוֹן	7522	
+好意、恵み|神や人が良しとして受け入れる心|favor goodwill accepted acceptable acceptance
+喜び、気に入ること|神や人が喜びとする物事|delight pleased pleases
+意志、望み|そうしようと願うこと、その内容|will desire desired whim good_pleasure please
+@H	שְׁמָמָה	8077	
+荒廃、荒れ果てた所|さばきや戦いで、人も実りもなくなった地のさま|*
+@H	שֵׁן	8127	
+（人や獣の）歯|口の中の歯|teeth tooth
+象牙|象のきばから作る高価な材料|ivory
+（岩の）とがった所、（道具の）刃先|歯のように突き出た部分|crag prongs

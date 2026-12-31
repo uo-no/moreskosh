@@ -1,7 +1,7 @@
 /**
  * prep-export-mock.cjs — 書き出しの検証（#935）用の Supabase の模擬。記録・見たもの・下書き（place_drafts）を1つの db に持ち、読み書きを実際の表と同じ形で返す。
  *   works（#958）：{ rows: Map（番号 → 行）, places: Map（番号|箇所 → 行） } を渡すと、ワークスペースの表がある環境になる（無ければ 404＝SQL の実行前）。place：prep_places の1行
- *   works.noOutline（#960）：アウトラインの列が無い環境（SQL の実行前）
+ *   works.noOutline（#960）：アウトラインの列が無い環境（SQL の実行前）。works.noHidden（#965）：非表示の列が無い環境
  *   db：{ records, viewed, drafts（Map）, noTable（SQL の実行前）, fail（{ drafts, viewed, records } を 500 にする）, log }
  */
 'use strict';
@@ -35,6 +35,10 @@ async function handle(route, db) {
     if (main && works.noOutline) {   /* PostgREST と同じ断り方 */
       if (m === 'GET' && (u.searchParams.has('outline') || /outline/.test(u.searchParams.get('select') || ''))) return json(400, { code: '42703', message: 'column prep_workspaces.outline does not exist' });
       if (m !== 'GET' && 'outline' in ((Array.isArray(body) ? body[0] : body) || {})) return json(400, { code: 'PGRST204', message: "Could not find the 'outline' column of 'prep_workspaces' in the schema cache" });
+    }
+    if (main && works.noHidden) {
+      if (m === 'GET' && /hidden_at/.test(u.searchParams.get('select') || '')) return json(400, { code: '42703', message: 'column prep_workspaces.hidden_at does not exist' });
+      if (m !== 'GET' && 'hidden_at' in ((Array.isArray(body) ? body[0] : body) || {})) return json(400, { code: 'PGRST204', message: "Could not find the 'hidden_at' column of 'prep_workspaces' in the schema cache" });
     }
     if (m === 'GET') {
       if (main && u.searchParams.get('outline')) return json(200, [...rows.values()].filter((r) => r.outline != null).map((r) => ({ id: r.id })));
