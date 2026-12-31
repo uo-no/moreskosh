@@ -77,12 +77,12 @@ const WORD = (c, v) => `${P(c)} .cmp-verse[data-v="${v}"] :is(.wlv-chip, .cmp-se
     const { ctx, page } = await open(NT);
     const m = await page.evaluate(() => [...document.querySelectorAll('.cmp-main > .cmp-pane')].map((p) => {
       const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-      const on = p.querySelector('.cmp-ctab.on'), x = on.querySelector('[data-act="tab-x"]'), plus = p.querySelector('[data-act="col-add"]'), tabs = [...p.querySelectorAll('.cmp-ctab, .cmp-role-open')];
+      const on = p.querySelector('.cmp-ctab.on'), x = on.querySelector('[data-act="tab-x"]'), plus = p.querySelector('[data-act="col-add"]'), mats = p.querySelector('[data-act="mats-open"]'), tabs = [...p.querySelectorAll('.cmp-ctab, .cmp-role-open')];
       const line = (e) => ['', '::after', '::before'].some((q) => { const s = getComputedStyle(e, q || undefined); return (parseFloat(s.borderBottomWidth) >= 2 && s.borderBottomColor !== 'rgba(0, 0, 0, 0)') || (/inset/.test(s.boxShadow) && s.boxShadow !== 'none'); });
-      return { col: p.dataset.col, on: r(on), x: r(x), plus: r(plus), last: r(tabs[tabs.length - 1]), pane: r(p), line: line(on), inner: [...on.querySelectorAll('*')].some(line), name: plus.getAttribute('aria-label'), svg: !!plus.querySelector('svg') && !plus.textContent.trim(), end: p.querySelectorAll('[data-act="col-x"]').length };
+      return { col: p.dataset.col, on: r(on), x: r(x), plus: r(plus), mats: r(mats), last: r(tabs[tabs.length - 1]), pane: r(p), line: line(on), inner: [...on.querySelectorAll('*')].some(line), name: plus.getAttribute('aria-label'), svg: !!plus.querySelector('svg') && !plus.textContent.trim(), end: p.querySelectorAll('[data-act="col-x"]').length };
     }));
     check('A：×はタブの中にあり、下線はタブ全体（名前〜×）に1本', m.every((q) => q.x.l > q.on.l && q.x.r <= q.on.r + 0.5 && q.line && !q.inner), m);
-    check('A：＋はタブのすぐ右で、下線の外。アイコンだけで読み上げ名は「新しい列」', m.every((q) => q.plus.l >= q.last.r && q.plus.l - q.last.r <= 24 && q.svg && /新しい列/.test(q.name)), m);
+    check('A：タブのすぐ右に「翻訳を追加」、＋は帯の右端（#966）。アイコンだけで読み上げ名は「新しい列」', m.every((q) => q.mats.l >= q.last.r && q.mats.l - q.last.r <= 24 && q.pane.r - q.plus.r <= 12 && q.svg && /新しい列/.test(q.name)), m);
     check('A：「列を閉じる」はタブが2つ以上の列だけ', m.map((q) => q.end).join() === '0,1', m);
     await shot(page, 'a-default');
 

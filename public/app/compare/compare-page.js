@@ -1927,7 +1927,7 @@
   }
   function colEndHtml(c) {
     const x = `この列を閉じる（${colName(c)}）`;
-    return `<button type="button" class="cmp-mats-add app-btn app-btn--ghost app-btn--icon" data-act="mats-open" data-col="${c}" aria-haspopup="dialog" aria-expanded="false" aria-label="翻訳を追加" title="翻訳を追加">${ICO('bookadd', 20)}</button>`
+    return `<button type="button" class="cmp-mats-add app-btn app-btn--ghost app-btn--icon app-btn--sm" data-act="mats-open" data-col="${c}" aria-haspopup="dialog" aria-expanded="false" aria-label="翻訳を追加" title="翻訳を追加">${ICO('bookadd', 20)}</button>`
       + '<span class="cmp-col-end">'
       + (c === INSP && groupTabs().length > 1 ? `<button type="button" class="cmp-col-x app-btn app-btn--ghost app-btn--icon" data-act="col-x" data-col="${c}" aria-label="${x}" title="${x}">${ICO('colclose', 20)}</button>` : '')
       + `<button type="button" class="cmp-col-add app-btn app-btn--ghost app-btn--icon" data-act="col-add" data-col="${c}" aria-haspopup="menu" aria-expanded="false" aria-label="新しい列" title="新しい列">${ICO('coladd', 20)}</button></span>`;

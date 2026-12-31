@@ -412,9 +412,10 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-tab-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 2px; padding: 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--text-sub); cursor: pointer; }
 .cmp-tab-x:hover { background: var(--border); color: var(--text-main); }
 .cmp-tab-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.cmp-mats-add, .cmp-col-add, .cmp-col-x { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; color: var(--text-sub); }
+.cmp-col-add, .cmp-col-x { flex: none; width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; color: var(--text-sub); }
 .cmp-col-end { display: inline-flex; align-items: center; flex: none; gap: var(--space-xs); margin-left: auto; }
-.cmp-mats-add[aria-expanded="true"] { background: var(--bg-panel); color: var(--text-main); }
+.cmp-mats-add { color: var(--text-sub); }
+.cmp-mats-add[aria-expanded="true"] { color: var(--text-main); }
 .cmp-pane-h > .cmp-tmenu { cursor: auto; }
 .cmp-col-add[aria-expanded="true"] { background: var(--bg-panel); color: var(--text-main); }
 .cmp-main:not(:has(> .cmp-pane ~ .cmp-pane)) :is(.cmp-col-x, .is-only > .cmp-tab-x) { display: none; }   /* 最後の1つの列・タブは閉じられない */
