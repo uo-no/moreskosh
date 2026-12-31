@@ -14,6 +14,11 @@
 | `inventory/DEU.md` | 実測値の表（報告用） |
 | `inventory/OT.json`・`OT.md` | 旧約39書の棚卸し実測（キュー #964）。両方とも `tools/inventory-ot.cjs` の生成物 |
 | `tools/inventory-ot.cjs` | 旧約39書の実測。`--check` で再生成結果との一致を確かめる |
+| `catalog/OT-100.json` | **語義目録の下書き**（キュー #968）。旧約全体で100回以上の lemma。見出し・語義・区分の根拠・代表用例と、未決定の見出し。生成物 |
+| `catalog/evidence/*.json` | 用例の束（出現箇所・共起する語・TAHOT の意味タグの記号・MACULA の英語グロスの分布）。生成物。内部材料で、表示用ではない |
+| `catalog/REPORT.md`・`REPORT.json` | 件数報告（全数照合・未決定の一覧）。生成物 |
+| `catalog/source/senses-*.txt` | 語義区分の下書き原稿。**目録を直すときはここを直して再生成する** |
+| `tools/build-sense-catalog.cjs` | 目録の生成。`--lint` で原稿の検査、`--check` で再生成結果との一致確認 |
 | `tools/lib.cjs` | 素材の読み込み（MACULA lowfat XML・TVTMS） |
 | `tools/convert-deu.cjs` | 変換。`--check` で、再生成した結果と置いてあるファイルの一致を確かめる |
 | `tools/inventory-deu.cjs` | 実測。`inventory/` の2ファイルのうち JSON を書く（md は手で書いた報告） |
@@ -36,6 +41,24 @@
 git -C macula-hebrew sparse-checkout set --no-cone '/WLC/lowfat/'
 git -C STEPBible-Data sparse-checkout set --no-cone '/Translators Amalgamated OT+NT/TAHOT*' '/Versification/TVTMS*' '/Lexicons/TBESH*'
 node hebrew/tools/inventory-ot.cjs --macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data   # --check で一致確認
+```
+
+## 語義目録（`catalog/`、キュー #968）
+
+目録の語義は**すべて下書き**（`status: "draft"`）で、確定したものは無い。用例への割り当てもしていない。区分・ラベル・定義は AI の提案で、決めるのは本人。
+
+- **見出し**は (lemma, Strong)。動詞は語幹ごとに分ける。固有名詞・民族名・代名詞接尾辞・冠詞・接続詞 וְ は入れない。
+- **`basis`** は区分の根拠にした用例群の条件（`rule`）と件数。**割り当て結果ではない。** `rest: true` は「ほかの語義の条件に合わなかった残り」で、いちばん普通の意味に当てているが、ほかの語義の用例が混じりうる。`topGlosses` は MACULA の英語グロスで、照合材料。
+- **`examples`** の代表用例は、原稿で挙げた箇所を先に、足りない分は機械が選ぶ。機械が選んだ分は1件ずつ確かめたものではない。箇所はヘブライ語の節番号。`id` は MACULA の xml:id。
+- **未決定**（`undecided`）は、無理に区分を決めなかった見出し。理由の記号は A〜D・N・M（`REPORT.md`）。
+- `notes` は、読みが分かれる箇所などの要確認事項。
+- **参照した辞書**：語義区分を立てるときの照合に OpenScriptures HebrewLexicon（https://github.com/openscriptures/HebrewLexicon 、コミット `21c9add13bc727d3a951361778e97e3ff7afd1ce`、CC BY 4.0）の `BrownDriverBriggs.xml` を見た。この版の BDB は**全文ではなく語義の骨子**。定義文は写しておらず、日本語のラベルと定義は自前の下書き。
+- **使っていないもの**：TBESH の Meaning 欄は読んでいない・使っていない。TAHOT の意味タグは記号（例 `H0776G`）だけを置き、英文の説明は入れていない。
+
+原稿の書式（`source/senses-*.txt`）：`@言語⇥lemma⇥Strong⇥語幹` の行の下に、`ラベル|定義|用例群の条件` を語義ごとに1行。`?記号 理由` は未決定、`?1 文` は要確認の注。条件は、英単語＝英語グロス（空白は `_`、末尾 `*` は前方一致）、`#G`＝意味タグの末尾の英字、`=GEN1:1`＝挙げた箇所（`#2` でその節の2つ目）、`>X`・`<X`＝次・前の語の lemma、`>inf`＝次が不定詞、`*`＝残り。
+
+```sh
+node hebrew/tools/build-sense-catalog.cjs --macula macula-hebrew/WLC/lowfat --stepbible STEPBible-Data   # --lint・--check
 ```
 
 ## 形式（`data/DEU/<章>.json`）
