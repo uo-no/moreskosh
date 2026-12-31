@@ -85,7 +85,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
 - `gloss/`、`gloss-token/`、`alignment/` は、生成器がリポジトリに見当たらない（作り方は未確認）。
 - 固有名詞：`proper-nouns/drafts/` → `build-booklet-data.cjs` → `assets/data/proper-nouns/identifications.json`。
 - 意味領域：`semantic-domains/` → `build-sense-domains.cjs` → `assets/data/igsd/sense-domains.json`。
-- 赤版（申命記）：`hebrew/`。配信物は Supabase の非公開バケットで、`public/` には置かない（[../hebrew/README.md](../hebrew/README.md)）。
+- 赤版（旧約39書）：`hebrew/`。配信物は Supabase の非公開バケットで、`public/` には置かない（[../hebrew/README.md](../hebrew/README.md)）。
 
 ### 3-3. 解析・注記・参照
 

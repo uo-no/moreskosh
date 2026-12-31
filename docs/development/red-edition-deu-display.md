@@ -1,5 +1,7 @@
 # 赤版・申命記の基盤表示（段階2、本人のアカウント限定）（キュー #693、#701 で1節ずつ比較を追加）
 
+> #975 で旧約39書に広げ、語の詳細に語義の下書きを出すようにした。いまの形・容量・配置の手順は [red-edition-ot-display.md](red-edition-ot-display.md)。下の「語義はまだありません」「未割り当て」は、語義の入っていない配信データのときの表示。
+
 赤版（ヘブライ語聖書）の工程案（本人承認 2026-12-16）の段階2。段階0（棚卸し実測）と段階1（データ変換）は #684（PR #1319）で `hebrew/` に置いた。
 本項目では、そのデータを**本人のアカウントでログインしているときだけ**、FishGate の作業台で章として読み、語を押して詳細を開けるようにした。
 
@@ -21,9 +23,9 @@
 
 ```text
 hebrew/data/DEU/<ヘブライ語の章>.json（#684 の変換データ。リポジトリ内、public/ の外）
-  ↓ hebrew/tools/build-deu-delivery.cjs（--check で一致確認）
+  ↓ hebrew/tools/build-delivery.cjs（--check で一致確認）
 hebrew/dist/DEU/<日本語訳の章>.json（配信用。英語グロス等を落とした小さい形。public/ の外）
-  ↓ 本人が置く（管理画面からフォルダごと、または hebrew/tools/upload-deu.cjs）
+  ↓ 本人が置く（管理画面からフォルダごと、または hebrew/tools/upload-delivery.cjs）
 Supabase Storage 非公開バケット red-edition の DEU/<日本語訳の章>.json
   ↓ storage.objects の RLS：bucket_id = 'red-edition' かつ has_red_edition_access()
 画面（Account.redEdition.chapter() → supabase-js の storage.download）
@@ -79,7 +81,7 @@ Supabase Storage 非公開バケット red-edition の DEU/<日本語訳の章>.
    ```
 3. データを置く（どちらか）：
    - 管理画面：Storage → `red-edition` → `hebrew/dist/DEU` のフォルダごとアップロード（置き場が `DEU/1.json` … `DEU/34.json` になること）。
-   - 手元で：`SUPABASE_SERVICE_ROLE_KEY=<鍵> node hebrew/tools/upload-deu.cjs`、確認は同じく `--check`。
+   - 手元で：`SUPABASE_SERVICE_ROLE_KEY=<鍵> node hebrew/tools/upload-delivery.cjs DEU`、確認は同じく `--check`。
 4. Preview で `/prep/deu/6` を開き、タブ「ヘブライ語」と本文・語の詳細が出ることを確かめる。別のアカウント（印なし）では出ないこと。
 
 印を外す：`delete from public.red_edition_access where user_id = (select id from auth.users where email = 'あなたのメールアドレス');`
@@ -87,6 +89,6 @@ Supabase Storage 非公開バケット red-edition の DEU/<日本語訳の章>.
 ## 5. 検証
 
 - DB：`supabase/tests/red_edition_test.sql`（stub-supabase.sql → 20261208000000_account_base.sql → 20261216030000_red_edition.sql → このファイル）。ALL PASS（13 項目）。
-- 配信用ファイル：`node hebrew/tools/build-deu-delivery.cjs --check`（34 ファイルが再生成の結果と一致）。
+- 配信用ファイル：`node hebrew/tools/build-delivery.cjs --check DEU`（34 ファイルが再生成の結果と一致）。
 - ブラウザ：`tests/browser/verify-prep-red-deu.cjs`（61 項目。#696 で 70 項目：関数が API から見えない状態・表を読めない状態・どちらも答えない状態の判定と、失敗時の文に止まった段を添えること）。入口と取得（本人／ほかのアカウント／未実行／未ログイン／新約・ほかの旧約）、公開配信に無いこと、確認箇所（1章・3:1・5章・6章と 6:4・日本語訳 12:32〜13章・32章）、語の詳細、英語グロスが出ないこと、失敗時、スマホ幅。スクリーンショットは `dev/red-deu-693/screenshots/`。#701 で H 節（34 項目、計 104 項目）：比較のタブ、25 節でヘブライ語と2訳が同じブロック、日本語訳 12:28–32・13章の節のずれ、語の詳細、比べるものの出し入れと端末への保存、取り込んだ訳が無い章、取得失敗、スマホ幅、印の無いアカウント・未ログイン。
 - 未確認：実際の Supabase（SQL 実行・データ配置の後に本人）、iPhone 実機での書体と表示。

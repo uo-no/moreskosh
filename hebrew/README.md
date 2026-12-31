@@ -40,9 +40,10 @@
 | `tools/convert-deu.cjs` | 変換。`--check` で、再生成した結果と置いてあるファイルの一致を確かめる |
 | `tools/inventory-deu.cjs` | 実測。`inventory/` の2ファイルのうち JSON を書く（md は手で書いた報告） |
 | `tools/verify-deu.cjs` | 変換結果の検査（件数・識別子・残渣・収録しない欄・素材との一字一句の照合） |
-| `dist/DEU/<章>.json` | 配信用（#693）。**日本語訳の章ごと**（34ファイル）。英語グロス・role 等を落とした許可リストの形。ヘブライ語の番号はずれる節にだけ `hc`・`hv` |
-| `tools/build-deu-delivery.cjs` | `data/` → `dist/` の生成。`--check` で一致確認 |
-| `tools/upload-deu.cjs` | `dist/` を非公開バケット `red-edition` の `DEU/<章>.json` に置く（本人が service role の鍵で実行。`--check` で一致確認） |
+| `dist/DEU/<章>.json` | 配信用（#693。語義の下書きは #975）。**日本語訳の章ごと**（34ファイル）。英語グロス・role 等を落とした許可リストの形。ヘブライ語の番号はずれる節にだけ `hc`・`hv` |
+| `dist/<書>/<章>.json` | 残り38書の配信用（#975）。`tools/build-delivery.cjs` で作る。リポジトリには置かない（`.gitignore`） |
+| `tools/build-delivery.cjs` | `data/`・`catalog/`・`assignments/` → `dist/` の生成（39書、#975）。`--check` で一致確認、`--stats` で容量 |
+| `tools/upload-delivery.cjs` | `dist/` を非公開バケット `red-edition` の `<書>/<章>.json` に置く。手順は `docs/development/red-edition-ot-display.md`（本人が service role の鍵で実行。`--check` で一致確認） |
 
 ## 出典とライセンス
 

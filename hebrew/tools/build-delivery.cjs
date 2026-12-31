@@ -1,0 +1,207 @@
+#!/usr/bin/env node
+'use strict';
+// 赤版・旧約39書：配信用のファイルを作る（申命記はキュー #693、39書と語義の下書きは #975）
+//
+//   node hebrew/tools/build-delivery.cjs                 # hebrew/dist/<書>/<章>.json（929ファイル）を書く
+//   node hebrew/tools/build-delivery.cjs --check         # 書かずに、置いてあるファイルとの一致だけ確かめる
+//   node hebrew/tools/build-delivery.cjs --stats         # 容量（そのまま・gzip・brotli）と、語義の状態の件数を出す
+//   末尾に書コードを並べると、その書だけ（例：build-delivery.cjs --check DEU PSA）
+//
+// 入力（すべてリポジトリの中。外部の素材は要らない）：
+//   hebrew/data/<書>/<章>.json（変換データ。ヘブライ語の章ごと）、hebrew/catalog/OT-*.json（語義目録の下書き）、
+//   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）
+// 出力：日本語訳（口語訳・文語訳）の章ごとのファイル。作業台は日本語訳の節番号で箇所を開くので、1つの日本語訳の章＝1ファイル
+//       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
+//
+// 置き場：hebrew/dist/（public/ の外）。公開ファイルとしては配信しない。Supabase Storage の非公開バケット red-edition に
+//         <書>/<章>.json として置き、RLS（red_edition_access に自分の行がある利用者だけ読める）を通して画面が読む。
+//
+// 章のファイル：{ book, chapter, numbering, source, draft: 1, senses, notes, verses }
+//   verses[]  { v, hc?, hv?, hs?, words: [{ id, m: [形態素] }] }
+//             v＝日本語訳の節（詩篇の表題は 0）。hc・hv＝ヘブライ語の番号（違う節だけ）。hs＝ヘブライ語の複数の節が1つの節に当たるときの範囲（10節だけ）
+//   形態素    許可リスト（morpheme() のとおり）。英語グロス（english・gloss）は入れない（表示で代用しない。画面に届けない）
+//   語義の状態（形態素ごとに、次のどれか1つだけを必ず持つ）
+//             se＝割り当て済み（下書き）。senses のキー "見出しの番号:語義の番号"
+//             un＝用例が未決定。理由の記号（X・S・N・D）
+//             ue＝見出しごと未決定。notes のキー（見出しの番号）
+//             ex＝対象外。区分（Np 固有名詞・Ng 民族名・Sp 代名詞接尾辞・Td 冠詞・C 接続詞 וְ）
+//   senses    { "14:2": [ラベル, 定義] }、notes { "5272": [理由の記号, 注] }。その章に出るものだけ（章のファイル1つで詳細まで出せる）
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'dist');
+/* 日本語訳の章の数（public/app/state/book-data.js・account.js の RED_BOOKS と同じ） */
+const BOOKS = {
+  GEN: 50, EXO: 40, LEV: 27, NUM: 36, DEU: 34, JOS: 24, JDG: 21, RUT: 4, '1SA': 31, '2SA': 24, '1KI': 22, '2KI': 25, '1CH': 29, '2CH': 36,
+  EZR: 10, NEH: 13, EST: 10, JOB: 42, PSA: 150, PRO: 31, ECC: 12, SNG: 8, ISA: 66, JER: 52, LAM: 5, EZK: 48, DAN: 12,
+  HOS: 14, JOL: 3, AMO: 9, OBA: 1, JON: 4, MIC: 7, NAH: 3, HAB: 3, ZEP: 3, HAG: 2, ZEC: 14, MAL: 4,
+};
+const SOURCE = Object.freeze({
+  text: 'MACULA Hebrew Linguistic Datasets（© 2022-2024 Biblica, Inc.、CC BY 4.0。本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible）',
+  versification: 'TVTMS（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）',
+});
+const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+
+// ---- 語義目録（四つの帯。見出しの番号は通し番号） ----
+const BANDS = [['OT-100', ''], ['OT-20-99', '20-99'], ['OT-5-19', '5-19'], ['OT-1-4', '1-4']];
+const senseOf = new Map(), entryOf = new Map(), pendingBy = new Map(), pendingNo = new Map();
+const headKey = (lang, lemma, strong, stem) => [lang, lemma, strong, stem || ''].join('\t');
+function loadCatalog() {
+  if (senseOf.size) return;
+  for (const [file] of BANDS) {
+    const c = readJson(path.join(ROOT, 'catalog', `${file}.json`));
+    for (const e of c.entries) {
+      entryOf.set(e.no, e);
+      for (const s of e.senses) senseOf.set(`${e.no}:${s.n}`, [s.label, s.definition]);
+    }
+    for (const u of c.undecided) {
+      const k = headKey(u.lang, u.lemma, u.strong, u.stem);
+      if (pendingBy.has(k)) throw new Error(`未決定の見出しが重複: ${k}`);
+      pendingBy.set(k, u.no);
+      pendingNo.set(u.no, [u.reason, u.note.replace(/（unknown: \w）/, '')]);   // 素材の値の記号は画面に出さない
+    }
+  }
+}
+
+// 対象外の区分（tools/lib-catalog.cjs の EXCLUDED と同じ規則）
+const excludedOf = (t) => (t.morph === 'Np' ? 'Np' : t.morph.startsWith('Ng') ? 'Ng' : t.morph.startsWith('Sp') ? 'Sp' : t.morph === 'Td' ? 'Td' : t.morph === 'C' && t.lemma === 'וְ' ? 'C' : '');
+
+const tally = { assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0 };
+function stateOf(t, assigned) {
+  const r = assigned.get(t.tokenId), ex = excludedOf(t);
+  if (r) {
+    if (ex) throw new Error(`対象外の形態素に割り当てがある: ${t.tokenId}`);
+    const e = entryOf.get(r[1]);
+    if (!e || e.lemma !== t.lemma) throw new Error(`割り当ての見出しが合わない: ${t.tokenId}`);
+    if (r[2] === null) { tally.undecided++; return ['un', r[3]]; }
+    const k = `${r[1]}:${r[2]}`;
+    if (!senseOf.has(k)) throw new Error(`目録に無い語義: ${t.tokenId} ${k}`);
+    tally.assigned++;
+    return ['se', k];
+  }
+  if (ex) { tally.excluded++; return ['ex', ex]; }
+  const no = pendingBy.get(headKey(t.lang, t.lemma, t.strong, t.pos === 'verb' ? t.stem : ''));
+  if (!no) throw new Error(`状態の決まらない形態素: ${t.tokenId} ${t.lemma} ${t.strong} ${t.morph}`);
+  tally.entryUndecided++;
+  return ['ue', String(no)];
+}
+
+// 形態素1つ。値の無い欄は書かない（ファイルを小さくする）
+function morpheme(t, assigned) {
+  const m = { id: t.tokenId, t: t.text };
+  if (t.after) m.a = t.after;
+  if (t.elided) m.e = 1;
+  const put = (k, v) => { if (v) m[k] = v; };
+  put('s', t.strong);
+  put('l', t.lemma);
+  put('mo', t.morph);
+  put('p', t.pos);
+  put('st', t.stem);
+  put('pe', t.person);
+  put('g', t.gender);
+  put('n', t.number);
+  put('sa', t.state);
+  put('ty', t.type);
+  const [k, v] = stateOf(t, assigned);
+  m[k] = v;
+  return m;
+}
+
+/* 1つの書を作る：Map(日本語訳の章 → 章のデータ)。画面の検証（tests/browser/lib/red-dist.cjs）もこれを使う */
+function build(book) {
+  loadCatalog();
+  const assigned = new Map();
+  for (const [, dir] of BANDS) {
+    for (const rows of Object.values(readJson(path.join(ROOT, 'assignments', dir, 'data', `${book}.json`)).verses)) {
+      for (const r of rows) {
+        if (assigned.has(r[0])) throw new Error(`割り当てが重複: ${r[0]}`);
+        assigned.set(r[0], r);
+      }
+    }
+  }
+  const src = path.join(ROOT, 'data', book);
+  const chapters = fs.readdirSync(src).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  const byJa = new Map(); // 日本語訳の章 → Map(日本語訳の節 → { v, refs: ヘブライ語の節, words: Map(wordId → 形態素) })
+  let used = 0;
+  for (const f of chapters) {
+    for (const t of readJson(path.join(src, f))) {
+      const cj = Number(t.chapterJa), vj = Number(t.verseJa);
+      if (!byJa.has(cj)) byJa.set(cj, new Map());
+      const vs = byJa.get(cj);
+      if (!vs.has(vj)) vs.set(vj, { v: vj, refs: [], words: new Map() });
+      const ve = vs.get(vj), ref = `${t.chapter}:${t.verse}`;
+      if (!ve.refs.includes(ref)) ve.refs.push(ref);
+      if (!ve.words.has(t.wordId)) ve.words.set(t.wordId, []);
+      const m = morpheme(t, assigned);
+      if (!m.ex && !m.ue) used++;
+      ve.words.get(t.wordId).push(m);
+    }
+  }
+  if (used !== assigned.size) throw new Error(`${book}：割り当て ${assigned.size} 件のうち本文に結び付いたのは ${used} 件`);
+  const out = new Map();
+  for (const [cj, vs] of [...byJa].sort((a, b) => a[0] - b[0])) {
+    const senses = {}, notes = {};
+    const verses = [...vs.values()].sort((a, b) => a.v - b.v).map((ve) => {
+      const o = { v: ve.v };
+      const [hc, hv] = ve.refs[0].split(':').map(Number);
+      if (hc !== cj || hv !== ve.v) { o.hc = hc; o.hv = hv; }   // ヘブライ語の番号は、ずれる節だけに書く
+      if (ve.refs.length > 1) {
+        const last = ve.refs[ve.refs.length - 1].split(':').map(Number);
+        o.hs = `${hc}:${hv}–${last[0] === hc ? '' : `${last[0]}:`}${last[1]}`;
+      }
+      o.words = [...ve.words].map(([id, m]) => ({ id, m }));
+      for (const w of o.words) for (const m of w.m) { if (m.se) senses[m.se] = senseOf.get(m.se); if (m.ue) notes[m.ue] = pendingNo.get(Number(m.ue)); }
+      return o;
+    });
+    out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, verses });
+  }
+  if (out.size !== BOOKS[book] || Math.max(...out.keys()) !== BOOKS[book]) throw new Error(`${book}：章の数が ${out.size}（${BOOKS[book]} のはず）`);
+  return out;
+}
+
+module.exports = { BOOKS, OUT, build };
+if (require.main !== module) return;
+
+const args = process.argv.slice(2);
+const CHECK = args.includes('--check'), STATS = args.includes('--stats');
+const only = args.filter((a) => !a.startsWith('--'));
+for (const b of only) if (!BOOKS[b]) { console.error(`書コードが不明: ${b}`); process.exit(2); }
+const list = only.length ? only : Object.keys(BOOKS);
+
+let diff = 0, n = 0;
+const sizes = [];
+for (const book of list) {
+  const dir = path.join(OUT, book);
+  if (!CHECK && !STATS) fs.mkdirSync(dir, { recursive: true });
+  for (const [cj, data] of build(book)) {
+    const file = path.join(dir, `${cj}.json`), text = JSON.stringify(data) + '\n';
+    n++;
+    if (STATS) sizes.push({ at: `${book}/${cj}`, book, raw: Buffer.byteLength(text), gz: zlib.gzipSync(text, { level: 6 }).length, br: zlib.brotliCompressSync(text, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }).length });
+    else if (CHECK) {
+      if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) { diff++; console.log(`DIFF  ${book}/${cj}.json`); }
+    } else fs.writeFileSync(file, text);
+  }
+  if (CHECK) {   // 余分なファイル（置いてはいけないもの）も見つける
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (!/^\d+\.json$/.test(f) || parseInt(f, 10) > BOOKS[book]) { diff++; console.log(`余分  ${book}/${f}`); }
+  }
+}
+if (STATS) {
+  const sum = (a, k) => a.reduce((s, x) => s + x[k], 0), mb = (x) => (x / 1e6).toFixed(2), kb = (x) => (x / 1e3).toFixed(0);
+  console.log('| 書 | 章 | そのまま MB | gzip MB | brotli MB | 最大の章（そのまま／gzip KB） |\n| --- | --- | --- | --- | --- | --- |');
+  for (const b of list) {
+    const a = sizes.filter((x) => x.book === b), top = [...a].sort((x, y) => y.raw - x.raw)[0];
+    console.log(`| ${b} | ${a.length} | ${mb(sum(a, 'raw'))} | ${mb(sum(a, 'gz'))} | ${mb(sum(a, 'br'))} | ${top.at}（${kb(top.raw)}／${kb(top.gz)}） |`);
+  }
+  const by = (k) => [...sizes].map((x) => x[k]).sort((a, b) => a - b), q = (k, p) => kb(by(k)[Math.min(n - 1, Math.floor(n * p))]);
+  console.log(`\n合計 ${n} ファイル：そのまま ${mb(sum(sizes, 'raw'))} MB、gzip ${mb(sum(sizes, 'gz'))} MB、brotli ${mb(sum(sizes, 'br'))} MB`);
+  for (const k of ['raw', 'gz', 'br']) console.log(`1章あたり KB（${k}）：中央値 ${q(k, 0.5)}、95% ${q(k, 0.95)}、最大 ${q(k, 1)}`);
+  console.log('語義の状態：', JSON.stringify(tally));
+  process.exit(0);
+}
+if (CHECK) {
+  console.log(diff ? `FAIL  ${diff} 件が再生成の結果と違う（全 ${n} ファイル）` : `PASS  ${n} ファイルが再生成の結果と一致`);
+  process.exit(diff ? 1 : 0);
+}
+console.log(`書いた：hebrew/dist/ に ${n} ファイル（${list.length} 書）。語義の状態：${JSON.stringify(tally)}`);

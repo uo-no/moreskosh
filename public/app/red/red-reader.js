@@ -3,7 +3,7 @@
  *
  * 位置づけ：FishGate の作業台（compare-page.js）の旧約の箇所で、本人のアカウント（red_edition_access に行がある）だけに出す「ヘブライ語」のタブの中身。
  * #701：「1節ずつ比較して読む」のタブのヘブライ語の行（verseRowHtml）も、同じ語チップ（chipsHtml）と詳細（detailHtml）を使う。
- * データは Account.redEdition.chapter() が非公開バケットから読む、日本語訳の章ごとのファイル（hebrew/tools/build-deu-delivery.cjs の生成物）。
+ * データは Account.redEdition.chapter() が非公開バケットから読む、日本語訳の章ごとのファイル（hebrew/tools/build-delivery.cjs の生成物）。
  *
  * 決めごと
  *   - 本文の範囲だけを右から左（dir="rtl"）にする。画面全体の向きは変えない。
@@ -14,7 +14,10 @@
  *   - 節番号は日本語訳（口語訳・文語訳）の番号。ヘブライ語本文の番号が違う節には［ヘブライ語 章:節］を添える。
  *   - 形態素の役割は位置だけで決める：接尾辞＝形態コードが S で始まるもの（語末にだけ現れる。実測で例外0）、
  *     本体＝接尾辞を除いた最後の文字のある形態素、接頭辞＝本体より前のもの。意味からは判断しない。
- *   - 語義は割り当て前なので、どの語も「未割り当て」と出す。英語グロスは表示しない（配信データにも入れていない）。
+ *   - 語義（#975）：配信データが形態素ごとに持つ状態をそのまま出す。割り当て済み＝語義のラベルと定義（必ず「下書き」と添える）、
+ *     未決定＝「未決定」と理由、対象外＝「対象外」と区分（固有名詞・冠詞など）。日本語グロスは語義のラベルそのもので、別には作らない。
+ *     語義の入っていない古い配信データでは「未割り当て」。英語グロスは表示しない（配信データにも入れていない。空欄の代わりにも使わない）。
+ *   - 詩篇の表題は、日本語訳では番号が無いので節 0 で届く。1節から読むときに、1節の前に「表題」として出す。
  *   - 形態の名前は、素材の値を決まった表で日本語にする。表に無い値はそのまま出し、「unknown」の値は出さない（未判定を埋めない）。
  */
 (function () {
@@ -25,6 +28,10 @@
   const STEM = {
     qal: 'カル', niphal: 'ニファル', piel: 'ピエル', pual: 'プアル', hiphil: 'ヒフィル', hophal: 'ホファル', hithpael: 'ヒトパエル',
     polel: 'ポレル', poel: 'ポエル', hithpolel: 'ヒトポレル', nithpael: 'ニトパエル',
+    'qal passive': 'カル受動', pilpel: 'ピルペル', polpal: 'ポルパル', hithpalpel: 'ヒトパルペル', poal: 'ポアル', polal: 'ポラル', pulal: 'プラル', palel: 'パレル', pilel: 'ピレル', pealal: 'ペアルアル',
+    /* アラム語 */
+    peal: 'ペアル', peil: 'ペイル', pael: 'パエル', haphel: 'ハフェル', aphel: 'アフェル', shaphel: 'シャフェル', saphel: 'サフェル',
+    hithpeel: 'ヒトペエル', hithpaal: 'ヒトパアル', hishtaphel: 'ヒシュタフェル', ithpeel: 'イトペエル', ithpaal: 'イトパアル', ithpoel: 'イトポエル',
   };
   const TYPE = {
     qatal: 'カタル形', yiqtol: 'イクトル形', wayyiqtol: 'ワイクトル形', weqatal: 'ウェカタル形', imperative: '命令形', jussive: '指示形', cohortative: '勧誘形',
@@ -32,12 +39,12 @@
     common: '普通名詞', proper: '固有名詞', gentilic: '民族名', adjective: '形容詞', 'cardinal number': '基数', 'ordinal number': '序数',
     'definite article': '定冠詞', 'direct object marker': '目的語の標識', negative: '否定', interrogative: '疑問', relative: '関係詞',
     demonstrative: '指示', personal: '人称代名詞', pronominal: '代名詞接尾辞', 'directional he': '方向のへー', 'paragogic nun': '付加のヌン',
-    'paragogic he': '付加のへー', affirmation: '肯定', interjection: '間投詞', exhortation: '促し',
+    'paragogic he': '付加のへー', affirmation: '肯定', interjection: '間投詞', exhortation: '促し', indefinite: '不定',
   };
   const PERSON = { first: '1人称', second: '2人称', third: '3人称' };
   const GENDER = { masculine: '男性', feminine: '女性', common: '通性', both: '男性・女性' };
   const NUMBER = { singular: '単数', plural: '複数', dual: '双数' };
-  const STATE = { absolute: '絶対形', construct: '連語形' };
+  const STATE = { absolute: '絶対形', construct: '連語形', determined: '限定形' };
   /* 表の日本語名。表に無い値はそのまま。unknown の値・空は出さない */
   const name = (table, v) => (!v || /^unknown/.test(v) ? '' : table[v] || v);
 
@@ -56,9 +63,11 @@
 
   /* 章のデータから、表示する節（日本語訳の番号の範囲）を取り出す */
   function versesIn(data, from, to) {
-    return (data && Array.isArray(data.verses) ? data.verses : []).filter((v) => v.v >= from && v.v <= to);
+    return (data && Array.isArray(data.verses) ? data.verses : []).filter((v) => (v.v >= from || (v.v === 0 && from <= 1)) && v.v <= to);
   }
-  const hebRef = (data, v) => (v.hc ? `${v.hc}:${v.hv}` : `${data.chapter}:${v.v}`);
+  /* ヘブライ語本文の番号（日本語訳と違う節だけ。hs は、ヘブライ語の複数の節が1つの節に当たるとき） */
+  const hebNo = (v) => v.hs || (v.hc ? `${v.hc}:${v.hv}` : '');
+  const verseNo = (v) => (v.v === 0 ? '表題' : String(v.v));
 
   /* 1節の語チップ（と語の後ろの文字）。selId：選んでいる語の wordId */
   /* head：節番号の HTML。最初の語（と後ろに付く記号）と1つの箱に入れ、番号だけが行末に残らないようにする（#939） */
@@ -78,21 +87,23 @@
     }
     return head ? `${head} ${h}` : h;
   }
-  const hebMark = (v) => (v.hc ? `<span class="red-vh" title="ヘブライ語本文の節番号">［ヘブライ語 ${esc(v.hc)}:${esc(v.hv)}］</span>` : '');
+  const hebMark = (v) => (hebNo(v) ? `<span class="red-vh" title="ヘブライ語本文の節番号">［ヘブライ語 ${esc(hebNo(v))}］</span>` : '');
   /* 本文の終わりに置く説明（#954。節番号の決まりと、語を押すと出るもの） */
-  function noteHtml(vs) {
-    const shifted = vs.some((v) => v.hc);
-    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、形と形態素の内訳が出ます。</p>`;
+  function noteHtml(vs, data) {
+    const shifted = vs.some(hebNo);
+    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、${data && data.draft ? '語義（下書き）と、' : ''}形と形態素の内訳が出ます。</p>`;
   }
 
-  /* 本文（RTL）。selId：選んでいる語の wordId */
-  function textHtml(data, from, to, selId) {
+  /* 本文（RTL）。selId：選んでいる語の wordId。known：画面が選べる節の番号（口語訳にある節）。
+     口語訳が前後の節にまとめていて番号の無い節（14節）と詩篇の表題は、番号を押せない字で出す */
+  function textHtml(data, from, to, selId, known) {
     const vs = versesIn(data, from, to);
     if (!vs.length) return '<p class="cmp-empty">この範囲のヘブライ語本文はありません。</p>';
     let h = '<div class="red-text app-scripture" dir="rtl" lang="hbo">';
     for (const v of vs) {
       h += `<p class="red-v" data-v="${v.v}">`;
-      h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja"><button type="button" class="red-vj cmp-vh" data-v="${esc(v.v)}" aria-label="${esc(v.v)}節を選ぶ">${esc(v.v)}</button>${hebMark(v)}</span>`);
+      const no = v.v > 0 && (!known || known.includes(v.v)) ? `<button type="button" class="red-vj cmp-vh" data-v="${esc(v.v)}" aria-label="${esc(v.v)}節を選ぶ">${esc(v.v)}</button>` : esc(verseNo(v));
+      h += chipsHtml(v, selId, `<span class="red-vn" dir="ltr" lang="ja">${no}${hebMark(v)}</span>`);
       h += '</p>';
     }
     h += '</div>';
@@ -101,11 +112,15 @@
 
   /* #701：「1節ずつ比較して読む」の1節分（日本語訳の節番号 vNum の行）。節番号は比較の節の見出しが持つので、ここでは出さない。
      ヘブライ語本文の番号が違う節だけ［ヘブライ語 章:節］を添える。データにその節が無ければ null（呼び出し側が「無い」と出す） */
-  function verseRowHtml(data, vNum, selId) {
-    const v = versesIn(data, vNum, vNum)[0];
-    if (!v) return null;
-    const he = v.hc ? `<span class="red-vn" dir="ltr" lang="ja">${hebMark(v)}</span>` : '';
-    return `<div class="red-text app-scripture" dir="rtl" lang="hbo"><p class="red-v" data-v="${v.v}">${chipsHtml(v, selId, he)}</p></div>`;
+  /* prev：この行の1つ前の節の番号（章の先頭の行なら -1）。間にある節＝詩篇の表題（0）と、口語訳がこの節にまとめている節は、
+     失わないように同じ行の前に、番号を添えて出す（#975） */
+  function verseRowHtml(data, vNum, selId, prev) {
+    const vs = ((data && data.verses) || []).filter((v) => v.v === vNum || (prev != null && v.v > prev && v.v < vNum));
+    if (!vs.length) return null;
+    return `<div class="red-text app-scripture" dir="rtl" lang="hbo">${vs.map((v) => {
+      const no = v.v === vNum ? '' : esc(verseNo(v)), mark = hebMark(v);
+      return `<p class="red-v" data-v="${v.v}">${chipsHtml(v, selId, no || mark ? `<span class="red-vn" dir="ltr" lang="ja">${no}${mark}</span>` : '')}</p>`;
+    }).join('')}</div>`;
   }
 
   function findWord(data, id) {
@@ -119,6 +134,39 @@
     return parts.join('・');
   }
 
+  /* ───────── 語義の状態（#975。配信データの se・un・ue・ex。どれも無ければ古いデータ＝未割り当て） ───────── */
+  const EXCLUDED = { Np: '固有名詞', Ng: '民族名・地名からの語', Sp: '代名詞接尾辞', Td: '冠詞', C: '接続詞 וְ' };
+  const WHY_USE = {
+    X: '手がかりどうしが別の語義を指していて、決められていません', S: '同じ手がかりの用例がほかの語義にもあり、分けられていません',
+    N: 'どの語義の条件にも当てはまっていません', D: '読みが分かれる箇所です',
+  };
+  const WHY_ENTRY = {
+    A: '素材の lemma・番号・品詞が合っていません', B: '1つの形態素に2つの番号が付いています', C: '素材で語幹が分かりません', D: '本文または語の理解が分かれます',
+    N: '固有名の一部と見られます', M: '別の見出しと同じ語と見られ、まとめるかどうかが決まっていません',
+  };
+  function senseOf(data, m) {
+    if (m.se) {
+      const s = data.senses && data.senses[m.se];
+      if (s) return { state: 'assigned', label: s[0], def: s[1] };
+    }
+    if (m.un) return { state: 'undecided', why: WHY_USE[m.un] || '' };
+    if (m.ue) {
+      const n = (data.notes && data.notes[m.ue]) || [];
+      return { state: 'undecided', why: WHY_ENTRY[n[0]] || '', note: n[1] || '' };
+    }
+    if (m.ex) return { state: 'excluded', kind: EXCLUDED[m.ex] || '' };
+    return { state: 'unassigned' };
+  }
+  /* 詳細の「語義」の欄 */
+  function senseHtml(s) {
+    if (s.state === 'assigned') return `<dd data-red-state="assigned"><strong class="red-sense">${esc(s.label)}</strong> <span class="red-tag">下書き</span><span class="red-def">${esc(s.def)}</span></dd>`;
+    if (s.state === 'undecided') return `<dd class="red-unassigned" data-red-state="undecided">未決定<span class="red-def">${esc([s.why, s.note].filter(Boolean).join('。'))}</span></dd>`;
+    if (s.state === 'excluded') return `<dd class="red-unassigned" data-red-state="excluded">対象外（${esc(s.kind)}）<span class="red-def">語義を割り当てない区分です</span></dd>`;
+    return '<dd class="red-unassigned" data-red-state="unassigned">未割り当て</dd>';
+  }
+  /* 形態素の内訳の「グロス」の欄＝語義のラベル */
+  const glossHtml = (s) => (s.state === 'assigned' ? esc(s.label) : `<span class="red-none">${s.state === 'undecided' ? '未決定' : `対象外（${esc(s.kind)}）`}</span>`);
+
   /* 語の詳細 */
   function detailHtml(data, id) {
     const hit = findWord(data, id);
@@ -127,27 +175,30 @@
     const rs = roles(w);
     const mainIdx = rs.indexOf('main');
     const main = w.m[mainIdx >= 0 ? mainIdx : 0];
-    const where = `${esc(data.chapter)}:${esc(v.v)}${v.hc ? `<span class="red-vh">［ヘブライ語 ${esc(hebRef(data, v))}］</span>` : ''}`;
+    const where = `${esc(data.chapter)}${v.v === 0 ? ' 表題' : `:${esc(v.v)}`}${hebNo(v) ? `<span class="red-vh">［ヘブライ語 ${esc(hebNo(v))}］</span>` : ''}`;
+    const drafts = !!data.draft;
     let h = '<section class="red-detail" tabindex="-1" aria-label="選んだ語の詳細">';
     h += '<header class="red-d-h">'
       + `<span class="red-d-w" dir="rtl" lang="hbo">${esc(wordText(w))}</span>`
       + `<span class="red-d-at">${where}</span>`
       + '<button type="button" class="cmp-x red-d-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-red="close" aria-label="語を閉じる" title="語を閉じる">×</button>'
       + '</header>'
-      + '<p class="red-nodict">旧約の語義はまだありません</p>';   /* #956：辞書の欄（旧約の辞書は無い） */
+      + (drafts ? '<p class="red-nodict" data-red-draft>語義とグロスは下書きです。確認前のもので、誤りを含みます。</p>'   /* #975 */
+        : '<p class="red-nodict">旧約の語義はまだありません</p>');   /* #956：語義の入っていない配信データ */
     h += '<dl class="red-d-dl">'
+      + (drafts ? `<dt>語義</dt>${senseHtml(senseOf(data, main))}` : '')
       + `<dt>lemma</dt><dd><span dir="rtl" lang="hbo">${esc(main.l || '')}</span></dd>`
       + `<dt>Strong 番号</dt><dd>${main.s ? esc(main.s) : '<span class="red-none">（番号なし）</span>'}</dd>`
       + `<dt>形態</dt><dd><code>${esc(main.mo || '')}</code>${morphLine(main, true) ? ` ${esc(morphLine(main, true))}` : ''}</dd>`
       + (name(STEM, main.st) ? `<dt>語幹</dt><dd>${esc(name(STEM, main.st))}</dd>` : '')
-      + '<dt>語義</dt><dd class="red-unassigned" data-red-state="unassigned">未割り当て</dd>'
+      + (drafts ? '' : `<dt>語義</dt>${senseHtml({ state: 'unassigned' })}`)
       + '</dl>';
-    h += '<table class="red-d-ms"><caption>形態素の内訳</caption><thead><tr><th scope="col">役割</th><th scope="col">形</th><th scope="col">lemma</th><th scope="col">Strong</th><th scope="col">形態</th></tr></thead><tbody>';
+    h += '<table class="red-d-ms"><caption>形態素の内訳</caption><thead><tr><th scope="col">役割</th><th scope="col">形</th><th scope="col">lemma</th><th scope="col">Strong</th><th scope="col">形態</th>' + (drafts ? '<th scope="col">グロス（下書き）</th>' : '') + '</tr></thead><tbody>';
     w.m.forEach((m, i) => {
       const role = m.e ? '接頭辞' : ROLE_LABEL[rs[i]];
       const form = m.e ? '<span class="red-none">（前置詞に吸収された冠詞。文字なし）</span>' : `<span dir="rtl" lang="hbo">${esc(m.t)}</span>`;
       h += `<tr data-red-m="${esc(m.id)}" data-role="${m.e ? 'elided' : rs[i]}"><td>${esc(role)}</td><td>${form}</td><td><span dir="rtl" lang="hbo">${esc(m.l || '')}</span></td>`
-        + `<td>${m.s ? esc(m.s) : '<span class="red-none">—</span>'}</td><td><code>${esc(m.mo || '')}</code>${morphLine(m) ? `<br><span class="red-ml">${esc(morphLine(m))}</span>` : ''}</td></tr>`;
+        + `<td>${m.s ? esc(m.s) : '<span class="red-none">—</span>'}</td><td><code>${esc(m.mo || '')}</code>${morphLine(m) ? `<br><span class="red-ml">${esc(morphLine(m))}</span>` : ''}</td>${drafts ? `<td data-red-gloss="${senseOf(data, m).state}">${glossHtml(senseOf(data, m))}</td>` : ''}</tr>`;
     });
     h += '</tbody></table></section>';
     return h;

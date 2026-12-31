@@ -29,3 +29,7 @@ test-results/
 .env
 .env.*
 .dev.vars
+
+# 赤版の配信用ファイル（hebrew/tools/build-delivery.cjs の生成物。929ファイル・約92MB。手元で数秒で作り直せるので、検証で使う申命記だけを置く。キュー #975）
+hebrew/dist/*
+!hebrew/dist/DEU/
