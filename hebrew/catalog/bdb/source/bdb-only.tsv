@@ -1,0 +1,1897 @@
+// BDB の項目にあって、目録のどの語義とも機械では結び付かなかった説明（キュー #982）。言い換えや細分を多く含み、そのまま目録の欠けではない。欠けとして扱うものは missing.tsv
+// 見出しの番号	lemma	語幹	BDB の項目 id	説明の数	説明
+2	הוּא		e.aw.aa	2	he, she, it ; that, it
+5	הַ		e.bk.aa	1	this
+7	הַ		e.bl.aa	1	this
+10	לְ		l.aa.ab	3	to, for, in regard to ; at, near ; Into
+11	לְ		l.aa.ab	8	to, for, in regard to ; to, toward, for ; at, near ; Into ; With reference to ; towards, against ; towards, to ; with reference to
+14	בְּ		b.ab.aa	24	in, in ; In ; in, in, on, of, in ; in, on, in ; in, in, in, in, in ; as, as, as ; as though, as, in ; in the form of, as ; at, by, by, by ; on, on, on, on, on ; down to, upon, upon, upon ; With ; with, with, with, with ; with, with, with ; 
+16	אֵת		a.gn.aa	1	from proximity with
+17	אֵת		a.gn.aa	1	from proximity with
+18	אֵת		a.gq.ab	1	ploughshare
+19	מִן		m.cl.aa	6	from, against ; away from, far from ; Out of ; from … even to ; beyond, above ; that
+25	עַל		p.cs.ar	9	height ; Upon, upon, on ; upon ; upon, on ; on ; excess ; elevation, pre-eminence ; by, on ; the like of, the like of
+26	עַל		p.cs.ar	15	height ; Upon, upon, on ; upon ; upon, on ; on ; excess ; elevation, pre-eminence ; addition ; by, on ; because that ; because ; notwithstanding that, although ; as concerning, as upon ; the like of, the like of ; from upon, from over, from
+28	אֶל		a.di.aa	7	motion to, direction towards ; to, unto ; into ; towards ; Unto, in addition to ; according to ; motion, direction to
+31	אֲשֶׁר		a.gk.ad	1	from, than, that which
+32	כֹּל		k.bn.ab	2	all things, all ; all
+39	לֹא		l.ab.aa	1	not
+40	בֵּן		b.ca.aa	3	children ; sparks, stars, arrows ; member
+43	כִּי		k.bg.aa	2	that ; except
+45	הָיָה	qal	e.bf.aa	3	Be ; abide, remain, continue ; be in, at a place, be situated, stand, lie
+47	כְּ		k.ab.aa	1	as many
+50	עָשָׂה	qal	p.fy.aa	8	do ; make ; produce, yield ; prepare ; attend to, put in order ; appoint ; use ; spend, pass
+51	עָשָׂה	niphal	p.fy.aa	5	be done ; be made ; be produced ; be prepared ; be offered
+53	עָשָׂה	pual	p.fy.aa	1	I was made
+55	אֱלֹהִים		a.dl.ad	3	divine ones ; angels ; godlike one
+62	אֶרֶץ		a.fx.aa	2	soil ; the country of the plain, level, plain country
+68	בַּיִת		b.bp.aa	5	receptacle ; household, family ; household affairs ; housewards, inwards ; within
+70	בַּיִת		b.bp.aa	7	place ; receptacle ; household, family ; household affairs ; housewards, inwards ; on the inside ; within
+74	נָתַן	qal passive	n.gg.aa	2	Put, set ; Make, constitute
+75	נָתַן	qal	n.gg.aa	2	Put, set ; Make, constitute
+79	יָד		j.aq.aa	4	strength, power ; part, fractional part, share ; axle-trees ; stays, supports
+84	עַד		p.aq.ad	1	While
+85	עַד		p.aq.ab	1	perpetuity, advancing
+88	רָאָה	niphal	t.ab.aa	1	be visible
+92	רָאָה	hophal	t.ab.aa	1	be exhibited to
+97	אָב		a.ae.ab	4	originator, patron ; producer, generator ; benevolence ; respect, honor
+103	שָׁמַע	piel	v.ed.aa	1	he caused, to hear
+114	יָשַׁב	hiphil	j.ds.aa	2	cause to abide ; cause, to be inhabited
+119	יָשַׁב	qal	j.ds.aa	2	remain, stay, tarry ; dwell, have one’s abode
+121	יָצָא	qal	j.cq.aa	2	depart ; going forth
+126	שׁוּב	qal	v.bn.aa	1	repent
+127	שׁוּב	hiphil	v.bn.aa	2	relinguish ; reverse, revoke
+131	עִם		p.dj.aa	6	with ; aid ; as long as ; in the house, family, service of ; In possession of ; In the custody, care of
+133	הלך	hiphil	e.bn.aa	1	cause to walk, go
+134	אֶחָד		a.cj.aa	2	one ; a certain
+135	לָקַח	qal	l.bx.aa	1	fetch
+137	לָקַח	pual	l.bx.aa	1	be stolen
+138	לָקַח	qal passive	l.bx.aa	1	fetch
+139	לָקַח	hithpael	l.bx.aa	1	taking hold of itself
+140	יָדַע	qal	j.au.aa	6	perceive ; discriminate, distinguish ; recognize, admit, acknowledge, confess ; consider ; be skilful in ; have knowledge, be wise
+142	יָדַע	niphal	j.au.aa	2	be perceived ; be instructed
+154	עַיִן		p.ck.aa	1	surface
+155	עָלָה	qal	p.cs.aa	2	spring up, grow, shoot forth ; excel
+157	עָלָה	niphal	p.cs.aa	1	be brought up
+158	עָלָה	hophal	p.cs.aa	2	be carried away ; be taken up, inserted
+160	שֵׁם		v.dv.ab	2	reputation ; memorial, monument
+161	אֲנִי		a.eg.aa	1	I
+163	שָׁלַח	piel	v.dl.aa	4	give over ; cast out ; shoot forth ; shoot
+175	אָכַל	niphal	a.dc.aa	1	be wasted, destroyed
+176	אָכַל	hiphil	a.dc.aa	1	cause to devoure
+177	אָכַל	qal passive	a.dc.aa	1	eat
+178	עֶבֶד		p.ac.ab	1	Subjects
+179	אַיִן		a.cz.aa	2	is not, are not, was not, were not ; it is not to
+181	כֵּן		k.by.aa	1	so
+182	כֵּן		k.aw.ab	1	veritable, true
+188	קָרָא	qal	s.cy.aa	1	cry
+196	נֶפֶשׁ		n.en.ab	1	seat of emotions and passions
+197	מָה		m.an.aa	1	what?
+201	אֵלֶּה		a.dk.aa	2	these ; these, those
+204	אַחַר		a.cp.ac	1	afterwards
+209	נָשָׂא	piel	n.fm.aa	2	carry, bear continuously ; take, take away
+217	קוּם	hiphil	s.av.aa	2	instigate, build ; cause to stand
+218	קוּם	piel	s.av.aa	2	fulfil ; impose
+222	רֹאשׁ		t.ad.aa	2	height ; sum, take sum of, enumerate
+224	זֹאת		g.ah.aa	1	this, here
+228	בַּת		b.ca.at	2	ostrich ; branch
+231	לֵב		l.ai.ac	8	the inner man ; the inner man, soul ; inclinations, resolutions, determinations of the will ; conscience ; the man himself ; seat of appetites ; seat of emotions and passions ; seat of courage
+232	שׂים	qal	u.ap.aa	3	make, for, transform into ; make, constitute ; work, bring to pass
+237	מֵאָה		m.ac.aa	1	hundredth
+239	הוּא		xe.af.aa	1	he, she, it
+240	כֹּה		k.ap.aa	1	hitherto
+241	אָדָם		a.bc.ab	2	Adam ; built
+242	אָדָם		a.bc.ab	3	man, mankind ; a man ; built
+246	עָבַר	qal	p.ah.aa	1	sweep by
+248	עָבַר	hithpael	p.ah.ah	1	be arrogant, infuriate oneself
+249	עָבַר	piel	p.ah.aa	10	his bull impregnateth ; devote ; pass along ; cause to pass through ; let pass through ; cause to pass by ; let pass by ; cause, to pass beyond ; cause to pass ; cause to pass away, take away
+257	גָּדוֹל		c.aq.ae	1	greatness
+259	עָמַד	qal	p.df.aa	6	present ; attend upon, be(come) servant of ; tarry, delay ; continue, abide ; be steadfast ; persist
+260	עָמַד	hiphil	p.df.aa	1	present, before
+265	טוֹב		i.ai.ab	2	pleasant, agreeable ; glad, happy, prosperous
+266	טוֹב	qal	i.ai.aa	1	be pleasant, delightful
+268	טוֹב	qal	i.ai.aa	3	be pleasant, delightful ; be glad, joyful ; be pleasing
+280	הָלַךְ	niphal	e.bn.aa	10	go, come, walk ; live, walk ; walk ; walking about ; walk, walk about, move to and fro ; lead, bring ; carry, bring ; cause to walk, go ; cause to flow, run ; cause to depart, retire, go back
+284	נָכָה	hiphil	n.dk.aa	2	and they clapped hands ; destroying
+295	יָלַד	qal	j.bn.aa	1	beget
+301	יָלַד	qal passive	j.bn.aa	1	beget
+302	יָלַד	hithpael	j.bn.aa	1	declared their pedigree
+304	הִיא		e.aw.aa	2	he, she, it ; that, it
+309	רָעָה	qal	t.dl.aa	1	cherish faithfulness
+311	רָעָה	piel	t.dl.aa	2	cherish faithfulness ; do not make companionship with a bad-tempered man
+312	רַב		t.ae.ab	4	much ; numerous ; more numerous than ; much, exceedingly
+318	רַב	qal	t.af.aa	1	shoot
+323	שָׁמַר	piel	v.ef.aa	1	those paying regard to false vanities
+329	מָצָא	hiphil	m.db.aa	1	cause to light upon, come upon, come
+334	נָפַל	hiphil	n.ek.aa	2	overthrow ; let drop, cause to fail
+336	נָפַל	pilpel	n.ek.aa	5	lie, lie prostrate ; overthrow ; casting ; let drop, cause to fail ; throw, prostrate oneself
+338	מִי		m.bu.aa	5	who? ; whose ; who among ; whosoever ; any one
+339	מִשְׁפָּט		v.fg.ae	5	decision ; right, privilege, due ; proper, fitting, measure ; what manner of ; plan
+344	עָנָה	qal	p.dt.aa	3	respond ; meets all demands ; make response
+348	עָנָה	qal	p.dv.aa	2	be put down, become low ; be depressed, downcast
+365	מָקוֹם		s.av.am	3	station ; post, office ; region, quarter, direction
+367	זָהָב		g.al.ab	1	golden oil
+370	יָרֵא	qal	j.df.aa	1	stand in awe of
+376	יָרַד	qal	j.dh.aa	2	be prostrated ; descend
+377	יָרַד	hiphil	j.dh.aa	1	lay prostrate
+380	בָּנָה	niphal	b.cb.aa	2	be rebuilt ; established
+388	אָנֹכִי		a.ei.aa	1	I
+395	אֹהֶל		a.bl.ab	1	dwelling, habitation
+396	דִּי		xd.ag.aa	1	who, which, that, that, because
+399	בָּרַךְ	qal	b.dd.aa	1	kneel down
+400	בָּרַךְ	pual	b.dd.aa	3	prospered by God ; have prosperity invoked ; in gratitude
+403	בָּרַךְ	qal	b.dd.aa	1	bless
+408	אוֹ		a.bo.aa	3	or ; or rather ; except
+414	שֵׁשׁ		v.gg.af	1	byssus
+422	מָלֵא	niphal	m.bz.aa	1	be accomplished, ended
+428	פָּקַד	qal	q.co.aa	2	attend to, see to ; seek
+429	פָּקַד	hiphil	q.co.aa	1	deposit
+430	פָּקַד	niphal	q.co.aa	2	be visited ; be visited upon
+431	פָּקַד	hophal	q.co.aa	3	be visited ; be deposited ; be made overseer
+434	פָּקַד	pual	q.co.aa	1	be passed in review, be caused to miss
+436	סוּר	qal	o.au.aa	1	come to an end
+438	סוּר	hophal	o.au.aa	4	turn aside ; depart ; come to an end ; he turned aside my ways
+440	סוּר	polel	o.au.aa	5	depart ; be removed ; come to an end ; cause to, depart, remove, take away ; be taken away, removed
+442	מְאֹד		m.ab.ab	1	muchness, force, abundance, exceedingly
+446	עֵת		p.dt.ac	2	experience, fortunes ; occurrence, occasion
+448	הֵמָּה		e.bs.aa	1	they
+449	הֵמָּה		e.bs.aa	1	they
+451	חָזַק	hiphil	h.bs.aa	4	make firm ; display strength ; make severe ; prevail
+452	חָזַק	qal	h.bs.aa	1	strengthened him not
+453	חָזַק	piel	h.bs.aa	2	make strong ; make firm
+454	חָזַק	hithpael	h.bs.aa	2	put forth strength, use one's strength ; withstand
+456	כָּרַת	qal	k.dh.aa	1	hew
+457	כָּרַת	hiphil	k.dh.aa	2	take away ; permit to perish
+458	כָּרַת	niphal	k.dh.aa	1	be chewed
+460	כָּרַת	hophal	k.dh.aa	4	hew ; be chewed ; take away ; permit to perish
+467	בְּרִית		b.da.ab	4	treaty, alliance, league ; constitution, ordinance ; agreement, pledge ; alliance
+469	אַתֶּם		a.er.ae	1	you
+478	אֶבֶן		a.am.aa	1	plummet
+481	מִדְבָּר		d.ai.ap	2	uninhabited land ; large tracts
+483	בָּשָׂר		b.dj.ab	2	male organ of generation ; man over against God as frail, erring
+484	הֵם		e.bs.aa	1	they
+489	לֵבָב		l.ai.ab	10	in the midst of the seas ; the inner man ; the inner man, soul ; inclinations, resolutions, determinations of the will ; conscience ; moral character ; the man himself ; seat of appetites ; seat of the emotions and passions ; seat of courag
+491	אֵל		a.dl.ab	1	Ēl
+492	אֵל		a.dj.aa	1	these
+493	אֵל		a.dl.ab	6	god ; men of might and rank ; angels ; gods of the nations ; Ēl ; God
+494	אַמָּה		a.dx.ad	1	measure
+510	חַי		h.cd.ab	3	green ; fresh ; reviving
+512	חַי		h.cd.aa	5	live ; be quickened, revive ; preserve alive, let live ; quicken, revive, refresh ; quicken, revive
+514	חָטָא	hiphil	h.bu.aa	1	bring into guilt, condemnation, punishment
+516	חָטָא	hithpael	h.bu.aa	1	miss oneself, lose oneself, be bewildered, beside oneself
+517	שָׁלוֹם		v.ds.ab	3	completeness ; safety, soundness ; welfare, health, prosperity
+520	זָכַר	hiphil	g.bh.aa	1	record
+522	זָכַר	hiphil	g.bh.aa	1	cause to remember, remind
+524	יָרַשׁ	qal	j.dq.aa	1	impoverish
+525	יָרַשׁ	hiphil	j.dq.aa	2	impoverish ; take possession of
+529	בַּד		b.af.ab	4	separation, part ; in a state of separation, alone, by itself ; part ; parts, extended from something
+538	אֲדָמָה		a.bc.ac	1	earth
+539	בָּקַשׁ	piel	b.cv.aa	2	desire, demand ; exact equivalent, penalty
+541	כָּלָה	piel	k.bk.aa	5	complete ; make an end, end ; accomplish, fulfil, bring to pass ; accomplish, determine ; put an end to, cause to cease
+545	כָּלָה	pual	k.bk.aa	12	be accomplished, fulfilled ; be determined, plotted ; be spent, used up, come to an end ; waste away, be exhausted, fail ; come to an end, vanish, perish, be destroyed ; finish ; make an end, end ; accomplish, fulfil, bring to pass ; accomp
+546	כָּתַב	qal	k.dn.aa	2	register, enroll ; decree
+549	כָּתַב		k.dn.ab	1	register, enrolment
+552	רָבָה	hiphil	t.ai.aa	1	make great
+555	נַחֲלָה		n.cp.ab	2	property ; portion, share
+557	אֵם		a.dx.ab	1	dam
+558	תּוֹרָה		j.di.af	1	custom, manner
+561	כּוּן	hiphil	k.aw.aa	1	arrange, order
+562	כּוּן	niphal	k.aw.aa	1	be directed aright
+563	כּוּן	polel	k.aw.aa	8	be firm ; be directed aright ; be prepared ; provide for, provide, furnish ; direct ; arrange, order ; constitute, make ; fix
+564	כּוּן	hophal	k.aw.aa	1	be established
+570	עָזַב	niphal	p.bv.aa	1	be left to
+573	עָזַב	qal passive	p.bv.aa	2	leave ; let loose, set free, let go
+574	בֹּקֶר		b.cu.ad	1	morrow, next day
+575	מַחֲנֶה		h.dv.ad	2	those who encamp ; company, body of people
+576	נָטָה	qal	n.cz.aa	1	offer
+577	נָטָה	hiphil	n.cz.aa	1	spread out
+581	נָצַל	niphal	n.ev.aa	1	be torn out, away
+585	שָׁכַב	qal	v.cy.aa	1	lodge
+588	שָׁכַב	niphal	v.cy.aa	1	be lain with
+589	שָׁכַב	pual	v.cy.aa	7	lie down ; lodge ; lie ; lie down with his fathers ; be lain with ; lay ; laid
+593	יָסַף	niphal	j.bz.aa	1	join, join oneself to
+595	אָהֵב	piel	a.bh.aa	1	friends
+605	אֲרוֹן		a.fw.ab	1	sarcophagus, mummy-case
+606	אָסַף	qal	a.ev.aa	1	bring up the rear of
+608	אָסַף	piel	a.ev.aa	2	take in, receive into ; rearguard, rearward
+612	שָׁפַט	qal	v.fg.aa	2	decide controversy ; execute judgment
+614	שָׁפַט	poel	v.fg.aa	4	decide controversy ; execute judgment ; enter into controversy, plead ; my opponent-at-law
+617	יָכֹל	qal	j.bm.aa	1	have ability, strength
+621	רוּם	hiphil	t.bm.aa	2	set up, erect ; set on high
+623	רוּם	polel	t.bm.aa	6	be high ; be raised, uplifted ; raise, rear ; raise ; set up, erect ; be taken off, be abolished
+627	רוּם	polal	t.bm.aa	8	be high ; be raised, uplifted ; raise, rear ; cause, to grow ; raise ; set up, erect ; set on high ; be taken off, be abolished
+628	רוּם	poel	t.bm.aa	17	be high, exalted, rise ; be high ; be raised, uplifted ; be lifted, rise ; raise, rear ; cause, to grow ; lift up ; exalt, extol ; be lift up ; raise ; lift, take up ; set up, erect ; lift up, exalt ; lift up, remove ; lift off and present,
+638	מִשְׁפָּחָה		v.ff.ac	3	guild ; species, kind ; aristocrats
+640	גָּלָה	piel	c.ca.aa	1	disclose, discover, lay bar
+641	גָּלָה	qal	c.ca.aa	1	remove, depart
+645	גָּלָה	hithpael	c.ca.aa	1	that his heart may reveal itself
+646	גָּלָה	pual	c.ca.aa	1	be uncovered
+651	אָבַד	piel	a.ac.aa	1	cause to vanish, blot out, do away with
+662	זֶבַח		g.ae.ab	2	the passover ; thank offering
+663	שָׁאַל	qal	v.ag.aa	1	seek, desire
+666	שָׁאַל	piel	v.ag.aa	1	inquire carefully
+667	קָדַשׁ	piel	s.an.ad	1	honor as sacred, hallow
+671	קָדַשׁ	qal	s.an.ad	1	be hallowed
+678	בִּין	hithpael	b.bo.aa	2	get understanding, understand ; shew oneself to have understanding
+679	בִּין	polel	b.bo.aa	1	he attentively considereth him
+680	חוה	unknown: v	v.cg.aa	1	depresses it
+681	חוה	hithpael	v.cg.aa	1	depresses it
+682	בַּעַל		b.ci.ab	1	citizens, inhabitants
+684	כָּבֵד	piel	k.af.aa	1	make heavy, insensible
+689	כָּבֵד	hithpael	k.af.aa	1	honour oneself
+703	בָּחַר	qal passive	b.bg.aa	3	divine choice ; man’s choice ; test, try
+704	דּוֹר		d.az.ac	2	class ; dwelling-place, habitation
+705	דּוֹר		d.az.ac	3	period, age, generation ; generation ; class
+709	הָרַג	qal passive	e.cc.aa	1	destroy, ruin
+720	אוֹר		a.cd.ab	1	daylight
+721	אוֹר	hiphil	a.cd.aa	1	lighten
+725	דָּרַשׁ	qal	d.cm.aa	1	tread, resort to, frequent
+735	נוּס	qal	n.cc.aa	3	escape ; take flight, depart, disappear ; fly, on horseback
+736	נוּס	hiphil	n.cc.aa	1	drive hastily
+742	סָבַב	hiphil	o.ad.aa	3	bring round ; surround ; encompass
+759	כָּסָה	pual	k.cg.aa	1	be clothed
+767	נָגַע	pual	n.aw.aa	1	be stricken
+769	חַיִּים		h.cd.ag	1	sustenance, maintenance
+770	חַיִּים		h.cd.ac	1	kinsfolk
+774	נָסַע	qal	n.dz.aa	2	depart ; journey, march
+775	נָסַע	hiphil	n.dz.aa	1	remove
+781	עֲבֹדָה		p.ac.ak	1	labour of servant or slave
+789	רָדַף	qal	t.bc.aa	3	put to flight, chase ; the pursuers ; chase, hunt
+797	חָלַל	piel	h.ct.aa	3	violate the honour of, dishonour ; violate ; treat, as common
+798	חָלַל	hiphil	h.ct.aa	1	he shall not violate his word
+813	שָׁחַת	hophal	v.cq.aa	1	spoiled, ruined
+814	נְחֹשֶׁת		n.cw.ab	1	copper
+818	חָכָם		h.cg.ab	2	skilful ; prudent
+822	שֶׁ		v.ab.aa	4	who, which, that ; who, which, whom ; that ; towards, to
+828	פָּנָה	piel	q.bu.aa	3	face ; look, regard ; look
+831	שֶׁמֶשׁ		v.ei.ab	1	pinnacle, glittering, shining
+836	עֶרֶב		p.ff.ab	2	between two evenings ; night
+848	שָׁלֵם	piel	v.ds.aa	2	complete, finish ; make safe
+853	חֹק		h.ff.ab	1	action prescribed, resolve
+857	שָׁכַן	hiphil	v.de.aa	1	cause to dwell
+858	אֱמֶת		a.dy.am	2	reliability, sureness ; stability, continuance
+865	כֹּחַ		k.bb.ae	1	chameleon
+868	חֵמָה		j.bg.ab	1	fever
+877	חָשַׁב	qal	h.gr.aa	2	charge, impute ; invent
+878	חָשַׁב	niphal	h.gr.aa	2	be accounted, thought, esteemed ; be imputed to any one
+880	חָשַׁב	qal	h.gr.aa	6	think, account ; charge, impute ; esteem, value, regard ; invent ; think ; inpute, reckon
+882	רִיב	qal	t.cm.aa	1	strive
+889	בְּכֹר		b.br.ab	2	men and women ; figurative
+894	אֲנַחְנוּ		a.ej.aa	1	we
+896	יָשָׁר		j.dz.ab	1	uprightness
+919	מִשְׁפַּחַת		v.ff.ac	3	guild ; species, kind ; aristocrats
+920	נָבָא	niphal	n.ai.ac	1	heathen prophets
+928	בָּכָה	qal	b.bq.aa	1	bewail
+932	גָּאַל	pual	c.ad.aa	1	and they were desecrated out of the priesthood
+952	שֶׁקֶר		v.fw.ab	1	falsity, prophets
+953	בֵּלֶת		b.bt.aj	1	not
+955	יָטַב	hiphil	j.bj.aa	3	be glad, joyful ; be pleasing ; make glad, rejoice
+959	רַק		t.ep.ab	1	thin
+960	רַק		t.ep.ab	1	only, altogether, surely
+962	שַׁבָּת		v.az.ac	2	day of atonement ; produce
+963	חַיָּה		h.cd.ad	3	life ; appetite ; revival, renewal
+964	חַיָּה		h.cd.ad	5	living thing, animal ; animal ; wild animals ; living beings ; revival, renewal
+970	בּוֹשׁ	hiphil	b.ax.aa	1	be ashamed
+973	חֲמוֹר		h.dq.ab	1	(he)-ass
+984	סָפַר	qal	o.ck.ac	1	number, take account of, reckon
+985	שָׂבֵעַ	qal	u.ad.aa	2	be sated ; have in excess, be surfeited with
+986	שָׂבֵעַ	hiphil	u.ad.aa	2	enrich ; sate, glut
+989	שָׂבֵעַ	niphal	u.ad.aa	1	sated
+992	גּוּר		c.bg.ac	1	whelps
+993	גּוּר	qal	c.bg.aa	1	quarrel
+994	גּוּר	hithpolel	c.bf.aa	1	seek hospitality with
+998	אָמַן	niphal	a.dy.aa	1	carried by nurse
+999	אָמַן	qal	a.dy.aa	2	foster-father ; pillars, supporters of the door
+1000	אָמַן	niphal	a.dy.aa	4	made firm, sure, lasting ; confirmed, established, sure ; verified, confirmed ; reliable, faithful, trusty
+1003	מְלָאכָה		l.af.ac	1	workmanship
+1008	מַרְאֶה		t.ab.am	3	sight, phenomenon, spectacle ; appearance ; what is seen
+1009	תָּמִיד		m.au.ab	1	continuity
+1010	בָּמָה		b.bz.af	1	funereal mound
+1011	צַר		r.dz.ab	1	narrow, tight
+1017	רוּץ	polel	t.bq.aa	4	run ; the runners, out-runners ; runner ; cause to run
+1023	כִּפֶּר	piel	k.ct.ac	1	cover over, pacify, propitiate
+1025	כִּפֶּר	hithpael	k.ct.ac	1	the iniquity of the house of Eli shall not be covered by peace-offering or minchah
+1026	כִּפֶּר	nithpael	k.ct.ac	4	cover over, pacify, make propitiation ; cover over, pacify, propitiate ; the iniquity of the house of Eli shall not be covered by peace-offering or minchah ; and the blood shall be covered for them
+1029	רָעַע	qal	t.dq.af	1	be sad
+1038	קרא	qal	s.cz.aa	1	befall
+1039	עוֹר		p.br.ab	1	hide
+1041	הֵנָּה		e.bz.ac	1	hither
+1057	יָחְדָּו		j.be.ac	1	unitedness
+1059	אֹרֶךְ		a.fs.ab	1	forbearance, self-restraint
+1062	טָהֵר	hithpael	i.ah.aa	1	present oneself for purification
+1065	מָלַט	niphal	m.cc.aa	2	slip away ; be delivered
+1066	מָלַט	piel	m.cc.aa	1	let escape
+1067	מָלַט	hiphil	m.cc.aa	1	give birth to
+1070	בָּעַר	piel	b.cj.aa	2	kindle ; burn
+1071	בָּעַר	piel	b.cj.aa	1	consume
+1072	בָּעַר	hiphil	b.cj.aa	1	kindle
+1078	הָפַךְ	niphal	e.cb.aa	3	be perverse ; be reversed ; be upturned
+1079	הָפַךְ	hithpael	e.cb.aa	1	transform oneself
+1085	דַּעַת		j.au.ae	2	skill ; discernment, understanding, wisdom
+1087	דַּעַת		j.au.ae	2	skill ; discernment, understanding, wisdom
+1088	דַּעַת		j.au.ae	2	skill ; discernment, understanding, wisdom
+1095	זָנָה	qal	g.bu.aa	2	of improper intercourse with foreign nations ; of intercourse with other deities
+1097	זָנָה		g.bu.aa	3	of improper intercourse with foreign nations ; of intercourse with other deities ; fornication was not done, after thee
+1106	חָרָה	hithpael	h.fo.aa	1	heat oneself in vexation, how canst thou hotly contend, with the horses, because thou strivest eagerly, in cedar
+1109	שָׁמַד	hiphil	v.dx.aa	1	annihilate, exterminate
+1110	שָׁמַד	niphal	v.dx.aa	1	annihilate, exterminate
+1116	דֶּלֶת		d.bm.af	1	gates of city
+1119	קָנָה	qal	s.cb.aa	1	buy
+1125	שָׁמֵם	hiphil	v.ea.aa	1	shewing horror
+1127	שָׁמֵם	poel	v.ea.aa	2	devastate, ravage ; shewing horror
+1139	שְׁכֶם		v.dd.ab	2	neck ; back
+1142	שִׁית	qal	v.cx.aa	1	take one's stand
+1149	פָּלַל	hithpael	q.bq.aa	2	intercede ; poetical, liturgical
+1165	כֹּל	peal	xk.ad.ab	1	the whole, all
+1166	לָא		xl.ab.aa	1	not
+1167	הָמוֹן		e.bt.ab	1	sound, murmur, rush, roar
+1172	קָלַל	qal	s.br.aa	1	trifling
+1173	קָלַל	niphal	s.br.aa	1	appear trifling
+1175	קָלַל	pilpel	s.br.aa	1	whet
+1176	קָלַל	hithpalpel	s.br.aa	1	shook themselves
+1179	יָבֵשׁ	hiphil	j.aj.aa	1	exhibit dryness
+1180	יָבֵשׁ	hiphil	b.ax.aa	2	act shamefully ; be ashamed
+1196	עוּר	niphal	p.bq.aa	1	be exposed, bare
+1198	חֹשֶׁךְ		h.gt.ab	1	secret place(s), hiding-place
+1204	אָוֶן		a.cb.ab	2	manly vigor ; strength
+1210	יָעַץ	hithpael	j.ck.aa	1	conspire
+1214	חָנַן	hophal	h.dz.aa	1	be shewn favour, consideration
+1215	חָנַן	piel	h.dz.aa	5	favour, shew favour ; be pitied ; direct favour to ; be shewn favour, consideration ; seek, implore favour
+1216	חָנַן	poel	h.dz.aa	1	direct favour to
+1219	יְשׁוּעָה		j.dy.ac	2	welfare, prosperity ; deliverance
+1224	רָכַב	hiphil	t.cq.aa	1	cause to draw
+1227	גּוֹרָל		c.da.ab	1	portion, recompence, retribution
+1236	קָרֹוב		s.da.ae	1	the nearest
+1244	חָלָה	piel	h.cn.aa	1	make sick
+1247	יָרָה	hiphil	j.di.aa	4	throw, cast ; shoot ; throw water, rain ; point out, shew
+1249	יָרָה	hiphil	j.di.aa	3	throw water, rain ; point out, shew ; direct, teach, instruct
+1250	יָרָה	hiphil	j.di.aa	4	throw, cast ; shoot ; point out, shew ; direct, teach, instruct
+1251	יָרָה	qal	j.di.aa	3	throw, cast ; cast, lay, set ; throw water, rain
+1257	נוח	hiphil	n.by.aa	3	cause to rest, give rest ; cause to rest, light ; abandon
+1258	נוח	hophal	n.by.aa	1	no rest is granted to us
+1260	עָרַךְ	qal	p.fj.aa	2	state in order, set forth ; be comparable
+1264	נָצַב	niphal	n.ep.aa	1	be stationed, appointed
+1265	נָצַב	hiphil	n.ep.aa	2	cause to stand erect ; fix, establish
+1272	בַּל		b.bt.ae	1	not
+1274	חֶרְפָּה		h.fz.ab	1	taunt
+1277	זָעַק	qal	g.cb.aa	1	call
+1278	זָעַק	hiphil	g.cb.aa	1	have proclamation made
+1280	מַדּוּעַ		j.au.an	1	wherefore?
+1288	פָּלָא	niphal	q.bk.ac	1	marvellous things
+1289	פָּלָא	hiphil	q.bk.ac	1	do a hard, difficult thing
+1290	פָּלָא	piel	q.bk.ac	1	make a special votive offering
+1294	שָׁבַת	hiphil	v.az.aa	3	exterminate, destroy ; cause to desist ; cause to fail
+1298	אָסַר	qal	a.ew.aa	2	tie, harness ; gird
+1304	לין	hithpolel	l.az.aa	1	cause to rest, lodge
+1308	עֵד		p.aq.ab	2	perpetuity, advancing ; ancient mountains
+1310	אַלּוּף		a.ds.ac	2	tame ; tame, docile
+1312	חֵלֶק		h.db.ac	1	flattery
+1323	עֵמֶק		p.dm.ab	1	vale, deepening, depth
+1332	אָחַז	hophal	a.cl.aa	1	fastened
+1338	נוּחַ	hiphil	n.by.aa	5	let remain, leave ; leave ; abandon ; let alone ; permit
+1341	נוּחַ	hophal	n.by.aa	1	space left, open space
+1354	בּוֹר		b.ac.am	1	well
+1359	עֲרָבָה		p.fg.ad	1	poplar
+1364	חָלַק	piel	h.da.aa	1	assign, distribute
+1365	חָלַק	qal	h.da.aa	2	assign, distribute ; assign, impart
+1367	חָלַק	niphal	h.da.aa	1	assign, distribute
+1374	נָצַח	niphal	n.et.aa	1	enduring
+1381	טוֹבָה		i.ai.ab	4	pleasant, agreeable ; pleasant, agreeable, pleasing, well ; better ; glad, happy, prosperous
+1382	נֶסֶךְ		n.du.ab	1	molten images
+1383	נֶסֶךְ		n.du.ab	1	drink-offering
+1390	סֶלַע		o.bq.ab	1	crag, cliff
+1391	קָרַע	qal	s.di.aa	2	rending ; rend open
+1395	דָּרַךְ	hiphil	d.ci.aa	1	tread
+1397	כָּשַׁל	qal	k.dj.aa	1	totter
+1399	כָּשַׁל	hiphil	k.dj.aa	1	make feeble, weak
+1401	מְלֶאכֶת		l.af.ac	3	occupation, business ; workmanship ; public business
+1406	קָנֶה		s.cc.ab	3	measuring-rod ; beam ; shoulder-joint
+1407	שָׂכַל	hiphil	u.bi.aa	1	look at
+1409	שָׂכַל	piel	u.bi.aa	9	be prudent ; be prudent, circumspect ; look at ; give attention to, consider, ponder ; have insight, comprehension ; cause to consider, give insight, teach ; act circumspectly, prudently ; prosper, have success ; cause to prosper
+1415	אֵצֶל		a.fj.ab	1	conjunction, proximity
+1420	קֶדֶם		s.al.ab	4	front ; ancient mts. ; in ancient days ; beginning
+1421	קֶדֶם		s.al.ab	7	front ; ancient time, aforetime ; ancient mts. ; in ancient days ; from of old ; anciently, of old ; beginning
+1438	יָכַח	hiphil	j.bl.aa	2	convince, convict ; reprove, chide
+1442	נָחַל	qal	n.cp.ac	1	have, get as a possession, property
+1446	נָחַל	hophal	n.cp.ac	1	made to possess
+1451	דְּנָה		xd.am.aa	1	this
+1452	בְּלִי		b.bt.af	2	wearing out ; defect, failure
+1460	פָּדָה	qal	q.aj.aa	1	ransom
+1462	פָּדָה	hiphil	q.aj.aa	1	he shall let her be ransomed
+1464	רֵיחַ		t.bk.ac	1	scent, odour, breath
+1468	אֶדֶן		a.be.ab	1	pedestals
+1477	שָׁדַד	piel	v.bg.aa	1	assault not his dwelling-place
+1480	שָׁדַד	poel	v.bg.aa	4	deal violently with, despoil, devastate, ruin ; we are utterly ruined ; assault not his dwelling-place ; be devastated
+1481	תְּהִלָּה		e.bp.aj	1	renown, fame, glory
+1495	פָּעַל	qal	q.ce.aa	2	do ; make
+1500	רָצָה	qal	t.ee.aa	1	make acceptable, satisfy
+1502	רָצָה	qal	t.ee.aa	2	accept ; make acceptable, satisfy
+1504	רָצָה	hiphil	t.ee.aa	1	the land shall pay off her sabbaths
+1505	רָצָה	niphal	t.ee.aa	2	be accepted ; her punishment is accepted
+1519	צָעַק	qal	r.dc.aa	1	make outcry, clamour
+1528	גִּיל	qal	c.bw.aa	1	tremble
+1534	דָּבַק	hiphil	d.ah.aa	1	overtake
+1536	דָּבַק	hophal	d.ah.aa	1	and my tongue is made to cleave, my gums
+1538	כָּעַס	hiphil	k.cn.aa	1	vex
+1539	כָּעַס	qal	k.cn.aa	1	be vexed, indignant
+1546	פָּרָה	hiphil	q.cv.aa	2	cause to bear fruit ; shew fruitfulness, bear fruit
+1556	עֶלְיוֹן		p.cs.ai	1	upper, the upper
+1564	חָרַם	qal	h.fv.aa	3	ban, devote, exterminate ; ban, devote ; be put under the ban, devoted
+1569	מָחָר		m.bq.ab	1	to-morrow
+1583	חֶבֶל		h.af.ab	1	band, company
+1584	חֶבֶל		h.af.ab	3	cord, territory, band ; cord, rope ; measuring-cord, line
+1589	חָתַת	piel	h.hf.aa	1	dismay, scare
+1593	יָצַק	hophal	j.cu.aa	2	be poured ; firmly established
+1601	נָדַח	hiphil	n.bh.aa	2	thrust, move, impel ; thrust out, banish
+1602	נָדַח	niphal	n.bh.aa	2	be impelled ; be thrust out, banished
+1606	נָדַח	niphal	n.bh.aa	4	be impelled ; be thrust out, banished ; driven away, straying ; thrust away, aside
+1607	נָדַח	qal	n.bh.aa	1	thrust away, banish
+1619	רָפָה	hiphil	t.dx.aa	1	refrain
+1620	רָפָה	qal	t.dx.aa	3	sink down ; sink, drop ; sink, relax, abate
+1621	רָפָה	piel	t.dx.aa	1	let, drop
+1630	פָּרַר	hiphil	q.dl.aa	1	he hath shattered me
+1631	פָּרַר	hophal	q.dl.aa	1	be frustrated
+1632	פָּרַר	hithpolel	q.dl.aa	2	be frustrated ; he hath shattered me
+1634	פָּרַר	poel	q.dm.aa	1	split, cracked through in the earth
+1639	אֱמוּנָה		a.dy.af	3	firmness, steadfastness, fidelity ; firmness, steadiness ; steadfastness
+1653	גָּאוֹן		c.ab.af	1	exaltation
+1657	מַחֲשָׁבָה		h.gr.ak	1	invention
+1658	מָרָה	hiphil	m.dk.aa	1	shew disobedience, rebelliousness
+1663	נָכַר	hiphil	n.dn.aa	1	Be acquianted with
+1666	נָכַר	piel	n.do.ae	1	and they have treated, as foreign
+1672	פָּרַץ	qal	q.di.aa	1	use violence
+1675	פָּרַץ	pual	q.di.aa	4	use violence ; burst open ; spread ; no vision spread abroad
+1684	מִגְדָּל		c.aq.am	1	elevated stage, pulpit
+1687	מַעֲלָה		p.cs.ao	2	stories ; ascent
+1690	סָמַךְ	qal	o.bt.aa	1	hath rested
+1701	אוּלַי		a.by.aa	2	if peradventure ; unless
+1709	חָרֵשׁ	hiphil	h.gl.aa	1	be deaf, shew deafness
+1711	חָרֵשׁ	hithpael	h.gl.aa	2	be deaf ; be deaf, shew deafness
+1712	יַחַד		j.be.ac	1	unitedness
+1730	אָשָׁם		a.gf.ac	2	offence, trespass, fault ; compensation
+1735	חָרֵב		h.fi.ab	1	desolate
+1744	פָּגַע	qal	q.ag.aa	2	encounter, fall upon ; encounter, entreat
+1745	פָּגַע	hiphil	q.ag.aa	3	cause to light upon ; cause one, to entreat ; encounter, entreat
+1753	אֶשֶׁר		a.gj.af	1	the tribe
+1754	אֶשֶׁר		a.gj.af	1	the tribe
+1756	דָּמָה	piel	d.bs.aa	1	imagine, form an idea, devise
+1764	חיל	qal	h.bf.aa	2	dance ; whirl, whirl about
+1765	חיל	polel	h.bf.aa	1	dance
+1766	חיל	polal	h.bf.aa	1	be made to writhe
+1767	חיל	hiphil	h.bf.aa	1	cause to be in anguish
+1768	חיל	hithpolel	h.bf.aa	1	whirling
+1769	חיל	hithpalpel	h.bf.aa	1	and she writhed
+1775	נֵצַח		n.et.ab	1	eminence, enduring, everlasting, perpetuity
+1780	עִמָּד		p.dj.aa	7	with ; aid ; as long as ; in the house, family, service of ; In possession of ; In the custody, care of ; With, friendly with
+1793	חָלַץ	hiphil	h.cy.aa	6	draw off, out, withdraw ; draw, draw off ; withdraw ; be delivered ; pull out, tear out ; rescue, deliver
+1795	יִרְאָה		j.df.ac	1	a terror, obj. of terror
+1800	יָצַר	qal	j.cv.aa	2	human activity ; divine activity
+1805	מוֹשָׁב		j.ds.ai	1	situation, location
+1808	נָקָה	niphal	n.fe.aa	1	be cleaned out
+1809	נָקָה	piel	n.fe.aa	1	leave unpunished
+1812	עוּד	polel	p.bc.af	5	bear witness ; testify, bear witness ; cause to testify, take as witness ; protest, affirm solemnly, wanr ; and protest be entered
+1813	עוּד	hithpolel	p.bc.af	4	bear witness ; testify, bear witness ; cause to testify, take as witness ; and protest be entered
+1814	עוּד	piel	p.bc.af	4	bear witness ; testify, bear witness ; protest, affirm solemnly, wanr ; and protest be entered
+1815	עוּד	hophal	p.bc.aa	4	return, go about, repeat, do again ; surround ; restore, relieve ; be restored
+1818	קָשַׁר	niphal	s.dw.aa	1	the life of Jonathan was bound up with the life of D.
+1823	רוּעַ	polal	t.bo.aa	3	a shout shall not be uttered ; shout in triumph ; shout for joy
+1824	אֶפֶס		a.fd.ab	1	ceasing
+1832	דִּין	qal	d.bh.aa	1	govern
+1833	דִּין		d.bh.ab	2	cause, plea ; government
+1839	יָסַר	piel	j.ca.aa	1	chasten, chastise
+1841	יָסַר	qal	j.ca.aa	1	admonish
+1848	מוֹט		m.aw.ab	2	a shaking, tottering ; bar
+1851	נִיחֹחַ		n.by.ag	1	a quieting, soothing, tranquilizing
+1854	פָּשַׁט	hiphil	q.dx.aa	1	flay
+1858	תְּבוּאָה		b.ap.ae	2	product, revenue ; gain
+1862	אִי		a.bv.ab	1	jackal, howler
+1865	אָזַן	hiphil	a.cg.ac	1	hear
+1867	אָלָה		a.dm.ab	1	execration
+1872	בָּדַל	hiphil	b.ah.aa	2	make a distinction ; divide into parts
+1882	יָסַד	piel	j.bx.aa	1	found
+1885	יָסַד	niphal	j.bx.aa	1	fix, seat themselves close together, sit in conclave
+1886	יָסַד	niphal	j.bx.aa	1	be founded
+1898	פָּרַס	hiphil	q.de.aa	1	having hoofs
+1901	תְּבוּנָה		b.bo.ah	1	teacher
+1903	אָמֵץ	piel	a.dz.aa	1	assure, secure
+1905	אָמֵץ	hithpael	a.dz.aa	2	strengthen oneself ; make oneself alert
+1910	אָרַב		a.fm.ae	1	ambuscade
+1914	בָּזָה	niphal	b.az.aa	2	vile, worthless ; despicable, contemptible
+1915	בָּזָה	hiphil	b.az.aa	1	so as to cause to despise their lords
+1916	גָּבֹהַּ		c.ah.ab	1	loftiness
+1917	גָּבֹהַּ		c.ah.ab	4	high, exalted ; high, lofty, tall ; exalted in station ; loftiness
+1932	צָדֵק	qal	r.ar.ad	3	have a just cause,, be in the right ; be justified ; be just
+1940	שָׁקַט	qal	v.fp.aa	1	at peace
+1963	מָנָה	niphal	m.cm.aa	1	be reckoned, assigned
+1968	נָטַשׁ	qal	n.de.aa	1	permit
+1969	נָטַשׁ	niphal	n.de.aa	1	be forsaken
+1984	בָּהַל	piel	b.bu.aa	1	trouble, troubled them in building
+1986	דַּי		d.bg.aa	1	according to the sufficiency, abundance, of
+1991	זָרָה	piel	g.ci.aa	1	scatter, disperse
+1993	חָרַד	hiphil	h.fn.aa	1	drive in terror, rout
+1996	מִבְצָר		b.cp.aj	1	fortification
+1999	מָשִׁיחַ		m.dt.ad	1	Messianic prince
+2010	בִּינָה		b.bo.ae	3	the act ; the faculty ; the object
+2014	חֵרֶם		h.fv.ab	1	devotion, ban
+2019	כָּלַם	hophal	k.bp.aa	1	they were put to shame, dishonoured, confounded
+2020	מְלֹא		m.bz.ac	2	fulness ; mass, multitude
+2026	נֵבֶל		n.am.ab	1	jar, pitcher
+2027	פֹּעַל		q.ce.ab	2	work, thing made ; acquisition
+2033	שִׂיחַ	piel	u.bb.ad	5	muse, complain, talk ; complain ; muse ; talk, sing ; talk
+2034	שִׂיחַ	polel	u.bb.ad	4	complain ; talk, sing ; talk ; meditate, consider
+2037	גָּמַל	qal	c.cj.aa	2	deal out to, do to ; recompense, repay, requite
+2040	חָרָשׁ		h.gk.ab	1	graver, artificer
+2046	כּוּל	polpal	k.au.aa	1	sustain, maintain, contain
+2048	לָקַט	piel	l.by.aa	2	collect ; glean
+2049	לָקַט	qal	l.by.aa	1	glean
+2051	לָקַט	pual	l.by.aa	1	ye shall be picked up
+2053	פִּלֶגֶשׁ		q.bl.ag	1	paramour, concubinage
+2054	שֹׁועֵר		v.fa.ac	1	porter
+2060	יֵשַׁע		j.dy.ab	2	safety, welfare, prosperity ; victory
+2066	מָחָה	niphal	m.bl.aa	1	be exterminated
+2072	מָשַׁךְ	qal	m.du.aa	2	trail ; cheer
+2077	נָוֶה		n.bx.ab	2	abode ; meadow
+2082	נוּף	hiphil	n.ce.aa	2	swing ; Shed abroad
+2084	נוּף	polel	n.ce.aa	1	he brandisheth his hand toward the mt.
+2085	נוּף	hiphil	n.ce.aa	4	wield ; Shake, wave ; swing ; waved
+2086	נוּף	qal	n.ce.aa	1	I have besprinkled my couch with myrrh
+2089	עָשַׁק	pual	p.gd.aa	1	oppress, wrong, extort
+2096	שָׂחַק	piel	u.av.aa	1	jest
+2097	שָׂחַק	hiphil	u.av.aa	1	uttered mockery
+2098	תְּהוֹם		w.ah.ab	2	sea ; abyss
+2104	עֲבַד	peal	xp.aa.aa	2	make ; do
+2105	עֲבַד	hithpeel	xp.aa.aa	2	be made into ; be done, wrought
+2108	קוּם	haphel	xs.ad.aa	2	lift up ; establish
+2110	קוּם	aphel	xs.ad.aa	2	lift up ; appoint
+2115	אַהֲבָה		a.bh.aa	2	friends ; lovers
+2117	אָשַׁם	qal	a.gf.aa	2	commit an offence, a trespass, do a wrong, an injury ; suffer punishment
+2121	זָרַק	qal	g.co.aa	2	toss ; profuse
+2122	זָרַק	qal passive	g.co.aa	2	toss ; profuse
+2128	נָקַם	qal	n.ff.aa	1	entertain revengeful feelings
+2147	אָתוֹן		a.gp.ab	1	she-ass
+2148	גְּדוּד		c.ao.ab	2	marauding band ; foray, raid
+2149	גְּדוּד		c.ao.ab	2	marauding band ; foray, raid
+2150	גַּל		c.cd.ab	2	waves, rollers ; spring
+2151	גַּל		c.cd.ab	1	heap
+2154	הָמָה	qal	e.bt.aa	1	be boisterous, turbulent
+2160	לוֹט	qal	l.ax.aa	1	wrapped up in a garment
+2163	עָב		p.ab.ab	1	projecting roof
+2165	קָצַף	qal	s.ct.aa	1	be wroth
+2184	חָבָא	hithpael	h.ab.aa	1	draw together, thicken, harden
+2193	יָהַב	qal	j.av.aa	2	set ; provide
+2196	סַף		o.ci.ac	1	threshhold, sill
+2198	סוּף		o.at.ad	1	rushes
+2203	עֵשֶׂב		p.fx.ab	1	herb, herbage
+2205	עָרַב	qal	p.fc.aa	1	give in pledge
+2207	עָרַב	hithpael	p.fc.aa	2	exchange pledges, with my lord ; have fellowship
+2208	עָרַב	hithpael	p.fc.aa	3	exchange pledges, with my lord ; have fellowship ; share
+2215	צָמַח	hiphil	r.cj.aa	1	cause to grow
+2217	צָרַף	qal	r.dy.aa	1	smelter, refiner
+2221	קָנָא	piel	s.ca.ac	1	be envious of
+2234	חִנָּם		h.dz.ac	1	out of favour
+2235	חָסִיד		h.ed.ac	2	kind, pious, reception ; kind
+2248	מׇחֳרָת		m.bq.ac	1	the morrow
+2259	קָרָה	hiphil	s.dc.aa	1	cause, to occur
+2260	תּוֹדָה		j.at.ad	1	give praise to
+2266	בֹּשֶׁת		b.ax.ad	1	shameful thing
+2269	טָמַן	qal	i.ba.aa	1	that which is darkened, darkness
+2279	נָהַג	qal	n.bk.aa	1	behaving itself
+2280	נָהַג	piel	n.bk.aa	1	cause to drive
+2290	שָׁטַף	qal	v.cs.aa	1	flow, run
+2298	גָּזַל	niphal	c.bl.aa	1	sleep
+2299	דָּמַם	qal	d.bu.aa	1	be struck dumb, astounded
+2304	דָּמַם	niphal	d.bv.aa	1	wail
+2305	דָּמַם	qal	d.bu.aa	2	be silent ; be still
+2308	יָלַל	hiphil	j.bo.aa	1	howl, make a howling
+2329	שָׂכָר		u.bk.ac	1	passage-money, fare
+2334	בָּחַן	qal	b.bf.aa	1	examine, scrutinize, try
+2338	חֲצֹצְרָה		h.fd.ab	1	clarion
+2339	חָבַר	qal	h.ai.aa	1	tie magic knots, charm
+2340	חָבַר	piel	h.ai.aa	1	make an ally of, unite
+2342	חָבַר	pual	h.ai.aa	2	be allied with ; be united to
+2349	יָגֵעַ	hiphil	j.ao.aa	1	make to toil
+2358	יָשֵׁן	niphal	j.dx.aa	1	become inactive, stationary
+2364	מָנַע	niphal	m.cp.aa	1	be withholden
+2370	קֶצֶף		s.cu.ac	1	splinter
+2373	שָׁפֵל	hiphil	v.fi.aa	1	set, in a lower place
+2377	יְהַב	peil	xj.ad.aa	1	place, lay
+2383	הָגָה	qal	e.aj.aa	1	growl
+2385	הָגָה	hiphil	e.aj.aa	1	those that make chirpings and mutterings
+2390	חָלַף	qal	h.cx.aa	4	pass on quickly ; pass away, vanish ; come on anew, sprout again ; overstep, transgress
+2405	פָּתָה	qal	q.dz.ae	1	be open-minded, simple
+2409	קָשָׁה	hiphil	s.ds.aa	2	make severe, burdensome ; shew stubbornness
+2410	קָשָׁה	qal	s.ds.aa	1	be hard, difficult
+2427	בְּלִיַּעַל		b.bt.ah	1	worthlessness
+2428	חָבַל	qal	h.ag.aa	1	act corruptly
+2439	חָקַר	qal	h.fg.aa	1	examining thoroughly
+2442	חָשַׂךְ	qal	h.gp.aa	3	keep ; refrain ; reserve
+2455	נָדִיב		n.bc.ad	3	inclined, generous, noble ; noble, princely ; noble
+2456	נָדַד	qal	n.bd.aa	1	flutter
+2459	נָדַד	poal	n.bd.aa	5	retreat, flee, depart, stray, wander, flutter ; retreat, flee ; flee, depart ; wander, stray ; flutter
+2461	נָתַק	niphal	n.gk.aa	1	be separated
+2472	רָדָה	hiphil	t.az.aa	1	and kings he causeth, to dominate
+2473	שְׁמוּעָה		v.ed.am	1	mention
+2474	שׁוּר	qal	v.cb.aa	1	regard
+2483	שׂים	peal	xu.ac.aa	1	make
+2484	שׂים	peil	xu.ac.aa	2	make ; make, appoint
+2485	שׂים	hithpeel	xu.ac.aa	1	be made
+2487	אֵלָה		a.bx.al	1	terebinth
+2496	חָתַם	hiphil	h.hb.aa	1	or hath his flesh, shewn stoppage by reason of his flux
+2497	חָתַם	piel	h.hb.aa	1	by day they seal up for themselves
+2506	לָוָה	qal	l.as.aa	1	be joined to, attend
+2513	נָסַךְ	niphal	n.du.aa	1	cast metal images
+2517	עָמֹק		p.dm.ae	1	unsearchable
+2521	פָּרַד	hiphil	q.ct.aa	1	make a division, separation
+2524	פָּרַד	pual	q.ct.aa	1	divided
+2527	קֵדֶם		s.al.ab	7	front ; ancient time, aforetime ; ancient mts. ; in ancient days ; from of old ; anciently, of old ; beginning
+2540	בַּז		b.ba.ab	2	spoiling, robbery, spoil, booty ; spoiling, robbery
+2541	בָּצוּר		b.cp.ai	1	vintage
+2545	גָּבַר	hiphil	c.am.aa	1	confirm a covenant
+2550	חֶלְקָה		h.db.ad	2	slippery places ; smoothness
+2556	חָצַב	qal	h.ew.aa	4	hew out, dig ; hew ; hew wood ; hew in pieces
+2557	חָרַשׁ	qal	h.gk.aa	1	plough
+2558	חָרַשׁ	niphal	h.gk.aa	1	shall be ploughed
+2559	חָרַשׁ	hiphil	h.gk.aa	1	fabricating mischief against
+2563	טָרַף	hiphil	i.bo.aa	1	let me devour my appointed bread
+2566	יָשַׁר	qal	j.dz.aa	1	straightforward, upright
+2567	יָשַׁר	piel	j.dz.aa	1	esteem right, approve
+2572	מִשְׁחָה		m.dt.ab	1	consecrated portion
+2573	מִשְׁחָה		m.dt.ab	1	ointment
+2584	פָּחַד	qal	q.bb.aa	1	be in awe
+2586	פָּחַד	hiphil	q.bb.aa	1	filled, with dread
+2587	פָּלַט	piel	q.bo.aa	2	bring into security ; cause to escape, cast forth
+2592	רָגַל	qal	t.ar.ab	1	go about, as slanderer
+2593	רָחַב	hiphil	t.bw.aa	1	make large
+2605	בַּר		b.dg.ab	1	clean
+2607	בָּשַׂר	piel	b.dj.aa	1	bear tidings
+2612	חָנֵף		h.eb.ac	1	profane, irreligious
+2614	חָנֵף	hiphil	h.eb.aa	1	make profane, godless
+2622	מַמְלֶכֶת		m.cd.al	1	sovereignty, dominion
+2624	נָאַץ	piel	n.af.aa	1	contemn, spurn
+2625	נָאַץ	qal	n.af.aa	1	contemn
+2626	נָאַץ	hithpolel	n.af.aa	1	every day is my name contemned
+2629	נוּד	qal	n.bu.aa	2	move to and fro, wander ; flutter
+2630	נוּד	hiphil	n.bu.aa	1	make a wagging, wag
+2634	סָחַר	pealal	o.az.aa	4	go around, about, travel about in ; go about, to and fro ; a trafficker, trader, goes about ; my heart palpitates
+2635	סוּג	niphal	o.am.aa	1	be turned, driven back, be repulsed
+2637	סוּג	qal	o.am.aa	1	backslide, prove recreant to
+2638	סוּג		o.am.aa	7	move away, backslide ; backslide, prove recreant to ; turn oneself away, turn back ; be turned, driven back, be repulsed ; displacing, moving back ; remove, carry away ; and justice is driven back
+2639	סוּג	hophal	o.am.aa	1	and justice is driven back
+2644	עוּף	qal	p.bk.aa	1	hover
+2653	רוּשׁ		t.br.aa	2	young lions are in want and hunger ; one impoverishing himself
+2654	רוּשׁ	hithpolel	t.br.aa	2	young lions are in want and hunger ; one impoverishing himself
+2664	גָּלַח	pual	c.cb.aa	1	be shaven
+2670	חָפַשׂ	qal	h.eu.aa	1	think out, devise
+2671	חָפַשׂ	pual	h.eu.aa	1	be searched for
+2677	כִּיֹּור		k.ax.af	1	pot
+2684	נָגַשׂ	qal	n.az.aa	1	press, drive
+2686	נֹכַח		n.dl.ab	1	front
+2698	תֹּם		w.az.ab	2	completeness, fulness ; innocence, simplicity
+2700	תּוּר	hiphil	w.al.aa	1	they made a reconnaissance at Bethel
+2704	עִם		xp.ah.aa	1	with
+2712	גָּרַע	qal	c.dd.aa	1	restrain
+2713	גָּרַע	niphal	c.dd.aa	2	be withdrawn ; be restrained
+2727	חָצִיר		h.fc.ab	1	green grass, herbage
+2728	חֹזֶה		h.bp.ac	1	vision
+2730	חֹזֶה	qal	h.bp.ac	1	vision
+2732	חֹתֵן	qal	h.hc.ab	1	wife's mother
+2733	חֹתֵן	qal	h.hc.ad	1	make oneself a daughter's husband
+2735	יָאַל	niphal	j.ad.aa	1	shew wicked folly
+2736	כָּחַשׁ	piel	k.bf.aa	2	deceive ; act deceptively
+2739	כָּחַשׁ	qal	k.bf.aa	1	my flesh hath grown lean, fr. fatness
+2769	עָתַר	niphal	p.gn.aa	1	crooked, hypocritical
+2775	רֶשֶׁת		j.dq.ae	1	network
+2808	מָסַס	niphal	m.cs.aa	2	faint, grow fearful ; wasted, consumptive
+2810	מָסַס	qal	m.cs.aa	1	like the melting
+2824	נָתַשׁ	niphal	n.gn.aa	1	it shall, be rooted up
+2825	נָתַשׁ	hophal	n.gn.aa	1	and she was rooted up
+2833	צִנָּה		r.cr.ab	1	coolness
+2839	שָׁגָה	hiphil	v.bb.aa	1	mislead
+2847	שָׁכֹל	piel	v.dc.aa	2	cause barrenness ; shew barrenness, abortion
+2857	אֱלִיל		a.dp.ac	2	insufficiency, worthlessness ; worthlessness
+2867	חוּשׁ	qal	h.bn.aa	1	make haste
+2878	נָשָׁא	hiphil	n.fq.aa	1	beguile
+2879	נָשָׁא	qal	n.fp.aa	1	a creditor
+2881	נָשָׁא	niphal	n.fq.aa	1	have been beguiled
+2885	עָלַל	hithpael	p.cu.aa	2	busy, divert oneself ; to practise practices
+2887	עָלַל	poal	p.cu.aa	4	act severely ; my pain which is severely dealt out to me ; busy, divert oneself ; to practise practices
+2913	שָׂגַב	pual	u.ah.aa	1	be set, on high
+2920	תַּבְנִית		b.cb.ao	1	construction, structure
+2922	תֹּהוּ		w.ag.ab	2	formlessness ; empty, unreal
+2923	אָפִיק		a.ff.ab	1	channel
+2931	חָקַק	qal	h.ff.aa	1	cut in
+2932	חָקַק	poel	h.ff.aa	1	inscribe, enact
+2933	חָקַק	piel	h.ff.aa	9	cut in, inscribe, decree ; cut in ; cut in, on, upon, engrave, inscribe ; trace, mark out ; engrave, inscribe ; inscribe, enact ; prescriber, commander ; that which is decreed ; inscribed
+2946	מַעֲרָכָה		p.fj.ae	1	ranks
+2950	נָקַב	qal	n.fa.aa	1	prick off
+2953	נָקַף	hiphil	n.fi.aa	2	make the round, complete the circuit ; make round, round off
+2954	נָקַף	piel	n.fi.aa	4	go around ; let feasts go around ; go around, surround, encompass ; make round, round off
+2955	נָקַף	hiphil	n.fi.aa	1	go around, surround, encompass
+2956	נָקַף	qal	n.fh.aa	3	strike off ; struck away ; after my skin, which they have struck off
+2958	סוּת		o.ap.ab	1	vesture
+2976	רֹעַ		t.dq.ab	1	wilfulness
+2983	שָׁכַר	piel	v.df.aa	1	make drunken
+2984	שָׁכַר	hithpael	v.df.aa	1	wilt thou make thyself drunken
+2985	שָׁכַר		v.df.aa	3	become drunken ; make drunken ; wilt thou make thyself drunken
+2987	שָׁלִישׁ		v.du.ag	1	third
+2990	שָׁפָל		v.fi.ad	1	humiliated
+3000	אׇכְלָה		a.dc.ac	2	devouring ; consuming
+3007	זְעָקָה		g.cb.ab	2	outcry ; outcry, clamour
+3019	יָבַל	hophal	j.ah.aa	2	be borne along ; be borne
+3020	יָבַל	hiphil	j.ah.aa	1	bear along
+3022	יָנָה	qal	j.bv.aa	1	suppress
+3025	כָּזַב	niphal	k.ba.aa	1	his hope has been made deceptive
+3027	כָּזַב	hiphil	k.ba.aa	1	will make me a liar
+3036	מַקֵּל		m.df.ar	1	wand
+3037	מָקוֹר		s.az.ab	1	spring
+3043	סָפָה	hiphil	o.cd.aa	1	I will catch up against them calamities
+3047	עָדָה	qal	p.aq.aa	1	hath not advanced
+3061	תָּכַן	niphal	w.aq.aa	2	by him, are actions estimated ; be adjusted to the standard
+3062	תָּכַן	piel	w.aq.aa	1	mete out
+3063	תָּכַן	qal	w.aq.aa	1	estimate
+3066	יַד		xj.aa.ad	1	power
+3069	אֵיכָה		a.cu.ad	1	In what manner?
+3073	אַשְׁמָה		a.gf.ad	1	wrong-doing, guiltiness
+3076	אָדֹם	hiphil	a.bd.ab	1	emit, show, redness
+3080	אָחַר	hiphil	a.cp.aa	1	and I have tarried
+3082	אוֹב		a.bp.ab	4	skin-bottle, necromancer ; skin-bottle ; necromancer ; necromancy
+3083	אוֹב		a.bp.ab	3	necromancer ; ghost ; necromancy
+3102	חִידָה		h.az.ab	1	double-dealing
+3109	יֹוצֵר	qal	j.cv.aa	2	human activity ; divine activity
+3110	יֹוצֵר		j.cv.aa	5	form, fashion ; human activity ; divine activity ; before me a god was not formed ; days, were pre-ordained
+3120	כֹּפֶר		k.cv.ac	1	El Ḥenna
+3123	לֶהָבָה		l.am.ac	1	point, head
+3136	נָדַב	hithpael	n.bc.aa	1	volunteer
+3137	נָדַב	qal	n.bc.aa	1	whose heart incited
+3139	נָתִין		n.gg.ad	1	Nethinim, those given
+3152	עָטָה	hiphil	p.cb.aa	1	thou hast wrapped shame upon him
+3157	עָצַב	piel	p.ei.aa	1	they vexed
+3158	עָצַב	hiphil	p.ej.aa	1	to fashion her
+3166	פֶּלֶג		q.bl.ab	1	channel, canal
+3167	פֶּרַח		q.cx.ab	1	bud, sprout
+3169	צֶלֶם		r.ce.ab	4	image ; images ; image, likeness ; mere, empty, image, semblance
+3175	קָדַר	hiphil	s.am.aa	1	cause to mourn
+3179	רַעַשׁ		t.du.ab	3	quaking, shaking ; quaking, trembling ; shaking, quivering
+3193	שָׁחַח	qal	v.ch.aa	1	crouch
+3201	אֲנָה		xa.au.aa	1	I
+3204	אֲתָה	hophal	xa.bj.aa	1	come
+3211	אָשַׁר	piel	a.gj.aa	3	go straight on, advance ; lead on ; set right, righten
+3212	אָשַׁר	piel	a.gj.aa	1	pronounce happy, call blessed
+3213	אָשַׁר	pual	a.gj.aa	1	be led on
+3214	אָשַׁר	pual	a.gj.aa	1	be made happy, blessed
+3216	בִּירָה		b.bo.al	1	castle, palace
+3218	בָּלָה	piel	b.bt.aa	1	wear out
+3221	בָּעַת	piel	b.ck.aa	1	fall upon, overwhelm, assail
+3236	חָשָׁה	hiphil	h.gs.aa	1	shew inactivity
+3238	חֹרֶב		h.fi.ac	1	dryness
+3245	יָצַג	hophal	j.cs.aa	1	be stayed, stopped, detained
+3247	לֵץ		l.bn.aa	3	scorn ; interpreter ; scorners
+3254	מַעְגָּל		p.al.ak	1	entrenchment, track
+3255	מַעְגָּל		p.al.ak	1	entrenchment, track
+3269	עָרָה	piel	p.fi.aa	1	pour out
+3270	עָרָה	hiphil	p.fi.aa	1	make naked
+3278	פָּרַע	qal	q.dh.aa	1	let alone
+3280	פָּרַע	niphal	q.df.ac	1	act as leader, lead
+3282	צִיָּה		r.bt.ab	1	dryness, drought
+3289	רֵיקָם		t.co.ad	1	emptily, vainly
+3293	שְׁאֵר		v.al.ab	1	
+3305	תָּם	qal	w.az.aa	4	be finished, completed ; be finished, come to an end, cease ; be complete ; be complete, sound, unimpaired
+3314	בָּרַר	qal	b.dg.aa	1	cleanse, make shining, polish
+3317	בָּרַר	hiphil	b.dg.aa	1	polish arrows
+3319	בָּרַר	hiphil	b.dg.aa	2	purify, cleanse ; polish arrows
+3320	בָּרַר	qal	b.dg.aa	3	purge out, purify ; choose, select ; test, prove
+3328	דֶּשֶׁן		d.co.ab	1	fatness
+3329	זוּ		g.ak.aa	2	this ; which
+3333	חָצָה	qal	h.ex.aa	1	shall not halve their days
+3344	מִבְטָח		b.bi.af	3	the act ; the object ; security.
+3346	מִקְנָה		s.cb.ad	1	possession
+3349	נָגַן	qal	n.av.aa	1	players
+3350	נָזַל	qal	n.cl.aa	1	distil
+3351	נָזַל	qal	n.cl.aa	1	distil
+3359	עָצֵל	niphal	p.ep.aa	1	be sluggish
+3364	פָּצָה	qal	q.ch.aa	1	snatch away, set free
+3367	צָמַת	niphal	r.cn.aa	1	be ended, annihilated
+3368	צָמַת	piel	r.cn.aa	1	hath put an end to me
+3369	צָמַת	pilpel	r.cn.aa	2	they have put an end to my life ; hath put an end to me
+3370	צָמַת	qal	r.cn.aa	1	they have put an end to my life
+3373	רְמִיָּה		t.cx.ab	1	laxness, slackness
+3377	רָבַע	qal	t.am.aa	1	my lying down
+3378	רָבַע	hiphil	t.am.aa	1	thy cattle thou shalt not cause to, lie down, two kinds
+3385	שָׁמֵן	hiphil	v.eb.aa	1	and shewed fatness
+3390	תַּחַשׁ		w.am.as	1	taḫaš
+3393	אִלֵּךְ		xa.ar.aa	1	these
+3397	חַד		xa.ai.ab	1	one
+3399	מָה		xm.ab.aa	1	what?
+3408	אֵזוֹר		a.ci.ab	1	waistcloth
+3413	גְּאֻלָּה		c.ac.ac	1	redemption
+3424	דָּשֵׁן		d.co.ac	1	fat
+3438	טוּל	pilpel	i.am.aa	1	hurleth thee
+3442	יֹשֶׁר		j.dz.ac	1	straightness, evenness
+3444	כָּבַשׁ	qal	k.am.aa	1	bring into bondage
+3450	מַחֲנַיִם		h.dv.ad	5	encampment, camp ; camp, place of encampment ; camp of armed host ; those who encamp ; company, body of people
+3451	מַשְׂכִּיל		u.bi.ac	1	contemplative poem
+3454	מָן		m.ck.au	1	manna
+3455	מוּר	hiphil	m.bc.aa	1	change, alter
+3457	מוּר	hiphil	m.bc.aa	1	exchange
+3465	נשׁא	hiphil	n.fp.aa	1	an enemy shall not act the creditor against him, make exactions of him
+3478	עָטַף	hiphil	p.cg.aa	1	shewed feebleness
+3491	פּוּחַ	hiphil	q.ao.aa	2	cause, to exhale ; puff, pant for it
+3492	פּוּחַ	hiphil	q.ao.aa	5	cause, to exhale ; puff, snort ; excite, inflame ; puff, pant for it ; breathe out, utter
+3514	שְׂאֵת		n.fm.aa	5	Bear, carry ; be borne, carried ; carry, bear continuously ; cause one to bear ; cause to bring, have brought
+3516	תֹּור		w.bq.ad	1	turtle-dove
+3518	דֵּךְ		xd.ai.aa	1	this
+3525	אָנָּא		a.ea.as	1	ah, now!, I, we, beseech thee!
+3527	אוֹן		a.cb.ab	1	manly vigor
+3528	אוֹן		a.cb.ab	3	vigour, wealth ; manly vigor ; wealth
+3531	גַּב		c.af.ab	2	boss ; bulwarks, breastworks
+3532	גַּב		c.af.ab	6	back ; mound ; boss ; bulwarks, breastworks ; brow ; rim
+3535	גָּזַר	qal	c.bp.aa	2	divide ; decree
+3536	גֹּדֶל		c.aq.ac	1	magnificence
+3542	הָמַם	qal	e.bv.aa	1	make a noise, move noisily, confuse, discomfit
+3557	חוּל	qal	h.bf.aa	1	twist, writhe
+3558	חוּל	qal	h.bf.aa	2	dance ; whirl, whirl about
+3559	חוּל	hithpolel	h.bf.aa	2	writhing, suffering torture ; wait longingly
+3560	חוּל	polel	h.bf.aa	2	writhe, with, bear, bring forth ; wait anxiously
+3564	טׇהֳרָה		i.ah.ad	1	purifying, menstruation
+3566	יֵצֶר		j.cv.ab	1	pottery
+3567	יֵצֶר	qal	j.cv.aa	2	human activity ; divine activity
+3585	מִצְפֶּה		r.df.ag	1	outlook-point
+3596	נַחַת		n.cy.aa	2	penetrate ; bring down
+3601	סָתַם	niphal	o.cp.aa	1	to be stopped up
+3602	עֲנָה	qal	p.dt.aa	4	respond ; meets all demands ; respond, testify ; make response
+3603	עָנֹג	hithpael	p.dr.aa	1	make merry over, make sport of
+3605	עָנֹג	pual	p.dr.aa	1	daintily bred
+3606	פְּנִימָה		q.bu.ac	1	toward the, in-, side
+3610	פָּאַר	piel	q.ac.aa	2	beautify, glorify ; glorify oneself
+3617	צָחַק	piel	r.br.aa	1	jest
+3625	קָבַל	hiphil	s.ae.aa	1	shew oppositeness
+3626	קָצִין		s.cp.ab	3	chief, commander ; dictator ; ruled
+3640	שִׁכֹּור		v.df.ac	1	drunken
+3649	שָׂדַי		u.ak.ab	1	land
+3656	בעה	pael	xb.ak.aa	1	resort
+3662	סְגִד	peal	xo.ac.ab	1	do homage
+3664	רמה	peal	xt.ak.aa	1	cast
+3665	רמה	peil	xt.ak.aa	1	cast
+3673	אָנַח	niphal	a.ef.aa	1	sigh
+3674	בִּי		b.bn.ab	1	I pray, excuse me
+3677	בָּצַר	niphal	b.cp.aa	1	be withheld
+3691	זָעַם	qal	g.bz.aa	1	be indignant, have indignation
+3693	חֲלִיפָה		h.cx.ae	1	relays
+3695	חָבֵר		h.ai.af	1	associate, fellow
+3697	חָפָה	piel	h.el.aa	1	overlay
+3702	לְבֵנָה		l.ak.an	1	tile
+3709	מַסַּע		n.dz.ab	2	pulling up, breaking ; setting out
+3717	מָרַר	hithpalpel	m.dq.aa	1	and, shall embitter himself
+3723	נֶשֶׁף		n.fy.ab	1	twilight, twilight-breeze
+3732	סָלַל	qal	o.bo.aa	2	cast up a highway ; cast up a way
+3747	שָׁקַד	qal	v.fn.aa	1	be wakeful, wake
+3752	בְּהַל	pael	xb.ad.aa	1	hasten
+3754	בְּהַל		xb.ad.aa	2	alarm, dismay ; alarmed
+3758	נְפַק	peal	xn.am.aa	1	he went out
+3761	קְרָא	peil	xs.aj.aa	1	call, proclaim
+3764	אֲבָל		a.ak.aa	1	verily, of a truth
+3767	אִסָּר		a.ew.af	1	bond, binding obligation
+3768	אֵלוֹן		a.bx.an	1	terebinth
+3773	אֹודֹות		a.bq.ac	1	cause, circumstance
+3781	הֲלֹם		e.br.aa	1	hither
+3782	הָדַף	qal	e.ar.aa	1	depose
+3787	זֹה		g.ai.aa	1	this
+3792	חָלָק		h.db.ac	1	flattery
+3794	חָרַץ	niphal	h.gc.aa	1	decisive
+3795	חָרַץ	qal	h.gc.aa	1	cut, mutilate
+3796	חָרַץ	qal	h.gc.aa	3	cut, mutilate ; sharpen ; decide
+3808	יָקַר	qal	j.dd.aa	1	be appraised
+3810	יֹתֶרֶת		j.ef.ak	1	appendage
+3816	לִיץ	hiphil	l.bn.aa	1	deride
+3817	לִיץ	hiphil	l.bn.aa	1	interpreter
+3819	לִיץ	qal	l.bn.aa	1	scorn
+3827	מְצָד		r.ax.ad	1	mountain-fastness
+3833	מֶשֶׁךְ		m.du.ab	1	a drawing, drawing up, a trail
+3836	מַעֲלֶה		p.cs.ao	2	steps ; stories
+3841	מָלַל	qal	m.cf.aa	1	speak, utter, say
+3842	מָלַל	hithpael	m.ci.aa	2	circumcise ; be cut off
+3851	נָצָה	niphal	n.er.aa	1	struggle with each other
+3852	נָצָה	hiphil	n.er.aa	1	engage in struggle
+3856	סֹלְלָה		o.bo.ac	1	mound
+3858	עָוַת	piel	p.bt.aa	1	bend, make crooked
+3860	עָוַת	pual	p.bt.aa	1	what is bent
+3862	עָנַן	poel	p.dz.aa	1	practise soothsaying
+3869	פּוּר		q.at.ab	1	lot
+3870	פּוּר	hiphil	q.dl.aa	2	be frustrated ; he hath shattered me
+3871	פּוּר	hiphil	q.dl.aa	2	be frustrated ; he hath shattered me
+3882	רָקַע	piel	t.eo.aa	1	with gold overlayeth it
+3890	שָׁבַח	piel	v.aq.aa	1	boast
+3892	שָׁבַח	piel	v.ap.aa	1	he stilleth it
+3896	תְּעָלָה		p.cs.ap	2	water-course ; trench
+3905	מָן		xm.aj.aa	1	who?
+3924	בַּלָּהָה		b.bu.ab	1	calamity
+3929	גָּלִיל		c.cd.al	1	circuit, district
+3933	דְּרוֹר		d.cl.ac	1	myrrh of flowing
+3935	דְּרוֹר		d.cl.ac	1	proclaim liberty
+3943	חָדַשׁ	hithpael	h.aw.aa	1	thy youth reneweth itself, like the eagle
+3947	טָבַע	hophal	i.af.aa	1	sink, sink down
+3948	טָבַע	pual	i.af.aa	1	be sunk
+3961	מָקַק	niphal	m.dg.aa	1	fester
+3969	נָגַר	niphal	n.ay.aa	2	be poured, split ; vanish
+3971	נָהַל	piel	n.bn.aa	1	refresh
+3983	עָזַז	hiphil	p.bx.aa	1	a wicked man maketh firm, sheweth boldness, with his face
+4012	רבב		t.ae.ab	7	much ; numerous ; many ; abounding in ; more numerous than ; abundant, enough ; much, exceedingly
+4013	שְׁפִי		v.fd.ad	1	bareness
+4019	שָׁתַל	qal	v.gl.aa	1	transplant
+4030	הִמּוֹ		xe.ah.aa	1	they, them
+4049	אֲגַם		a.av.ab	1	swamp-reed, rush
+4059	אֹפֶל		a.fb.ab	1	calamity
+4069	גְּבֶרֶת		c.am.aj	1	lady, queen
+4081	דָּעַךְ	niphal	d.bz.aa	1	be made extinct, dried up
+4084	הָלַם		e.br.aa	1	hither
+4087	חֲמֻדֹות		h.de.aa	3	desire, take pleasure in ; desire ; desirable
+4088	חִזָּיוֹן		h.bp.ag	1	divine communication
+4096	חָרַר	niphal	h.gg.aa	1	be scorched
+4097	חָרַר	qal	h.gg.aa	1	be hot, scorched
+4099	חָרַר	niphal	h.gg.aa	1	be scorched
+4124	מָהַהּ	hithpalpel	m.ao.aa	1	linger, tarry
+4128	מָשַׁשׁ	hiphil	m.dz.aa	1	that one may feel, darkness
+4131	נָאוֶה		n.ac.ab	1	comely, seemly
+4134	נָחֵת	piel	n.cy.aa	1	cause to descend, press down
+4135	נָחֵת	qal	n.cy.aa	1	descend
+4142	סְאָה		o.aa.ab	1	sᵉ’āh
+4145	סָבַל	pual	o.af.aa	1	laden
+4146	סוּךְ	qal	o.ar.aa	1	be poured
+4147	עֲזָרָה		p.ca.ab	1	enclosure
+4148	עַיִר		p.cn.ab	1	male ass
+4153	עָדַף	hiphil	p.aw.aa	1	have a surplus
+4161	עָתַק	hiphil	p.gl.aa	1	he who removeth mountains
+4166	פּוּק	hiphil	q.at.aa	2	produce, furnish ; his device do not promote
+4169	פּוּק		q.at.aa	3	bring out, furnish, promote ; produce, furnish ; his device do not promote
+4175	צוּץ	qal	r.bf.aa	1	flourish
+4176	צוּץ	hiphil	r.bg.aa	1	gaze, peep
+4181	קוּץ	hiphil	s.ax.aa	1	let us cause he sickening dread
+4183	רַעְיָה		t.dl.af	1	companion
+4187	רָקַם	qal	t.en.aa	1	variegator
+4188	רָקַם	pual	t.en.aa	1	I was skillfully wrought
+4202	שָׁנַן	piel	v.en.aa	1	incisively
+4204	שָׁסַע	qal	v.er.aa	1	cleaving the cleft of the hoof
+4206	שָׁעַע	pilpel	v.ez.aa	2	shall sport ; shall ye be fondled
+4209	שָׁעַע	hithpalpel	v.ey.aa	1	and its eyes besmear!
+4211	שָׁעַע	polpal	v.ez.aa	1	shall sport
+4239	אַיָּלָה		a.bx.au	1	hind, doe
+4245	אָנוּשׁ		a.eo.aa	2	be weak, sick ; be sick
+4249	בּוּץ		b.au.ac	1	byssus
+4250	גִּזְרָה		c.bp.af	1	cutting, separation
+4256	גָּרוֹן		c.cx.ab	1	throat
+4259	דָּלַל	qal	d.bo.aa	1	hang, ‘depend’
+4268	זָכָה	qal	g.bf.aa	1	be clear, be justified
+4271	זָלַל	qal	g.bl.aa	1	make light of, be lavish with, squander
+4274	זוּר	qal	g.ay.aa	1	strange, stranger
+4277	זוּר	qal	g.ay.aa	2	become estranged ; strange, stranger
+4281	חִיל	qal	h.bg.aa	1	be firm, strong
+4287	חָמַס	niphal	h.dj.aa	1	suffer violence
+4291	טְחֹרִים		i.ar.ab	1	tumours
+4301	יָקֹשׁ	pual	j.de.aa	1	entrapped
+4310	כָּהָה	piel	k.ar.aa	1	rebuke
+4311	כֹּר		k.cx.ag	1	kōr
+4315	מְצוּרָה		r.bk.ac	1	siege-works, rampart
+4317	מִחְיָה		h.cd.ai	2	sustenance ; reviving
+4321	מֶגֶד		m.aj.ab	1	excellence
+4338	נָעַל	qal	n.ec.aa	1	bar, bolt, lock
+4339	נָתַר	hiphil	n.gm.aa	1	unfasten, loosen
+4340	נָתַר	hiphil	n.gl.aa	1	and made nations start up
+4341	נָתַר	hiphil	n.gm.aa	2	unfasten, loosen ; set free, unbind
+4343	נָתַר	qal	n.gl.aa	1	yea, it, starts up from its place
+4344	נוּא	hiphil	n.bs.aa	1	refrain, make averse
+4351	סֹהַר		o.al.ac	1	roundness
+4366	פֶּרֶשׁ		q.dr.ab	1	fæcal matter
+4369	פַּתבָּג		q.dy.aj	1	portion, for, delicacies
+4371	פָּסַח	niphal	q.by.aa	1	pass, spring over
+4373	פָּסַח	qal	q.by.aa	1	pass, spring over
+4379	צוּף	hiphil	r.be.aa	1	cause to float
+4380	צוּף		r.be.ab	1	comb, exuding
+4394	רָקַח	hiphil	t.em.aa	1	spice the spicing
+4396	רעע	qal	t.dq.af	3	be displeasing ; be injurious, evil ; be evil, wicked
+4408	שָׁלָה	qal	v.dj.aa	1	be, quiet
+4411	שָׁלָה	qal	v.dk.aa	1	draw out, extract
+4420	שָׂעַר	qal	u.bs.ad	1	bristle
+4422	שָׂעַר	niphal	u.bt.aa	1	it is tempestuous
+4425	שָׂעַר	qal	u.bs.ad	1	bristle
+4431	תָּאַר	qal	w.ae.aa	1	incline
+4433	תָּאַר	pual	w.ae.aa	1	incline
+4434	אֱסָר		xa.bd.ac	1	interdict, binding
+4442	הִיא		e.aw.aa	2	he, she, it ; that, it
+4460	תּוֹר		xw.ac.ab	1	bullock
+4467	אִכָּר		a.df.ab	1	ploughman, husbandman
+4471	אָפַק	hithpael	a.ff.aa	2	hold, be strong ; force, compel oneself
+4505	חֹל		h.ct.ab	1	profaneness, commonness
+4514	יָפָה	pealal	j.cn.aa	2	beautify ; beautify thyself
+4515	יָפָה	piel	j.cn.aa	1	beautify
+4517	לָט		l.ax.ab	2	secrecy, mystery ; with their mysteries
+4521	מְשַׁמָּה		v.ea.ak	1	horror
+4525	מִשְׁלַח		v.dl.aj	1	outstretching
+4541	נָשַׁל	piel	n.fw.aa	1	he cleared, entirely
+4542	נֹעַם		n.ed.ab	3	delightfulness, pleasantness ; delightfulness ; pleasantness
+4547	סָלַף	piel	o.br.aa	1	pervert
+4549	סָעַר	niphal	o.ca.aa	1	was enraged
+4550	סָעַר	piel	o.ca.aa	1	and storm them away, upon
+4552	סָעַר	pual	o.ca.aa	1	was enraged
+4553	סָפַק	qal	o.cj.aa	1	splash
+4554	סָפַק	qal	o.cj.aa	3	slap ; slap, chastise ; splash
+4556	עִזְבֹונִים		p.bv.ad	1	wares, left
+4559	עֶצֶב		p.ei.ab	1	pain, hurt, toil
+4583	צָמִיד		r.ci.ac	1	bracelet, bound
+4589	קָלַע	piel	s.bu.aa	1	carve
+4593	קָפַץ	piel	s.cm.aa	1	springing, upon the hills
+4605	שָׁאָה	niphal	v.ae.aa	1	be ruined
+4609	שָׁגַע	pual	v.be.aa	1	thou shalt be maddened
+4611	שׁוֹבָב		v.bn.ad	1	backturning, recusant, apostate
+4614	שׁוּק	polel	v.by.aa	1	thou, and given it abundance
+4615	שׁקה		v.fo.ae	4	irrigation, drink ; irrigation ; drink, drinking-vessels ; butlership
+4626	בְּרַךְ	peal	xb.am.aa	1	blessed
+4627	בְּרַךְ	peil	xb.am.aa	1	kneeling on his knees
+4629	גְּזַר	peal	xc.ad.aa	1	determiners
+4637	דָּא		xd.aa.aa	1	this
+4638	הֲדַר	pael	xe.ad.aa	1	glorify
+4646	נְחֵת	aphel	xn.ag.aa	1	deposited
+4648	נְחֵת	haphel	xn.ag.aa	1	deposited
+4657	רְבָה	pael	xt.ac.aa	1	make great
+4659	שְׁאֵל	peal	xv.aa.aa	1	inquire about, for
+4663	שׁרה	hithpaal	xv.be.aa	1	were loosened
+4664	שׁרה	peil	xv.be.aa	1	abide
+4669	אַלְמֻגִּים		a.dg.ac	1	sandal-wood
+4670	אַלְמֻגִּים		a.dg.ad	1	sandal-wood
+4679	אָשֵׁד		q.bx.ab	1	Pisgah, cleft
+4682	בְּדִיל		b.ah.ad	2	alloy ; plummet
+4683	בְּדִיל		b.ah.ad	2	tin, plumbum album ; plummet
+4686	בְּשֹׂרָה		b.dj.ac	1	tidings
+4694	גִּיחַ	qal	c.bv.aa	2	draw forth ; thrust forth, bring forth
+4706	הָדַר	qal	e.as.aa	2	swell ; adorn
+4712	זַעַף	qal	g.ca.aa	1	be out of humour, vexed, be enraged
+4715	חֶמֶד		h.de.ab	1	desire, delight
+4720	חָמַר	pealal	h.do.aa	1	my bowels are in a ferment
+4724	חָסִיל		h.eg.ab	1	locust
+4738	יָחַם	qal	j.bg.aa	1	be hot, conceive
+4744	יבשׁ	hiphil	b.ax.aa	1	act shamefully
+4745	יבשׁ	qal	j.aj.aa	1	be dried up
+4747	ירה	hiphil	j.di.aa	4	throw, cast ; throw water, rain ; point out, shew ; direct, teach, instruct
+4748	ירה	qal	j.di.aa	3	throw, cast ; cast, lay, set ; throw water, rain
+4750	ירה	hiphil	j.di.aa	4	throw, cast ; throw water, rain ; point out, shew ; direct, teach, instruct
+4772	מִכְתָּם		k.dq.ab	1	Mikhtām
+4776	מֵינֶקֶת		j.bw.aa	1	suck
+4778	מֶכֶס		k.cl.ab	1	computation, proportion to be paid, tax
+4782	מַהְפֵּכָה		e.cb.ae	1	overthrow
+4794	מָתֹק	qal	m.ef.aa	1	suck
+4800	נָגַהּ	hiphil	n.as.aa	1	enlighten
+4807	נָסִיךְ		n.du.ac	1	wine of their drink-offering
+4808	נָקַר	piel	n.fk.aa	1	boring out
+4822	עַכְבָּר		p.cn.al	1	mouse
+4826	עָבַט	piel	p.ae.ad	1	lend on pledge, interchange
+4832	פְּנִינִים		q.bv.ac	1	corals, branching
+4841	צֳרִי		r.dt.ab	1	balsam
+4843	קַדְמָה		s.al.ae	2	antiquity, beginning ; before
+4846	קָלִי		s.bn.ab	1	parched
+4853	רַעְמָה		t.do.ae	1	vibration, quivering
+4855	רָזַן	qal	t.bv.aa	1	be weighty, judicious, commanding
+4881	שׇׂבְעָה		u.ad.ac	1	satiety
+4890	אִלֵּין		xa.aq.aa	1	these
+4893	בְּקַר	pael	xb.al.aa	1	inquire, seek
+4916	צְבַע	hithpaal	xr.ab.aa	1	be wet
+4917	צְבַע	pael	xr.ab.aa	1	wet
+4924	שָׂב		xu.ad.aa	1	be hoary
+4935	אֵסוּר	qal	a.ew.aa	2	gird ; begin the battle, make the attack
+4938	אַט		a.cr.ac	1	gentleness
+4955	בַּעַר		b.cj.af	1	brutishness
+4957	בָּכָא		b.bp.cc	1	balsam-tree
+4959	בָּעָה	qal	b.cf.aa	1	cause to boil up
+4961	בָּעָה	niphal	b.cf.aa	1	searched out, swelling, swelling out
+4962	בָּעָה	qal	b.cf.aa	1	seek, inquire
+4991	זָכוּר	qal	g.bh.aa	1	think of, on, call to mind
+4993	זָעַף	qal	g.ca.aa	1	be out of humour, vexed, be enraged
+5014	יְלָלָה		j.bo.ac	1	howling
+5020	יטב	hiphil	j.bj.aa	7	be glad, joyful ; be well placed ; be well for, with, go well with ; be pleasing ; make glad, rejoice ; do well, thoroughly ; do well, right
+5033	לָטַשׁ	qal	l.bm.aa	1	hammer
+5043	מְרוּצָה		t.ej.ac	1	crushing, oppression
+5046	מִכְנָס		k.cc.ab	1	drawers
+5053	מֶתֶג		m.eb.ab	1	control, authority
+5054	מֶתֶג		m.eb.ab	2	bridle ; control, authority
+5055	מַאֲרָב		a.fm.ai	1	liers-in-wait
+5056	מַהֲלָךְ		e.bn.ae	1	walk
+5060	מַעֲמָד		p.df.ae	3	office, function, service ; office, function ; service, waiting, mode of standing
+5082	נַחְנוּ		a.ej.ab	1	we
+5087	נָקַשׁ	hithpael	n.fl.aa	1	art, striking at my life
+5088	נָקַשׁ	niphal	n.fl.aa	1	thou be thrust, after them
+5104	סָפִיחַ		o.cf.ac	1	growth from spilled kernels
+5105	סָפִיחַ		o.cf.ab	1	outpouring
+5106	סָפַח	hithpael	o.ce.aa	1	from joining myself
+5118	עָדִין		p.au.ah	1	voluptuous
+5129	עָרֹם	hiphil	p.fn.aa	1	be crafty, be, become shrewd
+5136	פָּטַר	hiphil	q.bg.aa	1	they separated with the lip
+5139	פָּלַח	qal	q.bn.aa	1	cleaving
+5144	פָּעַם	qal	q.cf.aa	1	to impel him
+5149	צְחִיחַ		r.bp.ac	1	shining, glaring, surface
+5153	צָמַד	hiphil	r.ci.aa	1	thy tongue combineth, deceit
+5154	צָמַד	pual	r.ci.aa	1	bound
+5156	צָעָה	piel	r.cz.aa	1	and they shall tip him over
+5158	קִיקָיוֹן		s.bm.ad	1	ricinus, bottle-gourd
+5164	קָאַת		s.aa.ad	1	pelican
+5171	קָרַח	niphal	s.dd.aa	1	shall, make themselves bald for them
+5172	קָרַץ	qal	s.dj.aa	1	let them, pinch the eye
+5173	קָרַץ	pual	s.dj.aa	1	from clay I was nipped off
+5178	רֶסֶן		t.df.ab	2	halter ; jaw
+5180	רָכַשׁ	qal	t.cu.aa	1	collect, gather property
+5184	רָעַף	hiphil	t.ds.aa	1	trickle
+5186	שְׁמִטָּה		v.dz.ab	1	a letting drop, a, remitting
+5191	שָׁכַךְ	qal	v.db.aa	1	abated
+5192	שָׁכַךְ	hiphil	v.db.aa	1	I will allay from upon me the murmurings
+5196	שׁוֹרֵר		v.cb.ac	1	watcher
+5200	שׁיח	qal	v.ch.aa	2	bow ; crouch
+5209	תִּרְשָׁתָא		w.bq.az	1	Tirshathâ
+5220	אֲלַף		xa.ar.ab	1	1,000
+5221	אֲנַחְנָא		xa.aw.aa	1	we
+5222	אַל		xa.am.aa	1	do not, let not
+5227	הַדָּבָר		xe.ac.ab	1	counsellor, minister
+5237	כְּפַת	peil	xk.ag.aa	1	bind
+5251	נְזַק	haphel	xn.af.aa	1	injure
+5252	נְזַק		xn.af.aa	1	injure
+5277	אֲנָךְ		a.ej.ac	1	plummet
+5278	אִישׁוֹן		a.da.ae	1	pupil
+5279	אֵיכָכָה		a.cu.ad	2	In what manner? ; Where?
+5297	בֶּתֶר		b.dp.ab	1	mountains of cutting, cleft mountains
+5298	בֶּתֶר		b.dp.ab	1	part, piece
+5299	בָּדַד	qal	b.af.aa	1	be separate, isolated
+5304	בָּלַג	hiphil	b.bs.aa	1	gleam, smile
+5305	בָּרֹד		b.cy.ad	1	spotted, marked
+5306	בֹּור		b.ac.am	4	cistern ; pit ; dungeon ; pit of the grave
+5310	בטא	qal	b.bh.aa	1	one that babbleth
+5315	גֵּוָה		c.ab.ak	1	lifting up
+5329	גָּרַר	niphal	c.df.aa	1	cud he cheweth not
+5343	דּוּחַ	hiphil	d.au.aa	1	rinse
+5350	זָכַךְ	qal	g.bg.aa	1	be bright, shining
+5365	חָנַט	qal	h.dw.aa	1	spice, make spicy, embalm
+5367	חָקָה	hithpael	h.fe.aa	1	thou gavest thee a graving, for, the soles of my feet
+5368	חָרַב	qal	h.fk.aa	1	attack
+5370	חָרַב	niphal	h.fk.aa	1	the kings have attacked one another, fought together
+5375	חׇכְמוֹת		h.cg.ac	1	skill
+5377	חוּג	qal	h.ay.aa	1	draw round, make a circle
+5387	יָשַׁם	qal	v.ea.aa	1	be appalled, awestruck
+5391	ישׁב	hiphil	v.bn.aa	9	relinguish ; give in payment ; refresh ; pay ; turn away ; turn toward ; turn ; shew a turning away from ; reverse, revoke
+5392	כְּרִיתוּת		k.dh.ab	1	divorcement
+5402	לֵדָה		j.bn.aa	1	declared their pedigree
+5404	מְגֵרָה		c.df.af	1	saw
+5409	מִגְבָּעָה		c.al.ai	1	head-gear, turban
+5410	מִגְדָּנֹות		m.aj.ac	1	choice, excellent thing
+5414	מִפְלֶצֶת		q.bs.ac	1	horrid thing, to shudder at
+5435	מָזוֹר		m.bj.ab	1	net, extended
+5445	נִין		j.bv.aa	3	suppress, oppress, maltreat ; suppress ; oppress, maltreat
+5446	נִקָּיוֹן		n.fe.ad	4	innocency ; freedom from guilt, innocency ; freedom from punishment ; cleanness of teeth
+5454	נָטַל	qal	n.da.aa	1	lift
+5455	נָטַל	piel	n.da.aa	1	and he bare them
+5457	נָכַל	piel	n.dm.aa	1	their wiles with which they beguiled you
+5458	נָכַל	qal	n.dm.aa	1	knave
+5469	נשׂא	qal	n.fm.aa	2	Bear, carry ; Take, take away
+5474	סַר	qal	o.au.aa	3	depart ; be removed ; come to an end
+5479	סָלָה	pual	o.bm.aa	1	weigh, balance
+5480	סָלָה	piel	o.bl.aa	1	hath flouted at
+5481	סָלָה	qal	o.bl.aa	1	thou dost make light of
+5482	סָרוּחַ	qal	o.cn.aa	1	go free, be unrestrained
+5483	סָרוּחַ	qal	o.cn.aa	2	go free, be unrestrained ; overhanging, overrunning, exceeding, extended beyond limits
+5487	סבב	hophal	o.ad.aa	1	be turned
+5502	עָמֵק		p.dm.ad	1	deep, unfathomable, unintelligible of speech
+5504	עָרַר	hithpalpel	p.fu.aa	3	strip oneself ; they have laid bare, her palaces ; be laid utterly bare
+5505	עָרַר	pilpel	p.fu.aa	1	be laid utterly bare
+5506	עָרַר	poel	p.fu.aa	2	they have laid bare, her palaces ; be laid utterly bare
+5515	פִּגּוּל		q.af.ab	1	foul thing, refuse
+5524	פָּלַג	piel	q.bl.aa	1	divide
+5530	פּוּג	niphal	q.an.aa	1	I am benumbed and crushed
+5534	פטר	qal	q.bg.aa	2	remove, escape ; set free
+5551	קֶשֶׁב		s.dr.ab	1	attentiveness
+5552	קַשְׂוָה		s.dn.ab	1	jug, jar
+5556	קָלַס	piel	s.bs.aa	1	to scoff at hire
+5563	רְכֻלָּה		t.cs.ab	1	traffic
+5565	רֳאִי		t.ab.ai	1	sight, spectacle
+5571	רָדַד	qal	t.ay.aa	1	beat down
+5572	רָדַד	qal	j.dh.aa	4	sink ; going down, in tears ; be prostrated ; descend
+5574	רָהַב	hiphil	t.bd.aa	1	alarm me
+5575	רָהַב	qal	t.bd.aa	1	storm against
+5577	רָזוֹן		t.bv.ab	1	potentate
+5578	רָפֶה		t.dx.ab	1	slack
+5580	רגן	niphal	t.at.aa	2	and they murmured ; backbiter
+5583	שְׁכֹבֶת		v.cy.ac	1	copulation
+5586	שֶׁסַע	qal	v.er.aa	1	cleaving the cleft of the hoof
+5588	שַׁרְבִיט		v.ar.ac	1	sceptre
+5598	שׁחת	hiphil	v.cq.aa	1	pervert, corrupt
+5609	תַּמְרוּק		m.do.ac	1	a scraping, rubbing
+5611	תַּמְרוּרִים		w.ba.ag	1	sign-posts
+5617	תֹּועָפֹות		j.cj.ab	1	eminence, towering
+5625	אִנּוּן		xa.av.ab	1	they, those
+5634	בְּעֵל		xb.ak.ac	1	owner, lord
+5636	בָּאתַר		xa.bk.aa	1	place
+5640	דִּכֵּן		xd.ai.ab	1	this, that
+5645	הִמֹּון		xe.ah.aa	1	they, them
+5660	מְנֵא		xm.al.ab	1	maneh, mina
+5673	עִלָּה		xp.af.ac	1	matter, affair, occasion
+5682	רְגַשׁ	haphel	xt.af.aa	1	be in tumult
+5687	שֵׁגָל		xv.af.ab	1	consort
+5701	אֵבֶר		a.aq.ab	1	pinions
+5710	אַלְמֹנִי		a.dr.al	1	some one, a certain, unspoken
+5726	אֻרְוָה		a.fo.ac	1	manger, crib
+5738	בַּקְבֻּק		b.ct.ab	1	flask
+5744	בּוּךְ	niphal	b.ar.aa	1	perplex, confuse, be confused, in confusion
+5746	בּוּל		j.ah.ag	1	produce, outgrowth
+5748	גִּתִּית		j.an.ag	1	the Gittites
+5763	גדל	qal	c.aq.aa	2	grow up ; to be magnified
+5764	גדל		c.aq.ae	2	loud ; greatness
+5771	דָּבֵק		d.ah.ab	1	clinging, cleaving
+5772	דָּלַח	qal	d.bn.aa	1	make turbid
+5773	דָּלַף	qal	d.bp.aa	1	drop, drip
+5774	דָּפַק	qal	d.cb.aa	1	beat
+5784	זִיז		g.as.ab	1	moving things
+5795	זלל	qal	g.bk.aa	1	shake
+5801	חֵמֶת		h.du.ab	1	waterskin
+5802	חֵמָר		h.do.ac	1	bitumen, asphalt
+5807	חָגוּ		h.an.ab	1	places of concealment, retreats
+5808	חָדֵל		h.at.ab	1	forbearing, lacking
+5813	חָלַשׁ	qal	h.dc.aa	1	be weak, prostrate, weaken, disable, prostrate
+5815	חָסַד	hithpael	h.ed.aa	1	be good, kind
+5816	חָסַד	piel	h.ee.aa	1	be reproached, ashamed
+5819	חָצַץ	qal	h.ez.ae	1	archers
+5821	חָרִיץ		h.gc.af	1	a cut, thing cut, sharp instrument
+5827	חרה	unknown: c	h.fo.aa	4	burn, be kindled ; be angry ; burned with zeal, in repairing, and kindled his anger against me ; heat oneself in vexation, how canst thou hotly contend, with the horses, because thou strivest eagerly, in cedar
+5829	חתת	niphal	h.hf.aa	1	he is put in awe
+5830	חתת	qal	n.cy.aa	1	descend
+5834	טֹוטָפֹת		i.as.ab	1	bands, bands, frontlet-bands, between the eyes
+5837	יַהֲלֹם		e.bq.ad	1	jasper, onyx, smite, hammer
+5840	יַנְשׁוּף		n.fy.ac	1	strident
+5855	יצא	hiphil	m.db.aa	3	cause to light upon, come upon, come ; cause to encounter ; present
+5856	יצא	qal	m.db.aa	3	find ; find out ; come upon, light upon
+5857	יצק	hophal	j.cu.aa	2	be poured ; firmly established
+5858	יצק	qal	j.cu.aa	2	pour, pour out ; flow, pour
+5860	ירא	qal	j.df.aa	2	stand in awe of ; fear, reverence, honour
+5861	ירא		j.df.ac	4	fear ; fear, terror ; a terror, obj. of terror ; fear, revered
+5862	ירא	qal	t.ab.aa	1	look into, look at
+5864	כְּרוּתָה		k.dh.aa	3	be chewed ; take away ; permit to perish
+5872	כָּאָה	niphal	k.ad.ab	1	cowed
+5873	כָּאָה	hiphil	k.ad.ab	1	cowed
+5879	כלה	piel	k.bk.aa	7	complete ; make an end, end ; accomplish, fulfil, bring to pass ; accomplish, determine ; put an end to, cause to cease ; cause to fail, exhaust, use up, spend ; destroy, exterminate
+5889	לָצוֹן		l.bn.ab	1	scorning
+5900	מְלֵחָה		m.cb.ad	1	saltness, barrenness
+5914	מִשְׁלוֹחַ		v.dl.ak	1	outstretching
+5915	מֵן		m.ck.aw	1	string
+5934	מַשְׁבֵּר		v.ay.af	1	place of breach
+5949	מָרוֹד		t.bi.ab	1	restlessness, straying
+5958	מוֹרָשׁ		j.dq.af	1	a possession
+5962	נְדִיבָה		n.bc.ae	1	nobility, nobleness
+5964	נְפִילִים		n.ek.ag	1	giants
+5972	נָאָה	qal	n.ac.aa	1	be comely, befitting
+5977	נָכֵה		n.dk.ab	1	smitten, stricken
+5985	נדח	niphal	n.bh.aa	2	be impelled ; be thrust out, banished
+5993	סָרַח	qal	o.cn.aa	1	go free, be unrestrained
+6002	עִיט	qal	p.cj.aa	1	scream, shriek
+6013	עָמַם	qal	p.dk.aa	1	did, eclipse him, do they hold dark
+6017	עָקֹב		p.eu.ae	1	foot-tracked
+6018	עָקֹב		p.eu.ae	1	insidious, deceitful
+6022	עָשׁוּקִים	qal	p.gd.aa	1	oppress, wrong, extort
+6025	עֹצֶר		p.et.ac	1	restraint, coercion
+6030	פְּרָזִי		q.cw.ac	1	hamlet-dweller
+6031	פְּרָזָה		q.cw.ab	1	open region, hamlet
+6039	פַּרְבָּר		q.cv.ah	1	structure
+6051	פוץ	niphal	q.aq.aa	1	be spread abroad
+6077	קִפֹּד		s.ck.ab	1	porcupine, rolling, together
+6081	קֶסֶת		s.dn.ac	1	pot, inkhorn
+6087	קָפָא	qal	s.cj.aa	1	the deeps were condensed
+6103	רָגַן	niphal	t.at.aa	1	backbiter
+6104	רָגַן	qal	t.at.aa	1	murmurers
+6111	רָעַד	qal	t.dj.aa	1	trembleth
+6113	רָפַד	qal	t.dw.aa	1	he, spreadeth a threshing-sledge upon the mud
+6119	רוּד	hiphil	t.bi.aa	1	shew restlessness
+6126	שִׁלּוּם		v.ds.ak	1	requital
+6134	שָׁלָב		v.dh.ab	1	joinings
+6140	שׁוֹבֵב		v.bn.af	1	backturning, apostate
+6143	שׁוּחַ	qal	v.ch.aa	2	bow ; crouch
+6145	שִׂיחָה		u.bb.ac	1	complaint
+6149	שָׂחָה	hiphil	u.at.aa	1	I make, swim
+6151	שָׂרַט	qal	u.cg.aa	1	shall make no incision
+6152	שָׂרַט	niphal	u.cg.aa	1	shall be severely scratched
+6153	שָׂרַע	qal	u.ci.aa	1	extended
+6159	תִּנְשֶׁמֶת		n.fx.ac	1	ibis, water-hen
+6160	תִּנְשֶׁמֶת		n.fx.ac	1	ibis, water-hen
+6161	תִּפְלָה		w.bj.ac	1	unsavouriness, unseemliness
+6163	תַּרְעֵלָה		t.dn.ae	1	reeling
+6165	תָּאַב	piel	w.bg.ac	1	cause to be an abomination
+6167	תָּוָה	hiphil	w.ai.ad	1	set a mark, upon
+6176	אֲדַרְגָּזֵר		xa.ac.ah	1	counsellor
+6191	גְּלָל		xc.ag.ab	1	rolling
+6192	דְּבַח	peal	xd.ab.aa	1	sacrifice
+6199	הַדָּם		xe.ac.ac	1	member, limb
+6203	חֲנַן	hithpaal	xh.ak.aa	1	implore favour
+6204	חֲנַן	peal	xh.ak.aa	1	implore favour
+6207	חֲצַף	aphel	xh.am.aa	1	shew insolence, harshness
+6208	חֲצַף	haphel	xh.am.aa	1	shew insolence, harshness
+6219	יָעֵט	peal	xj.ai.aa	1	advise
+6223	כלל	hishtaphel	xk.ad.aa	1	be completed
+6239	נְסַךְ	pael	xn.ak.aa	1	pour out
+6243	נִיחוֹחַ		xn.ai.ab	1	soothing, tranquilizing
+6244	נִפְקָה		xn.am.ab	1	outlay
+6251	עוֹף		xp.ad.ac	1	fowl
+6254	פְּרֵס		xq.ae.aa	1	break in two
+6261	קְצַף	peal	xs.ai.aa	1	be wroth
+6270	רְעוּ		xt.al.ab	1	good pleasure, will
+6274	שְׁוָה	hithpaal	xv.aj.aa	1	be set, made
+6284	תְּדִיר		xd.ad.ae	1	continuance
+6287	תְּקֵל		xw.ag.aa	1	weigh
+6291	אֲבַעְבֻּעֹת		b.at.ab	1	blisters, boils
+6305	אֶדֶר		a.bf.ab	1	glory, magnificence
+6315	אַחֲלַי		a.ci.ai	1	ah that!
+6319	אַשָּׁף		a.gh.aa	1	conjurer, necromancer
+6322	אָמִיר		a.ea.af	1	top, summit
+6327	אָפַד	qal	a.ey.ad	1	gird on ephod
+6328	אָצִיל		a.fj.ag	2	sides ; nobles, sides, supports
+6329	אָצִיל		a.fj.ag	2	sides ; nobles, sides, supports
+6333	אֹנֶה		a.ca.ab	4	trouble, sorrow, wickedness ; trouble, sorrow ; idolatry ; trouble of iniquity, wickedness
+6336	אֹרֹת		a.cd.ab	6	light ; daylight ; lightning ; light of life ; light of prosperity ; light of instruction
+6340	אשׁם		a.gf.ad	3	wrong-doing, guiltiness ; doing wrong, committing a trespass of offence ; becoming guilty
+6341	בֶלַע		b.by.ab	3	swallowing, devouring, thing swallowed ; swallowing, destruction ; thing swallowed
+6342	בֶלַע		b.by.ab	2	swallowing, destruction ; thing swallowed
+6353	בַּצֹּרֶת		b.cp.ag	1	dearth
+6354	בַּצֹּרֶת		b.cp.ag	1	dearth
+6362	בָּטוּחַ	qal	b.bi.aa	1	be confident
+6368	בָּרוּר		b.dg.aa	9	purify, select ; purge out, purify ; choose, select ; cleanse, make shining, polish ; test, prove ; purify oneself ; purify ; purify, cleanse ; polish arrows
+6376	בחר	qal	b.bg.aa	3	divine choice ; man’s choice ; test, try
+6385	גֶּבֶא		c.ae.ab	1	cistern
+6388	גַּבְלֻת		c.aj.ad	1	twisting, cords of twisting
+6391	גָּדִל		c.aq.ad	2	twisted threads ; festoons
+6393	גָּלַשׁ	qal	c.cg.aa	1	sit, sit up, recline
+6402	גּוֹר		c.bg.ab	1	whelp, quarrelsome
+6405	גלה	qal	c.ca.aa	1	uncover the ear, reveal
+6406	גלה	piel	c.cd.aa	5	roll ; roll, roll up, along ; and I will roll thee down from ; garment rolled, in blood ; roll oneself over and over
+6411	דֶּלֶף		d.bp.ab	1	a dropping
+6413	דַּהֲרָה		d.aq.ab	1	rushing, dashing
+6415	דַּיָּה		d.ad.ac	1	kite
+6422	דָּשָׁא	hiphil	d.cn.aa	1	cause to sprout, shoot forth
+6432	הֶפֶךְ		e.cb.ab	2	the contrary, contrariness, perversity ; Oh, your perversity!
+6434	הוֹ		e.au.aa	1	Ah!
+6435	זִיקָה		g.cc.af	1	missile, spark
+6438	זָהַם	piel	g.am.aa	1	be foul, loathsome
+6440	זָחַח	niphal	g.bb.aa	1	and that the breast-piece be not displaced
+6442	זָעֵף		g.ca.ac	1	out of humour, vexed
+6447	זנה	qal	g.bu.aa	2	of improper intercourse with foreign nations ; of intercourse with other deities
+6448	זרה	qal	g.ay.aa	1	strange, stranger
+6458	חֵלְכָה		h.cr.ab	1	hapless, unfortunate, hapless, luckless one, s
+6469	חָמַק	hithpael	h.dn.aa	1	turn hither and thither
+6471	חָנַק	niphal	h.ec.aa	1	strangled himself
+6477	חָתַל	hophal	h.ha.aa	1	entwine, enwrap
+6485	חׇפְשִׁית		h.ev.ae	1	freedom, separateness
+6497	טָפַח	piel	i.bh.aa	1	extend, spread
+6499	טָרַד	qal	i.bk.aa	1	pursue, chase, be continuous
+6516	ידע	qal	j.au.aa	7	perceive ; perceive and see, find out and discern ; discriminate, distinguish ; recognize, admit, acknowledge, confess ; consider ; be skilful in ; have knowledge, be wise
+6535	כָּסַם	qal	k.ck.aa	1	shear, clip
+6545	לֶקֶט		l.by.ab	1	gleaning
+6553	לָשָׁד		l.cb.ab	1	juice, juicy, dainty bit, dainty
+6561	מְלִיצָה		l.bn.ac	1	satire, mocking-poem
+6574	מִכְסָה		k.cl.ac	2	computation ; valuation, worth
+6591	מֵזַח		m.bh.aa	1	girdle
+6595	מֶלְצָר		m.cj.ab	1	guardian
+6610	מַחֲרֵשָׁה		h.gk.ae	1	ploughshare
+6611	מַכְשֵׁלָה		k.dj.ae	1	overthrown mass, stumbling-block
+6613	מַמְזֵר		m.bi.ab	2	bastard, child of incest ; bastard
+6620	מַעֲצָד		p.ek.ab	1	axe
+6621	מַעֲשַׁקֹּות		p.gd.ag	1	extortionate act
+6625	מַפָּל		n.ek.ac	1	refuse, hanging parts
+6629	מַרְבֶה		t.ai.ac	1	abundance
+6637	מָג		m.ai.ba	1	soothsayer, magian
+6640	מָדֹון		d.bh.ah	1	object of contention
+6643	מָלַק	qal	m.ck.aa	1	nip, nip off
+6647	מָעֹון		p.bj.ad	1	the ancient God is a dwelling-place
+6651	מָרָא	hiphil	m.dh.aa	1	beat, flap
+6652	מֹדָע		j.au.ak	1	kinsman
+6654	מֻצָּב		n.ep.af	1	palisade, intrenchment
+6655	מֻצָּב	hophal	n.ep.af	1	palisade, intrenchment
+6658	מוֹצָאָה		j.cq.af	1	place of going out to, a privy
+6661	מוּצֶקֶת		j.cu.ad	1	pipe, poured
+6663	מלל	poel	m.ch.aa	1	it withereth
+6664	מרט	pual	m.dm.aa	1	scoured, polished
+6665	נְאָצָה		n.af.ab	1	contempt, contumely
+6671	נְעֹרֶת		n.eh.ac	1	tow, shaken off
+6672	נְקָרָה		n.fk.ab	1	hole, crevice
+6678	נֵכַח		n.dl.ab	1	front
+6688	נָאַר	piel	n.ah.aa	1	abhor, spurn
+6693	נָטָף		n.dc.ab	1	drop
+6702	נָשַׁת	qal	n.gc.aa	1	their might is dry
+6707	סְגוֹר		o.ai.ab	1	enclosure, encasement
+6712	סִרְיֹון		o.cn.ac	1	armour
+6718	סָבַךְ	pual	o.ae.aa	1	are interwoven
+6719	סָבַךְ	qal	o.ae.aa	1	interwoven, thorns
+6721	סָחַף	qal	o.ay.aa	1	a prostrating rain
+6724	סוג	hiphil	o.am.aa	1	displacing, moving back
+6725	סוג	niphal	o.am.aa	1	be turned, driven back, be repulsed
+6726	סוך	pilpel	o.ar.aa	1	anoint
+6727	סמם	qal	u.ap.aa	14	set, direct ; set, ordain ; set, establish ; set, found ; set, appoint ; set, constitute, make ; set, determine, fix ; set, station ; set up ; set, fix ; make, for, transform into ; make, constitute ; work, bring to pass ; appoint, give
+6728	עֲבֻדָּה		p.ac.ak	4	labour, service ; labour, work ; labour, service of captives or subjects ; service
+6730	עֲגָבָה		p.ak.ac	1	lustfulness
+6754	עָפַל	hiphil	p.ef.aa	1	shew heedlessness
+6757	עָצַם	qal	p.er.aa	1	shutteth his eyes from
+6761	עָרַל	niphal	p.fk.ac	1	be counted as uncircumcised
+6766	עָשַׁת	qal	p.gg.aa	1	be smooth, shiny
+6768	עָתָר		p.gm.ab	1	suppliant, worshipper
+6771	עֹוד		p.bc.ab	1	a going round, continuance, still, yet, again, besides
+6773	עֹנֶשׁ		p.ec.ab	1	indemnity, fine
+6774	עׇזְנִיָּה		p.bx.aw	1	osprey
+6775	עוּק	hiphil	p.bn.aa	1	totter, cause tottering
+6779	פְּרָזוֹן		q.cw.ad	1	rural population, rustics
+6782	פִּיפִיֹּות		q.al.aa	2	mouth ; extremity, end
+6791	פַּלֵּט	piel	q.bo.aa	2	bring into security ; be delivered
+6792	פָּארוּר		q.ad.ae	1	gather a glow
+6797	פָּצַץ	poel	q.cm.aa	2	shatters rock ; he, dashed me in pieces
+6805	פלא	hiphil	q.bk.ac	2	do a hard, difficult thing ; working wonders in doing
+6806	פלא	niphal	q.bk.ac	3	be beyond one's power, difficult ; be difficult ; marvellous things
+6811	צְמִתֻת		r.cn.ab	1	completion, finality
+6816	צִנּוֹר		r.cw.ab	1	pipe, spout, conduit
+6844	קָמֵל	qal	s.bx.aa	1	be decayed, be mouldy, decay
+6851	קָרַם	qal	s.df.aa	1	I will spread skin over you
+6854	קָרֹב		s.da.ae	2	the nearest ; the nearest to, his neighbour
+6883	רָזָה	qal	t.bs.aa	1	make lean
+6884	רָכַס	qal	t.ct.aa	1	bind
+6889	רָפַשׂ	niphal	t.dy.aa	1	a fountain befouled
+6899	ראה	qal	t.ab.aa	1	look into, look at
+6900	רום	polel	t.bm.aa	14	be high ; be raised, uplifted ; be lifted, rise ; raise, rear ; cause, to grow ; lift up ; be lift up ; raise ; lift, take up ; set up, erect ; set on high ; lift up, remove ; lift off and present, contribute, offer ; be taken off, be aboli
+6903	ריב	qal	t.cm.aa	1	strive
+6913	שִׁיבָה		v.bn.ac	1	restoration
+6914	שִׁיבָה		j.ds.ac	1	sojourn
+6919	שִׁפְרָה		v.fm.ad	1	fairness, clearness
+6920	שֵׁגָל		v.bd.ab	1	consort
+6925	שֶׁפֶךְ		v.fh.ab	1	pouring
+6935	שָׁבַץ	pual	v.aw.aa	1	inwoven, with gold
+6937	שָׁחָה	hiphil	v.cg.aa	1	depresses it
+6944	שָׁפָה	pual	v.fd.aa	1	his bones are laid bare
+6946	שָׁרָב		v.fx.ab	1	parched ground
+6949	שֹׁוקֵק	qal	v.fv.aa	1	rush at, upon
+6951	שׁית	qal	v.cx.aa	1	take one's stand
+6952	שׁכל	piel	v.dc.aa	3	make childless ; cause barrenness ; shew barrenness, abortion
+6953	שׁמם	niphal	v.ea.aa	1	be appalled
+6954	שׁמם	qal	v.ea.aa	1	be appalled, awestruck
+6961	שִׂיב	qal	u.az.aa	1	be hoary
+6966	שָׂגָא	hiphil	u.ag.aa	1	magnify, laud
+6968	שָׂרַג	pual	u.cb.aa	2	be intertwined ; are intertwined
+6972	שׂוּר	qal	o.au.aa	3	turn aside ; depart ; be removed
+6973	שׂוּר	qal	u.ce.aa	1	persist, exert oneself, persevere
+6974	שׂור	qal	o.au.aa	3	turn aside ; be removed ; come to an end
+6977	שׂפק	qal	o.cj.aa	1	splash
+6978	תְּאַשּׁוּר		a.gj.ai	1	box-tree
+6981	תְּנוּאָה		n.bs.ab	1	opposition
+6982	תִּדְהָר		d.aq.ac	1	elm
+6984	תִּמָּהוֹן		w.ax.ab	1	bewilderment
+6987	תֶּבֶל		b.bv.ae	1	confusion
+6990	תַּחְרָא		w.am.ap	1	corselet
+6994	תַּעֲלוּלִים		p.cu.ah	1	wantonness, caprice
+6996	תַּרְתָּן		w.bq.ba	1	field-marshal
+7005	תֹּמֶר		w.ba.ab	1	palm-tree, post
+7007	תׇּכְנִית		w.aq.ad	1	measurement, proportion
+7009	תּוֹעָה		w.bh.ab	1	confusion, disturbance
+7011	אֲנַס	peal	xa.ay.aa	1	oppress
+7016	אִנִּין		xa.ax.aa	1	they
+7018	אֵל		xa.an.aa	1	these
+7019	אֵלֶּה		xa.ao.aa	1	these
+7022	אַדְרַזְדָּא		xa.ac.ai	1	correctly, exactly
+7026	אַנְתּוּן		xa.bc.aa	1	ye, you
+7031	בְּאֵשׁ	peal	xb.ab.aa	1	be evil, bad, it was evil, displeasing, to him
+7037	בִּירָה		xb.af.ad	1	castle
+7051	גוח	aphel	xc.ad.ac	1	burst forth
+7052	דְּבֵק	peal	xd.ac.aa	1	cling
+7066	זְהִיר		xg.ab.aa	1	warned
+7072	זָכוּ		xg.ae.ac	1	purity, innocence
+7074	זיד	haphel	xg.ac.aa	1	be presumptuous
+7096	טְוָת		xi.aa.ae	1	fastingly, hungrily
+7098	טַבָּח		xi.aa.ac	1	guardsman
+7102	יְעַט	ithpaal	xj.ai.aa	1	advise
+7115	כַּרְבְּלָה		xk.ah.ab	1	helmet, cap
+7116	כָּה		xk.ab.aa	1	here
+7118	כֹּר		k.cx.ag	1	kōr
+7120	לְוָת		xl.ag.ac	1	to, at, beside
+7150	נְתִין		xn.aq.af	1	Nᵉthinîn
+7152	נִדְנֵה		xn.ad.ab	1	sheath
+7155	נֶבְרְשָׁה		xn.aa.af	1	the candlestick
+7160	סְבַל	saphel	xo.ab.aa	1	bear, carry
+7178	עֵטָה		xj.ai.ac	1	counsel
+7183	עָר		xp.ap.ab	1	foe
+7186	פְּטַשׁ		xq.aa.ac	1	a garment
+7190	פְּרַשׁ	pael	xq.ag.aa	1	make distinct
+7194	צְדָא		xr.ac.ad	1	purpose
+7205	רַעֲנַן		xt.al.ad	1	flourishing
+7206	שְׁאֵלָה		xv.aa.ab	1	affair
+7213	שְׁמַם	ithpoel	xv.av.aa	1	be appalled
+7222	תְּבַר	peil	xw.aa.aa	1	break
+7236	אֱיָל		a.cx.aj	1	help
+7239	אֲבִיּוֹנָה		a.ad.ac	1	caper-berry, the poor soul
+7242	אֲבוֹי		a.af.aa	1	Oh!
+7243	אֲגוֹרָה		a.az.ac	1	payment
+7245	אֲוֵרֹות		a.fo.ac	1	manger, crib
+7264	אֶפַע		a.fd.ae	1	ceasing, end, extremity, non-existence
+7266	אֶרְאֵל		a.fo.ah	1	heroes
+7267	אֶשֶׁד		a.gc.ab	1	foundation, bottom, lower part
+7274	אַכְזְרִיּוּת		k.bb.ad	1	cruelty, fierceness
+7281	אַפִּרְיוֹן		a.fh.ad	1	sedan, litter, palanquin
+7289	אָבַר	hiphil	a.aq.ad	1	fly, move pinions
+7294	אָחַד	hithpael	h.aq.aa	4	be sharp, keen ; are keener than evening wolves ; sharpeneth ; be sharpened
+7297	אָלַץ	piel	a.du.aa	1	urge
+7301	אָסוּךְ		o.ar.ab	1	flask, for pouring, anointing
+7304	אָפֵל		a.fb.ab	2	darkness ; calamity
+7305	אָרְבָּה		a.fm.af	1	artifice, tricks of his hands
+7307	אָשְׁיָה		a.gd.ab	1	buttress
+7310	אֹמְנָה		a.dy.aa	11	confirm, support ; support, nourish ; foster-father ; foster-mother, nurse ; carried by nurse ; made firm, sure, lasting ; confirmed, established, sure ; verified, confirmed ; reliable, faithful, trusty ; stand firm ; trust, believe
+7311	אֹמֶן		a.dy.ab	1	faithfulness
+7313	אֹפֶן		a.fc.ac	1	circumstance, condition, turning
+7314	אֹרֶב		a.fm.ae	2	ambuscade ; their intrigue
+7315	אֹשֶׁר		a.gj.af	1	the tribe
+7316	אֻמְלַל		a.dw.ac	1	feeble
+7322	אחז	qal	h.bp.aa	2	see as a seer in the ecstatic state ; see, perceive
+7323	אלה	hiphil	j.ae.aa	1	shew willingness, be pleased, determine, undertake
+7346	בַּיִר		b.ac.am	4	cistern ; pit ; dungeon ; pit of the grave
+7347	בַּעְיָם		p.cj.aj	1	glow
+7361	בָּלַם	qal	b.bw.aa	1	curb, hold in
+7362	בָּלַס	qal	b.bx.ab	1	gather figs
+7370	בֹּגְדוֹת		b.ae.ac	1	men of treachery
+7373	בֹּץ		b.cn.ab	1	mire
+7378	בּוּזָה		b.aq.ac	1	contempt
+7380	בזה		b.az.aa	5	despise ; despise, regard with contempt ; despised ; vile, worthless ; despicable, contemptible
+7381	בלל	qal	n.ao.aa	1	sink, drop down
+7387	גְּדוּדָה		c.ao.ac	3	furrow, cutting ; furrow ; cuttings
+7389	גְּזֵרָה		c.bp.ae	1	separation
+7391	גְּרֻשָׁה		c.di.ac	1	expulsion, violence, your acts of expulsion
+7394	גִּבֵּן		c.ak.ab	1	crook-backed, hump-backed
+7406	גַּרְגַּר		c.df.ad	1	berry
+7418	גֹּלֶם		c.ce.ac	1	embryo
+7421	גֹּפֶר		c.cu.ac	1	gopher
+7426	גּוּשׁ		c.bi.ab	1	clod, lump
+7433	דֳּכִי		d.bj.ab	1	crushing, crashing, dashing
+7436	דִּבֵּר		d.ai.ab	2	saying, utterance, sentence ; matter, affair
+7447	דָּהַם	niphal	d.ap.aa	1	like a man astounded
+7449	דָּוָה	qal	d.at.aa	1	be ill, unwell
+7455	דֹּבֶא		d.ae.ab	1	rest
+7461	דּוּךְ	qal	d.av.aa	1	pound, beat
+7463	דון	qal	d.bh.aa	3	execute judgment, vindicate ; execute judgment, requite ; govern
+7466	דלה	qal	d.bm.aa	1	draw
+7468	הֲדוּרִים		e.as.aa	3	honour, pay honour to ; adorn ; were, honoured
+7470	הֲנָפָה		n.ce.aa	9	move to and fro, wave, besprinkle ; I have besprinkled my couch with myrrh ; he brandisheth his hand toward the mt. ; wield ; Shake, wave ; swing ; waved ; Shed abroad ; be waved
+7473	הֲפֻגָה		q.an.ac	1	benumbing, cessation
+7476	הֲתֻלִים		e.cg.ab	1	mockery
+7477	הִי		e.be.ab	1	lamentation, wailing
+7482	הֵרֹון		e.cd.ae	1	conception, pregnancy
+7483	הֶדֶר		e.as.ab	1	ornament, adornment, splendour
+7493	הַרְבָּה	hiphil	t.ai.aa	1	make much, many
+7507	הֹפֶךְ		e.cb.ab	3	the contrary, contrariness, perversity ; the contrary, opposite thing ; Oh, your perversity!
+7513	הום	qal	e.bb.aa	1	and he shall discomfit them, with, a great discomfiture
+7515	התת	polel	e.bd.aa	1	shout at
+7528	זַרְזִיף		g.cn.ab	1	drop, dripping
+7539	זֹו		g.aj.aa	1	this, which
+7541	זֻלֻּת		g.bl.ab	1	worthlessness
+7542	זוֹ		g.aj.aa	1	this, which
+7545	זעק	qal	g.cb.aa	1	call
+7547	חֲבֶרֶת		h.ai.ag	1	consort
+7560	חֲרִישִׁי		h.gn.ag	1	a silent east wind, still, sultry
+7563	חֲרוּזִים		h.fp.ab	1	string of beads
+7569	חִין		h.dz.ae	1	grace
+7571	חִשֻּׁק		h.gw.ae	1	spoke, binding
+7578	חֵרָבוֹן		h.fi.ae	1	drought
+7581	חֶדֶל		h.at.ac	1	cessation
+7588	חֶתֶף		h.hd.ab	1	prey
+7594	חַכְלִלוּת		h.cf.ad	1	dulness
+7595	חַלָּמוּת		h.cv.ac	1	purslain
+7596	חַלָּק		h.db.ac	1	flattery
+7600	חַסְפַּס	pual	h.ei.ae	1	scaled off, scale-like
+7604	חַרְצָן		h.gc.ag	1	grape-kernels, grape-stones
+7609	חָגָּא		h.am.ac	1	reeling
+7612	חָוָח		h.bd.ab	1	brier, bramble, hook, ring, fetter
+7616	חָלַט	hiphil	h.cq.aa	1	and they snatched it from him
+7619	חָמַץ	qal	h.dm.aa	1	be ruthless
+7622	חָמוּץ	qal	h.dl.aa	1	be red
+7626	חָסַן	niphal	h.ei.aa	1	be strong, take possession of
+7633	חָרַג	qal	h.fl.aa	1	quake
+7634	חָרַךְ	qal	h.fs.aa	1	set in motion, start
+7636	חָשַׁל	niphal	h.gu.aa	1	all the shattered ones
+7644	חֹנֶף		h.eb.ab	1	profaneness
+7653	חוּב	piel	h.ax.aa	1	inculpate
+7654	חול	qal	h.bf.aa	2	twist, writhe ; whirl, whirl about
+7656	חלל	poel	h.cs.aa	1	his hand pierced the fleeing serpent
+7657	חנה	piel	h.dz.aa	5	favour, shew favour ; be pitied ; direct favour to ; be shewn favour, consideration ; seek, implore favour
+7663	טִפֻּחִים		i.bh.ab	1	dandling
+7666	טַחֲנָה		i.aq.ad	1	mill
+7678	טֹובָה		i.ai.ab	10	pleasant, agreeable, good ; pleasant, agreeable ; good, excellent ; good, rich, valuable ; good, appropriate, becoming ; better ; glad, happy, prosperous ; good understanding ; good, kind, benign ; good, right
+7684	יְדִידֹת		j.as.ab	2	beloved ; my beloved
+7690	יְעָף		j.ci.ac	1	weariness, faintness
+7699	יֶשַׁח		j.du.ab	1	emptiness
+7702	יַלְקוּט		l.by.ac	1	receptacle, wallet, collector
+7707	יָאָה	qal	j.ac.aa	1	befit, be befitting
+7711	יָגַב	qal	j.ak.aa	1	till, be husbandman
+7717	יָסַךְ	qal	o.ar.aa	2	anoint ; anoint oneself
+7719	יָעַז	niphal	j.cd.aa	1	a barbarous, people
+7728	יָרַט	qal	j.dl.aa	1	be precipitate, precipitate
+7729	יָרַע	qal	j.dn.aa	1	quiver
+7737	יגב	qal	j.ak.aa	1	till, be husbandman
+7741	יזן	pual	g.aw.aa	1	feed
+7743	ימר	hiphil	m.bc.aa	1	exchange
+7745	יסד	qal	j.bx.aa	1	found, establish
+7746	יעץ	qal	j.ck.aa	1	advise, counsel
+7748	ירט	qal	j.dl.aa	1	be precipitate, precipitate
+7752	כְּלוּלֹת		k.bo.ac	1	betrothal
+7758	כְּתֹבֶת		k.dn.ac	1	a writing, of imprintment
+7759	כִּיד		k.bg.ae	1	his misfortune
+7761	כִּידוֹר		k.ao.ab	1	onset
+7767	כִּרְכָּרָה		k.df.ac	1	dromedary
+7768	כִּרְסֵם	piel	k.ck.ac	1	tear off
+7771	כֵּהָה		k.aq.ac	1	dimming, lessening, alleviation
+7772	כֵּילָף		k.bh.ai	1	axe
+7779	כַּשִּׁיל		k.dj.ab	1	axe
+7781	כָּאֶה		h.cr.ab	1	hapless, unfortunate, hapless, luckless one, s
+7784	כָּלֶה		k.bk.ac	1	failing
+7787	כָּנַף	niphal	k.ce.ac	1	be cornered, thrust into a corner, aside
+7789	כָּסַס	qal	k.cl.aa	1	compute
+7790	כָּפִיס		k.cr.ab	1	rafter, girder
+7791	כָּפַן	qal	k.cq.aa	1	be hungry, hunger, hungrily desire
+7792	כָּפַר	qal	k.ct.ac	2	the iniquity of the house of Eli shall not be covered by peace-offering or minchah ; and the blood shall be covered for them
+7793	כָּפַשׁ	hiphil	k.cx.aa	1	make bent, press, bend together
+7794	כָּפָה	qal	k.co.aa	1	subdue
+7796	כָּשָׂה	qal	k.di.aa	1	be sated, gorged
+7798	כָּתַשׁ	qal	k.du.aa	1	pound, pound fine, bray
+7802	כבר	hiphil	k.ak.aa	1	make many
+7804	כלל	pual	k.bk.aa	10	be completed, finished ; be accomplished, fulfilled ; be determined, plotted ; waste away, be exhausted, fail ; complete ; finish ; accomplish, fulfil, bring to pass ; accomplish, determine ; cause to fail, exhaust, use up, spend ; destroy,
+7808	לְהָטִים		l.ap.ab	1	flame
+7812	לֵחַ		l.bf.ac	1	moisture, freshness
+7813	לֵן	qal	l.az.aa	1	abide, remain
+7814	לֶכֶד		l.bp.ab	1	a taking, capture
+7816	לַבָּה		l.am.ac	1	point, head
+7823	לָעַב	hiphil	l.br.aa	1	jest
+7826	לָקַשׁ	piel	l.ca.ad	1	take the aftermath, take everything, despoil
+7832	ליץ	polel	l.bn.aa	1	scorners
+7834	מְבַשְּׁלוֹת		b.dk.ac	1	cooking-places
+7836	מְבוּשִׁים		b.ax.ae	1	his privates, pudenda
+7843	מְזָרִים		g.ci.aa	2	fan, winnow ; winnow, sift
+7852	מְנַעַנְעִים		n.cd.ad	1	rattle
+7853	מְסִבָּה		o.ad.ad	1	that which surrounds, is round
+7857	מְעֻטָּה		m.dm.aa	5	make smooth, bare, bald, scour, polish ; make bare ; scour, polish ; his head is made bald ; scoured, polished
+7859	מְצֹולָה		r.bb.ac	1	depth, deep
+7861	מְקָרֶה		s.dc.ag	1	beam-work
+7866	מְרוֹחַ		m.dk.ah	1	rub, a rubbing away of the testicle, be roomy, enlarged, enlargement
+7867	מְרוּקִים		m.do.ab	1	a scraping, rubbing
+7869	מְשֹׁל	qal	m.dv.aa	4	represent, be like ; be like, similar ; compare ; and I have become like dust
+7872	מְתַלְּעֹות		w.aw.ag	1	teeth
+7874	מִבְחֹור		b.bg.ah	1	choice
+7878	מִגְבָּלֹת		c.aj.ae	1	twisted, cords
+7882	מִגְרָעֹות		c.dd.ab	1	recess, rebatement, ledge
+7889	מִכְלֹות		k.bk.ag	1	completeness, perfection
+7899	מִנְלָם		n.dp.ab	1	gain, acquisition
+7908	מִפְגָּע		q.ag.ac	1	thing hit, mark
+7909	מִפְלְאֹות		q.bk.aj	1	wondrous work
+7912	מִפְלָשׂ		q.br.ad	1	swaying, poising
+7919	מִקְשֶׁה		s.dt.ab	1	turner's work
+7922	מִרְזַח		t.bt.ab	2	cry ; mourning cry
+7934	מִשְׁקָע		v.fr.ab	1	what is settled, clarified
+7942	מֵפִיץ		q.aq.ab	1	scatterer, disperser
+7944	מֵרַע		t.dq.af	4	be displeasing ; be sad ; suffer hurt ; do an injury, hurt
+7948	מֶחְקָר		h.fg.ac	1	range
+7958	מַאֲמָץ		a.dz.ai	1	power, strength, force
+7966	מַדּוּחִים		n.bh.ab	1	a thing to draw aside, enticement
+7971	מַחְמָל		h.dh.af	1	thing pitied, object of compassion
+7974	מַחְשֹׂף		h.gq.ae	1	a laying bare, stripping
+7978	מַחֲלָף		h.cx.af	1	knife
+7982	מַחֲרֶשֶׁת		h.gk.ae	1	ploughshare
+8003	מַסָּח		m.cq.ag	1	for plucking away
+8008	מַעֲבֶה		p.ad.ac	1	thickness, compactness
+8009	מַעֲטֶה		p.cb.ab	1	wrap, mantle
+8010	מַעֲטֶפֶת		p.cf.ab	1	overtunic
+8014	מַעֲנִית		p.du.ac	1	place for task, field for ploughing
+8015	מַעֲנָה		p.du.ac	1	place for task, field for ploughing
+8021	מַעֲרָךְ		p.fj.ad	1	arrangement
+8033	מַקְצֻעָה		s.cr.ad	1	scraping tool
+8034	מַקָּחֹות		l.bx.ah	1	ware, received
+8038	מַרְדּוּת		m.dj.ad	1	rebellion, rebelliousness
+8039	מַרְזֵחַ		t.bt.ab	2	cry ; cry of revelry
+8041	מַרְפֵּשׂ		t.dy.ab	1	befouled
+8044	מַשְׁחֵת		v.cq.ac	1	ruin, destruction
+8052	מַשָּׂאָה		n.fm.ai	1	the uplifted
+8053	מַשֹּׂא		n.fm.ah	1	lifting up
+8056	מָבֹוא		b.ap.ac	1	entering
+8059	מָזֶה		m.bg.ab	1	sucked out, empty
+8060	מָזוּ		g.ar.ac	1	garner
+8061	מָחַק	qal	m.bp.aa	1	utterly destroy, annihilate
+8062	מָחוֹז		m.bm.ae	1	city
+8063	מָטֶה	qal	m.aw.aa	1	totter, slip
+8067	מָנוֹן		m.cm.ao	1	thankless one
+8071	מָעֹזֶן		p.bf.ab	1	place, means of safety, protection
+8074	מָצַץ	qal	m.de.aa	1	drain out
+8076	מָרַח	qal	m.dl.aa	1	rub
+8077	מָשְׁחָה		m.dt.ab	1	ointment
+8078	מָשְׁחָת		v.cq.ad	1	disfigurement
+8081	מֹדַעַת		j.au.al	1	kindred, kinship
+8086	מֹרָה		m.dq.ag	1	bitterness of spirit
+8097	מוֹעָד		j.cb.ad	1	appointed place
+8102	מוּסָךְ		o.ba.ad	1	covered
+8105	מוּעָקָה		p.bn.ac	1	compression, distress
+8107	מות	qal	m.be.aa	1	die
+8108	מעד	qal passive	m.cu.aa	1	slip
+8109	מרה	hiphil	m.dk.aa	1	shew disobedience, rebelliousness
+8117	נְצוּרִים		n.ey.aa	5	watch, guard, keep ; Watch, guard, keep ; Guard from dangers, preserve ; Guard with fidelity, keep, observe ; Keep close, blockaded
+8121	נְשׂוּאָה	qal	n.fm.ac	1	what is borne about
+8123	נִיד		n.bu.ad	1	quivering motion
+8125	נִצָּב		n.ep.ab	2	haft, hilt ; prefect, deputy
+8128	נִקָּיֹון		n.fe.ad	3	innocency ; freedom from guilt, innocency ; freedom from punishment
+8132	נֵכֶל		n.dm.ab	1	wiliness, craft, knavery
+8141	נַעֲמָנִים		n.ed.ai	1	pleasantness
+8145	נָחַץ	qal	n.cs.aa	1	urge
+8147	נָטִיל		n.da.ac	1	laden
+8151	נָשַׁם	qal	n.fx.aa	1	pant, pant
+8154	נֹדִי		n.bu.ab	1	wandering
+8155	נֹהַּ		n.bv.ab	1	eminency, distinction
+8157	נֹצָה		n.eq.ab	1	plumage
+8160	נוּמָה		n.ca.ab	1	somnolence
+8162	נוד	hithpolel	n.bu.aa	2	move oneself to and fro, sway, totter ; bemoan oneself
+8163	נוץ	qal	n.eq.aa	1	fly
+8167	נסס	hithpolel	n.dy.aa	1	be high, conspicuous, that it may be displayed, raised, prominent
+8169	נשׁת	niphal	n.gc.aa	1	and water shall be dried up from the sea
+8172	סְחִי		o.ax.ab	1	offscouring
+8181	סִפְרָה		o.ck.aa	2	missive ; legal document
+8192	סַהַר		o.al.ab	1	roundness
+8198	סָאַן	qal	o.aa.ad	1	tread, tramp
+8203	סָלַד	piel	o.bk.aa	1	spring
+8208	סָעָה	qal	o.by.aa	1	rush
+8214	סֹכֵךְ		o.bb.aa	1	weave together
+8215	סֻלָּם		o.bo.ad	1	ladder
+8218	סוּחָה		o.aq.ab	1	offal
+8223	עֲבָד		p.ac.ad	1	work
+8226	עֲדֶן		p.aq.ae	1	hitherto, still
+8229	עֲטִישָׁה		p.ci.ab	1	sneezing
+8230	עֲיָם		p.cj.aj	1	glow
+8235	עֲנוּשִׁים		p.ec.ac	1	punish
+8237	עֲצֻמֹות		p.es.ab	1	defence
+8242	עֳפִי		p.ed.ac	1	foliage
+8243	עִדָּה		p.ap.ab	1	menstruation, time, period
+8244	עִוְעִים		p.bd.ac	1	distorting, warping
+8249	עִלֵּג		p.cr.ab	1	speaking inarticulately
+8254	עֶצֶר		p.et.ab	1	restraint
+8259	עַוָּתָה		p.bt.ab	1	subversion
+8275	עָלֵז		p.ct.ab	1	exultant, jubilant
+8276	עָלַע	piel	p.db.aa	1	they drink, blood
+8279	עָפַר	piel	p.eg.ac	1	and kept dusting, with dust
+8280	עָצֵב		p.ei.ad	1	toiler, sufferer
+8281	עָצֶה		p.en.ab	1	spine, os sacrum
+8285	עָקָה		p.bn.ab	1	pressure
+8288	עָרוּץ		p.fr.ab	1	dreadful
+8290	עָשׁוֹת		p.gg.ac	1	smooth
+8292	עָתִיק		p.gl.ad	1	eminent, surpassing, choice
+8293	עָתֵק		p.gl.ac	1	valuable, advanced, eminent, surpassing
+8295	עָתוּד		p.gi.ab	1	ready, prepared
+8297	עֹנָה		p.dt.ab	1	cohabitation
+8299	עֻלְפֶּה		p.dc.aa	3	cover ; covered, encrusted ; enwrap oneself, swoon away
+8300	עׇקְבָה		p.eu.ag	1	insidiousness
+8303	עוּב	hiphil	p.ba.ac	1	becloud
+8308	עפף	polel	p.bk.aa	1	fly about, to and fro
+8310	פְּדוּיִם	qal	q.aj.aa	1	ransom
+8311	פְּחֶתֶת		q.bf.ac	1	a boring, eating out
+8313	פְּלִילִיָּה		q.bq.ag	1	the giving a decision
+8318	פְּקִדֻת		q.co.ae	1	oversight, sentinel
+8325	פְּתַיּוּת		q.dz.ad	1	simplicity
+8326	פְּתַלְתֹּל		q.ec.ac	1	tortuous
+8328	פִּדְיוֹם		q.aj.ae	1	ransom
+8336	פִּרְחָח		q.cx.ac	1	brood, offshoot, offspring
+8341	פֶּרֶט		q.da.ab	1	the broken off
+8343	פַּג		q.ae.ab	1	early fig
+8345	פַּחֲזוּת		q.bc.ac	1	recklessness, extravagance
+8346	פַּחַז		q.bc.ab	1	wantonness, recklessness, unbridled license
+8347	פַּלְמֹנִי		q.bm.ab	1	a certain one, one defined, a particular one, one not mentioned
+8350	פַּרְשְׁדֹן		q.ds.ae	1	fœces
+8353	פַּשׁ		q.dv.ab	1	folly
+8356	פָּחַח	hiphil	q.bd.ac	1	ensnare
+8360	פָּסַג	piel	q.bx.aa	1	pass between
+8362	פָּעָה	qal	q.cd.aa	1	groan
+8364	פָּרַט	qal	q.da.aa	1	divide, chant
+8365	פָּרָא	hiphil	q.cv.aa	1	make fruitful
+8369	פָּתוֹת		q.eg.ac	1	fragment, bit, morsel
+8374	פּוּקָה		q.as.ab	1	tottering, staggering
+8375	פצץ	hithpolel	q.cm.aa	2	break, break, break asunder, break asunder, crush ; he, dashed me in pieces
+8376	פקד	qal	q.co.aa	7	pay attention to, observe ; attend to, see to ; seek ; seek in vain, need, miss, lack ; visit ; visit upon ; appoint
+8382	צְנֵפָה		r.cu.ac	1	winding
+8384	צְפִיעָה		r.dl.ab	1	offshoot
+8388	צִינֹק		r.cv.ab	1	pillory
+8392	צִמְאָה		r.ch.ad	1	parched condition
+8395	צֵא	qal	j.cq.aa	6	go, come out, forth ; go forth ; depart ; going forth ; go forward, proceed ; come, go forth
+8410	צָבוּעַ		r.aj.ac	1	coloured, variegated
+8417	צָנַם	qal	r.cp.aa	1	dry up, harden
+8418	צָנַע	hiphil	r.ct.aa	1	be modest, humble, be retired
+8420	צָעַן	qal	r.da.aa	1	wander, travel
+8423	צָפַד	qal	r.de.aa	1	draw together, contract
+8427	צֹבֶה	qal	r.ac.aa	1	serve
+8437	צחה	qal	r.bp.aa	1	be dazzling
+8440	קְבֹל		s.ae.ab	2	something in front, attacking-engine ; before
+8446	קְלֹקֵל		s.br.ag	1	contemptible, worthless
+8447	קְפָדָה		s.ck.ac	1	shuddering
+8451	קִבּוּץ		s.ag.ab	1	heap
+8456	קִלְּשׁוֹן		s.bu.ad	1	fine point
+8457	קִמָּשׂוֹן		s.bz.ab	1	thistles, nettles
+8458	קִפָּאוֹן		s.cj.aa	3	thicken, condense, congeal ; the deeps were condensed ; didst thou not curdle me
+8459	קִפּוֹז		s.cl.ab	1	arrow-snake
+8462	קֵבָה		s.ad.ab	1	belly
+8464	קֵנֶץ		s.ce.ab	1	snare, net
+8466	קֶרֶץ		s.dj.ab	1	nipping, nipper
+8467	קַב		s.ab.ab	1	ḳab
+8474	קַשָּׁת		s.dy.ab	1	rainbow
+8475	קָבָלְ־		s.ae.ab	1	before
+8477	קָח		l.bx.aa	2	fetch ; be stolen
+8478	קָט		s.bb.ad	1	only
+8483	קָצוּר	qal	s.cx.aa	1	reap
+8484	קָרֶה		s.dc.ab	1	chance, accident
+8485	קֹבָה		s.ad.ab	1	fourth stomach
+8491	קֹשְׁטְ		s.dv.ab	1	truth
+8495	קוּשׁ	qal	s.bb.aa	1	lay bait, lure
+8502	רְאוּת		t.ab.aa	8	look into, look at ; appear ; be visible ; his bones are not detected ; look at each other ; cause to experience ; cause to look intently at, to behold ; be exhibited to
+8504	רְנָנִים		t.de.af	1	piercing cries
+8508	רְפִידָה		t.dw.ab	1	support
+8518	רִפְיוֹן		t.dx.ac	1	sinking
+8520	רִקֻּחַ		t.em.af	1	perfumery
+8521	רִקֻּעַ		t.eo.ac	1	expansion
+8525	רֶכֶס		t.ct.ab	1	roughness, binding, know, impassable, chain
+8532	רַחֲמָה		t.bz.ab	1	womb
+8535	רַמָּכָה		t.cx.aq	1	sons of the, royal, mares
+8542	רָאֶה	qal	t.ab.aa	2	see ; see, have, vision
+8544	רָאמֹות	qal	t.bm.aa	2	be raised, uplifted ; be lifted, rise
+8552	רָחַשׁ	qal	t.cg.aa	1	keep moving, stir
+8555	רָטֵב	qal	t.ch.aa	1	be moist
+8558	רָמוּת		t.bm.am	1	height, lofty stature
+8567	רָצַף	qal	t.eh.aa	1	fit together, fit out
+8577	רֹכֶס		t.ct.ac	1	snare, band, banding together, league, conspiracy, plottings
+8579	רֹעָה	qal	t.dr.aa	2	can one break iron, iron out of the north ; break, be broken
+8580	רֻחָמָה	pual	t.bz.ad	1	be shewn compassion, compassionated
+8582	רׇגְזָה		t.aq.ac	1	a quivering, quaking
+8583	רגל	unknown: c	t.ar.ab	4	foot it, go about ; go about, as slanderer ; slander ; go about as explorer, spy
+8584	רדד	hiphil	t.bi.aa	1	shew restlessness
+8587	רוֹמָה		t.bm.ae	1	haughtily
+8589	רון	hithpolel	t.de.aa	1	cause to ring out
+8591	רצץ	qal	t.bq.aa	3	run ; the runners, out-runners ; runner
+8596	שְׁדֵפָה		v.bj.ab	1	blighted, blasted thing
+8597	שְׁחִיטָה		v.ci.ab	1	slaying
+8599	שְׁחַרְחֹר		v.co.ae	1	blackish
+8600	שְׁחוֹר		v.co.ab	1	blackness
+8605	שְׁמֻרָה		v.ef.ah	1	eye-lid, guarding
+8609	שְׁפוֹת		v.fd.ab	1	cream
+8610	שְׁקַעֲרוּרָה		s.ci.ac	1	depression, hollow
+8619	שִׁנְאָן		v.em.ae	1	repetition
+8621	שִׁפְלוּת		v.fi.af	1	sinking
+8626	שֵׁכֶן	qal	v.de.aa	1	settle down to abide
+8631	שֶׁצֶף		v.cs.ab	1	flood
+8632	שֶׁקֶט		v.fp.ab	1	quietness
+8634	שַׁאֲרָה		v.al.ab	4	flesh ;  ; flesh-, relation ; self
+8640	שַׁיִט		v.bs.ad	1	rowing, whipping, lashing
+8642	שַׁל		v.dg.ac	1	for his hastiness
+8646	שַׁלֶּטֶת		v.dn.ab	1	having mastery, domineering
+8651	שָׁבִיס		v.au.ab	1	front-band
+8652	שָׁבָב		v.am.ab	1	splinters
+8653	שָׁבָץ		v.aw.ab	1	hath seized me
+8657	שָׁיָה	qal	v.ct.aj	1	the Rock which begat thee thou forgattest
+8658	שָׁכָה	hiphil	v.cz.aa	1	horses, roaming at large
+8672	שֹׁובֵב	polel	v.bn.aa	3	bring back ; restore, refresh ; restore, repair
+8673	שֹׁטֵט		v.bs.ac	1	scourge
+8674	שֹׁעָר		v.fc.ab	1	horrid, disgusting
+8677	שׁגג	qal	v.ba.aa	1	err
+8678	שׁדד	qal	v.bg.aa	1	violently destroy, slay
+8680	שׁוּבָה		v.bn.ab	1	retirement, withdrawal
+8683	שׁוב	qal	j.ds.aa	6	sit ; sit, sit down ; sit down ; sit, be set ; remain, stay, tarry ; sit, abide, seated in its place, be inhabited
+8684	שׁחח	qal	v.ch.aa	1	crouch
+8690	שִׂבְעָה		u.ad.ac	1	satiety
+8698	שֵׂךְ		u.bh.ab	1	thorn
+8700	שֶׂכְוִי		u.bd.ab	1	appearance, phenomenon
+8701	שֶׂפֶק		u.bx.ab	1	sufficiency, plenty
+8703	שֶׂרֶט		u.cg.ab	1	incision
+8709	שָׂנִיא		u.bq.ab	1	hated, held in aversion
+8712	שָׂקַד	niphal	u.by.aa	1	bind on
+8713	שָׂקַר	piel	u.ca.aa	1	ogle
+8715	שָׂרֶטֶת		u.cg.ab	1	incision
+8717	שָׂרַךְ	piel	u.ch.aa	1	twist
+8718	שָׂתַם	qal	o.cp.aa	1	stop up
+8722	שֻׂכָּה		u.bh.ac	1	barb, spear
+8723	שׂוֹבֶךְ		u.ac.ab	1	network
+8728	שׂוּחַ	qal	v.bs.aa	1	go, rove about
+8733	תְּבַלֻּל		b.bv.af	1	confusion, obscurity
+8748	תֵּקַע		w.bp.ab	1	blast
+8752	תַּאֲנָה		a.ee.ab	1	occasion, time of copulation
+8756	תַּחֲנֹתִי		h.dv.ai	1	encamping, encampment
+8769	תָּכָה	pual	w.ao.aa	1	were led, assembled
+8772	תָּקוֹעַ		w.bp.ac	1	blast-, instrument
+8774	תֹּוקְעִים		w.bp.aa	4	thrust, drive ; strike, clap ; a horn shall be blown ; who is there that will strike himself, into my hand?
+8778	תּוֹלָל		w.aj.ak	1	they that wasted us
+8781	תור	qal	w.al.aa	1	spy out, explore
+8784	תנה	qal	n.gg.aa	2	give ; Make, constitute

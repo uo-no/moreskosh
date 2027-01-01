@@ -957,8 +957,9 @@
 岩、岩山|大きな岩やがけ|rock rocks cliff cliffs rocky crags mountain
 （よりどころとしての）岩|身を守ってくれる神のたとえ|=PSA18:3 =2SA22:2 =PSA31:4 =PSA42:10 =PSA71:3
 @H	קָרַע	7167	qal
-裂く、破る|衣や紙を引き裂く。悲しみの表れにもなる|tore torn tear rend tear_open tear_off cut_~_off cuts_out enlarge
+裂く、破る|衣や紙を引き裂く。悲しみの表れにもなる|tore torn tear rend tear_open tear_off cut_~_off cuts_out
 （国を）奪い去る|王の手から王国を取り去る|tear_~_away tear_away to_tear_away tore_~_away =1SA15:28 =1SA28:17 =2KI17:21
+（目を）大きく見せる|目のふちを塗って広く見せる。エレミヤ書4章の化粧の描写|enlarge
 @H	קָרַע	7167	niphal
 裂ける、破れる|衣や祭壇が割れる|*
 @H	שִׁפְחָה	8198	

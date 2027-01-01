@@ -9,6 +9,7 @@
 //
 // 入力（すべてリポジトリの中。外部の素材は要らない）：
 //   hebrew/data/<書>/<章>.json（変換データ。ヘブライ語の章ごと）、hebrew/catalog/OT-*.json（語義目録の下書き）、
+//   hebrew/catalog/bdb/checked.json（BDB と照合できた語義。#982）、
 //   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）、hebrew/names/（固有名詞・民族名の同定の下書き。#981）
 // 出力：日本語訳（口語訳・文語訳）の章ごとのファイル。作業台は日本語訳の節番号で箇所を開くので、1つの日本語訳の章＝1ファイル
 //       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
@@ -30,7 +31,7 @@
 //             nm＝決まった同定（names のキー "同定の番号.名の番号"）、nc＝候補（names のキーの並び。順位ではない）、
 //             nu＝決めていない理由の記号（K・S・N・T）。nc があるときは必ず添う。nu だけのときは未決定
 //   names     { "12.0": [種類, [口語訳の名の形], [文語訳の名の形], 誰・何かの文] }。その章に出るものだけ
-//   senses    { "14:2": [ラベル, 定義] }、notes { "5272": [理由の記号, 注] }。その章に出るものだけ（章のファイル1つで詳細まで出せる）
+//   senses    { "14:2": [ラベル, 定義, 1] }（3つめの 1 は BDB と照合済みの語義だけに付く。無ければ下書き。#982）、notes { "5272": [理由の記号, 注] }。その章に出るものだけ（章のファイル1つで詳細まで出せる）
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -47,6 +48,7 @@ const SOURCE = Object.freeze({
   text: 'MACULA Hebrew Linguistic Datasets（© 2022-2024 Biblica, Inc.、CC BY 4.0。本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible）',
   versification: 'TVTMS（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）',
   names: 'TIPNR・TAHOT（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）の事実をもとに、文は FishGate が作成',
+  lexicon: 'Brown-Driver-Briggs（BDB、1906年）。電子データは Open Scriptures Hebrew Bible Project の HebrewLexicon（CC BY 4.0）',
 });
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
@@ -56,11 +58,12 @@ const senseOf = new Map(), entryOf = new Map(), pendingBy = new Map(), pendingNo
 const headKey = (lang, lemma, strong, stem) => [lang, lemma, strong, stem || ''].join('\t');
 function loadCatalog() {
   if (senseOf.size) return;
+  const checked = readJson(path.join(ROOT, 'catalog', 'bdb', 'checked.json'));
   for (const [file] of BANDS) {
     const c = readJson(path.join(ROOT, 'catalog', `${file}.json`));
     for (const e of c.entries) {
       entryOf.set(e.no, e);
-      for (const s of e.senses) senseOf.set(`${e.no}:${s.n}`, [s.label, s.definition]);
+      for (const s of e.senses) senseOf.set(`${e.no}:${s.n}`, (checked[e.no] || []).includes(s.n) ? [s.label, s.definition, 1] : [s.label, s.definition]);
     }
     for (const u of c.undecided) {
       const k = headKey(u.lang, u.lemma, u.strong, u.stem);

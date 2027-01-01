@@ -219,10 +219,11 @@
 @H	מָעַל	4604	
 ?M 名詞 מַעַל（不実）または動詞 מָעַל（H4603）の不定詞と同じ語
 @H	מָשַׁךְ	4900	qal
-引く、引き寄せる|綱などで物や人を引っぱる。愛によって引くことにも使う|draw_out drew drag* draw drew_~_up pulled pulled_~_up draws drawn led go bear drags_away =SNG1:4
+引く、引き寄せる|綱などで物や人を引っぱる。愛によって引くことにも使う|draw_out drew drag* draw drew_~_up pulled pulled_~_up draws drawn led bear drags_away =SNG1:4
 （弓を）引く|矢を放つために弦を引く|=1KI22:34 =2CH18:33 =ISA66:19
 （時を）長く続ける|いつくしみや怒りを延ばす|continue prolong extend patient
 （角笛を）長く吹き鳴らす|長い音を出す|sounds_a_long_blast make_a_long_blast
+進む、繰り出す|人々や軍勢が列をなして動いて行く|go march advanced
 @H	מָשַׁךְ	4900	niphal
 （日が）延びる|定められた時が遅れる|*
 @H	מָשַׁךְ	4900	pual

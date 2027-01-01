@@ -520,9 +520,10 @@
 いけにえ|ほふって神に献げ、多くは食事を伴うもの|*
 @H	שָׁאַל	7592	qal
 尋ねる、問う|知りたいことを人に聞く|*
-求める、願う|ほしいものを人や神に頼む|ask requested desire asked_for ask_~_for borrow* borrows =1KI3:5 =1SA1:20 =EXO3:22
+求める、願う|ほしいものを人や神に頼む|ask requested desire asked_for ask_~_for =1KI3:5 =1SA1:20 =EXO3:22
 （神に、占いで）伺う|神やしかるべき者に答えを求める|inquired inquire consults =1SA23:2 =1SA28:6
 （安否を）問う|「平安を問う」の形で、あいさつを言う|=GEN43:27 =EXO18:7
+借りる|返すつもりで、しばらく使わせてもらう|borrow* borrows
 @H	שָׁאַל	7592	niphal
 （許しを）願い出る|その場を離れることなどを頼む|*
 @H	שָׁאַל	7592	hiphil

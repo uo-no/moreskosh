@@ -32,13 +32,13 @@
     "entries": 931,
     "entryTokens": 253106,
     "verbEntries": 555,
-    "senses": 2119,
+    "senses": 2120,
     "sensesPerEntry": {
       "1": 371,
       "2": 224,
       "3": 164,
-      "4": 103,
-      "5": 43,
+      "4": 102,
+      "5": 44,
       "6": 14,
       "7": 6,
       "8": 2,
@@ -50,7 +50,7 @@
     "unclassifiedTokens": 582,
     "entriesWithUnclassified": 18,
     "sensesByBasis": {
-      "condition": 1026,
+      "condition": 1027,
       "placesOnly": 202,
       "rest": 891
     },

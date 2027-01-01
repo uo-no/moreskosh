@@ -8,7 +8,7 @@
  *   A. データ（39書・929章の全部。ブラウザなし）：章の数が画面の一覧（book-data.js）・account.js と一致。どの形態素にも語義の状態が1つだけあり、
  *      指す語義・注が同じ章のファイルにある。英語グロスなどの欄が無い。語は変換データと一致。詳細の描画（red-reader.js）に英字の値・undefined が出ない。
  *   B. 39書すべて：本人で開くと、その章のデータだけを取りに行き、ヘブライ語の本文がデータと一致し、語の詳細が出る。
- *   C. 語義の状態：割り当て済み（ラベル・定義・下書きの印）、用例の未決定・見出しごとの未決定（理由）、対象外（区分）。グロスの欄＝語義のラベル。
+ *   C. 語義の状態：割り当て済み（ラベル・定義・「照合済み」か「下書き」の印。#982）、用例の未決定・見出しごとの未決定（理由）、対象外（区分）。グロスの欄＝語義のラベル。
  *   I. 同定（#981）：固有名詞・民族名の詳細に「同定」の欄（決定・候補・未決定）。古い配信データ・固有名詞でない語には出ない。PC とスマホ幅。
  *   D. 節番号：詩篇の表題、口語訳が次の節にまとめている節、ヘブライ語の2節が1節に当たる箇所。読む面と比較の面。
  *   E. 見える範囲：判定が false のアカウント（#980 の SQL の実行前・戻した後）・未ログインでは、ヘブライ語が出ず、データを取りに行かない。
@@ -44,7 +44,8 @@ function dataChecks() {
   const win = {};
   new Function('window', read('public', 'app', 'red', 'red-reader.js'))(win);
   const RR = win.RedReader;
-  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0, nm: 0, nc: 0, nu: 0 };
+  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0, nm: 0, nc: 0, nu: 0, ok: 0, draft: 0 };
+  const checked = JSON.parse(read('hebrew', 'catalog', 'bdb', 'checked.json')), marks = [];   /* #982 */
   const bad = [], latin = new Map(), srcWords = new Set(), outWords = new Set();
   for (const b of keys) {
     for (let c = 1; c <= BOOKS[b]; c++) {
@@ -65,14 +66,24 @@ function dataChecks() {
           if (isName) n[m.nm ? 'nm' : m.nc ? 'nc' : 'nu']++;
           if ((m.se && !(d.senses[m.se] && d.senses[m.se][0] && d.senses[m.se][1])) || (m.ue && !d.notes[m.ue])) bad.push(m.id);
         }
-        const text = RR.detailHtml(d, w.id).replace(/<code>[^<]*<\/code>/g, '').replace(/<[^>]+>/g, ' ');
+        const html = RR.detailHtml(d, w.id), main = [...w.m].reverse().find((m) => !m.e && !/^S/.test(m.mo || ''));
+        for (const m of w.m) if (m.se) {   /* 印は、照合の記録にある語義だけに付く */
+          const [no, s] = m.se.split(':'), is = (checked[no] || []).includes(Number(s));
+          n[is ? 'ok' : 'draft']++;
+          if ((d.senses[m.se][2] === 1) !== is || (is ? d.senses[m.se].length !== 3 : d.senses[m.se].length !== 2)) marks.push(m.id);
+        }
+        if (main && main.se) { const tag = (/<dd data-red-state="assigned">.*?<span class="red-tag">([^<]*)<\/span>/.exec(html) || [])[1]; if (tag !== (d.senses[main.se][2] === 1 ? '照合済み' : '下書き')) marks.push(`${w.id} ${tag}`); }
+        if (/確認済み/.test(html)) marks.push(`${w.id} 確認済み`);
+        const text = html.replace(/<code>[^<]*<\/code>/g, '').replace(/<[^>]+>/g, ' ');
         if (/undefined|null|NaN/.test(text)) bad.push(`${w.id} 描画`);
-        for (const x of text.replace(/\bH\d+[a-z]?\b/g, '').match(/[A-Za-z]{3,}/g) || []) if (!['lemma', 'Strong'].includes(x)) latin.set(x, (latin.get(x) || 0) + 1);
+        for (const x of text.replace(/\bH\d+[a-z]?\b/g, '').match(/[A-Za-z]{3,}/g) || []) if (!['lemma', 'Strong', 'BDB'].includes(x))   /* BDB は照合の注（#982） */
+           latin.set(x, (latin.get(x) || 0) + 1);
       }
     }
     for (const f of fs.readdirSync(path.join(ROOT, 'hebrew', 'data', b))) if (/^\d+\.json$/.test(f)) for (const t of JSON.parse(read('hebrew', 'data', b, f))) srcWords.add(t.wordId);
   }
   check('A 929章：どの形態素にも語義の状態がちょうど1つあり、語義・注が同じファイルにある。英語グロス・意味領域・LXX 対応の欄は無い', n.ch === 929 && !bad.length, JSON.stringify(n) + (bad.length ? ' ' + bad.slice(0, 5) : ''));
+  check('A 929章：「照合済み」と「下書き」の印が、BDB との照合の記録（checked.json）と一致し、「確認済み」とは出ない（#982）', !marks.length && n.ok > 0 && n.draft > 0 && n.ok + n.draft === n.se, `照合済み ${n.ok}・下書き ${n.draft} ${marks.slice(0, 5)}`);
   check('A 固有名詞・民族名の全用例に、同定の決定・候補・未決定のどれか1つがある（欠け・重複なし）', n.nm + n.nc + n.nu === JSON.parse(read('hebrew', 'names', 'stats.json')).tokens, `決定 ${n.nm}・候補 ${n.nc}・未決定 ${n.nu}`);
   check('A 929章：語が変換データと過不足なく一致（重複なし）', outWords.size === n.words && srcWords.size === n.words && [...srcWords].every((x) => outWords.has(x)), `${n.words}語`);
   check('A 全語の詳細に、英単語（英語グロス・日本語名の無い形態の値）が出ない', !latin.size, [...latin].slice(0, 8).join(' ') || 'なし');
@@ -150,12 +161,21 @@ function dataChecks() {
       if (!hit) { check(at, false, '該当の語が無い'); return; }
       const x = await detail(page, hit.w.id);
       check(at, ok(x, hit.main), x.sense.replace(/\n/g, '／'));
-      check(`${at}：グロスの欄は形態素ごとに、語義のラベル・未決定・対象外`, x.gloss.length === hit.w.m.length && x.gloss.every(([st, t], i) => { const m = hit.w.m[i]; return m.se ? st === 'assigned' && t === d.senses[m.se][0] : m.ex ? st === 'excluded' && /^対象外/.test(t) : st === 'undecided' && (m.uc ? /^未決定候補/.test(t) && m.uc.every((k) => t.includes(d.senses[k][0])) : t === '未決定'); }), JSON.stringify(x.gloss));
+      check(`${at}：グロスの欄は形態素ごとに、語義のラベル・未決定・対象外`, x.gloss.length === hit.w.m.length && x.gloss.every(([st, t], i) => { const m = hit.w.m[i]; return m.se ? st === 'assigned' && t === d.senses[m.se][0] + (d.senses[m.se][2] ? '' : '（下書き）') : m.ex ? st === 'excluded' && /^対象外/.test(t) : st === 'undecided' && (m.uc ? /^未決定候補/.test(t) && m.uc.every((k) => t.includes(d.senses[k][0])) : t === '未決定'); }), JSON.stringify(x.gloss));
       await shot(page, `pc-gen-${ch}-${x.state}`);
     };
-    await check1(page, 1, d, '割り当て済み：ラベル・定義・下書き', (m) => m.se, (x, m) => x.state === 'assigned' && x.sense.includes(d.senses[m.se][0]) && x.sense.includes('下書き') && x.sense.includes(d.senses[m.se][1]));
+    await check1(page, 1, d, '照合済み：ラベル・定義・「照合済み」の印と、その意味の注', (m) => m.se && d.senses[m.se][2], (x, m) => x.state === 'assigned' && x.sense.includes(d.senses[m.se][0]) && x.sense.includes('照合済み') && !x.sense.includes('下書き') && x.sense.includes(d.senses[m.se][1]) && /^「照合済み」は、語義の分け方を辞書（BDB）と照らし合わせたものです。この箇所への当てはめ.*下書きで、誤りを含みます。$/.test(x.nodict));
+    check('C 出典に BDB（電子データの作成者とライセンス）が出る（#982）', /語義の照合：.*Brown-Driver-Briggs.*Open Scriptures.*CC BY 4\.0/.test(await page.$eval('.red-src', (e) => e.textContent)));
+    {
+      const noMark = (name) => { const o = JSON.parse(object(name)); for (const s of Object.values(o.senses)) s.length = 2; delete o.source.lexicon; return JSON.stringify(o); };
+      const o = await open('/prep/GEN/1', 'member', { data: noMark }), y = await detail(o.page, findWord(d, (m) => m.se && d.senses[m.se][2]).w.id);
+      check('C 照合の印の入っていない古い配信データ：すべて「下書き」で、これまでの注意書き', /下書き/.test(y.sense) && !/照合済み/.test(y.sense) && /^語義とグロスは下書きです。/.test(y.nodict) && !o.page.errors.length, y.sense.replace(/\n/g, '／'));
+      await o.ctx.close();
+    }
     await check1(page, 1, d, '用例の未決定：「未決定」と理由', (m) => m.un, (x) => x.state === 'undecided' && /^未決定\n.{8,}/.test(x.sense));
     const g4 = await open('/prep/GEN/4', 'owner');   /* 1章には固有名詞が無い */
+    const d4 = chapter('GEN', 4);
+    await check1(g4.page, 4, d4, '照合できていない語義：ラベル・定義・「下書き」の印', (m) => m.se && !d4.senses[m.se][2], (x, m) => x.state === 'assigned' && x.sense.includes(d4.senses[m.se][0]) && x.sense.includes('下書き') && !x.sense.includes('照合済み') && x.sense.includes(d4.senses[m.se][1]));
     await check1(g4.page, 4, chapter('GEN', 4), '対象外：固有名詞', (m) => m.ex === 'Np', (x) => x.state === 'excluded' && /^対象外（固有名詞）/.test(x.sense));
     await g4.ctx.close();
     await ctx.close();
@@ -254,7 +274,7 @@ function dataChecks() {
       const { ctx, page, log } = await open('/prep/GEN/1', 'member', { viewport });
       check(`E ${at} 印の無い FishGate の利用者：本文がデータと一致し、その章だけを取りに行く`, (await chips(page)) === wantChips(d) && log.obj.join() === 'GEN/1.json' && log.judge === 1, JSON.stringify(log));
       const a = findWord(d, (m) => m.se), x = await detail(page, a.w.id);
-      check(`E ${at} 印の無い FishGate の利用者：決定済みの語義に「下書き」と注意書きが付き、「候補」は付かない`, x.state === 'assigned' && x.draft && /下書き/.test(x.sense) && !/候補/.test(x.sense), x.sense.replace(/\n/g, '／'));
+      check(`E ${at} 印の無い FishGate の利用者：決定済みの語義に「照合済み」か「下書き」と注意書きが付き、「候補」は付かない`, x.state === 'assigned' && x.draft && x.sense.includes(d.senses[a.main.se][2] ? '照合済み' : '下書き') && !/候補/.test(x.sense), x.sense.replace(/\n/g, '／'));
       await shot(page, `${viewport === PC ? 'pc' : 'phone'}-member-gen-1-assigned`);
       if (viewport === PHONE) { await ctx.close(); continue; }
       const u = findWord(d, (m) => m.uc), y = await detail(page, u.w.id);
