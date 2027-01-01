@@ -1,4 +1,4 @@
-{"status":"draft","book":"RUT","columns":["tokenId","entry","sense","by"],
+{"status":"draft","book":"RUT","columns":["tokenId","entry","sense","by","candidates","candidatesBy"],
 "verses":{
 "1:13":[["o080010130012",6548,1,"o"],["o080010130062",6548,1,"o"],["o080010130071",8270,1,"o"]],
 "2:1":[["o080020010031",6652,1,"o"]],

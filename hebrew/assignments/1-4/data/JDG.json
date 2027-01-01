@@ -1,4 +1,4 @@
-{"status":"draft","book":"JDG","columns":["tokenId","entry","sense","by"],
+{"status":"draft","book":"JDG","columns":["tokenId","entry","sense","by","candidates","candidatesBy"],
 "verses":{
 "1:6":[["o070010060101",6344,1,"o"]],
 "1:7":[["o070010070061",6344,1,"o"]],

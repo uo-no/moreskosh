@@ -1,4 +1,4 @@
-{"status":"draft","book":"HAB","columns":["tokenId","entry","sense","by"],
+{"status":"draft","book":"HAB","columns":["tokenId","entry","sense","by","candidates","candidatesBy"],
 "verses":{
 "1:1":[["o350010010012",1337,1,"o"],["o350010010031",1626,1,"p"]],
 "1:2":[["o350010020021",1907,2,1],["o350010020041",2840,1,"o"],["o350010020071",1277,1,"o"],["o350010020091",1424,1,"o"]],

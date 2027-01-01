@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const load = require('./lib-catalog.cjs');
+const cand = require('./lib-candidates.cjs');
 const { CODES, group, count, cmp } = load;
 
 const args = process.argv.slice(2);
@@ -157,6 +158,8 @@ const WHY = {
   D: '読みが分かれる：目録の「要確認」の注にある箇所',
 };
 const entries = [], result = new Map();
+const KINDS = fs.readFileSync(path.join(BASE, '..', 'signals', 'kinds.txt'), 'utf8');
+const clues = cand.features({ SYN, near, nfc, kinds: cand.loadKinds(KINDS, nfc) });
 order.forEach((k, i) => {
   const d = draft.get(k); if (!d || d.undecided) return;
   const a = units.get(k), [lang, lemma, strong, stem] = k.split('\t'), no = L.offset + i + 1, ex = extra.get(k);
@@ -199,6 +202,22 @@ order.forEach((k, i) => {
     else { tally[r.j].tokens++; if (r.c === 'place') tally[r.j].places++; else if (r.c !== 'only') r.c.n++; }
     result.set(w.id, { no, ...r });
   }
+  // 未決定の用例に候補を置く（#979。作り方は lib-candidates.cjs）
+  const openToks = a.filter((w) => result.get(w.id).u), K = d.senses.length, everySense = d.senses.map((_, j) => j);
+  if (openToks.length) {
+    const narrow = openToks.some((w) => result.get(w.id).u === 'N') ? cand.narrower(a.filter((w) => !result.get(w.id).u).map((w) => ({ j: result.get(w.id).j, f: clues(w) })), K) : null;
+    for (const w of openToks) {
+      const r = result.get(w.id);
+      let js = null, how = 'a';
+      if (K === 1) { js = [0]; how = '1'; }
+      else if (r.u === 'X' || r.u === 'S') {
+        const hit = conds.filter((c) => c.f(w)), other = hit.flatMap((c) => (block.get(w.en + '\t' + w.tag) || []).filter(([v, j]) => j !== c.j && c.f(v)).map((x) => x[1]));
+        js = [...new Set([...hit.map((c) => c.j), ...other])].sort((x, y) => x - y); how = 'c';
+        if (js.length < 2) throw new Error('条件の候補が二つに満たない: ' + w.id);
+      } else if (r.u === 'N') { js = narrow(clues(w)); if (js) how = 'e'; }
+      r.cand = (js || everySense).map((j) => j + 1); r.how = how;
+    }
+  }
   for (const c of added) if (!a.some((w) => c.f(w))) errors.push(`${c.at} 条件に合う用例が無い: ${c.src}（${no} ${lemma}）`);
   // 語義ごとの記録
   const senses = d.senses.map((s, j) => {
@@ -238,7 +257,7 @@ for (const [book, ws] of group(all, (w) => w.book)) {
       const row = [];
       for (const w of vs) {
         const r = result.get(w.id);
-        if (r) { row.push([w.id, r.no, r.u ? null : r.j + 1, code(r)]); c[r.u ? 'undecided' : 'assigned']++; written++; }
+        if (r) { row.push(r.u ? [w.id, r.no, null, r.u, r.cand, r.how] : [w.id, r.no, r.j + 1, code(r)]); c[r.u ? 'undecided' : 'assigned']++; written++; }
         else if (isExcluded(w)) c.excluded++;
         else if (targetSet.has(w.id)) c.entryUndecided++;
         else c[band.othersKey]++;
@@ -247,7 +266,7 @@ for (const [book, ws] of group(all, (w) => w.book)) {
     }
     chapters.push(c); out.push(lines.join(',\n'));
   }
-  files.set(`data/${book}.json`, `{"status":"draft","book":"${book}","columns":["tokenId","entry","sense","by"],\n"verses":{\n${out.filter(Boolean).join(',\n')}\n}}\n`);
+  files.set(`data/${book}.json`, `{"status":"draft","book":"${book}","columns":["tokenId","entry","sense","by","candidates","candidatesBy"],\n"verses":{\n${out.filter(Boolean).join(',\n')}\n}}\n`);
 }
 const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
 for (const c of chapters) c.assignedPct = pct(c.assigned, c.assigned + c.undecided);
@@ -275,13 +294,21 @@ const R = {
   entriesFullyAssigned: entries.filter((e) => !e.undecided).length, entriesFullyUndecided: entries.filter((e) => !e.assigned).length,
   chapters: { total: chapters.length, min: Math.min(...chapters.map((c) => c.assignedPct)), max: Math.max(...chapters.map((c) => c.assignedPct)) },
 };
+// 未決定の用例の候補（#979）
+{
+  const open = [...result.values()].filter((r) => r.u), count = (f) => { const o = {}; for (const r of open) { const k = f(r); o[k] = (o[k] || 0) + 1; } return Object.fromEntries(Object.entries(o).sort((x, y) => (+x[0] - +y[0]) || cmp(x[0], y[0]))); };
+  const senseCount = new Map(entries.map((e) => [e.no, e.senses.length]));
+  for (const r of open) if (!r.cand || !r.cand.length || new Set(r.cand).size !== r.cand.length || r.cand.some((n) => n < 1 || n > senseCount.get(r.no))) throw new Error('候補の無い、または目録に無い候補のある未決定がある');
+  R.candidates = { tokens: open.length, missing: undecidedN - open.length, by: Object.fromEntries(Object.entries(count((r) => r.how)).map(([k, n]) => [k, { label: cand.BY[k], tokens: n }])), size: count((r) => r.cand.length), reasonBy: count((r) => r.u + r.how) };
+  if (R.candidates.missing) throw new Error('候補の件数が未決定と合わない');
+}
 const catalogTokens = JSON.parse(fs.readFileSync(path.join(L.dir, `${band.catalogReport}.json`), 'utf8')).catalog.entryTokens;
 if (R.coverage.missing || written !== total || total !== catalogTokens || result.size !== total) throw new Error('全数照合に欠けがある');
 if (sum(senses, (x) => x.s.assigned) !== assigned || sum(chapters, (c) => c.assigned) !== assigned || sum(chapters, (c) => c.undecided) !== undecidedN) throw new Error('件数の内訳が合わない');
 if (sum(chapters, (c) => c.tokens - c.assigned - c.undecided - c.entryUndecided - c.excluded - c[band.othersKey])) throw new Error('章の内訳が合わない');
 if (sum(senses, (x) => sum(x.s.conditions || [], (c) => c.tokens)) !== R.assignedBy.condition) throw new Error('条件ごとの件数が合わない');
 
-files.set('conditions.json', `{"status":"draft","note":"語義ごとの割り当て条件と件数。if の書き方は source/conditions.txt の冒頭。英語は MACULA の英語グロスで、表示用ではない","sets":${JSON.stringify(Object.fromEntries([...sets].map(([k, v]) => [k, [...v]])))},"undecided":${JSON.stringify(WHY)},\n"entries":[\n${rows(entries.map(({ single, rest, ...e }) => e))}\n]}\n`);
+files.set('conditions.json', `{"status":"draft","note":"語義ごとの割り当て条件と件数。if の書き方は source/conditions.txt の冒頭。英語は MACULA の英語グロスで、表示用ではない","sets":${JSON.stringify(Object.fromEntries([...sets].map(([k, v]) => [k, [...v]])))},"undecided":${JSON.stringify(WHY)},"candidatesBy":${JSON.stringify(cand.BY)},\n"entries":[\n${rows(entries.map(({ single, rest, ...e }) => e))}\n]}\n`);
 files.set('REPORT.json', JSON.stringify(R, null, 2) + '\n');
 const name = (e) => `${e.lemma}${e.lang === 'A' ? '（アラム語）' : ''} ${e.strong.replace('|', '／')}${e.stem ? ' ' + e.stem : ''}`;
 const books = [...group(chapters, (c) => c.book)].map(([b, cs]) => { const f = (k) => sum(cs, (c) => c[k]); return { b, a: f('assigned'), u: f('undecided'), x: f('excluded'), l: f(band.othersKey), e: f('entryUndecided') }; });
@@ -302,6 +329,14 @@ ${T(['根拠', '用例'], [['条件（英語グロス・TAHOT の意味タグ・
 ## 未決定の理由
 
 ${T(['理由', '用例'], Object.values(R.undecidedBy).map((x) => [x.label, x.tokens]))}
+
+## 未決定の候補
+
+未決定の用例には、ありうる語義を候補として置いた（キュー #979）。**候補は決定ではない。**一つだけの候補も同じ。作り方は \`tools/lib-candidates.cjs\`。
+
+${T(['候補の作り方', '用例'], Object.values(R.candidates.by).map((x) => [x.label, x.tokens]))}
+
+${T(['候補の数', '用例'], Object.entries(R.candidates.size))}
 
 ## 目録で「残り」を根拠にしていた語義
 
