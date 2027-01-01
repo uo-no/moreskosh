@@ -64,6 +64,9 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
     await page.waitForTimeout(400);
     const t = (await notes(page, MID)).find((x) => x.v === '42');
     check('C 「*」を押すと、その節の下の注記へ寄って色が付く', t && t.target && t.seen, t);
+    const help = (p) => p.$$eval('.cmp-nan-help', (a) => a.filter((e) => e.getClientRects().length).map((e) => ({ v: (e.closest('.cmp-nan') || { dataset: {} }).dataset.v, t: e.textContent })));
+    const h = (await help(page)).filter((x) => x.v === '42');
+    check('#987 寄せた注記の中に、SBLGNT・NA28・「＊」の説明', h.length >= 1 && h[0].t.includes('ギリシャ語本文の校訂版です') && h[0].t.includes('表示中の本文はSBLGNT'), h);
     await ctx.close();
   }
   {
@@ -82,6 +85,7 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log(`${ok ? 'P
     await page.waitForTimeout(1200); await settle(page);
     const t = (await notes(page, CMP)).find((x) => x.v === '41');
     check('D 「*」→ 比較の 1:41 の頁の SBLGNT の下の注記', t && t.target && t.seen, t);
+    check('#987 スマホ：その注記の中に説明', (await page.locator('.cmp-gk + .cmp-nan[data-v="41"] .cmp-nan-help').count()) === 1);
     await ctx.close();
   }
   {

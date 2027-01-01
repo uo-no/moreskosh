@@ -3296,7 +3296,9 @@
     for (const e of ch.entries) if (!r.includes(e.label) && mineHave(e).length) r.push(e.label);
     return r;
   }
-  const MINE_NOTE = '貼った本文はこの端末のブラウザにだけ保存され、どこにも送信されません。訳名ごとに分けて保存します。ブラウザのデータを消すと、貼った本文も消えます。';
+  /* #987：保存先の一文（凍結文）は入力欄のすぐ下に1行で置き、残りの注意はこれまでの場所に置く（同じ趣旨を2回書かない） */
+  const MINE_WHERE = 'この端末の中だけに保存されます。アカウントには保存されません。';
+  const MINE_NOTE = '訳名ごとに分けて保存します。ブラウザのデータを消すと、貼った本文も消えます。';
   /* 「拡張から受け取る」（#565）：拡張機能が「ある」と合図したときだけ出す */
   const mineExtBtn = () => `<button type="button" data-mine="ext" class="cmp-mine-extb app-btn app-btn--sm"${extReady ? '' : ' hidden'} title="同じ端末の拡張機能に保存してある、この章の訳とメモを受け取ります">拡張から受け取る</button>`;
   /* 受け取った観察メモ（#565 仕様5）：その節のブロックの中、訳の行の下に出す（文章は受け取ったまま。手を加えない） */
@@ -3442,6 +3444,7 @@
       + `<p class="cmp-mine-guide">アプリのコピーもそのまま貼れます：新改訳アプリ（末尾に「書名　章節」の行）、ESV アプリ（先頭に「Matthew 1:1-3」、本文に [1] [2]）、bible.com の共有（末尾に URL）は、箇所を読み取って割り振りの確認画面を出します。印の無い文は、今開いている章の開始節から1行＝1節で割り振る確認画面になります（割れない段落は割りません）。</p></details>`
       + `<label class="cmp-mine-lrow"><span>訳名</span><input type="text" class="cmp-mine-label app-input app-input--sm" maxlength="60" value="${esc(lab)}" data-auto="${auto}" placeholder="例：新改訳2017" aria-label="訳名（ラベル）"></label>`
       + `<textarea class="cmp-mine-in app-input" rows="8" aria-label="手元の訳（${refText}）" spellcheck="false">${esc(pre)}</textarea>`
+      + `<p class="cmp-mine-where">${MINE_WHERE}</p>`
       + `<p class="cmp-mine-sum" role="status"${sum ? '' : ' hidden'}>${sum ? esc(sum.text) : ''}</p>`
       + `<div class="cmp-mine-act cmp-mine-edbar"><button type="button" data-mine="import" class="is-primary app-btn app-btn--primary app-btn--sm">${sum && sum.review ? '確認して取り込む' : '取り込む'}</button>${anyText ? '<button type="button" class="app-btn app-btn--sm" data-mine="cancel">やめる</button>' : ''}${mineExtBtn()}</div>`
       + `<p class="cmp-mine-note">${MINE_NOTE}</p>${msgHtml}${minePendingHtml()}${mineMemoNote()}</div>`;
@@ -4390,6 +4393,7 @@
         const line = body.querySelector(read ? `.cmp-verse[data-v="${v}"] > .cmp-verse-b > .cmp-run-gk` : `.cmp-verse-b > .cmp-gk[data-v="${v}"]`);
         if (line) line.insertAdjacentHTML('afterend', naNoteHtml(v, list));
       }
+      naHelpPlace(body);
     }
     if (read) {
       body.querySelectorAll('.cmp-vh[data-v]').forEach((b) => {
@@ -4420,8 +4424,18 @@
     const marked = it.judgment === 'affects';
     return `<div class="cmp-nan-i${marked ? ' is-marked' : ''}"><p class="cmp-nan-r">${naLineHtml(it)}</p>${marked && it.note ? `<p class="cmp-nan-n">${esc(it.note)}</p>` : ''}</div>`;
   }).join('')}</div>`;
+  /* #987：SBLGNT・NA28・「＊」の意味（凍結文）と、表示中の本文がどちらか。ヘルプの印は足さず、注記の中に文で置く。
+       比較の面と PC の本文：面ごとに1か所（最初の注記。「*」などで注記へ寄せたら、その注記へ移す）。
+       ページ送りの面（スマホ）：1画面に1節なので、どの節の注記にも置く。辞書の面：「本文の違い」の見出しの下 */
+  const NA_HELP = '<div class="cmp-nan-help"><p>SBLGNTとNA28は、ギリシャ語本文の校訂版です。＊は、版によって読みが違う箇所を示します。</p><p>表示中の本文はSBLGNTです。</p></div>';
+  function naHelpPlace(body) {
+    const notes = [...body.querySelectorAll('.cmp-nan')];
+    const at = body.classList.contains('cmp-paged') ? notes : notes.slice(0, 1);
+    if (body.querySelector('.cmp-nan-help')) return;
+    at.forEach((n) => n.insertAdjacentHTML('beforeend', NA_HELP));
+  }
   /* #923：辞書の面の「本文の違い」のカード */
-  const naBoxHtml = (list) => `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p><ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
+  const naBoxHtml = (list) => `<p class="cmp-vd-h">本文の違い<span class="cmp-vd-n">（${list.length}件）</span></p>${NA_HELP}<ol class="cmp-na28">${list.map(na28ItemHtml).join('')}</ol>`;
   /* #969：注記を見える位置へ寄せて、少しの間だけ色を付ける */
   let naTimer = 0;
   function naReveal(note) {
@@ -4429,6 +4443,10 @@
     if (!sc) return;
     const paged = sc.classList.contains('cmp-page') ? sc.closest('.cmp-body') : null;
     if (paged) goPage(paged, pageOfVerse(paged, Number(note.dataset.v)), false);
+    else {   /* #987：説明を、寄せた先の注記へ移す（高さが変わるので、位置を測る前に） */
+      const help = sc.querySelector('.cmp-nan-help');
+      if (help) note.appendChild(help);
+    }
     const r = note.getBoundingClientRect(), br = sc.getBoundingClientRect();
     sc.scrollTop += (r.top - br.top) - sc.clientHeight / 4;
     main.querySelectorAll('.cmp-nan.is-target').forEach((el) => el.classList.remove('is-target'));
@@ -4587,10 +4605,13 @@
     const rest = one ? items.filter((it) => Number(it.v) !== v) : [];
     const listHtml = (a) => `<ol class="cmp-link-list">${a.map((it) => linkItemHtml('parallel', it, names)).join('')}</ol>`;
     let h = '';
+    /* #987：それぞれの一覧の先頭に、何の一覧かを1行で示す（凍結文。切り替えの側と一緒に出し分ける） */
+    const def = (side, text) => `<p class="cmp-rel-def" data-rel="${side}">${text}</p>`;
+    if (items.length) h += def('par', '同じ出来事や言葉を伝える箇所');
     /* #896：件数は切り替えの行にある。見出しは、選んだ節の分とほかの節の分が両方あるときの、選んだ節の分にだけ付ける（#940） */
     if (here.length) h += `<section class="cmp-xr cmp-xr-pl" data-rel="par">${rest.length ? `<h3 class="cmp-xr-t">${esc(v)}節の並行箇所（${here.length}件）</h3>` : ''}${listHtml(here)}</section>`;
     if (rest.length) h += `<section class="cmp-xr cmp-xr-rest" data-rel="par">${listHtml(rest)}</section>`;
-    if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref" data-rel="xr">${r.h}</section>`;
+    if (r && r.n) h += `${def('xr', '関連する箇所への参照')}<section class="cmp-xr cmp-xr-ref" data-rel="xr">${r.h}</section>`;
     if (wd && wd.total) h += `<section class="cmp-xr cmp-wit" data-rel="bg">${WIT.listHtml(wd, witMoreNow(), witHref)}</section>`;
     if (h) h = relSwitchHtml(items.length, r ? r.n : 0, v, wd ? wd.total : null) + h;
     const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '') + (wd && wd.excerpts ? linkSrc(window.CompareWitness.NOTICE) : '');
