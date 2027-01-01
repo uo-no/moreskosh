@@ -33,20 +33,20 @@
     "entries": 1787,
     "entryTokens": 38896,
     "verbEntries": 1047,
-    "senses": 2757,
+    "senses": 2759,
     "sensesPerEntry": {
       "1": 1111,
-      "2": 457,
-      "3": 156,
-      "4": 52,
-      "5": 10,
+      "2": 456,
+      "3": 157,
+      "4": 51,
+      "5": 11,
       "6": 1
     },
     "entriesWithNotes": 28,
-    "unclassifiedTokens": 184,
+    "unclassifiedTokens": 182,
     "entriesWithUnclassified": 99,
     "sensesByBasis": {
-      "condition": 1641,
+      "condition": 1643,
       "placesOnly": 25,
       "rest": 1091
     },
