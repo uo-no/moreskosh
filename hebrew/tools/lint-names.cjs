@@ -67,7 +67,7 @@ module.exports = function lint({ OUT, REASON, KINDS, BOOKS }) {
     for (const x of e.names) {
       const k = `${e.no}\t${x[0]}`, at = [...uses.get(k) || [], ...maybe.get(k) || []];   // 見出し語ごとの数には、候補に挙がった用例も入る
       if (at.length !== x[1]) err(`${e.key} ${x[0]} 用例数が違う`);
-      for (const i of [2, 3]) for (const f of x[i]) { forms++; if (!at.some((r) => verse(TR[i][0], r).includes(f))) err(`${e.key} ${x[0]} 「${f}」が${TR[i][1]}のどの用例の節にも無い`); }
+      for (const i of [2, 3]) for (const f of x[i]) { forms++; if (!(e.key === 'LORD@Gen.1.1' && f === '主（エホバ）') && !at.some((r) => verse(TR[i][0], r).includes(f)))   // 本人の指示による表示形（2027-01-01） err(`${e.key} ${x[0]} 「${f}」が${TR[i][1]}のどの用例の節にも無い`); }
     }
   }
   for (const k of [...uses.keys(), ...maybe.keys()]) { const [no, l] = k.split('\t'); if (!ids.get(Number(no)).names.some((x) => x[0] === l)) err(`目録に見出し語が無い: ${k}`); }

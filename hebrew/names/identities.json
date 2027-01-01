@@ -4,7 +4,7 @@
 "source": "TIPNR・TAHOT（STEPBible.org、Tyndale House Cambridge、CC BY 4.0）の事実の欄",
 "fields": "names＝[見出し語, 用例数, 口語訳の形, 文語訳の形]",
 "entries": [
-{"no":1,"key":"LORD@Gen.1.1","kind":"神","text":"イスラエルの神の名（神聖四文字）。口語訳は「主」と訳し、文語訳は「ヱホバ」と書く","by":"hand","count":6876,"candidate":0,"basis":{"tipnr":"LORD@Gen.1.1","refs":["GEN 2:4","GEN 2:5","GEN 2:7","GEN 2:8","GEN 2:9"]},"names":[["יהוה",6519,[],["ヱホバ"]],["יְהֹוִה",306,[],["ヱホバ"]],["יָהּ",50,[],["ヱホバ","ヤハ"]],["יְהוָה",1,[],["ヱホバ"]]]},
+{"no":1,"key":"LORD@Gen.1.1","kind":"神","text":"イスラエルの神の名（神聖四文字）。口語訳などは「主」と訳す。読みはエホバ","by":"hand","count":6876,"candidate":0,"basis":{"tipnr":"LORD@Gen.1.1","refs":["GEN 2:4","GEN 2:5","GEN 2:7","GEN 2:8","GEN 2:9"]},"names":[["יהוה",6519,["主（エホバ）"],[]],["יְהֹוִה",306,["主（エホバ）"],[]],["יָהּ",50,["主（エホバ）"],["ヤハ"]],["יְהוָה",1,["主（エホバ）"],[]]]},
 {"no":2,"key":"Eden@Gen.2.8","kind":"地","text":"神が園を設けた所","by":"hand","count":14,"candidate":0,"basis":{"tipnr":"Eden@Gen.2.8","refs":["GEN 2:8","GEN 2:10","GEN 2:15","GEN 3:23","GEN 3:24"]},"names":[["עֵדֶן",14,["エデン"],["エデン"]]]},
 {"no":3,"key":"Pishon@Gen.2.11","kind":"地","text":"創世2:11にだけ出る地名","by":"facts","count":1,"candidate":0,"basis":{"tipnr":"Pishon@Gen.2.11","refs":["GEN 2:11"]},"names":[["פִּישׁוֹן",1,["ピソン"],["ピソン"]]]},
 {"no":4,"key":"Havilah@Gen.2.11","kind":"地","text":"創世2:11にだけ出る地名","by":"facts","count":1,"candidate":0,"basis":{"tipnr":"Havilah@Gen.2.11","refs":["GEN 2:11"]},"names":[["חֲוִילָה",1,["ハビラ"],["ハビラ"]]]},
@@ -3789,7 +3789,7 @@
 {"no":3783,"key":"Nebo@Isa.46.1","kind":"神","text":"バビロンの神の名","by":"hand","count":1,"candidate":0,"basis":{"tipnr":"Nebo@Isa.46.1","refs":["ISA 46:1"]},"names":[["נְבוֹ",1,["ネボ"],["ネボ"]]]},
 {"no":3784,"key":"Syene@Isa.49.12#a:סִינִים","kind":"地","text":"イザヤ49:12にだけ出る地名。スエネと同じ所とみる見方がある","by":"facts","count":1,"candidate":0,"basis":{"tipnr":"Syene@Isa.49.12","refs":["ISA 49:12"]},"names":[["סִינִים",1,["スエネ"],["シニム"]]]},
 {"no":3785,"key":"Ephah@Isa.60.6","kind":"地","text":"イザヤ60:6にだけ出る地名","by":"facts","count":1,"candidate":0,"basis":{"tipnr":"Ephah@Isa.60.6","refs":["ISA 60:6"]},"names":[["עֵיפָה",1,["エパ"],["エバ"]]]},
-{"no":3786,"key":"Jerusalem@Gen.14.18#a:יהוה","kind":"地","text":"将来のエルサレムに与えられる名の中の、神の名（イザヤ60:14、エゼキエル48:35）","by":"hand","count":2,"candidate":0,"basis":{"tipnr":"Jerusalem@Gen.14.18","refs":["ISA 60:14","EZK 48:35"]},"names":[["יהוה",2,[],["ヱホバ"]]]},
+{"no":3786,"key":"Jerusalem@Gen.14.18#a:יהוה","kind":"地","text":"将来のエルサレムに与えられる名の中の、神の名（イザヤ60:14、エゼキエル48:35）","by":"hand","count":2,"candidate":0,"basis":{"tipnr":"Jerusalem@Gen.14.18","refs":["ISA 60:14","EZK 48:35"]},"names":[["יהוה",2,["主（エホバ）"],[]]]},
 {"no":3787,"key":"Jerusalem@Gen.14.18#a:חֶפְצִיבָהּ","kind":"地","text":"将来のシオンに与えられる名（イザヤ62:4）。口語訳は意味で訳す","by":"hand","count":2,"candidate":0,"basis":{"tipnr":"Jerusalem@Gen.14.18","refs":["ISA 62:4"]},"names":[["חֵפֶץ",1,[],["ヘフジバ"]],["בְּ",1,[],["ヘフジバ"]]]},
 {"no":3788,"key":"Fortune@Isa.65.11","kind":"神","text":"幸運の神の名（イザヤ65:11）","by":"hand","count":1,"candidate":0,"basis":{"tipnr":"Fortune@Isa.65.11","refs":["ISA 65:11"]},"names":[["גַּד",1,[],["ガド"]]]},
 {"no":3789,"key":"Destiny@Isa.65.11","kind":"神","text":"運命の神の名（イザヤ65:11）","by":"hand","count":1,"candidate":0,"basis":{"tipnr":"Destiny@Isa.65.11","refs":["ISA 65:11"]},"names":[["מְנִי",1,[],["メニ"]]]},
