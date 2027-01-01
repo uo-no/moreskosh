@@ -41,6 +41,10 @@
 | `names/source/` | 同定の原稿：`identities-*.txt`（文）、`rules.cjs`（分け方と個々の決定）、`forms.txt`（日本語の名の形と根拠の節）。**同定を直すときはここを直して再生成する** |
 | `names/REPORT-981.md` | 同定の報告（件数・決め方・未決定の理由・説明文を写していないことの確かめ方）。手で書いたもの |
 | `tools/build-names.cjs`・`tools/lib-names.cjs`・`tools/lint-names.cjs` | 同定の生成・素材（TIPNR・TAHOT）の読み込み・検査。`--check` で一致確認、`--lint` は素材なしで動く |
+| `entry-undecided/data.json` | **見出しごと未決定だった446件の処理の下書き**（キュー #983）。用例ごとに決定・候補・同定・対象外のどれか1つと、根拠・理由。目録・割り当て・同定は変えず、配信の生成で上に重ねる。生成物 |
+| `entry-undecided/source/` | 上の原稿：`decisions.txt`（見出しごとの処理と根拠）、`names.txt`（`names/identities.json` に無くて足した同定）。**処理を直すときはここを直して再生成する** |
+| `entry-undecided/REPORT-983.md` | 上の報告（件数・決め方・残したもの）。手で書いたもの |
+| `tools/build-entry-undecided.cjs` | 上の生成と検査（欠け・重複・番号の実在・名の形・文面）。素材は要らない。`--check` で一致確認、`--stats` で件数 |
 | `signals/` | **未決定に効く手がかりの実測**（キュー #977）。まとめは `REPORT-977.md`。測っただけで、割り当てには使っていない。`kinds.txt`（名詞の種類）と `readings.tsv`（読んだ用例）は手で書いたもの、ほかの TSV と `summary.json` は生成物 |
 | `tools/measure-signals.cjs` | 上の実測。`--check` は #977 の時点の割り当てでだけ一致する（#978 で割り当てが変わった） |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
@@ -52,7 +56,7 @@
 | `tools/verify-deu.cjs` | 変換結果の検査（件数・識別子・残渣・収録しない欄・素材との一字一句の照合） |
 | `dist/DEU/<章>.json` | 配信用（#693。語義の下書きは #975）。**日本語訳の章ごと**（34ファイル）。英語グロス・role 等を落とした許可リストの形。ヘブライ語の番号はずれる節にだけ `hc`・`hv` |
 | `dist/<書>/<章>.json` | 残り38書の配信用（#975）。`tools/build-delivery.cjs` で作る。リポジトリには置かない（`.gitignore`） |
-| `tools/build-delivery.cjs` | `data/`・`catalog/`・`assignments/`・`names/` → `dist/` の生成（39書、#975）。`--check` で一致確認、`--stats` で容量 |
+| `tools/build-delivery.cjs` | `data/`・`catalog/`・`assignments/`・`names/`・`entry-undecided/` → `dist/` の生成（39書、#975）。`--check` で一致確認、`--stats` で容量 |
 | `tools/upload-delivery.cjs` | `dist/` を非公開バケット `red-edition` の `<書>/<章>.json` に置く。手順は `docs/development/red-edition-ot-display.md`（本人が service role の鍵で実行。`--check` で一致確認） |
 
 ## 出典とライセンス

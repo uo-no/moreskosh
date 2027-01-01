@@ -44,7 +44,7 @@ function dataChecks() {
   const win = {};
   new Function('window', read('public', 'app', 'red', 'red-reader.js'))(win);
   const RR = win.RedReader;
-  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0, nm: 0, nc: 0, nu: 0, ok: 0, draft: 0 };
+  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0, nm: 0, nc: 0, nu: 0, ok: 0, draft: 0, ueCand: 0, nx: 0 };
   const checked = JSON.parse(read('hebrew', 'catalog', 'bdb', 'checked.json')), marks = [];   /* #982 */
   const bad = [], latin = new Map(), srcWords = new Set(), outWords = new Set();
   for (const b of keys) {
@@ -59,10 +59,17 @@ function dataChecks() {
           const st = ['se', 'un', 'ue', 'ex'].filter((k) => m[k]);
           if (st.length !== 1) { bad.push(m.id); continue; }
           n[st[0]]++;
-          if (m.un ? !(Array.isArray(m.uc) && m.uc.length && new Set(m.uc).size === m.uc.length && m.uc.every((k) => d.senses[k] && d.senses[k][0]) && /^[cea1]$/.test(m.ub) && (m.ub === '1') === (m.uc.length === 1)) : (m.uc || m.ub)) bad.push(`${m.id} 候補`);
+          if (m.un ? !(Array.isArray(m.uc) && m.uc.length && new Set(m.uc).size === m.uc.length && m.uc.every((k) => d.senses[k] && d.senses[k][0]) && /^[cea1]$/.test(m.ub) && (m.ub === '1') === (m.uc.length === 1))
+            /* #983：見出しごとの未決定の候補。目録に無い読みは定義が空で、ub は持たない */
+            : m.ue ? m.ub || (m.uc && !(m.uc.length && new Set(m.uc).size === m.uc.length && m.uc.every((k) => d.senses[k] && d.senses[k][0] && (d.senses[k][1] || /^r\d+$/.test(k))))) : (m.uc || m.ub)) bad.push(`${m.id} 候補`);
           if (m.un) n.cand += m.uc ? 1 : 0;
           const isName = m.ex === 'Np' || m.ex === 'Ng';   /* #981：同定は固有名詞・民族名だけに、決定・候補・未決定のどれか1つ */
-          if (isName ? !!m.nm === !!m.nu || (m.nc && !(m.nu && m.nc.length > 1)) || [m.nm, ...(m.nc || [])].some((k) => k && !(d.names[k] && d.names[k][0] && d.names[k][3])) : m.nm || m.nc || m.nu) bad.push(`${m.id} 同定`);
+          if (m.ue && (m.uc || m.nc)) n.ueCand++;
+          if (m.ex === 'Nx') n.nx++;
+          const named = (k) => d.names && d.names[k] && d.names[k][0] && d.names[k][3];
+          if (m.ex === 'Nx') { if (!named(m.nm) || m.nc || m.nu) bad.push(`${m.id} 固有名の一部`); }   /* #983 */
+          else if (m.ue && m.nc) { if (m.nm || !/^[KN]$/.test(m.nu) || !m.nc.length || !m.nc.every(named)) bad.push(`${m.id} 名の候補`); }
+          else if (isName ? !!m.nm === !!m.nu || (m.nc && !(m.nu && m.nc.length > 1)) || [m.nm, ...(m.nc || [])].some((k) => k && !(d.names[k] && d.names[k][0] && d.names[k][3])) : m.nm || m.nc || m.nu) bad.push(`${m.id} 同定`);
           if (isName) n[m.nm ? 'nm' : m.nc ? 'nc' : 'nu']++;
           if ((m.se && !(d.senses[m.se] && d.senses[m.se][0] && d.senses[m.se][1])) || (m.ue && !d.notes[m.ue])) bad.push(m.id);
         }
@@ -85,6 +92,10 @@ function dataChecks() {
   check('A 929章：どの形態素にも語義の状態がちょうど1つあり、語義・注が同じファイルにある。英語グロス・意味領域・LXX 対応の欄は無い', n.ch === 929 && !bad.length, JSON.stringify(n) + (bad.length ? ' ' + bad.slice(0, 5) : ''));
   check('A 929章：「照合済み」と「下書き」の印が、BDB との照合の記録（checked.json）と一致し、「確認済み」とは出ない（#982）', !marks.length && n.ok > 0 && n.draft > 0 && n.ok + n.draft === n.se, `照合済み ${n.ok}・下書き ${n.draft} ${marks.slice(0, 5)}`);
   check('A 固有名詞・民族名の全用例に、同定の決定・候補・未決定のどれか1つがある（欠け・重複なし）', n.nm + n.nc + n.nu === JSON.parse(read('hebrew', 'names', 'stats.json')).tokens, `決定 ${n.nm}・候補 ${n.nc}・未決定 ${n.nu}`);
+  {
+    const s = Object.values(JSON.parse(read('hebrew', 'entry-undecided', 'data.json')).rows), k = (x) => s.filter((r) => r[1] === x).length;
+    check('A 見出しごと未決定だった446件のすべてに、決定・候補・同定・対象外・未決定のどれかがある（#983）', s.length === 446 && k('S') + k('X') + k('I') + k('K') + k('U') === 446 && n.ue === k('K') + k('U') && n.ueCand === k('K') && n.nx === k('I'), `決定 ${k('S')}・候補 ${k('K')}・同定 ${k('I')}・対象外 ${k('X')}・未決定のまま ${k('U')}`);
+  }
   check('A 929章：語が変換データと過不足なく一致（重複なし）', outWords.size === n.words && srcWords.size === n.words && [...srcWords].every((x) => outWords.has(x)), `${n.words}語`);
   check('A 全語の詳細に、英単語（英語グロス・日本語名の無い形態の値）が出ない', !latin.size, [...latin].slice(0, 8).join(' ') || 'なし');
 }
@@ -312,6 +323,36 @@ function dataChecks() {
     const noNames = (name) => { const o = JSON.parse(object(name)); delete o.names; delete o.source.names; for (const v of o.verses) for (const w of v.words) for (const m of w.m) for (const k of ['nm', 'nc', 'nu']) delete m[k]; return JSON.stringify(o); };
     const old = await open('/prep/GEN/4', 'member', { data: noNames }), y = await detail(old.page, findWord(chapter('GEN', 4), (m) => m.nm).w.id);
     check('I 同定の入っていない古い配信データ：欄を出さず、これまでの「対象外（固有名詞）」のまま', !(await old.page.$('[data-red-name]')) && /^対象外（固有名詞）/.test(y.sense) && /^語義とグロスは下書きです。/.test(y.nodict) && !old.page.errors.length, y.nodict);
+    await old.ctx.close();
+  });
+  /* ───── J. 見出しごと未決定だった語（#983） ───── */
+  for (const [dev, viewport] of [['pc', PC], ['phone', PHONE]]) tasks.push(async () => {
+    const find = (bs, f) => { for (const b of bs) for (let c = 1; c <= BOOKS[b]; c++) { const d = chapter(b, c), hit = findWord(d, f); if (hit) return { b, c, d, hit }; } return null; };
+    const look = (page) => page.$eval('.red-detail', (d) => { const s = d.querySelector('[data-red-state]'), i = d.querySelectorAll('[data-red-name]'); return { state: s.dataset.redState, sense: s.innerText, cands: [...s.querySelectorAll('.red-cand-l')].map((e) => e.textContent), decided: s.querySelectorAll('.red-sense').length,
+      names: i.length, name: i[0] ? i[0].innerText : '', nameState: i[0] ? i[0].dataset.redName : '', nameCands: i[0] ? i[0].querySelectorAll('.red-cand .is-cand').length : 0, over: d.scrollWidth - d.clientWidth, gloss: d.querySelector('.red-d-ms').innerText }; });
+    const cases = [['読みの分かれの候補', find(['JOB', 'PSA'], (m) => m.ue && m.uc && !m.nc && m.uc.some((k) => /^r/.test(k)))], ['語義と名の候補', find(['ZEP', 'JER'], (m) => m.ue && m.nc)], ['固有名の一部', find(['GEN'], (m) => m.ex === 'Nx')]];
+    for (const [label, at] of cases) {
+      const { ctx, page } = await open(`/prep/${at.b}/${at.c}`, 'member', { viewport });
+      await detail(page, at.hit.w.id);
+      const x = await look(page), m = at.hit.main;
+      const ok = x.over <= 0 && !page.errors.length && (m.ue
+        ? x.state === 'undecided' && !x.decided && x.sense.includes(at.d.notes[m.ue][1]) && x.cands.join() === (m.uc || []).map((k) => at.d.senses[k][0]).join() && x.names === (m.nc ? 1 : 0) && x.nameCands === (m.nc || []).length
+        : x.state === 'excluded' && /^対象外（固有名の一部）/.test(x.sense) && x.names === 1 && x.nameState === 'named' && x.name.includes(at.d.names[m.nm][3]) && /下書き/.test(x.name));
+      check(`J ${dev} ${at.b} ${at.c}章 ${label}：候補・同定・理由が出て、決まったものに見えない`, ok, `${x.sense}／${x.name}`.replace(/\n/g, '／').slice(0, 220));
+      await page.$eval('.red-detail', (d) => d.scrollIntoView({ block: 'start' }));
+      await shot(page, `${dev}-entry-${cases.findIndex((c) => c[0] === label) + 1}-${at.b.toLowerCase()}-${at.c}`);
+      await ctx.close();
+    }
+    const d = chapter('ECC', 5), w = d.verses.flatMap((v) => v.words).find((y) => y.m.some((m, i) => m.ue && i < y.m.length - 1)), { ctx, page } = await open('/prep/ECC/5', 'member', { viewport });
+    await detail(page, w.id);
+    const x = await look(page);
+    check(`J ${dev} ECC 5章 語の本体でない形態素：内訳の表に候補と理由が出る`, w.m.filter((m) => m.ue).every((m) => x.gloss.includes(d.notes[m.ue][1]) || x.sense.includes(d.notes[m.ue][1])) && x.over <= 0 && !page.errors.length);
+    await ctx.close();
+    if (dev === 'phone') return;
+    const at = cases[0][1], old = await open(`/prep/${at.b}/${at.c}`, 'member', { data: (name) => { const o = JSON.parse(object(name)); for (const v of o.verses) for (const q of v.words) for (const m of q.m) if (m.ue) { delete m.uc; delete m.nc; delete m.nu; } return JSON.stringify(o); } });
+    await detail(old.page, at.hit.w.id);
+    const y = await look(old.page);
+    check('J 候補の入っていない古い配信データ：これまでどおり「未決定」と理由・注', y.state === 'undecided' && !y.cands.length && !y.names && y.sense.includes(at.d.notes[at.hit.main.ue][1]) && !old.page.errors.length, y.sense.replace(/\n/g, '／'));
     await old.ctx.close();
   });
   /* ───── F. 配置の前後 ───── */
