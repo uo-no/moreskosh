@@ -14,6 +14,8 @@ const { SB } = require('./lib/account-session.cjs');
 const ROOT = path.join(__dirname, '../..');
 const BODY = JSON.parse(/\$json\$([\s\S]*?)\$json\$/.exec(fs.readFileSync(path.join(ROOT, 'supabase/migrations/20270101010000_fishgate_history.sql'), 'utf8'))[1]);
 const SHOTS = process.env.SHOTS || '';
+const HELP = '初代教会に近い時代の人たちが、この箇所をどう読んだかを見るための参考です。結論を示すものではありません。抜粋は未確認の下訳です。';
+const HELP_HISTORY = '解釈史は、時代と伝統による広がりを見て、注解書で確かめるための地図です。編集・未確認の要約で、出典を付けています。';
 const T = { timeout: 30000 };
 let fail = 0;
 const check = (name, ok, detail) => { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail === undefined || ok ? '' : '  — ' + JSON.stringify(detail)}`); };
@@ -54,7 +56,8 @@ check('public/ のどのファイルにも解釈史の本文が無い', !leaks.l
     const bg = p.querySelector('[data-side="bg"]');
     return { label: bg.textContent, off: bg.disabled, hist: p.querySelectorAll('[data-history]').length,
       tabs: document.querySelectorAll('.cmp-itab[data-itab], .cmp-pn-b').length, sides: p.querySelectorAll('.cmp-relsw-b').length,
-      buttons: p.querySelectorAll('.cmp-body button').length, items: p.querySelectorAll('.cmp-wit [data-wit="open"]').length,
+      buttons: p.querySelectorAll('.cmp-body button:not([data-wit="help"])').length, helps: p.querySelectorAll('[data-wit="help"]').length,
+      helpAt: [...p.querySelectorAll('[data-wit="help"]')].map((x) => x.closest('[data-lane]').dataset.lane), items: p.querySelectorAll('.cmp-wit [data-wit="open"]').length,
       links: [...p.querySelectorAll('[data-history] a')].map((a) => a.href), lane: (p.querySelector('[data-lane="later"] h3') || {}).textContent,
       over: p.querySelector('.cmp-body').scrollWidth - p.querySelector('.cmp-body').clientWidth };
   });
@@ -75,10 +78,26 @@ check('public/ のどのファイルにも解釈史の本文が無い', !leaks.l
       const lost = [BODY.title, BODY.note, BODY.question, ...BODY.items].filter((s) => !flat.includes(s.replace(/\s+/g, '')));
       check(n(`${place}：表示文案が一字一句そのまま・「編集・未確認」`), !lost.length && flat.includes('編集・未確認'), lost);
       const c = await state(page);
+      const help = async (pg) => {
+        const btn = pg.locator('.cmp-pane[data-unit="xref"] [data-wit="help"] >> visible=true'), text = pg.locator('.cmp-pane[data-unit="xref"] .cmp-wit-help >> visible=true');
+        const before = await text.count();
+        await btn.click(T); const open = await text.innerText();
+        await btn.click(T);
+        return { before, open, after: await text.count() };
+      };
+      check(n(`${place}：「？」は「後代の読み」の見出し脇に1つだけ`), c.helps === 1 && c.helpAt.join() === 'later', c);
+      const h = await help(page);
+      check(n(`${place}：解釈史がある箇所の説明文は基本文＋解釈史の文（開閉できる）`), h.before === 0 && h.after === 0 && h.open === HELP + HELP_HISTORY, h);
+      check(n(`${place}：画面の文面に「本棚」が無い`), !flat.includes('本棚') && !h.open.includes('本棚'));
+      if (b.helps) {   /* 抜粋のある範囲 */
+        await off.click('.cmp-pane[data-unit="xref"] [data-side="bg"] >> visible=true', T);
+        const o = await help(off);
+        check(n(`${place}：解釈史が出ないときは基本文だけ`), o.open === HELP, o);
+      }
       check(n(`${place}：出典リンク2件・横にはみ出さない`), c.links.length === 2 && c.over <= 0, c);
       check(n(`${place}：ページのエラーなし`), !page.errors.length && !off.errors.length, page.errors.concat(off.errors));
       if (SHOTS && place === 'MAT/16/18') {
-        await page.locator('[data-history] >> visible=true').evaluate((e) => e.scrollIntoView());
+        await page.locator('.cmp-pane[data-unit="xref"] [data-wit="help"] >> visible=true').click(T);
         await page.screenshot({ path: path.join(SHOTS, `${label}.png`) });
       }
       await page.context().close(); await off.context().close();

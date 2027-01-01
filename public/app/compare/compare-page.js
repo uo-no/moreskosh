@@ -6501,6 +6501,11 @@
       e.stopPropagation(); e.preventDefault();
       if (wt.dataset.wit === 'open') openWitness(wt.dataset.id);
       else if (wt.dataset.wit === 'more') witMore(wt.dataset.lane);
+      else if (wt.dataset.wit === 'help') {   /* #986：開閉だけ（描き直さない） */
+        const open = wt.getAttribute('aria-expanded') !== 'true';
+        wt.setAttribute('aria-expanded', String(open));
+        wt.closest('[data-lane]').querySelector('.cmp-wit-help').hidden = !open;
+      }
       else witRecord(wt);
       return;
     }

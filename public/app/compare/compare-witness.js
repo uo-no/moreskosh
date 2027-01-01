@@ -23,6 +23,10 @@
 
   const HISTORY = [{ key: 'MAT.16.18', book: 'MAT', ch: 16, v: 18 }];
 
+  /* 「後代の読み」の見出し脇の「？」の文（#986。凍結文案）。解釈史がある箇所では2つ目を続ける */
+  const HELP = '初代教会に近い時代の人たちが、この箇所をどう読んだかを見るための参考です。結論を示すものではありません。抜粋は未確認の下訳です。';
+  const HELP_HISTORY = '解釈史は、時代と伝統による広がりを見て、注解書で確かめるための地図です。編集・未確認の要約で、出典を付けています。';
+
   function create(d) {
     const { esc, getJson, getHistory } = d;
     const P = root.PastelIndex, C = root.PastelCollection;
@@ -76,7 +80,10 @@
     function listHtml(data, more, hrefOf) {
       return data.lanes.filter((l) => l.items.length || l.history).map((l) => {
         const all = more.has(l.key), shown = all ? l.items : l.items.slice(0, LIMIT);
-        return `<div class="cmp-wit-lane" data-lane="${l.key}"><h3 class="cmp-xr-t">${esc(l.title)}（${l.items.length + (l.history ? 1 : 0)}件）</h3>`
+        const h3 = `<h3 class="cmp-xr-t">${esc(l.title)}（${l.items.length + (l.history ? 1 : 0)}件）</h3>`;
+        const head = l.key !== 'later' ? h3 : `<div class="cmp-wit-h">${h3}<button type="button" class="cmp-btn app-btn app-btn--sm app-btn--ghost app-btn--icon" data-wit="help" aria-expanded="false" aria-label="後代の読みについて">？</button></div>`
+          + `<p class="cmp-wit-help" hidden>${esc(HELP + (l.history ? HELP_HISTORY : ''))}</p>`;
+        return `<div class="cmp-wit-lane" data-lane="${l.key}">${head}`
           + (shown.length ? `<ol class="cmp-link-list">${shown.map((e) => itemHtml(e, hrefOf(e.id))).join('')}</ol>` : '')
           + (shown.length < l.items.length ? `<p class="cmp-link-more-p"><button type="button" class="cmp-btn app-btn app-btn--sm" data-wit="more" data-lane="${l.key}">もっと見る（残り${l.items.length - shown.length}件）</button></p>` : '')
           + (l.history ? historyHtml(l.history) : '')
