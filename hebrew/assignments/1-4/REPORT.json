@@ -48,5 +48,12 @@
     "total": 929,
     "min": 0,
     "max": 100
+  },
+  "candidates": {
+    "tokens": 0,
+    "missing": 0,
+    "by": {},
+    "size": {},
+    "reasonBy": {}
   }
 }

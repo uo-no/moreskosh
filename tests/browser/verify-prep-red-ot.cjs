@@ -12,6 +12,7 @@
  *   D. 節番号：詩篇の表題、口語訳が次の節にまとめている節、ヘブライ語の2節が1節に当たる箇所。読む面と比較の面。
  *   E. 本人以外：ほかのアカウント・未ログインでは、ヘブライ語が出ず、データを取りに行かない。
  *   F. 語義の入っていない古い配信データ（配置の前）でも、これまでの表示のまま動く。データが無い書は失敗の文。
+ *   H. 未決定の候補（#979）：ラベル・定義がデータと一致し、決定済みの見た目を使わない。多いときは畳む。PC・スマホ幅。候補の無いデータでも動く。
  *   G. スマホ幅：本文と詳細が横にはみ出さない。
  *
  * 実行：node tests/browser/verify-prep-red-ot.cjs  （SHOTS=<dir> でスクリーンショットを保存）
@@ -41,7 +42,7 @@ function dataChecks() {
   const win = {};
   new Function('window', read('public', 'app', 'red', 'red-reader.js'))(win);
   const RR = win.RedReader;
-  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0 };
+  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0 };
   const bad = [], latin = new Map(), srcWords = new Set(), outWords = new Set();
   for (const b of keys) {
     for (let c = 1; c <= BOOKS[b]; c++) {
@@ -55,6 +56,8 @@ function dataChecks() {
           const st = ['se', 'un', 'ue', 'ex'].filter((k) => m[k]);
           if (st.length !== 1) { bad.push(m.id); continue; }
           n[st[0]]++;
+          if (m.un ? !(Array.isArray(m.uc) && m.uc.length && new Set(m.uc).size === m.uc.length && m.uc.every((k) => d.senses[k] && d.senses[k][0]) && /^[cea1]$/.test(m.ub) && (m.ub === '1') === (m.uc.length === 1)) : (m.uc || m.ub)) bad.push(`${m.id} 候補`);
+          if (m.un) n.cand += m.uc ? 1 : 0;
           if ((m.se && !(d.senses[m.se] && d.senses[m.se][0] && d.senses[m.se][1])) || (m.ue && !d.notes[m.ue])) bad.push(m.id);
         }
         const text = RR.detailHtml(d, w.id).replace(/<code>[^<]*<\/code>/g, '').replace(/<[^>]+>/g, ' ');
@@ -140,7 +143,7 @@ function dataChecks() {
       if (!hit) { check(at, false, '該当の語が無い'); return; }
       const x = await detail(page, hit.w.id);
       check(at, ok(x, hit.main), x.sense.replace(/\n/g, '／'));
-      check(`${at}：グロスの欄は形態素ごとに、語義のラベル・未決定・対象外`, x.gloss.length === hit.w.m.length && x.gloss.every(([st, t], i) => { const m = hit.w.m[i]; return m.se ? st === 'assigned' && t === d.senses[m.se][0] : m.ex ? st === 'excluded' && /^対象外/.test(t) : st === 'undecided' && t === '未決定'; }), JSON.stringify(x.gloss));
+      check(`${at}：グロスの欄は形態素ごとに、語義のラベル・未決定・対象外`, x.gloss.length === hit.w.m.length && x.gloss.every(([st, t], i) => { const m = hit.w.m[i]; return m.se ? st === 'assigned' && t === d.senses[m.se][0] : m.ex ? st === 'excluded' && /^対象外/.test(t) : st === 'undecided' && (m.uc ? /^未決定候補/.test(t) && m.uc.every((k) => t.includes(d.senses[k][0])) : t === '未決定'); }), JSON.stringify(x.gloss));
       await shot(page, `pc-gen-${ch}-${x.state}`);
     };
     await check1(page, 1, d, '割り当て済み：ラベル・定義・下書き', (m) => m.se, (x, m) => x.state === 'assigned' && x.sense.includes(d.senses[m.se][0]) && x.sense.includes('下書き') && x.sense.includes(d.senses[m.se][1]));
@@ -162,6 +165,42 @@ function dataChecks() {
     const y = await detail(a.page, v.w.id);
     check('C アラム語（ダニエル書2章）：語義と、語幹の日本語名（ペアル）が出る', y.state === 'assigned' && /ペアル/.test(await a.page.$eval('.red-detail', (s) => s.textContent)), y.sense.replace(/\n/g, '／'));
     await a.ctx.close();
+  });
+  /* ───── H. 未決定の候補（#979） ───── */
+  for (const [dev, viewport] of [['pc', PC], ['phone', PHONE]]) tasks.push(async () => {
+    const find = (f) => { for (const b of ['DEU', 'GEN', 'PSA', 'JOB']) for (let c = 1; c <= BOOKS[b]; c++) { const d = chapter(b, c), hit = findWord(d, f); if (hit) return { b, c, d, hit }; } return null; };
+    const pre = (f) => { for (let c = 1; c <= 50; c++) { const d = chapter('GEN', c); for (const v of d.verses) for (const w of v.words) { const m = w.m[0]; if (w.m.length > 1 && f(m)) return { b: 'GEN', c, d, hit: { w, main: m, v } }; } } return null; };
+    const cases = [['合った条件', find((m) => m.ub === 'c'), 1], ['絞った候補', find((m) => m.ub === 'e' && m.uc.length >= 3), 1], ['全語義', find((m) => m.ub === 'a' && m.uc.length >= 2), 1], ['候補が一つ', find((m) => m.ub === '1'), 1], ['接頭辞の全語義（畳む）', pre((m) => m.ub === 'a' && m.uc.length > 4), 0]];
+    for (const [label, x, isMain] of cases) {
+      const at = `H ${dev} ${label}`;
+      if (!x) { check(at, false, '該当の語が無い'); continue; }
+      const { ctx, page } = await open(`/prep/${x.b}/${x.c}`, 'owner', { viewport });
+      await detail(page, x.hit.w.id);
+      const want = x.hit.main.uc.map((k) => x.d.senses[k]);
+      const got = await page.$eval('.red-detail', (el) => {
+        const cs = (n) => n && getComputedStyle(n), dd = el.querySelector('[data-red-state]');
+        return { text: dd.innerText, cands: [...dd.querySelectorAll('.red-cand')].map((li) => [li.querySelector('.red-tag').textContent, li.querySelector('.red-cand-l').textContent, li.querySelector('.red-def').textContent]), decided: dd.querySelectorAll('.red-sense').length,
+          dashed: [...dd.querySelectorAll('.red-cand')].every((li) => cs(li).borderTopStyle === 'dashed' && cs(li.querySelector('.red-cand-l')).fontWeight === '400'), folds: [...el.querySelectorAll('.red-cand-d')].map((f) => [f.open, f.querySelectorAll('li').length]),
+          over: el.scrollWidth - el.clientWidth, page: document.documentElement.scrollWidth - innerWidth };
+      });
+      if (isMain) check(`${at}（${x.b} ${x.c}章）：候補のラベルと定義がデータと一致し、「決まった語義ではありません」と言い、決定済みの見た目（太字）を使わない`,
+        got.cands.length === want.length && got.cands.every((c, i) => c[0] === '候補' && c[1] === want[i][0] && c[2] === want[i][1]) && !got.decided && got.dashed && /決まった語義では/.test(got.text), got.cands.map((c) => c[1]).join('／'));
+      else {
+        check(`${at}（${x.b} ${x.c}章）：グロスの欄で閉じていて、開くと全部出る`, got.folds.length >= 1 && got.folds[0][0] === false && got.folds[0][1] === want.length, JSON.stringify(got.folds));
+        await page.click('.red-cand-d summary');
+      }
+      const w = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.querySelector('.red-detail').scrollWidth - document.querySelector('.red-detail').clientWidth]);
+      check(`${at}：横にはみ出さない・エラー無し`, w[0] <= 0 && w[1] <= 0 && !page.errors.length, JSON.stringify(w));
+      if (SHOTS) { await page.$eval('.red-detail', (e) => e.scrollIntoView({ block: 'start' })); await shot(page, `cand-${dev}-${cases.findIndex((c) => c[0] === label)}`); }
+      await ctx.close();
+    }
+  });
+  tasks.push(async () => {   /* 画面だけ先に新しくなったとき（候補の無い #975 のデータ） */
+    const old = (name) => { const d = JSON.parse(object(name)); for (const v of d.verses) for (const w of v.words) for (const m of w.m) { delete m.uc; delete m.ub; } return JSON.stringify(d); };
+    const { ctx, page } = await open('/prep/GEN/1', 'owner', { data: old });
+    const x = await detail(page, findWord(chapter('GEN', 1), (m) => m.un).w.id);
+    check('H 候補の無いデータ（配置の前）：これまでどおり「未決定」と理由だけ', x.state === 'undecided' && /^未決定\n.{8,}/.test(x.sense) && !/候補/.test(x.sense) && x.gloss.filter((g) => g[0] === 'undecided').every((g) => g[1] === '未決定') && !page.errors.length, x.sense.replace(/\n/g, '／'));
+    await ctx.close();
   });
   /* ───── D. 節番号 ───── */
   const heads = (page, sel) => page.$$eval(sel, (ps) => ps.map((p) => ({ v: p.dataset.v, no: (p.querySelector('.red-vn') || {}).textContent || '', btn: !!p.querySelector('.red-vj') })));

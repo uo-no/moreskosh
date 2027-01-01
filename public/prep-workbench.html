@@ -1555,6 +1555,14 @@ body:has(.cmp-gate) { background: var(--bg-inset); }
 .red-sense { font-size: var(--text-body); }
 .red-tag { display: inline-block; padding: 0 var(--space-xs); border: 1px solid var(--border-strong); border-radius: var(--radius-s); font-size: var(--text-caption); color: var(--text-sub); }
 .red-def { display: block; line-height: 1.7; }
+/* #979：未決定の候補。決まった語義（太字・実線の印）と分けるため、点線の枠と細い字にする */
+.red-cands { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+.red-cand { margin: 0 0 var(--space-xs); padding: var(--space-xs) var(--space-sm); border: 1px dashed var(--border-strong); border-radius: var(--radius-s); }
+.red-tag.is-cand { border-style: dashed; }
+.red-cand-l { font-size: var(--text-body); font-weight: normal; }
+.red-cand-h { display: block; color: var(--text-sub); }
+.red-cand-g { margin: 0; padding-left: 1.1em; color: var(--text-sub); }
+.red-cand-d summary { cursor: pointer; color: var(--text-sub); min-height: 24px; }
 .red-d-ms { width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
 .red-d-ms caption { text-align: left; color: var(--text-sub); padding-bottom: 2px; }
 .red-d-ms th, .red-d-ms td { text-align: left; vertical-align: top; padding: 2px var(--space-xs); border-top: 1px solid var(--border); }

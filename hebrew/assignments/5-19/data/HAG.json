@@ -1,4 +1,4 @@
-{"status":"draft","book":"HAG","columns":["tokenId","entry","sense","by"],
+{"status":"draft","book":"HAG","columns":["tokenId","entry","sense","by","candidates","candidatesBy"],
 "verses":{
 "1:4":[["o370010040061",4818,1,4]],
 "1:6":[["o370010060072",4881,1,"o"],["o370010060102",2981,2,1],["o370010060132",3434,1,4],["o370010060181",3996,1,"o"],["o370010060191",2950,1,4]],

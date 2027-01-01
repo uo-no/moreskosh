@@ -26,6 +26,7 @@
 | `assignments/REPORT.md`・`REPORT.json` | 件数報告（全数照合・未決定の理由）。生成物 |
 | `assignments/source/conditions.txt` | 割り当て条件の原稿。**割り当てを直すときはここを直して再生成する** |
 | `tools/build-assignments.cjs` | 割り当ての生成。`--lint` で原稿の検査、`--check` で一致確認 |
+| `tools/lib-candidates.cjs`・`tools/measure-candidates.cjs` | 未決定に置く候補の作り方（前者。`signals/kinds.txt` も使う）と、読んだ判定との突き合わせ（後者。表を出すだけ） |
 | `catalog/OT-20-99.json`・`catalog/evidence/20-99/`・`catalog/REPORT-20-99.*` | **20〜99回の lemma の語義目録の下書き**（キュー #971）。形は OT-100 と同じ。生成物。原稿は `catalog/source/20-99/senses-*.txt` |
 | `assignments/20-99/` | **20〜99回の lemma の用例割り当ての下書き**（キュー #971）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-20-99.txt` |
 | `catalog/OT-5-19.json`・`catalog/evidence/5-19/`・`catalog/REPORT-5-19.*` | **5〜19回の lemma の語義目録の下書き**（キュー #972）。形は OT-100 と同じ。生成物。原稿は `catalog/source/5-19/senses-*.txt` |
@@ -34,6 +35,7 @@
 | `assignments/1-4/` | **1〜4回の lemma の用例割り当ての下書き**（キュー #973）。中の形は `assignments/` と同じ。生成物。条件の原稿は `assignments/source/conditions-1-4.txt` |
 | `assignments/REPORT-974.md`・`UNDECIDED-974.tsv` | **未決定の詰めの記録**（キュー #974）。未決定の開始前・終了後を見出し別・理由別に示し、変えた割り当ての件数と理由を書いたもの。生成器は書き直さない |
 | `assignments/REPORT-978.md`・`READINGS-978.tsv` | **4見出し377件と מַלְאָךְ 42件の確かめ直しの記録**（キュー #978）。別の標本の的中、条件にした・しなかった基準、件数、残した理由。手で書いたもので、生成器は書き直さない |
+| `assignments/REPORT-979.md` | **未決定の候補の記録**（キュー #979）。候補の作り方と基準、件数、読んだ判定との突き合わせ。手で書いたもので、生成器は書き直さない |
 | `signals/` | **未決定に効く手がかりの実測**（キュー #977）。まとめは `REPORT-977.md`。測っただけで、割り当てには使っていない。`kinds.txt`（名詞の種類）と `readings.tsv`（読んだ用例）は手で書いたもの、ほかの TSV と `summary.json` は生成物 |
 | `tools/measure-signals.cjs` | 上の実測。`--check` は #977 の時点の割り当てでだけ一致する（#978 で割り当てが変わった） |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
@@ -170,6 +172,7 @@ node hebrew/tools/verify-ot.cjs --macula macula-hebrew/WLC/lowfat               
 すべて下書きで、確定したものは無い。公開面には出さない。
 
 - **行の形**：`data/<書>.json` の `verses` は、節ごとに `[tokenId, 見出しの番号, 語義の番号, 根拠]` を並べる。根拠は、数字＝`conditions.json` の条件の番号、`p`＝目録に挙げた箇所、`o`＝見出しの語義が一つだけ。語義が `null` の行は未決定で、根拠の欄が理由（`X` 条件の食い違い、`S` 条件が分けない、`N` 条件なし、`D` 読みが分かれる）。
+- **未決定の候補**（#979）：未決定の行は後ろに二つの欄が付く。`[tokenId, 見出しの番号, null, 理由, [候補の語義の番号], 作り方]`。作り方は `c` 合った条件・`e` 手がかりで絞った・`a` 見出しの全語義（絞れていない）・`1` 語義が一つだけ。**候補は決定ではない**（一つだけでも同じ）。並びは番号順で、順位ではない。
 - **日本語グロス**は持たない。割り当てた語義のラベル（目録）から引く。未決定は空。
 - **「残り」は根拠にしない**：目録で「残り」だった語義は、条件を書くか、未決定に残すかを語義ごとに決めた（`conditions.json` の `rest`）。
 - 条件は標本を目で見て直したもので、全用例を人が読んで確かめたものではない。
