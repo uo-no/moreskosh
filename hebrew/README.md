@@ -36,6 +36,10 @@
 | `assignments/REPORT-974.md`・`UNDECIDED-974.tsv` | **未決定の詰めの記録**（キュー #974）。未決定の開始前・終了後を見出し別・理由別に示し、変えた割り当ての件数と理由を書いたもの。生成器は書き直さない |
 | `assignments/REPORT-978.md`・`READINGS-978.tsv` | **4見出し377件と מַלְאָךְ 42件の確かめ直しの記録**（キュー #978）。別の標本の的中、条件にした・しなかった基準、件数、残した理由。手で書いたもので、生成器は書き直さない |
 | `assignments/REPORT-979.md` | **未決定の候補の記録**（キュー #979）。候補の作り方と基準、件数、読んだ判定との突き合わせ。手で書いたもので、生成器は書き直さない |
+| `names/identities.json`・`names/data/<書>.json`・`names/stats.json` | **固有名詞・民族名の同定の下書き**（キュー #981）。誰・何の名か、日本語の名の形、根拠。用例ごとに決定・候補・未決定のどれか1つ。語義の割り当てとは別の層。生成物 |
+| `names/source/` | 同定の原稿：`identities-*.txt`（文）、`rules.cjs`（分け方と個々の決定）、`forms.txt`（日本語の名の形と根拠の節）。**同定を直すときはここを直して再生成する** |
+| `names/REPORT-981.md` | 同定の報告（件数・決め方・未決定の理由・説明文を写していないことの確かめ方）。手で書いたもの |
+| `tools/build-names.cjs`・`tools/lib-names.cjs`・`tools/lint-names.cjs` | 同定の生成・素材（TIPNR・TAHOT）の読み込み・検査。`--check` で一致確認、`--lint` は素材なしで動く |
 | `signals/` | **未決定に効く手がかりの実測**（キュー #977）。まとめは `REPORT-977.md`。測っただけで、割り当てには使っていない。`kinds.txt`（名詞の種類）と `readings.tsv`（読んだ用例）は手で書いたもの、ほかの TSV と `summary.json` は生成物 |
 | `tools/measure-signals.cjs` | 上の実測。`--check` は #977 の時点の割り当てでだけ一致する（#978 で割り当てが変わった） |
 | `tools/lib-catalog.cjs` | 目録と割り当ての共通部品（素材・目録原稿の読み込みと条件の照合） |
@@ -47,7 +51,7 @@
 | `tools/verify-deu.cjs` | 変換結果の検査（件数・識別子・残渣・収録しない欄・素材との一字一句の照合） |
 | `dist/DEU/<章>.json` | 配信用（#693。語義の下書きは #975）。**日本語訳の章ごと**（34ファイル）。英語グロス・role 等を落とした許可リストの形。ヘブライ語の番号はずれる節にだけ `hc`・`hv` |
 | `dist/<書>/<章>.json` | 残り38書の配信用（#975）。`tools/build-delivery.cjs` で作る。リポジトリには置かない（`.gitignore`） |
-| `tools/build-delivery.cjs` | `data/`・`catalog/`・`assignments/` → `dist/` の生成（39書、#975）。`--check` で一致確認、`--stats` で容量 |
+| `tools/build-delivery.cjs` | `data/`・`catalog/`・`assignments/`・`names/` → `dist/` の生成（39書、#975）。`--check` で一致確認、`--stats` で容量 |
 | `tools/upload-delivery.cjs` | `dist/` を非公開バケット `red-edition` の `<書>/<章>.json` に置く。手順は `docs/development/red-edition-ot-display.md`（本人が service role の鍵で実行。`--check` で一致確認） |
 
 ## 出典とライセンス
@@ -56,6 +60,7 @@
   - 変更点：属性の取捨（下の「収録しないもの」）と欄名の付け替え、トークンを xml:id の順に並べ直したこと、日本語訳の節番号を足したこと。本文の文字は一字も変えていない。
 - **節番号の対応**（`verse-map.json`）：TVTMS（Translators Versification Traditions with Methodology for Standardisation）, Tyndale House Cambridge / STEPBible.org（**CC BY 4.0**）、https://github.com/STEPBible/STEPBible-Data （コミット `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c`）から作成。
 - **TAHOT**（Tyndale House Cambridge / STEPBible.org, CC BY 4.0）は、異読の件数、ケティブ／ケレ（`data/ketiv-qere/`、1,323語）、節の途中で日本語訳の節が変わる箇所の区切りに使った。TAHOT のファイル自体は「コピーを他所に置かないでほしい」と求めているので、リポジトリには入れていない（リポジトリに置くのは、件数・箇所の参照と、ケティブ／ケレの行から抜き出した欄だけ）。
+- **TIPNR**（Translators Individualised Proper Names with all References）, Tyndale House Cambridge / STEPBible.org（**CC BY 4.0**）、https://github.com/STEPBible/STEPBible-Data 。固有名詞の同定（`names/`、#981）に、事実の欄（個体の区別・家族関係・部族・参照箇所・番号）だけを使った。説明文の欄は使わず、文は自前で書いた。個体の結び付けには TAHOT の印を使った。
 - 素材のファイル（XML・TSV）はリポジトリに入れていない。MACULA の素材には、権利確認まで再配布しない意味領域（SDBH）と LXX 対応が含まれるため。
 
 旧約39書の実測（キュー #964）は、同じコミットで `WLC/lowfat/` 全体、TAHOT 全4ファイル、TVTMS、TBESH を取得して実行する。

@@ -9,14 +9,14 @@
 //
 // 入力（すべてリポジトリの中。外部の素材は要らない）：
 //   hebrew/data/<書>/<章>.json（変換データ。ヘブライ語の章ごと）、hebrew/catalog/OT-*.json（語義目録の下書き）、
-//   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）
+//   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）、hebrew/names/（固有名詞・民族名の同定の下書き。#981）
 // 出力：日本語訳（口語訳・文語訳）の章ごとのファイル。作業台は日本語訳の節番号で箇所を開くので、1つの日本語訳の章＝1ファイル
 //       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
 //
 // 置き場：hebrew/dist/（public/ の外）。公開ファイルとしては配信しない。Supabase Storage の非公開バケット red-edition に
 //         <書>/<章>.json として置き、RLS（has_red_edition_access() が true の利用者だけ読める。#980 から FishGate の利用者全員）を通して画面が読む。
 //
-// 章のファイル：{ book, chapter, numbering, source, draft: 1, senses, notes, verses }
+// 章のファイル：{ book, chapter, numbering, source, draft: 1, senses, notes, names, verses }
 //   verses[]  { v, hc?, hv?, hs?, words: [{ id, m: [形態素] }] }
 //             v＝日本語訳の節（詩篇の表題は 0）。hc・hv＝ヘブライ語の番号（違う節だけ）。hs＝ヘブライ語の複数の節が1つの節に当たるときの範囲（10節だけ）
 //   形態素    許可リスト（morpheme() のとおり）。英語グロス（english・gloss）は入れない（表示で代用しない。画面に届けない）
@@ -26,6 +26,10 @@
 //             ub（作り方：c 合った条件・e 手がかりで絞った・a 見出しの全語義・1 語義が一つだけ）に持つ
 //             ue＝見出しごと未決定。notes のキー（見出しの番号）
 //             ex＝対象外。区分（Np 固有名詞・Ng 民族名・Sp 代名詞接尾辞・Td 冠詞・C 接続詞 וְ）
+//   同定      固有名詞・民族名（ex が Np・Ng）だけが、語義とは別に、次のどれか1つを必ず持つ（#981。下書き）
+//             nm＝決まった同定（names のキー "同定の番号.名の番号"）、nc＝候補（names のキーの並び。順位ではない）、
+//             nu＝決めていない理由の記号（K・S・N・T）。nc があるときは必ず添う。nu だけのときは未決定
+//   names     { "12.0": [種類, [口語訳の名の形], [文語訳の名の形], 誰・何かの文] }。その章に出るものだけ
 //   senses    { "14:2": [ラベル, 定義] }、notes { "5272": [理由の記号, 注] }。その章に出るものだけ（章のファイル1つで詳細まで出せる）
 const fs = require('fs');
 const path = require('path');
@@ -42,6 +46,7 @@ const BOOKS = {
 const SOURCE = Object.freeze({
   text: 'MACULA Hebrew Linguistic Datasets（© 2022-2024 Biblica, Inc.、CC BY 4.0。本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible）',
   versification: 'TVTMS（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）',
+  names: 'TIPNR・TAHOT（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）の事実をもとに、文は FishGate が作成',
 });
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
@@ -69,7 +74,31 @@ function loadCatalog() {
 // 対象外の区分（tools/lib-catalog.cjs の EXCLUDED と同じ規則）
 const excludedOf = (t) => (t.morph === 'Np' ? 'Np' : t.morph.startsWith('Ng') ? 'Ng' : t.morph.startsWith('Sp') ? 'Sp' : t.morph === 'Td' ? 'Td' : t.morph === 'C' && t.lemma === 'וְ' ? 'C' : '');
 
-const tally = { assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0 };
+// ---- 固有名詞・民族名の同定（#981） ----
+const nameOf = new Map();
+function loadNames() {
+  if (nameOf.size) return;
+  for (const e of readJson(path.join(ROOT, 'names', 'identities.json')).entries) nameOf.set(e.no, e);
+}
+function nameKey(no, lemma, id) {
+  const e = nameOf.get(no);
+  if (!e) throw new Error(`目録に無い同定: ${id} ${no}`);
+  const i = e.names.findIndex((n) => n[0] === lemma);
+  if (i >= 0) return `${no}.${i}`;
+  return `${no}.x`;   // 候補の側に、この見出し語の用例が無い：名の形は出さず、文だけを出す
+}
+function nameValue(key) {
+  const [no, i] = key.split('.'), e = nameOf.get(Number(no)), n = i === 'x' ? null : e.names[i];
+  return [e.kind, n ? n[2] : [], n ? n[3] : [], e.text];
+}
+function putName(m, t, r) {
+  if (!r) throw new Error(`同定の無い固有名詞・民族名: ${t.tokenId}`);
+  if (r[1] === 'd') { m.nm = nameKey(r[2], t.lemma, t.tokenId); tally.named++; }
+  else if (r[1] === 'c') { m.nc = r[2].map((no) => nameKey(no, t.lemma, t.tokenId)); m.nu = r[3]; tally.nameCandidates++; }
+  else { m.nu = r[2]; tally.nameUndecided++; }
+}
+
+const tally = { assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0, named: 0, nameCandidates: 0, nameUndecided: 0 };
 function stateOf(t, assigned) {
   const r = assigned.get(t.tokenId), ex = excludedOf(t);
   if (r) {
@@ -95,7 +124,7 @@ function stateOf(t, assigned) {
 }
 
 // 形態素1つ。値の無い欄は書かない（ファイルを小さくする）
-function morpheme(t, assigned) {
+function morpheme(t, assigned, names) {
   const m = { id: t.tokenId, t: t.text };
   if (t.after) m.a = t.after;
   if (t.elided) m.e = 1;
@@ -113,13 +142,21 @@ function morpheme(t, assigned) {
   const [k, v, more] = stateOf(t, assigned);
   m[k] = v;
   if (more) Object.assign(m, more);
+  if (v === 'Np' || v === 'Ng') putName(m, t, names.get(t.tokenId));
   return m;
 }
 
 /* 1つの書を作る：Map(日本語訳の章 → 章のデータ)。画面の検証（tests/browser/lib/red-dist.cjs）もこれを使う */
 function build(book) {
   loadCatalog();
-  const assigned = new Map();
+  loadNames();
+  const assigned = new Map(), named = new Map();
+  for (const rows of Object.values(readJson(path.join(ROOT, 'names', 'data', `${book}.json`)).verses)) {
+    for (const r of rows) {
+      if (named.has(r[0])) throw new Error(`同定が重複: ${r[0]}`);
+      named.set(r[0], r);
+    }
+  }
   for (const [, dir] of BANDS) {
     for (const rows of Object.values(readJson(path.join(ROOT, 'assignments', dir, 'data', `${book}.json`)).verses)) {
       for (const r of rows) {
@@ -131,7 +168,7 @@ function build(book) {
   const src = path.join(ROOT, 'data', book);
   const chapters = fs.readdirSync(src).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const byJa = new Map(); // 日本語訳の章 → Map(日本語訳の節 → { v, refs: ヘブライ語の節, words: Map(wordId → 形態素) })
-  let used = 0;
+  let used = 0, usedNames = 0;
   for (const f of chapters) {
     for (const t of readJson(path.join(src, f))) {
       const cj = Number(t.chapterJa), vj = Number(t.verseJa);
@@ -141,15 +178,17 @@ function build(book) {
       const ve = vs.get(vj), ref = `${t.chapter}:${t.verse}`;
       if (!ve.refs.includes(ref)) ve.refs.push(ref);
       if (!ve.words.has(t.wordId)) ve.words.set(t.wordId, []);
-      const m = morpheme(t, assigned);
+      const m = morpheme(t, assigned, named);
+      if (m.nm || m.nu) usedNames++;
       if (!m.ex && !m.ue) used++;
       ve.words.get(t.wordId).push(m);
     }
   }
   if (used !== assigned.size) throw new Error(`${book}：割り当て ${assigned.size} 件のうち本文に結び付いたのは ${used} 件`);
+  if (usedNames !== named.size) throw new Error(`${book}：同定 ${named.size} 件のうち本文に結び付いたのは ${usedNames} 件`);
   const out = new Map();
   for (const [cj, vs] of [...byJa].sort((a, b) => a[0] - b[0])) {
-    const senses = {}, notes = {};
+    const senses = {}, notes = {}, names = {};
     const verses = [...vs.values()].sort((a, b) => a.v - b.v).map((ve) => {
       const o = { v: ve.v };
       const [hc, hv] = ve.refs[0].split(':').map(Number);
@@ -159,10 +198,10 @@ function build(book) {
         o.hs = `${hc}:${hv}–${last[0] === hc ? '' : `${last[0]}:`}${last[1]}`;
       }
       o.words = [...ve.words].map(([id, m]) => ({ id, m }));
-      for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseOf.get(k); if (m.ue) notes[m.ue] = pendingNo.get(Number(m.ue)); }
+      for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseOf.get(k); if (m.ue) notes[m.ue] = pendingNo.get(Number(m.ue)); for (const k of m.nm ? [m.nm] : m.nc || []) names[k] = nameValue(k); }
       return o;
     });
-    out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, verses });
+    out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, names, verses });
   }
   if (out.size !== BOOKS[book] || Math.max(...out.keys()) !== BOOKS[book]) throw new Error(`${book}：章の数が ${out.size}（${BOOKS[book]} のはず）`);
   return out;

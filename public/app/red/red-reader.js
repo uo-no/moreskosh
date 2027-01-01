@@ -19,6 +19,9 @@
  *     未決定の用例には、ありうる語義を「候補」として並べる（#979）。決定済みの語義とは、点線の枠・字の太さ・「候補」の印で分ける。
  *     並びは語義の番号順で、順位ではない。候補の入っていない古い配信データでは、これまでどおり理由だけ。
  *     語義の入っていない古い配信データでは「未割り当て」。英語グロスは表示しない（配信データにも入れていない。空欄の代わりにも使わない）。
+ *   - 同定（#981）：固有名詞・民族名は語義を割り当てず、誰・何の名かを「同定」の欄に出す（名の形・種類・一文。必ず「下書き」と添える）。
+ *     名の形は口語訳・文語訳の本文にある形だけ。同じ名の別の人・所に決められない用例は、語義の候補と同じ形で「候補」を並べるか、理由だけを出す。
+ *     同定の入っていない古い配信データでは、欄そのものを出さない。
  *   - 詩篇の表題は、日本語訳では番号が無いので節 0 で届く。1節から読むときに、1節の前に「表題」として出す。
  *   - 形態の名前は、素材の値を決まった表で日本語にする。表に無い値はそのまま出し、「unknown」の値は出さない（未判定を埋めない）。
  */
@@ -187,6 +190,29 @@
     return s.state === 'assigned' ? esc(s.label) : `<span class="red-none">${s.state === 'undecided' ? '未決定' : `対象外（${esc(s.kind)}）`}</span>`;
   }
 
+  /* ───────── 固有名詞・民族名の同定（#981。配信データの nm・nc・nu。無ければ null＝古いデータか、固有名詞でない） ───────── */
+  const NAME_KIND = { 人: '人の名', 地: '地名', 民: '民・氏族の名', 部族: '部族の名', 神: '神の名', ほか: 'そのほかの名' };
+  const WHY_NAME = {
+    K: '同じ名の人や所がほかにもあり、本文の手がかりだけでは決められません', S: '同じ名の人が多く、候補を絞れていません',
+    N: '名ではなく、ふつうの語とも読まれる箇所です', T: '本文の伝わり方が分かれていて、どちらの名か決められません',
+  };
+  function identityOf(data, m) {
+    const at = (k) => { const n = data.names && data.names[k]; return n && { kind: NAME_KIND[n[0]] || '', ja: n[1], bun: n[2], text: n[3] }; };
+    if (m.nm) { const n = at(m.nm); return n ? { state: 'named', n } : null; }
+    if (m.nu) return { state: 'undecided', why: WHY_NAME[m.nu] || '', cands: (m.nc || []).map(at).filter(Boolean) };
+    return null;
+  }
+  /* 名の形。口語訳の形を先に出し、文語訳だけの違う形は添える。どちらにも無ければ出さない */
+  const nameJa = (n) => (n.ja.length ? n.ja : n.bun).join('・');
+  const nameBun = (n) => { const b = n.bun.filter((x) => !n.ja.includes(x)); return n.ja.length && b.length ? `（文語訳 ${b.join('・')}）` : !n.ja.length && n.bun.length ? '（文語訳）' : ''; };
+  function identityHtml(i) {
+    const one = (n, cls) => `${nameJa(n) ? `<span class="${cls}">${esc(nameJa(n))}</span>${nameBun(n) ? `<span class="red-none">${esc(nameBun(n))}</span>` : ''} ` : ''}<span class="red-none">${esc(n.kind)}</span>`;
+    if (i.state === 'named') return `<dd data-red-name="named">${one(i.n, 'red-sense')} <span class="red-tag">下書き</span><span class="red-def">${esc(i.n.text)}</span></dd>`;
+    if (!i.cands.length) return `<dd class="red-unassigned" data-red-name="undecided">未決定<span class="red-def">${esc(i.why)}。</span></dd>`;
+    return `<dd class="red-unassigned" data-red-name="undecided">未決定<span class="red-def">${esc(i.why)}。下の候補は決まったものではなく、並びは順位ではありません。</span>`
+      + `<ul class="red-cands" aria-label="同定の候補">${i.cands.map((n) => `<li class="red-cand"><span class="red-tag is-cand">候補</span> ${one(n, 'red-cand-l')}<span class="red-def">${esc(n.text)}</span></li>`).join('')}</ul></dd>`;
+  }
+
   /* 語の詳細 */
   function detailHtml(data, id) {
     const hit = findWord(data, id);
@@ -197,16 +223,18 @@
     const main = w.m[mainIdx >= 0 ? mainIdx : 0];
     const where = `${esc(data.chapter)}${v.v === 0 ? ' 表題' : `:${esc(v.v)}`}${hebNo(v) ? `<span class="red-vh">［ヘブライ語 ${esc(hebNo(v))}］</span>` : ''}`;
     const drafts = !!data.draft;
+    const ident = drafts ? identityOf(data, main) : null;
     let h = '<section class="red-detail" tabindex="-1" aria-label="選んだ語の詳細">';
     h += '<header class="red-d-h">'
       + `<span class="red-d-w" dir="rtl" lang="hbo">${esc(wordText(w))}</span>`
       + `<span class="red-d-at">${where}</span>`
       + '<button type="button" class="cmp-x red-d-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-red="close" aria-label="語を閉じる" title="語を閉じる">×</button>'
       + '</header>'
-      + (drafts ? '<p class="red-nodict" data-red-draft>語義とグロスは下書きです。確認前のもので、誤りを含みます。</p>'   /* #975 */
+      + (drafts ? '<p class="red-nodict" data-red-draft>語義とグロス' + (ident ? '、固有名詞の同定' : '') + 'は下書きです。確認前のもので、誤りを含みます。</p>'   /* #975 */
         : '<p class="red-nodict">旧約の語義はまだありません</p>');   /* #956：語義の入っていない配信データ */
     h += '<dl class="red-d-dl">'
       + (drafts ? `<dt>語義</dt>${senseHtml(senseOf(data, main))}` : '')
+      + (ident ? `<dt>同定</dt>${identityHtml(ident)}` : '')
       + `<dt>lemma</dt><dd><span dir="rtl" lang="hbo">${esc(main.l || '')}</span></dd>`
       + `<dt>Strong 番号</dt><dd>${main.s ? esc(main.s) : '<span class="red-none">（番号なし）</span>'}</dd>`
       + `<dt>形態</dt><dd><code>${esc(main.mo || '')}</code>${morphLine(main, true) ? ` ${esc(morphLine(main, true))}` : ''}</dd>`
@@ -226,7 +254,7 @@
 
   function sourceHtml(data) {
     const s = (data && data.source) || {};
-    return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。</p>`;
+    return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。${s.names ? `固有名詞の同定：${esc(s.names)}。` : ''}</p>`;
   }
 
   window.RedReader = { textHtml, verseRowHtml, noteHtml, detailHtml, sourceHtml, roles, wordText, versesIn, findWord, _name: name };
