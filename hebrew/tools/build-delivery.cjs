@@ -10,7 +10,8 @@
 // 入力（すべてリポジトリの中。外部の素材は要らない）：
 //   hebrew/data/<書>/<章>.json（変換データ。ヘブライ語の章ごと）、hebrew/catalog/OT-*.json（語義目録の下書き）、
 //   hebrew/catalog/bdb/checked.json（BDB と照合できた語義。#982）、
-//   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）、hebrew/names/（固有名詞・民族名の同定の下書き。#981）
+//   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）、hebrew/names/（固有名詞・民族名の同定の下書き。#981）、
+//   hebrew/entry-undecided/data.json（見出しごと未決定だった446件の処理の下書き。#983。上の三つに重ねる）
 // 出力：日本語訳（口語訳・文語訳）の章ごとのファイル。作業台は日本語訳の節番号で箇所を開くので、1つの日本語訳の章＝1ファイル
 //       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
 //
@@ -25,12 +26,13 @@
 //             se＝割り当て済み（下書き）。senses のキー "見出しの番号:語義の番号"
 //             un＝用例が未決定。理由の記号（X・S・N・D）。候補（#979）を uc（senses のキーの並び。語義の番号順で、順位ではない）と
 //             ub（作り方：c 合った条件・e 手がかりで絞った・a 見出しの全語義・1 語義が一つだけ）に持つ
-//             ue＝見出しごと未決定。notes のキー（見出しの番号）
-//             ex＝対象外。区分（Np 固有名詞・Ng 民族名・Sp 代名詞接尾辞・Td 冠詞・C 接続詞 וְ）
-//   同定      固有名詞・民族名（ex が Np・Ng）だけが、語義とは別に、次のどれか1つを必ず持つ（#981。下書き）
+//             ue＝見出しごと未決定。notes のキー。候補があれば uc（senses のキーの並び。順位ではない。"r1" の形は目録に無い読みで、定義は空）と、
+//             名の候補 nc（names のキーの並び。nu が添う）を持つ（#983）
+//             ex＝対象外。区分（Np 固有名詞・Ng 民族名・Sp 代名詞接尾辞・Td 冠詞・C 接続詞 וְ・Nx 固有名の一部。Nx は nm を必ず持つ。#983）
+//   同定      固有名詞・民族名（ex が Np・Ng）は、語義とは別に、次のどれか1つを必ず持つ（#981。下書き）
 //             nm＝決まった同定（names のキー "同定の番号.名の番号"）、nc＝候補（names のキーの並び。順位ではない）、
 //             nu＝決めていない理由の記号（K・S・N・T）。nc があるときは必ず添う。nu だけのときは未決定
-//   names     { "12.0": [種類, [口語訳の名の形], [文語訳の名の形], 誰・何かの文] }。その章に出るものだけ
+//   names     { "12.0"（#983 で足したものは "n1" の形）: [種類, [口語訳の名の形], [文語訳の名の形], 誰・何かの文] }。その章に出るものだけ
 //   senses    { "14:2": [ラベル, 定義, 1] }（3つめの 1 は BDB と照合済みの語義だけに付く。無ければ下書き。#982）、notes { "5272": [理由の記号, 注] }。その章に出るものだけ（章のファイル1つで詳細まで出せる）
 const fs = require('fs');
 const path = require('path');
@@ -54,7 +56,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 // ---- 語義目録（四つの帯。見出しの番号は通し番号） ----
 const BANDS = [['OT-100', ''], ['OT-20-99', '20-99'], ['OT-5-19', '5-19'], ['OT-1-4', '1-4']];
-const senseOf = new Map(), entryOf = new Map(), pendingBy = new Map(), pendingNo = new Map();
+const senseOf = new Map(), entryOf = new Map(), pendingBy = new Map();
 const headKey = (lang, lemma, strong, stem) => [lang, lemma, strong, stem || ''].join('\t');
 function loadCatalog() {
   if (senseOf.size) return;
@@ -69,13 +71,33 @@ function loadCatalog() {
       const k = headKey(u.lang, u.lemma, u.strong, u.stem);
       if (pendingBy.has(k)) throw new Error(`未決定の見出しが重複: ${k}`);
       pendingBy.set(k, u.no);
-      pendingNo.set(u.no, [u.reason, u.note.replace(/（unknown: \w）/, '')]);   // 素材の値の記号は画面に出さない
     }
   }
 }
 
 // 対象外の区分（tools/lib-catalog.cjs の EXCLUDED と同じ規則）
 const excludedOf = (t) => (t.morph === 'Np' ? 'Np' : t.morph.startsWith('Ng') ? 'Ng' : t.morph.startsWith('Sp') ? 'Sp' : t.morph === 'Td' ? 'Td' : t.morph === 'C' && t.lemma === 'וְ' ? 'C' : '');
+
+// ---- 見出しごと未決定だった用例の処理（#983。build-entry-undecided.cjs が全件の欠け・重複・番号を確かめている） ----
+let extra = null;
+function loadExtra() {
+  if (!extra) extra = readJson(path.join(ROOT, 'entry-undecided', 'data.json'));
+}
+const senseValue = (k) => (extra.readings[k] ? [extra.readings[k], ''] : senseOf.get(k));
+function resolved(t, no) {
+  const r = extra.rows[t.tokenId];
+  if (!r || r[0] !== no) throw new Error(`見出しごと未決定の処理が無い: ${t.tokenId} ${no}`);
+  const [, kind, v, note] = r;
+  if (kind === 'S') { if (!senseOf.has(v)) throw new Error(`目録に無い語義: ${t.tokenId} ${v}`); tally.assigned++; tally.entryAssigned++; return ['se', v]; }
+  if (kind === 'X') { tally.excluded++; tally.entryExcluded++; return ['ex', v]; }
+  if (kind === 'I') { tally.excluded++; tally.entryNamed++; return ['ex', 'Nx', { nm: v }]; }
+  tally.entryUndecided++;
+  if (kind === 'U') return ['ue', note];
+  const nc = v.filter((k) => /^n\d+$/.test(k)), uc = v.filter((k) => !nc.includes(k));
+  if (uc.some((k) => !senseValue(k))) throw new Error(`目録に無い候補: ${t.tokenId}`);
+  tally.entryCandidates++;
+  return ['ue', note, { ...(uc.length ? { uc } : {}), ...(nc.length ? { nc, nu: uc.length ? 'N' : 'K' } : {}) }];
+}
 
 // ---- 固有名詞・民族名の同定（#981） ----
 const nameOf = new Map();
@@ -91,6 +113,7 @@ function nameKey(no, lemma, id) {
   return `${no}.x`;   // 候補の側に、この見出し語の用例が無い：名の形は出さず、文だけを出す
 }
 function nameValue(key) {
+  if (extra.names[key]) return extra.names[key].slice(0, 4);
   const [no, i] = key.split('.'), e = nameOf.get(Number(no)), n = i === 'x' ? null : e.names[i];
   return [e.kind, n ? n[2] : [], n ? n[3] : [], e.text];
 }
@@ -101,7 +124,7 @@ function putName(m, t, r) {
   else { m.nu = r[2]; tally.nameUndecided++; }
 }
 
-const tally = { assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0, named: 0, nameCandidates: 0, nameUndecided: 0 };
+const tally = { assigned: 0, undecided: 0, entryUndecided: 0, excluded: 0, named: 0, nameCandidates: 0, nameUndecided: 0, entryAssigned: 0, entryCandidates: 0, entryNamed: 0, entryExcluded: 0 };
 function stateOf(t, assigned) {
   const r = assigned.get(t.tokenId), ex = excludedOf(t);
   if (r) {
@@ -122,8 +145,7 @@ function stateOf(t, assigned) {
   if (ex) { tally.excluded++; return ['ex', ex]; }
   const no = pendingBy.get(headKey(t.lang, t.lemma, t.strong, t.pos === 'verb' ? t.stem : ''));
   if (!no) throw new Error(`状態の決まらない形態素: ${t.tokenId} ${t.lemma} ${t.strong} ${t.morph}`);
-  tally.entryUndecided++;
-  return ['ue', String(no)];
+  return resolved(t, no);
 }
 
 // 形態素1つ。値の無い欄は書かない（ファイルを小さくする）
@@ -153,6 +175,7 @@ function morpheme(t, assigned, names) {
 function build(book) {
   loadCatalog();
   loadNames();
+  loadExtra();
   const assigned = new Map(), named = new Map();
   for (const rows of Object.values(readJson(path.join(ROOT, 'names', 'data', `${book}.json`)).verses)) {
     for (const r of rows) {
@@ -182,8 +205,8 @@ function build(book) {
       if (!ve.refs.includes(ref)) ve.refs.push(ref);
       if (!ve.words.has(t.wordId)) ve.words.set(t.wordId, []);
       const m = morpheme(t, assigned, named);
-      if (m.nm || m.nu) usedNames++;
-      if (!m.ex && !m.ue) used++;
+      if (named.has(m.id)) usedNames++;
+      if (assigned.has(m.id)) used++;
       ve.words.get(t.wordId).push(m);
     }
   }
@@ -201,7 +224,7 @@ function build(book) {
         o.hs = `${hc}:${hv}–${last[0] === hc ? '' : `${last[0]}:`}${last[1]}`;
       }
       o.words = [...ve.words].map(([id, m]) => ({ id, m }));
-      for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseOf.get(k); if (m.ue) notes[m.ue] = pendingNo.get(Number(m.ue)); for (const k of m.nm ? [m.nm] : m.nc || []) names[k] = nameValue(k); }
+      for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseValue(k); if (m.ue) notes[m.ue] = extra.notes[m.ue]; for (const k of m.nm ? [m.nm] : m.nc || []) names[k] = nameValue(k); }
       return o;
     });
     out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, names, verses });

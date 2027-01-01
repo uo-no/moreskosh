@@ -142,7 +142,7 @@
   }
 
   /* ───────── 語義の状態（#975。配信データの se・un・ue・ex。どれも無ければ古いデータ＝未割り当て） ───────── */
-  const EXCLUDED = { Np: '固有名詞', Ng: '民族名・地名からの語', Sp: '代名詞接尾辞', Td: '冠詞', C: '接続詞 וְ' };
+  const EXCLUDED = { Np: '固有名詞', Ng: '民族名・地名からの語', Sp: '代名詞接尾辞', Td: '冠詞', C: '接続詞 וְ', Nx: '固有名の一部' };
   const WHY_USE = {
     X: '手がかりどうしが別の語義を指していて、決められていません', S: '同じ手がかりの用例がほかの語義にもあり、分けられていません',
     N: 'どの語義の条件にも当てはまっていません', D: '読みが分かれる箇所です',
@@ -162,13 +162,17 @@
     }
     if (m.ue) {
       const n = (data.notes && data.notes[m.ue]) || [];
-      return { state: 'undecided', why: WHY_ENTRY[n[0]] || '', note: n[1] || '' };
+      /* #983：候補のある未決定は、注（読みの分かれ方）を理由として出す。候補の無い古いデータでは、これまでどおり理由と注 */
+      const cands = (m.uc || []).map((k) => data.senses && data.senses[k]).filter(Boolean).map((s) => ({ label: s[0], def: s[1] }));
+      if (cands.length || m.nc) return { state: 'undecided', entry: true, why: n[1] || WHY_ENTRY[n[0]] || '', cands, by: '', names: (m.nc || []).length };
+      return { state: 'undecided', entry: true, why: WHY_ENTRY[n[0]] || '', note: n[1] || '' };
     }
     if (m.ex) return { state: 'excluded', kind: EXCLUDED[m.ex] || '' };
     return { state: 'unassigned' };
   }
   /* 候補の説明（#979）。どの形でも、決まった語義ではないことを言う */
   function candNote(s) {
+    if (s.names) return '名としての候補は「同定」の欄にあります。どれも決まったものではなく、並びは順位ではありません。';   /* #983 */
     if (s.cands.length === 1) return '候補は1つだけですが、決まった語義ではありません。';
     if (s.by === 'a') return '候補を絞れていないので、この語の語義をすべて挙げています。決まった語義ではありません。';
     return '複数の語義の候補です。決まった語義ではなく、ほかの語義のこともあります。';
@@ -177,13 +181,17 @@
   function senseHtml(s) {
     if (s.state === 'assigned') return `<dd data-red-state="assigned"><strong class="red-sense">${esc(s.label)}</strong> <span class="red-tag">${s.checked ? '照合済み' : '下書き'}</span><span class="red-def">${esc(s.def)}</span></dd>`;
     if (s.state === 'undecided' && s.cands && s.cands.length) return `<dd class="red-unassigned" data-red-state="undecided">未決定<span class="red-def">${esc(s.why)}。${esc(candNote(s))}</span>`
-      + `<ul class="red-cands" aria-label="語義の候補">${s.cands.map((c) => `<li class="red-cand"><span class="red-tag is-cand">候補</span> <span class="red-cand-l">${esc(c.label)}</span><span class="red-def">${esc(c.def)}</span></li>`).join('')}</ul></dd>`;
-    if (s.state === 'undecided') return `<dd class="red-unassigned" data-red-state="undecided">未決定<span class="red-def">${esc([s.why, s.note].filter(Boolean).join('。'))}</span></dd>`;
+      + `<ul class="red-cands" aria-label="語義の候補">${s.cands.map((c) => `<li class="red-cand"><span class="red-tag is-cand">候補</span> <span class="red-cand-l">${esc(c.label)}</span>${c.def ? `<span class="red-def">${esc(c.def)}</span>` : ''}</li>`).join('')}</ul></dd>`;
+    if (s.state === 'undecided') return `<dd class="red-unassigned" data-red-state="undecided">未決定<span class="red-def">${esc([s.why, s.note].filter(Boolean).join('。'))}${s.names ? `。${esc(candNote(s))}` : ''}</span></dd>`;
     if (s.state === 'excluded') return `<dd class="red-unassigned" data-red-state="excluded">対象外（${esc(s.kind)}）<span class="red-def">語義を割り当てない区分です</span></dd>`;
     return '<dd class="red-unassigned" data-red-state="unassigned">未割り当て</dd>';
   }
   /* 形態素の内訳の「グロス」の欄＝語義のラベル */
-  function glossHtml(s) {
+  /* sub＝語の本体でない形態素。見出しごとの未決定の理由は語義の欄に出ないので、ここに添える（#983） */
+  function glossHtml(s, sub) {
+    return glossOf(s) + (sub && s.entry ? `<span class="red-none red-def">${esc([s.why, s.note].filter(Boolean).join('。'))}</span>` : '');
+  }
+  function glossOf(s) {
     if (s.state === 'undecided' && s.cands && s.cands.length) {   /* 接頭辞の候補は語義の欄に出ないので、ここで挙げる。多いときは畳む */
       const list = s.cands.map((c) => `<li>${esc(c.label)}</li>`).join('');
       const ul = `<ul class="red-cand-g">${list}</ul>`;
@@ -250,7 +258,7 @@
       const role = m.e ? '接頭辞' : ROLE_LABEL[rs[i]];
       const form = m.e ? '<span class="red-none">（前置詞に吸収された冠詞。文字なし）</span>' : `<span dir="rtl" lang="hbo">${esc(m.t)}</span>`;
       h += `<tr data-red-m="${esc(m.id)}" data-role="${m.e ? 'elided' : rs[i]}"><td>${esc(role)}</td><td>${form}</td><td><span dir="rtl" lang="hbo">${esc(m.l || '')}</span></td>`
-        + `<td>${m.s ? esc(m.s) : '<span class="red-none">—</span>'}</td><td><code>${esc(m.mo || '')}</code>${morphLine(m) ? `<br><span class="red-ml">${esc(morphLine(m))}</span>` : ''}</td>${drafts ? `<td data-red-gloss="${senseOf(data, m).state}">${glossHtml(senseOf(data, m))}</td>` : ''}</tr>`;
+        + `<td>${m.s ? esc(m.s) : '<span class="red-none">—</span>'}</td><td><code>${esc(m.mo || '')}</code>${morphLine(m) ? `<br><span class="red-ml">${esc(morphLine(m))}</span>` : ''}</td>${drafts ? `<td data-red-gloss="${senseOf(data, m).state}">${glossHtml(senseOf(data, m), i !== mainIdx)}</td>` : ''}</tr>`;
     });
     h += '</tbody></table></section>';
     return h;
