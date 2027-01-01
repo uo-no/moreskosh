@@ -22,7 +22,8 @@
 //   形態素    許可リスト（morpheme() のとおり）。英語グロス（english・gloss）は入れない（表示で代用しない。画面に届けない）
 //   語義の状態（形態素ごとに、次のどれか1つだけを必ず持つ）
 //             se＝割り当て済み（下書き）。senses のキー "見出しの番号:語義の番号"
-//             un＝用例が未決定。理由の記号（X・S・N・D）
+//             un＝用例が未決定。理由の記号（X・S・N・D）。候補（#979）を uc（senses のキーの並び。語義の番号順で、順位ではない）と
+//             ub（作り方：c 合った条件・e 手がかりで絞った・a 見出しの全語義・1 語義が一つだけ）に持つ
 //             ue＝見出しごと未決定。notes のキー（見出しの番号）
 //             ex＝対象外。区分（Np 固有名詞・Ng 民族名・Sp 代名詞接尾辞・Td 冠詞・C 接続詞 וְ）
 //   senses    { "14:2": [ラベル, 定義] }、notes { "5272": [理由の記号, 注] }。その章に出るものだけ（章のファイル1つで詳細まで出せる）
@@ -75,7 +76,12 @@ function stateOf(t, assigned) {
     if (ex) throw new Error(`対象外の形態素に割り当てがある: ${t.tokenId}`);
     const e = entryOf.get(r[1]);
     if (!e || e.lemma !== t.lemma) throw new Error(`割り当ての見出しが合わない: ${t.tokenId}`);
-    if (r[2] === null) { tally.undecided++; return ['un', r[3]]; }
+    if (r[2] === null) {
+      const uc = (r[4] || []).map((n) => `${r[1]}:${n}`);
+      if (!uc.length || uc.some((k) => !senseOf.has(k)) || !'cea1'.includes(r[5])) throw new Error(`候補の無い未決定、または目録に無い候補: ${t.tokenId}`);
+      tally.undecided++;
+      return ['un', r[3], { uc, ub: r[5] }];
+    }
     const k = `${r[1]}:${r[2]}`;
     if (!senseOf.has(k)) throw new Error(`目録に無い語義: ${t.tokenId} ${k}`);
     tally.assigned++;
@@ -104,8 +110,9 @@ function morpheme(t, assigned) {
   put('n', t.number);
   put('sa', t.state);
   put('ty', t.type);
-  const [k, v] = stateOf(t, assigned);
+  const [k, v, more] = stateOf(t, assigned);
   m[k] = v;
+  if (more) Object.assign(m, more);
   return m;
 }
 
@@ -152,7 +159,7 @@ function build(book) {
         o.hs = `${hc}:${hv}–${last[0] === hc ? '' : `${last[0]}:`}${last[1]}`;
       }
       o.words = [...ve.words].map(([id, m]) => ({ id, m }));
-      for (const w of o.words) for (const m of w.m) { if (m.se) senses[m.se] = senseOf.get(m.se); if (m.ue) notes[m.ue] = pendingNo.get(Number(m.ue)); }
+      for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseOf.get(k); if (m.ue) notes[m.ue] = pendingNo.get(Number(m.ue)); }
       return o;
     });
     out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, verses });

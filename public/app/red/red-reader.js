@@ -16,6 +16,8 @@
  *     本体＝接尾辞を除いた最後の文字のある形態素、接頭辞＝本体より前のもの。意味からは判断しない。
  *   - 語義（#975）：配信データが形態素ごとに持つ状態をそのまま出す。割り当て済み＝語義のラベルと定義（必ず「下書き」と添える）、
  *     未決定＝「未決定」と理由、対象外＝「対象外」と区分（固有名詞・冠詞など）。日本語グロスは語義のラベルそのもので、別には作らない。
+ *     未決定の用例には、ありうる語義を「候補」として並べる（#979）。決定済みの語義とは、点線の枠・字の太さ・「候補」の印で分ける。
+ *     並びは語義の番号順で、順位ではない。候補の入っていない古い配信データでは、これまでどおり理由だけ。
  *     語義の入っていない古い配信データでは「未割り当て」。英語グロスは表示しない（配信データにも入れていない。空欄の代わりにも使わない）。
  *   - 詩篇の表題は、日本語訳では番号が無いので節 0 で届く。1節から読むときに、1節の前に「表題」として出す。
  *   - 形態の名前は、素材の値を決まった表で日本語にする。表に無い値はそのまま出し、「unknown」の値は出さない（未判定を埋めない）。
@@ -149,7 +151,10 @@
       const s = data.senses && data.senses[m.se];
       if (s) return { state: 'assigned', label: s[0], def: s[1] };
     }
-    if (m.un) return { state: 'undecided', why: WHY_USE[m.un] || '' };
+    if (m.un) {
+      const cands = (m.uc || []).map((k) => data.senses && data.senses[k]).filter(Boolean).map((s) => ({ label: s[0], def: s[1] }));
+      return { state: 'undecided', why: WHY_USE[m.un] || '', cands, by: m.ub || '' };
+    }
     if (m.ue) {
       const n = (data.notes && data.notes[m.ue]) || [];
       return { state: 'undecided', why: WHY_ENTRY[n[0]] || '', note: n[1] || '' };
@@ -157,15 +162,30 @@
     if (m.ex) return { state: 'excluded', kind: EXCLUDED[m.ex] || '' };
     return { state: 'unassigned' };
   }
+  /* 候補の説明（#979）。どの形でも、決まった語義ではないことを言う */
+  function candNote(s) {
+    if (s.cands.length === 1) return '候補は1つだけですが、決まった語義ではありません。';
+    if (s.by === 'a') return '候補を絞れていないので、この語の語義をすべて挙げています。決まった語義ではありません。';
+    return '複数の語義の候補です。決まった語義ではなく、ほかの語義のこともあります。';
+  }
   /* 詳細の「語義」の欄 */
   function senseHtml(s) {
     if (s.state === 'assigned') return `<dd data-red-state="assigned"><strong class="red-sense">${esc(s.label)}</strong> <span class="red-tag">下書き</span><span class="red-def">${esc(s.def)}</span></dd>`;
+    if (s.state === 'undecided' && s.cands && s.cands.length) return `<dd class="red-unassigned" data-red-state="undecided">未決定<span class="red-def">${esc(s.why)}。${esc(candNote(s))}</span>`
+      + `<ul class="red-cands" aria-label="語義の候補">${s.cands.map((c) => `<li class="red-cand"><span class="red-tag is-cand">候補</span> <span class="red-cand-l">${esc(c.label)}</span><span class="red-def">${esc(c.def)}</span></li>`).join('')}</ul></dd>`;
     if (s.state === 'undecided') return `<dd class="red-unassigned" data-red-state="undecided">未決定<span class="red-def">${esc([s.why, s.note].filter(Boolean).join('。'))}</span></dd>`;
     if (s.state === 'excluded') return `<dd class="red-unassigned" data-red-state="excluded">対象外（${esc(s.kind)}）<span class="red-def">語義を割り当てない区分です</span></dd>`;
     return '<dd class="red-unassigned" data-red-state="unassigned">未割り当て</dd>';
   }
   /* 形態素の内訳の「グロス」の欄＝語義のラベル */
-  const glossHtml = (s) => (s.state === 'assigned' ? esc(s.label) : `<span class="red-none">${s.state === 'undecided' ? '未決定' : `対象外（${esc(s.kind)}）`}</span>`);
+  function glossHtml(s) {
+    if (s.state === 'undecided' && s.cands && s.cands.length) {   /* 接頭辞の候補は語義の欄に出ないので、ここで挙げる。多いときは畳む */
+      const list = s.cands.map((c) => `<li>${esc(c.label)}</li>`).join('');
+      const ul = `<ul class="red-cand-g">${list}</ul>`;
+      return '<span class="red-none">未決定</span>' + (s.cands.length > 4 ? `<details class="red-cand-d"><summary>候補 ${s.cands.length}（すべての語義）</summary>${ul}</details>` : `<span class="red-cand-h">候補${s.by === 'a' && s.cands.length > 1 ? '（すべての語義）' : ''}</span>${ul}`);
+    }
+    return s.state === 'assigned' ? esc(s.label) : `<span class="red-none">${s.state === 'undecided' ? '未決定' : `対象外（${esc(s.kind)}）`}</span>`;
+  }
 
   /* 語の詳細 */
   function detailHtml(data, id) {

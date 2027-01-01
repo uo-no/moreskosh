@@ -12,6 +12,7 @@
 //   2. 割合を、見出し全体の割合からの離れ方（KL 情報量）で重みを付けて平均する
 //   3. 割合の大きい語義から順に、合計が95%に届くまで採る。少なくとも二つ、多くて四つ
 //   4. 四つ採っても85%に届かないとき、3件以上の用例を持つ手がかりが一つも無いときは、絞れないとする
+//   5. 決定済みの用例が一つも無い語義は、割合が出せず、外す根拠も無いので、必ず候補に加える（上限の四つに数える）
 //   並びは語義の番号順。割合の順ではない（順位は決め手にならないので、データにも画面にも出さない）
 const MIN = 2, MAX = 4, STOP = 0.95, LOW = 0.85, EVIDENCE = 3, PULL = 2, FLOOR = 0.05;
 const KEYS = ['英語グロス', 'グロスの中の語', 'TAHOT の意味タグ', 'かかる動詞とその語幹', '前置詞句の中心の名詞とその種類', '前置詞句がかかる名詞とその種類', '後ろからかかる名詞・接尾辞の指す相手とその種類', '主語・目的語とその種類、目的語の有無', '前後の語', '節の中の役割', '名詞・形容詞の性・数・状態', '動詞の無い節か、節にじかに付くか、後ろが節か'];
@@ -72,9 +73,11 @@ function narrower(known, K) {
     }
     if (!seen) return null;
     const p = acc.map((x) => Math.round(x / W * 1e9) / 1e9), rank = p.map((_, j) => j).sort((a, b) => p[b] - p[a] || a - b);
+    const bare = tot.flatMap((x, j) => (x ? [] : [j]));
     let n = 0, s = 0;
-    while (n < K && n < MAX && (n < MIN || s < STOP)) s += p[rank[n++]];
-    return s < LOW || n === K ? null : rank.slice(0, n).sort((a, b) => a - b);
+    while (n < K && n < MAX - bare.length && (n < MIN || s < STOP)) s += p[rank[n++]];
+    const js = [...new Set([...rank.slice(0, n), ...bare])];
+    return s < LOW || js.length === K ? null : js.sort((a, b) => a - b);
   };
 }
 const BY = {
