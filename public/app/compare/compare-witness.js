@@ -2,12 +2,14 @@
  * compare-witness.js — 「関連」の「背景と証言」（キュー #948）。window.CompareWitness を公開する。
  *
  * 材料は PasteL の抜粋索引だけ（assets/data/pastel/。引き方は app/pastel/pastel-index.js、引用の書き方は pastel-collection.js）。
- * ここでは訳文も背景の説明も作らない。並べるのは、開いている範囲に当たる抜粋の出典と、索引にある下訳だけ。
+ * ここでは訳文も背景の説明も作らない。並べるのは、開いている範囲に当たる抜粋の出典と、索引にある下訳と、次の解釈史だけ。
  *
  *   ・1件の開き方は、この画面の面（パネル）か、新しいタブの単独ページ
  *   ・2つの見出しに分け、混ぜない：同時代・背景（ヨセフス）／後代の読み（教父）
  *   ・重なる抜粋は PasteL と同じ規則で畳む（PastelIndex.fold）。/pastel の上位5件の選び方は使わず、当たったものを全部出す
  *   ・並び：当たった最初の節 → 時代の層 → 抜粋ID。各見出しは LIMIT 件まで出し、残りは「もっと見る」
+ *   ・解釈史（#986）：範囲が HISTORY の節を含むとき、「後代の読み」の抜粋の後ろに1件として加える。本文はこのファイルにも公開ファイルにも置かず、
+ *     資格のある利用者だけが読める表から d.getHistory で受け取る（読めないときは何も出さない）
  *   ・索引の節番号は口語訳（JA1955）。開いている箇所の節番号とそのまま突き合わせる
  *
  * 画面の状態（開いている抜粋・記録済みか）は compare-page.js が持つ。ここは読み込みと HTML だけ。
@@ -19,8 +21,14 @@
   const LANES = [['josephus', '同時代・背景', 'bg'], ['fathers', '後代の読み', 'later']];
   const NOTICE = '抜粋の訳文：GLAUx・First1KGreek の本文からの機械による下訳（CC BY-SA 4.0）';
 
+  const HISTORY = [{ key: 'MAT.16.18', book: 'MAT', ch: 16, v: 18 }];
+
+  /* 「後代の読み」の見出し脇の「？」の文（#986。凍結文案）。解釈史がある箇所では2つ目を続ける */
+  const HELP = '初代教会に近い時代の人たちが、この箇所をどう読んだかを見るための参考です。結論を示すものではありません。抜粋は未確認の下訳です。';
+  const HELP_HISTORY = '解釈史は、時代と伝統による広がりを見て、注解書で確かめるための地図です。編集・未確認の要約で、出典を付けています。';
+
   function create(d) {
-    const { esc, getJson } = d;
+    const { esc, getJson, getHistory } = d;
     const P = root.PastelIndex, C = root.PastelCollection;
 
     const first = (e) => Math.min(...e.verses);
@@ -32,7 +40,11 @@
       if (!index || !index.excerpts) return null;
       const all = P.find(index, r.book, r.ch, r.from, r.to);
       const lanes = LANES.map(([lane, title, key]) => ({ key, title, items: P.fold(all.filter((e) => e.lane === lane)).sort(order) }));
-      return { lanes, total: lanes.reduce((n, l) => n + l.items.length, 0) };
+      const h = HISTORY.find((x) => x.book === r.book && x.ch === Number(r.ch) && x.v >= r.from && x.v <= r.to);
+      const history = h && getHistory ? await getHistory(h.key) : null;
+      if (history) lanes.find((l) => l.key === 'later').history = history;
+      const excerpts = lanes.reduce((n, l) => n + l.items.length, 0);
+      return { lanes, excerpts, total: excerpts + (history ? 1 : 0) };
     }
     const find = (data, id) => (data ? data.lanes.flatMap((l) => l.items).find((e) => e.id === id) || null : null);
 
@@ -54,13 +66,27 @@
         + `<a class="cmp-btn app-btn app-btn--sm app-btn--ghost app-btn--icon" data-wit-tab href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(C.who(e))}（新しいタブで開く）" title="新しいタブで開く"><span class="cmp-ext" aria-hidden="true">↗</span></a>`
         + '</div></li>';
     }
+    /* 解釈史（#986）。文案は受け取ったまま出す（行頭の「時代（伝統）：」を太字にし、URL をリンクにするだけ） */
+    const linkify = (s) => esc(s).replace(/https:\/\/[A-Za-z0-9._~\/-]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+    function historyHtml(x) {
+      const li = (t) => {
+        const at = t.indexOf('：') + 1;
+        return `<li class="cmp-link-i app-card app-card--sm"><p class="cmp-hist-t"><b>${esc(t.slice(0, at))}</b>${linkify(t.slice(at))}</p></li>`;
+      };
+      return `<section class="cmp-hist" data-history><h4 class="cmp-hist-h">${esc(x.title)}</h4><p class="cmp-hist-note">${esc(x.note)}</p><p class="cmp-hist-q">${esc(x.question)}</p>`
+        + `<ol class="cmp-link-list">${x.items.map(li).join('')}</ol></section>`;
+    }
     /* more＝「もっと見る」を押した見出し（Set の 'bg'｜'later'）。hrefOf＝抜粋ID → 単独ページの URL */
     function listHtml(data, more, hrefOf) {
-      return data.lanes.filter((l) => l.items.length).map((l) => {
+      return data.lanes.filter((l) => l.items.length || l.history).map((l) => {
         const all = more.has(l.key), shown = all ? l.items : l.items.slice(0, LIMIT);
-        return `<div class="cmp-wit-lane" data-lane="${l.key}"><h3 class="cmp-xr-t">${esc(l.title)}（${l.items.length}件）</h3>`
-          + `<ol class="cmp-link-list">${shown.map((e) => itemHtml(e, hrefOf(e.id))).join('')}</ol>`
+        const h3 = `<h3 class="cmp-xr-t">${esc(l.title)}（${l.items.length + (l.history ? 1 : 0)}件）</h3>`;
+        const head = l.key !== 'later' ? h3 : `<div class="cmp-wit-h">${h3}<button type="button" class="cmp-btn app-btn app-btn--sm app-btn--ghost app-btn--icon" data-wit="help" aria-expanded="false" aria-label="後代の読みについて">？</button></div>`
+          + `<p class="cmp-wit-help" hidden>${esc(HELP + (l.history ? HELP_HISTORY : ''))}</p>`;
+        return `<div class="cmp-wit-lane" data-lane="${l.key}">${head}`
+          + (shown.length ? `<ol class="cmp-link-list">${shown.map((e) => itemHtml(e, hrefOf(e.id))).join('')}</ol>` : '')
           + (shown.length < l.items.length ? `<p class="cmp-link-more-p"><button type="button" class="cmp-btn app-btn app-btn--sm" data-wit="more" data-lane="${l.key}">もっと見る（残り${l.items.length - shown.length}件）</button></p>` : '')
+          + (l.history ? historyHtml(l.history) : '')
           + '</div>';
       }).join('');
     }
