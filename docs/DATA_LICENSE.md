@@ -332,7 +332,7 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 ### ■ 置き場と公開状態
 `hebrew/`（`public/` の外）。公開 URL（サイトの静的配信）からは見えない。
 
-#693（2026-12-16）から、配信用に形を変えた `hebrew/dist/DEU/<日本語訳の章>.json`（英語グロス等を落とした許可リストの形）を、Supabase Storage の非公開バケット `red-edition` に置き、本人のアカウント（`red_edition_access` に行がある利用者）だけが FishGate の作業台で読む。本文の下に出典（MACULA Hebrew・TVTMS、CC BY 4.0）を出す。なお、GitHub のリポジトリは公開なので、`hebrew/` のファイル自体は GitHub 上で見られる（CC BY 4.0 の条件の範囲）。詳細は `docs/development/red-edition-deu-display.md`。#975 で残り38書も同じ形・同じ制限で配信できるようにした（語義の下書きつき。38書の生成物はリポジトリに置かない。`docs/development/red-edition-ot-display.md`）。
+#693（2026-12-16）から、配信用に形を変えた `hebrew/dist/DEU/<日本語訳の章>.json`（英語グロス等を落とした許可リストの形）を、Supabase Storage の非公開バケット `red-edition` に置き、FishGate の利用者（ログイン済みで利用資格のある人。#980、2027-01-01 から。それまでは本人のアカウントだけ）だけが FishGate の作業台で読む。本文の下に出典（MACULA Hebrew・TVTMS、CC BY 4.0）を出す。なお、GitHub のリポジトリは公開なので、`hebrew/` のファイル自体は GitHub 上で見られる（CC BY 4.0 の条件の範囲）。詳細は `docs/development/red-edition-deu-display.md`。#975 で残り38書も同じ形・同じ制限で配信できるようにした（語義の下書きつき。38書の生成物はリポジトリに置かない。`docs/development/red-edition-ot-display.md`）。
 
 ### ■ 加工内容
 申命記34章の MACULA lowfat XML を、緑版 bible_data と同型の章単位 JSON に変換した。属性の取捨・欄名の付け替え・語順への並べ直し・日本語訳の節番号の付加のみで、本文の文字は変えていない。詳細は `hebrew/README.md`。

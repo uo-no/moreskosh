@@ -1,7 +1,7 @@
 /*
  * red-reader.js — 赤版（ヘブライ語聖書）の章を読む面と、語の詳細（キュー #693、段階2：基盤表示）。window.RedReader を公開する。
  *
- * 位置づけ：FishGate の作業台（compare-page.js）の旧約の箇所で、本人のアカウント（red_edition_access に行がある）だけに出す「ヘブライ語」のタブの中身。
+ * 位置づけ：FishGate の作業台（compare-page.js）の旧約の箇所で出す「ヘブライ語」の中身。出すのは Account.redEdition.has() が true のとき（#980 から FishGate の利用者全員。それまでは本人のアカウントだけ）。
  * #701：「1節ずつ比較して読む」のタブのヘブライ語の行（verseRowHtml）も、同じ語チップ（chipsHtml）と詳細（detailHtml）を使う。
  * データは Account.redEdition.chapter() が非公開バケットから読む、日本語訳の章ごとのファイル（hebrew/tools/build-delivery.cjs の生成物）。
  *

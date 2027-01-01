@@ -624,7 +624,7 @@ bible.com の共有（経路C）は本文に節の境目の印が無い。#575 �
 
 ## 赤版・申命記の基盤表示（#693、2026-12-16）
 
-旧約の箇所の面（#595）に、本人のアカウント（`red_edition_access` に行がある）だけ、タブ［ヘブライ語｜自分の訳文］を出す。詳細は [red-edition-deu-display.md](red-edition-deu-display.md)。
+旧約の箇所の面（#595）に、本人のアカウント（`red_edition_access` に行がある）だけ（#980 から FishGate の利用者全員。[red-edition-fishgate-access.md](red-edition-fishgate-access.md)）、タブ［ヘブライ語｜自分の訳文］を出す。詳細は [red-edition-deu-display.md](red-edition-deu-display.md)。
 
 - `/prep/sw.js`：シェルの読み込みに `app/red/red-reader.js` を足したので `SHELL_VERSION` を 7 → 8 に上げた。ヘブライ語のデータ（Supabase Storage）は別オリジンなので SW は扱わない（キャッシュしない）。
 

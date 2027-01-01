@@ -994,14 +994,12 @@
       } catch (_) { return false; }
     },
   };
-  /* ───────── 赤版（ヘブライ語聖書）・旧約39書（#693 は申命記だけ、#975 で39書）：本人のアカウントだけが読める ─────────
-     印は red_edition_access に自分の行があること（付け外しは運営者が SQL Editor で）。
-     判定（#696）：まず表 red_edition_access の自分の行を読む（RLS で自分の行だけ。#633 pdfUnlimited と同じ形）。
-     表を読めなかったときだけ DB の has_red_edition_access() に問い合わせる。
-     理由：本番（2026-12-16 実測）で、表とバケットはあるのに API（PostgREST）からこの関数が見えず（PGRST202）、
-     本人でも判定が false になって入口が出なかった。表を読む形なら関数の見え方に左右されない（読める範囲は同じ RLS が決める）。
-     データは非公開バケット red-edition の <書>/<日本語訳の章>.json（hebrew/dist/ の配信用ファイル）。読める範囲は Storage の RLS が決める
-     （ここでの判定は入口を出すかどうかにだけ効く）。読めない（未ログイン・印なし・未実行・通信失敗）ときは false ＝入口を出さない（静寂）。
+  /* ───────── 赤版（ヘブライ語聖書）・旧約39書（#693 は申命記だけ、#975 で39書）：FishGate の利用者全員が読める（#980。それまでは本人のアカウントだけ） ─────────
+     判定：DB の has_red_edition_access() に聞く。範囲を決めるのはこの関数だけで、データの読み取り（Storage の RLS）も同じ関数を見る。
+     #980 の SQL の実行後は「FishGate の利用資格がある（has_fishgate_access()）」、実行前と戻した後は「red_edition_access に自分の行がある」。画面はどちらでも同じコードで動く。
+     関数が答えないときだけ、表 red_edition_access の自分の行を読む（#696：2026-12-16 の本番で、この関数だけが API から見えず（PGRST202）本人にも入口が出なかった）。
+     データは非公開バケット red-edition の <書>/<日本語訳の章>.json（hebrew/dist/ の配信用ファイル）
+     （ここでの判定は入口を出すかどうかにだけ効く）。読めない（未ログイン・資格なし・通信失敗）ときは false ＝入口を出さない（静寂）。
      取得したデータはこの画面の間だけメモリに置く（端末には保存しない） */
   const RED_BUCKET = 'red-edition';
   /* #975：旧約39書（値は日本語訳の章の数）。書を足しても、読める人の範囲は変わらない（判定も RLS もバケット全体に1つ） */
@@ -1021,16 +1019,16 @@
       const c = getClient();
       let ok = null;
       try {
-        const { data, error } = await c.from('red_edition_access').select('user_id').maybeSingle();
-        if (!error) ok = !!data;
+        const { data, error } = await c.rpc('has_red_edition_access');
+        if (!error && typeof data === 'boolean') ok = data;
       } catch (_) { /* 次の手段へ */ }
       if (ok === null) {
         try {
-          const { data, error } = await c.rpc('has_red_edition_access');
-          if (!error) ok = data === true;
+          const { data, error } = await c.from('red_edition_access').select('user_id').maybeSingle();
+          if (!error) ok = !!data;
         } catch (_) { /* 判定できない */ }
       }
-      if (ok === null) return false;   /* 判定できないときは出さない（印の有無が分からないため。次の呼び出しで確かめ直す） */
+      if (ok === null) return false;   /* 判定できないときは出さない（読めるかどうかが分からないため。次の呼び出しで確かめ直す） */
       redCache.ok = ok;
       return ok;
     },
