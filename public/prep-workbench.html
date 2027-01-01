@@ -726,6 +726,17 @@ span.cmp-link-t { display: block; }
 .cmp-wit-row { display: flex; align-items: flex-start; gap: var(--space-xs); }
 .cmp-wit-row > .cmp-link-go { flex: 1 1 auto; min-width: 0; text-decoration: none; }
 .cmp-wit-row > [data-wit-tab] { flex: none; }
+/* #986：「後代の読み」の見出し脇の「？」 */
+.cmp-wit-h { display: flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+.cmp-wit-h > .cmp-xr-t { margin: 0; }
+.cmp-wit-help { margin: 0 0 var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); line-height: 1.8; }
+/* #986：解釈史。「後代の読み」の抜粋の後ろに、同じカードの形で並べる */
+.cmp-hist { margin-top: var(--space-md); }
+.cmp-hist-h { margin: 0 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.cmp-hist-note { margin: 0 0 var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
+.cmp-hist-q { margin: 0 0 var(--space-sm); font-size: var(--text-caption); line-height: 1.8; }
+.cmp-hist-t { margin: 0; font-size: var(--text-body); line-height: 1.8; overflow-wrap: anywhere; }
+.cmp-hist-t a { color: inherit; }
 .cmp-wit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-wit-kind, .cmp-wit-era { margin: 0; color: var(--text-sub); font-size: var(--text-caption); }
 .cmp-wit-who { margin: var(--space-xs) 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }

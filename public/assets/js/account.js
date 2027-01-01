@@ -1048,6 +1048,26 @@
     },
   };
 
+  /* ───────── FishGate の解釈史（#986） ─────────
+     表 fishgate_history の1行。読めるのは FishGate の利用資格がある利用者だけ（RLS の has_fishgate_access()）。
+     読めない（未ログイン・資格なし・表がまだ無い・通信失敗）ときは null。取得した本文はこの画面の間だけメモリに置く（端末には保存しない） */
+  const histCache = { uid: null, rows: new Map() };
+  const fishgateHistory = {
+    async get(key) {
+      const u = current.user;
+      if (!u) return null;
+      if (histCache.uid !== u.id) { histCache.uid = u.id; histCache.rows.clear(); }
+      if (histCache.rows.has(key)) return histCache.rows.get(key);
+      try {
+        const { data, error } = await getClient().from('fishgate_history').select('body').eq('key', key).maybeSingle();
+        const b = !error && data && data.body;
+        if (!b || !Array.isArray(b.items)) return null;
+        histCache.rows.set(key, b);
+        return b;
+      } catch (_) { return null; }
+    },
+  };
+
   /* ───────── /prep の有料化（#594）：Stripe のサブスクリプション ─────────
      状態は Supabase の subscriptions（自分の行を読むだけ。書くのは Worker が Stripe の通知を受けて）。
      申し込み・お支払いの管理（解約）は Worker の /api/billing/* が Stripe の画面の URL を返し、そこへ移る。カード情報はこのサイトを通らない */
@@ -1274,7 +1294,7 @@
     signInWithGoogle, signInWithGoogleToken, signInWithEmail, signOut, returnUrl,
     takeIdleExpiredNotice, takeAuthError,
     getSaveTarget, getSaveTargetSetting, setSaveTarget,
-    collected, saveFailText, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, prepWorkspaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition,
+    collected, saveFailText, highlights, viewed, settings, prepPlaces, prepHistory, placeDrafts, prepWorkspaces, savedLookups, pastel, pdfHistory, student, monitor, trial, billing, prepAccess, pdfUnlimited, pdfCredits, redEdition, fishgateHistory,
     linkLocalSetting, notifyLocalChange,
     exportData, deleteAccount,
     _isIdleExpired: isIdleExpired,  // 検証用
