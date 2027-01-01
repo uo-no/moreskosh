@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * verify-prep-red-deu.cjs — 赤版・申命記の基盤表示（キュー #693、段階2、本人のアカウント限定）のブラウザ検証
+ * verify-prep-red-deu.cjs — 赤版・申命記の基盤表示（キュー #693、段階2。#980 で本人のアカウント限定から FishGate の利用者全員に）のブラウザ検証
  *
  * public/ を本番の _redirects・_headers の再現で配信し（lib/pdf-static-server.cjs）、ヘッドレス Chromium で確かめる。
  * Supabase は Playwright で横取りする（実プロジェクトには接続しない）：
- *   - 判定（#696 から）：まず GET /rest/v1/red_edition_access（RLS で自分の行だけ）。本人＝自分の行1件、ほかのアカウント＝0件。
- *     表を読めなかったときだけ POST /rest/v1/rpc/has_red_edition_access：本人＝true、ほかのアカウント＝false。
+ *   - 判定（#980 から）：まず POST /rest/v1/rpc/has_red_edition_access（DB の RLS と同じ関数）。本人・FishGate の利用者（member）＝true、
+ *     ほかのアカウント（other。#980 の SQL の実行前・戻した後の、印の無いアカウント）＝false。
+ *     関数が答えなかったときだけ GET /rest/v1/red_edition_access（RLS で自分の行だけ）：本人＝自分の行1件、ほか＝0件。
  *   - データ GET /storage/v1/object/red-edition/DEU/<章>.json：本人には hebrew/dist/DEU/<章>.json を返し、ほかは 400（本番の RLS で拒まれた形）。
  *     本番で拒まれること自体は DB 検証（supabase/tests/red_edition_test.sql）が確かめる。ここでは「画面が取りに行かない・入口が出ない」を確かめる。
  *
@@ -17,7 +18,7 @@
  *   E. 読めなかったとき：ヘブライ語のタブに失敗の文、自分の訳文のタブは使える。
  *   F. スマホ幅：同じタブと本文、詳細が画面内に出る。下部ナビは増えない。
  *   G. #696 の再発防止：本番で起きた「表はあるのに関数が API から見えない（PGRST202）」状態でも、本人には本文が出る。
- *      表を読めないときは関数で判定する。どちらでも判定できないときは何も出さない（印の有無が分からないため）。
+ *      関数が答えないときは印の表で判定する（#980 で順を入れ替えた）。どちらでも判定できないときは何も出さない（印の有無が分からないため）。
  *   H. #701「1節ずつ比較して読む」：タブ［○○を読む｜1節ずつ比較して読む］（#705 で自分の訳文は「読む」のプルダウンへ）。ヘブライ語と取り込んだ訳（端末内 compare_texts_v2 に置く）が
  *      節ごとに同じブロックに並ぶ。日本語訳 12:32〜13章（ヘブライ語の番号がずれる節）でも、同じ節が同じブロックに並ぶ。語を押すと詳細。
  *      比べるもの（チェック）でヘブライ語・訳を出し入れでき、最低1つは残る。既定はヘブライ語を出す。取得に失敗してもほかの行は出る。PC 幅とスマホ幅。
@@ -55,7 +56,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
 
-  /* who：'owner'（本人）｜'other'（ほかのアカウント）｜'undeployed'（表も判定の関数も無い）｜'signedout'。storage：'ok'｜'fail'
+  /* who：'owner'（本人。印あり）｜'member'（#980：印の無い FishGate の利用者。SQL の実行後）｜'noplan'（ログイン済みで利用資格なし）｜'other'（印の無い FishGate の利用者。SQL の実行前・戻した後）｜'undeployed'（表も判定の関数も無い）｜'signedout'。storage：'ok'｜'fail'
      judge（#696。本人・ほかのアカウントでの判定の経路の状態）：'ok'（表を読める。既定）｜'rpcHidden'（表は読めるが関数が API から見えない＝本番 2026-12-16 の状態）
        ｜'tableFail'（表を読めず、関数は答える）｜'bothFail'（表も関数も答えない） */
   async function open(url, who, opts) {
@@ -63,6 +64,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const ctx = await browser.newContext({ viewport: o.viewport || PC });
     const log = { rpc: 0, tbl: 0, obj: [] };
     const judge = o.judge || 'ok';
+    const canRead = who === 'owner' || who === 'member';
     /* #701：取り込んだ訳・比べるものの選択を端末内に置いておく（最初の読み込みのときだけ。開き直しでは消さない） */
     if (o.store) await ctx.addInitScript((st) => { for (const [k, v] of Object.entries(st)) if (localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(v)); }, o.store);
     if (o.route) await o.route(ctx);   /* #730：内蔵の訳（口語訳）のデータを差し替える試験用 */
@@ -72,6 +74,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       const req = route.request();
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
       if (req.method() === 'OPTIONS') return route.fallback();
+      if (who === 'noplan' && /\/rest\/v1\/subscriptions\?/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
       if (TBL.test(req.url()) && req.method() === 'GET') {
         log.tbl++;
         if (who === 'undeployed' || judge === 'tableFail' || judge === 'bothFail') return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ code: 'PGRST205', message: "Could not find the table 'public.red_edition_access' in the schema cache" }) });
@@ -82,13 +85,13 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
       if (RPC.test(req.url())) {
         log.rpc++;
         if (who === 'undeployed' || judge === 'rpcHidden' || judge === 'bothFail') return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.has_red_edition_access without parameters in the schema cache' }) });
-        return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: who === 'owner' ? 'true' : 'false' });
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: canRead ? 'true' : 'false' });
       }
       const m = OBJ.exec(req.url().split('?')[0]);
       if (m && req.method() === 'GET') {
         log.obj.push(m[1]);
         const auth = req.headers().authorization || '';
-        if (who !== 'owner' || o.storage === 'fail' || !/^Bearer test-access-token$/.test(auth)) return route.fulfill({ status: o.storage === 'fail' ? 500 : 400, contentType: 'application/json', headers: cors, body: JSON.stringify({ statusCode: '404', error: 'not_found', message: 'Object not found' }) });
+        if (!canRead || o.storage === 'fail' || !/^Bearer test-access-token$/.test(auth)) return route.fulfill({ status: o.storage === 'fail' ? 500 : 400, contentType: 'application/json', headers: cors, body: JSON.stringify({ statusCode: '404', error: 'not_found', message: 'Object not found' }) });
         const f = path.join(DIST, path.basename(m[1]));
         return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: fs.readFileSync(f, 'utf8') });
       }
@@ -99,6 +102,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     page.on('pageerror', (e) => page.errors.push(e.message));
     await page.goto(base + url);
     if (who === 'signedout') await page.waitForSelector('[data-gate-login]', { timeout: 20000 });
+    else if (who === 'noplan') await page.waitForSelector('#cmp-gate-h', { timeout: 20000 });
     else await settle(page);
     return { ctx, page, log };
   }
@@ -153,9 +157,27 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
     const { ctx, page, log } = await open('/prep/deu/6', 'owner');
     const t = await tabs(page);
     check('A1 本人：中央の本文はヘブライ語、右に「比較」の面が同時に出る（#901）', t.join() === 'heb' && !!(await page.$('.cmp-pane[data-unit="otcmp"]')), JSON.stringify(t));
-    check('A1 本人：判定（印の表）を1回読み、日本語訳の章のデータ（DEU/6.json）だけを取りに行く', log.tbl === 1 && log.rpc === 0 && JSON.stringify(log.obj) === '["DEU/6.json"]', JSON.stringify(log));
+    check('A1 本人：判定（DB の関数）を1回聞き、日本語訳の章のデータ（DEU/6.json）だけを取りに行く', log.rpc === 1 && log.tbl === 0 && JSON.stringify(log.obj) === '["DEU/6.json"]', JSON.stringify(log));
     check('A1 本人：ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
     await shot(page, 'pc-deu-6');
+    await ctx.close();
+  }
+  {
+    /* #980：本人でない（印の無い）FishGate の利用者にも、本人と同じ面が出る */
+    const { ctx, page, log } = await open('/prep/deu/6', 'member');
+    const got = await shown(page);
+    check('A1b 印の無い FishGate の利用者：本人と同じくヘブライ語の本文と「比較」の面が出る', (await tabs(page)).join() === 'heb' && sameText(page, got, expected(6, 1, Infinity)) && !!(await page.$('.cmp-pane[data-unit="otcmp"]')), `節 ${got.length}`);
+    check('A1b 印の無い FishGate の利用者：判定は関数だけ（印の表は読まない）、データはその章だけ', log.rpc === 1 && log.tbl === 0 && JSON.stringify(log.obj) === '["DEU/6.json"]', JSON.stringify(log));
+    const d = await detailOf(page, got[3].chips[0].id);
+    check('A1b 印の無い FishGate の利用者：語義は「下書き」と添えて出て、確認前の注意書きもある', /^聞く 下書き/.test(d.dl['語義']) && /語義とグロスは下書きです。確認前のもので、誤りを含みます。/.test(d.text), d.dl['語義']);
+    check('A1b ページのエラーが無い', page.errors.length === 0, page.errors.join(' / '));
+    await shot(page, 'pc-deu-6-member');
+    await ctx.close();
+  }
+  {
+    const { ctx, page, log } = await open('/prep/deu/6', 'noplan');
+    const gate = await page.$eval('main', (m) => m.textContent);
+    check('A2b ログイン済みで利用資格なし：ご利用プランの案内だけで、判定もデータの取得も無い', /ご利用プランが必要です/.test(gate) && log.rpc === 0 && log.tbl === 0 && log.obj.length === 0 && !(await page.$('.red-w')), JSON.stringify(log));
     await ctx.close();
   }
   for (const who of ['other', 'undeployed']) {
@@ -362,7 +384,7 @@ for (let c = 1; c <= 34; c++) for (const t of JSON.parse(fs.readFileSync(path.jo
   }
   {
     const { ctx, page, log } = await open('/prep/deu/6', 'owner', { judge: 'tableFail' });
-    check('G3 表を読めないときは関数で判定し、本人には本文が出る', (await tabs(page)).join() === 'heb' && !!(await page.$('.red-w')) && log.tbl === 1 && log.rpc === 1, JSON.stringify(log));
+    check('G3 表を読めなくても、関数で判定できるので本文が出る（表は読みに行かない）', (await tabs(page)).join() === 'heb' && !!(await page.$('.red-w')) && log.tbl === 0 && log.rpc === 1, JSON.stringify(log));
     await ctx.close();
   }
   {

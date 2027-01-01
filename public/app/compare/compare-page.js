@@ -411,7 +411,7 @@
     dictVerse: null,      /* 辞書に出している節 */
     gen: 0,               /* 描画世代（古い非同期の描画を捨てる） */
     ot: false,            /* #595：旧約の箇所（自分の訳文のレーンだけ） */
-    heb: null,            /* #693：赤版（本人のアカウントだけ）。旧約の箇所でヘブライ語本文を出すとき { data, sel }、読めなかったとき { error }。出さないときは null */
+    heb: null,            /* #693：赤版（FishGate の利用者全員。#980）。旧約の箇所でヘブライ語本文を出すとき { data, sel }、読めなかったとき { error }。出さないときは null */
     otTr: null,           /* #730：旧約の箇所の内蔵の訳（口語訳）。{ JA1955: { verses } | null }。読めなかった訳は null（失敗の文を出す）。新約の箇所では null */
     lxx: null,            /* #757：旧約の箇所の七十人訳（CompareLxx.load の戻り値。出す章だけ）。読めた章だけを持つ */
     lxxSel: null,         /* #758：詳細を開いている七十人訳の語（「七十人訳の節/語の位置」） */
@@ -7410,9 +7410,9 @@
     words[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 
-  /* ───────── 赤版（ヘブライ語本文、#693。本人のアカウントだけ） ─────────
+  /* ───────── 赤版（ヘブライ語本文、#693。#980 から FishGate の利用者全員） ─────────
      入口（旧約の面のタブ「ヘブライ語」）は、Account.redEdition.has()（DB の has_red_edition_access()）が true のときだけ出す。
-     データは非公開バケットから読む（RLS が印のある利用者だけに許す）。印が無い・判定できない書・アカウントでは何もしない（従来の旧約の面のまま）。
+     データは非公開バケットから読む（RLS が同じ判定の利用者だけに許す）。判定が false・判定できない・赤版に無い書では何もしない（従来の旧約の面のまま）。
      読めなかったときは「ヘブライ語」のタブに失敗の文を出し、自分の訳文のタブはそのまま使える */
   async function loadHeb(book, ch) {
     const RE = A && A.redEdition;
@@ -7420,7 +7420,7 @@
     if (!(await RE.has())) return null;
     try { return { data: await RE.chapter(book, ch), sel: null }; } catch (e) { return { error: (e && e.code) || 'red_fetch_failed', sel: null }; }
   }
-  /* #696：読めなかったとき、どの段で止まったかを添える（ここに来るのは判定が true の本人だけ。ほかのアカウントには何も出さない） */
+  /* #696：読めなかったとき、どの段で止まったかを添える（ここに来るのは判定が true のときだけ。false のアカウントには何も出さない） */
   const HEB_FAIL_JA = {
     red_fetch_failed: 'データを取得できませんでした',
     red_bad_data: 'データの形を読めませんでした',
@@ -7439,7 +7439,7 @@
     S.otRead = v;
     try { localStorage.setItem(OT_READ_KEY, JSON.stringify(v)); } catch (_) { /* 静寂 */ }
   }
-  /* #730：読むものの既定。赤版のアカウントはヘブライ語、それ以外は口語訳（口語訳を読めない章では自分の訳文）。
+  /* #730：読むものの既定。ヘブライ語を出せるときはヘブライ語、出せないときは口語訳（口語訳を読めない章では自分の訳文）。
      保存済みの選択（compare_ot_read_v1）は尊重する。選んだものが出せないとき（ヘブライ語が無いアカウント・訳の読み込み失敗など）だけ既定へ落とす（保存は書き換えない） */
   const otReadDefault = () => (S.heb ? 'heb' : otTrsNow().includes('JA1955') ? otTrKey('JA1955') : 'mine');
   function otReadNow(c = isMobile() ? 'read' : readCol()) {
@@ -7499,7 +7499,7 @@
     /* #730：内蔵の訳（口語訳）。外した印は 'tr:コード' で覚える（既存の保存 { heb, off } の形のまま。保存が無い・古い保存でも口語訳は出る側に入る） */
     const trs = otTrsNow().map(otTrKey).filter((k) => !o.off.includes(k));
     const lxx = !o.off.includes(LXX_KEY);   /* #757：七十人訳も外した印だけを覚える（はじめは出す側） */
-    const heb = !!S.heb && (o.heb || (!labels.length && !trs.length && !lxx));   /* 何も残らないときはヘブライ語を出す（白い面にしない）。ヘブライ語は赤版のアカウントだけ */
+    const heb = !!S.heb && (o.heb || (!labels.length && !trs.length && !lxx));   /* 何も残らないときはヘブライ語を出す（白い面にしない）。ヘブライ語は判定が true のときだけ */
     /* #925：seq＝比較に並べる順（はじめはヘブライ語、内蔵の訳、七十人訳、手元の訳） */
     const seq = byOrder([heb ? 'heb' : '', ...trs, lxx ? LXX_KEY : '', ...labels.map((l) => 'mine:' + l)].filter(Boolean), o.order);
     return { all, heb, labels, trs, lxx, seq };

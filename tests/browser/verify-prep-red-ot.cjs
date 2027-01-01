@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-prep-red-ot.cjs — 赤版・旧約39書の表示と、語義・グロスの下書き（キュー #975、本人のアカウント限定）の検証
+ * verify-prep-red-ot.cjs — 赤版・旧約39書の表示と、語義・グロスの下書き（キュー #975。#980 で本人のアカウント限定から FishGate の利用者全員に）の検証
  *
  * Supabase は Playwright で横取りする（実プロジェクトには接続しない）。配信データは hebrew/tools/build-delivery.cjs の build() でその場で作る。
  * 申命記の細かい表示は verify-prep-red-deu.cjs。
@@ -10,7 +10,8 @@
  *   B. 39書すべて：本人で開くと、その章のデータだけを取りに行き、ヘブライ語の本文がデータと一致し、語の詳細が出る。
  *   C. 語義の状態：割り当て済み（ラベル・定義・下書きの印）、用例の未決定・見出しごとの未決定（理由）、対象外（区分）。グロスの欄＝語義のラベル。
  *   D. 節番号：詩篇の表題、口語訳が次の節にまとめている節、ヘブライ語の2節が1節に当たる箇所。読む面と比較の面。
- *   E. 本人以外：ほかのアカウント・未ログインでは、ヘブライ語が出ず、データを取りに行かない。
+ *   E. 見える範囲：判定が false のアカウント（#980 の SQL の実行前・戻した後）・未ログインでは、ヘブライ語が出ず、データを取りに行かない。
+ *      印の無い FishGate の利用者（#980 の SQL の実行後）には、下書き・候補の印も含めて本人と同じ表示が出る。
  *   F. 語義の入っていない古い配信データ（配置の前）でも、これまでの表示のまま動く。データが無い書は失敗の文。
  *   H. 未決定の候補（#979）：ラベル・定義がデータと一致し、決定済みの見た目を使わない。多いときは畳む。PC・スマホ幅。候補の無いデータでも動く。
  *   G. スマホ幅：本文と詳細が横にはみ出さない。
@@ -79,10 +80,10 @@ function dataChecks() {
   const browser = await chromium.launch();
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
-  /* who：'owner'｜'other'｜'signedout'。data：配信データの差し替え（name → 文字列 | null） */
+  /* who：'owner'｜'member'（印は無いが判定が true＝#980）｜'other'（判定が false）｜'signedout'。data：配信データの差し替え（name → 文字列 | null） */
   async function open(url, who, o = {}) {
     const ctx = await browser.newContext({ viewport: o.viewport || PC });
-    const log = { judge: 0, obj: [] };
+    const log = { judge: 0, obj: [] }, canRead = who === 'owner' || who === 'member';
     if (o.store) await ctx.addInitScript((st) => { for (const [k, v] of Object.entries(st)) localStorage.setItem(k, JSON.stringify(v)); }, o.store);
     if (who !== 'signedout') await signInContext(ctx);
     else await ctx.route(SB + '/**', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
@@ -90,11 +91,12 @@ function dataChecks() {
       const u = route.request().url(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
       if (route.request().method() === 'OPTIONS') return route.fallback();
       const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers, body });
-      if (/\/red_edition_access(\?|$)|\/rpc\/has_red_edition_access$/.test(u)) { log.judge++; return json(200, who === 'owner' ? '[{"user_id":"owner"}]' : '[]'); }
+      if (/\/rpc\/has_red_edition_access$/.test(u)) { log.judge++; return json(200, String(canRead)); }
+      if (/\/red_edition_access(\?|$)/.test(u)) { log.judge++; return json(200, who === 'owner' ? '[{"user_id":"owner"}]' : '[]'); }
       const m = /\/storage\/v1\/object\/red-edition\/([^?]+)/.exec(u);
       if (!m) return route.fallback();
       log.obj.push(m[1]);
-      const body = who === 'owner' ? (o.data || object)(m[1]) : null;
+      const body = canRead ? (o.data || object)(m[1]) : null;
       return body ? json(200, body) : json(400, '{"statusCode":"404","error":"not_found"}');
     });
     const page = await ctx.newPage();
@@ -240,6 +242,23 @@ function dataChecks() {
     const { ctx, page, log } = await open('/prep/GEN/1', 'signedout');
     check('E 未ログイン /prep/GEN/1：ログインの案内だけ。判定もデータの取得も無い', !log.judge && !log.obj.length && !(await page.$('.red-w')), JSON.stringify(log));
     await ctx.close();
+  });
+  tasks.push(async () => {
+    for (const viewport of [PC, PHONE]) {
+      const at = viewport === PC ? 'PC' : 'スマホ幅', d = chapter('GEN', 1);
+      const { ctx, page, log } = await open('/prep/GEN/1', 'member', { viewport });
+      check(`E ${at} 印の無い FishGate の利用者：本文がデータと一致し、その章だけを取りに行く`, (await chips(page)) === wantChips(d) && log.obj.join() === 'GEN/1.json' && log.judge === 1, JSON.stringify(log));
+      const a = findWord(d, (m) => m.se), x = await detail(page, a.w.id);
+      check(`E ${at} 印の無い FishGate の利用者：決定済みの語義に「下書き」と注意書きが付き、「候補」は付かない`, x.state === 'assigned' && x.draft && /下書き/.test(x.sense) && !/候補/.test(x.sense), x.sense.replace(/\n/g, '／'));
+      await shot(page, `${viewport === PC ? 'pc' : 'phone'}-member-gen-1-assigned`);
+      if (viewport === PHONE) { await ctx.close(); continue; }
+      const u = findWord(d, (m) => m.uc), y = await detail(page, u.w.id);
+      const look = await page.$eval('.red-detail', (e) => ({ cand: e.querySelectorAll('dd[data-red-state] .red-cand .red-tag.is-cand').length, decided: e.querySelectorAll('dd[data-red-state] .red-sense').length }));
+      check(`E ${at} 印の無い FishGate の利用者：未決定の語は「未決定」と「候補」の印で、決定済みの見た目は使わない`, y.state === 'undecided' && y.draft && look.cand === u.main.uc.length && look.decided === 0, JSON.stringify(look));
+      await shot(page, 'pc-member-gen-1-candidates');
+      check(`E ${at} 印の無い FishGate の利用者：ページのエラーが無い`, !page.errors.length, page.errors.join(' / '));
+      await ctx.close();
+    }
   });
   /* ───── F. 配置の前後 ───── */
   tasks.push(async () => {

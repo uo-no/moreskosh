@@ -14,7 +14,7 @@
 //       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
 //
 // 置き場：hebrew/dist/（public/ の外）。公開ファイルとしては配信しない。Supabase Storage の非公開バケット red-edition に
-//         <書>/<章>.json として置き、RLS（red_edition_access に自分の行がある利用者だけ読める）を通して画面が読む。
+//         <書>/<章>.json として置き、RLS（has_red_edition_access() が true の利用者だけ読める。#980 から FishGate の利用者全員）を通して画面が読む。
 //
 // 章のファイル：{ book, chapter, numbering, source, draft: 1, senses, notes, verses }
 //   verses[]  { v, hc?, hv?, hs?, words: [{ id, m: [形態素] }] }
