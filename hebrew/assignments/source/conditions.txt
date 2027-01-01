@@ -13,6 +13,7 @@
 //   v:X＝かかる動詞／vstem:s,s＝その語幹／ven:語＝その英語グロス／h:X＝前置詞句の中心の名詞／hr:X＝同じく、代名詞なら指す相手／host:X＝前置詞句がかかる名詞
 //   of:X＝後ろからかかる名詞か接尾辞の指す相手／s:X・o:X＝動詞の主語・目的語／vs:X・vo:X＝かかる動詞の主語・目的語／role:r＝節の中での役割（s 主語・o 目的語・p 述語）
 //   nv＝動詞の無い節／hc＝前置詞の後ろが節／dir＝前置詞句が節にじかに付く／sfx・sfx1・sfx2・sfx3＝自分の語に付いた接尾辞（人称別）／>e:語＝次の語の英語グロス／o0＝目的語の無い動詞／>>X＝同じ節の後ろ5語以内に lemma X がある
+//   >noun・>part＝次の形態素が名詞（固有名詞を除く）か数詞・分詞／>vfin＝次の語までに定動詞がある（#985）
 //   @inheart＝後ろ3語以内に「心の中で」（בְּ＋לֵב・לֵבָב）がある／! ＝否定
 // 末尾の ^＝同じグロスの用例がほかの語義の箇所に挙がっているが、それは挙げた箇所に限った特別な用法と判断して、この条件を使う
 //
@@ -121,7 +122,9 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 @H	אָמַר	0559	niphal
 1|said told
 @H	לֹא	3808	
-1|not don’t doesn’t haven’t weren’t neither nor there_is_no there_was_no there_will_be_no cannot unable nobody
+~no nothing none without before won’t isn’t didn’t
+1|not don’t doesn’t haven’t weren’t neither nor there_is_no there_was_no there_will_be_no cannot unable nobody won’t isn’t didn’t else so_that_~_not so_that_no not_~_atall no+>vfin nothing+>vfin none+>vfin without+>vfin before+>vfin no+!>vfin+!>noun+!>part no+>e:lord no+>noun+!nv+!pre:בְּ+!pre:לְ nothing+!>vfin+!>noun+!>אֶל
+3|pre:בְּ+!>vfin pre:לְ+!>vfin no+>noun+nv+!>e:lord+-PSA59:4 no+>part+nv there_is_no+>noun+nv there_was_no+>noun+nv there_will_be_no+>noun+nv nothing+>noun without+>noun before+>noun
 @H	בֵּן	1121	
 ~#H
 1|son_of+>בֵּן son_of+>הוּא son sons son’s sons’ born child
@@ -484,7 +487,17 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 @H	מִשְׁפָּט	4941	
 3|ordinances ordinance
 @H	שָׁמַיִם	8064	
-1|sky air heavens+<עוֹף heavens+<כּוֹכָב heavens+v:נָטָה heavens+v:עָצַר heavens+v:בָּרָא heavens+v:עָשָׂה heavens+v:קָדַר heavens+>>שֶׁמֶשׁ heavens+>>כּוֹכָב heavens+<<אֶרֶץ heavens+>>אֶרֶץ
+~heaven
+1|sky air
+1|<עוֹף <צִפּוֹר <כּוֹכָב >>כּוֹכָב+-JOB22:12+-ISA14:13 <<שֶׁמֶשׁ >>שֶׁמֶשׁ >>שַׁחַק+-JER51:9 <<שַׁחַק >>עָב
+1|<תַּחַת <כֹּל+<<תַּחַת <קָצֶה <קָצָה <בֵּין <יוֹם <חֻקָּה <אוֹת <בָּצוּר <לֵב <עַמּוּד <רוּחַ <אֲרֻבָּה <דֶּלֶת <נֵבֶל
+1|<צָבָא+!<<כִּסֵּא+-NEH9:6+-DAN8:10
+1|<טַל >>טַל <מָטַר <<גֶּשֶׁם <כְּפוֹר <בְּרָכָה <מֶגֶד <<אָבָק <<עָשָׁן <<לַהַב
+1|v:נָטָה v:עָצַר v:בָּרָא v:עָשָׂה+!<שָׁמַיִם+-JER7:18 v:קָדַר v:גָּלַל v:לָבֵשׁ v:כּוּן+!>>כִּסֵּא
+1|<<אֶרֶץ+!<מִן+!pre:מִן+!pre:בְּ+!<שָׁמַיִם+!>שָׁמַיִם+-GEN28:12+-JER51:9+-DAN8:10 >>אֶרֶץ+!<מִן+!pre:מִן+!pre:בְּ+!<שָׁמַיִם+!>שָׁמַיִם+-GEN28:12+-JER51:9+-DAN8:10 pre:בְּ+>>אֶרֶץ+!<אֱלֹהִים+!<אֵל+-1SA2:10+-PSA73:9+-PSA73:25+-AMO9:6
+2|<אֱלֹהִים+!pre:בְּ+!>שָׁמַיִם <אֱלֹהִים+pre:בְּ+>אַתָּה <אֱלֹהִים+pre:בְּ+!>>אֶרֶץ <אֵל+!>>אֶרֶץ
+2|v:שָׁמַע+-ISA1:2 <מִן+v:קָרָא <מִן+v:דָבַר pre:מִן+v:דָבַר <מִן+v:שָׁקַף+!vstem:niphal pre:מִן+v:שָׁקַף+!vstem:niphal pre:מִן+v:נָבַט pre:מִן+v:עָנָה pre:מִן+v:שָׁלַח
+2|v:פָּרַשׂ+<<כַּף v:זָעַק <יָשַׁב <שַׁעַר >כִּסֵּא >>כִּסֵּא+v:כּוּן <קֹדֶשׁ <צָבָא+<<כִּסֵּא >עֵד
 @H	שַׂר	8269	
 2|officials princes+!in:DAN prince officers officer_of official ruler rulers governor
 @H	תָּוֶךְ	8432	

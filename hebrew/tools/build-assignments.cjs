@@ -124,6 +124,10 @@ function atom(x, at) {
   if (/^>e:./.test(x)) { const f = matcher(x.slice(3)); return (w) => after(w).some(f); }
   if (/^sfx[123]?$/.test(x)) { const f = lemmaTest(x, at); return (w) => ownSfx(w).some(f); }
   if (x === 'o0') return (w) => !(w.ob || []).length;
+  // 次の形態素（同じ語の残りか次の語の先頭）の品詞（#985）。>noun＝名詞（固有名詞を除く）か数詞／>part＝分詞／>vfin＝次の語までに定動詞がある
+  if (x === '>noun') return (w) => { const n = near(w, 1)[0]; return !!n && /^(?:N[^p]|Ac)/.test(n.morph); };
+  if (x === '>part') return (w) => { const n = near(w, 1)[0]; return !!n && /^V.[rs]/.test(n.morph); };
+  if (x === '>vfin') return (w) => near(w, 1).some((n) => /^V.[pqiwhjv]/.test(n.morph));
   if (/^[<>]./.test(x)) { const f = lemmaTest(x.slice(1), at), d = x[0] === '>' ? 1 : -1; return x === '>inf' ? (w) => { const n = near(w, 1)[0]; return !!n && f(n); } : (w) => (d > 0 ? after(w) : near(w, -1)).some(f); }
   if (x.startsWith('pre:')) { const f = lemmaTest(x.slice(4), at); return (w) => near(w, -1).some((y) => y.wid === w.wid && f(y)); }
   if (x.startsWith('in:')) { if (!CODES.includes(x.slice(3))) errors.push(`${at} 書コードが違う: ${x}`); return (w) => w.book === x.slice(3); }
