@@ -4593,7 +4593,7 @@
     if (r && r.n) h += `<section class="cmp-xr cmp-xr-ref" data-rel="xr">${r.h}</section>`;
     if (wd && wd.total) h += `<section class="cmp-xr cmp-wit" data-rel="bg">${WIT.listHtml(wd, witMoreNow(), witHref)}</section>`;
     if (h) h = relSwitchHtml(items.length, r ? r.n : 0, v, wd ? wd.total : null) + h;
-    const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '') + (wd && wd.total ? linkSrc(window.CompareWitness.NOTICE) : '');
+    const src = (items.length ? linkSrc(CL.PAR_NOTICE) : '') + (r && r.n ? linkSrc(CL.XREF_NOTICE) : '') + (wd && wd.excerpts ? linkSrc(window.CompareWitness.NOTICE) : '');
     if (src) h += `<div class="cmp-link-srcs">${src}</div>`;
     body.innerHTML = h || NO_LINKS;
     relSideShow(body);
@@ -4628,7 +4628,9 @@
      記録は PasteL の引用と同じ行（kind＝pastel。/pastel の「記録する」と同じ形）なので、記録の一覧と書き出し（#935）にそのまま入る。
      同じ抜粋がこの章の記録にあれば「記録済み」（節の違いは問わない。/pastel で記録したものと重ねない）。
      #953：見るのは開いている範囲の記録と、範囲の分からない記録（/pastel の記録はこちら） */
-  const WIT = window.CompareWitness.create({ esc, getJson });
+  const WIT = window.CompareWitness.create({ esc, getJson,
+    getHistory: (key) => { const A1 = acct(); return A1 && A1.fishgateHistory ? A1.fishgateHistory.get(key) : null; },   /* #986 */
+  });
   /* 単独ページ（#927 の形）：同じ箇所の URL に #open=wit&id=（抜粋ID） */
   const witHref = (id) => `${CD.placePath(S.ref, wholeChapterNow())}${wsQuery()}#open=wit&id=${id}`;
   const witMoreNow = () => { const [at, keys] = S.witMore.split('|'); return new Set(at === rangeKey() && keys ? keys.split(',') : []); };
