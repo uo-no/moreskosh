@@ -9,6 +9,7 @@
  *      指す語義・注が同じ章のファイルにある。英語グロスなどの欄が無い。語は変換データと一致。詳細の描画（red-reader.js）に英字の値・undefined が出ない。
  *   B. 39書すべて：本人で開くと、その章のデータだけを取りに行き、ヘブライ語の本文がデータと一致し、語の詳細が出る。
  *   C. 語義の状態：割り当て済み（ラベル・定義・下書きの印）、用例の未決定・見出しごとの未決定（理由）、対象外（区分）。グロスの欄＝語義のラベル。
+ *   I. 同定（#981）：固有名詞・民族名の詳細に「同定」の欄（決定・候補・未決定）。古い配信データ・固有名詞でない語には出ない。PC とスマホ幅。
  *   D. 節番号：詩篇の表題、口語訳が次の節にまとめている節、ヘブライ語の2節が1節に当たる箇所。読む面と比較の面。
  *   E. 見える範囲：判定が false のアカウント（#980 の SQL の実行前・戻した後）・未ログインでは、ヘブライ語が出ず、データを取りに行かない。
  *      印の無い FishGate の利用者（#980 の SQL の実行後）には、下書き・候補の印も含めて本人と同じ表示が出る。
@@ -43,7 +44,7 @@ function dataChecks() {
   const win = {};
   new Function('window', read('public', 'app', 'red', 'red-reader.js'))(win);
   const RR = win.RedReader;
-  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0 };
+  const n = { ch: 0, words: 0, morph: 0, se: 0, un: 0, ue: 0, ex: 0, cand: 0, nm: 0, nc: 0, nu: 0 };
   const bad = [], latin = new Map(), srcWords = new Set(), outWords = new Set();
   for (const b of keys) {
     for (let c = 1; c <= BOOKS[b]; c++) {
@@ -59,6 +60,9 @@ function dataChecks() {
           n[st[0]]++;
           if (m.un ? !(Array.isArray(m.uc) && m.uc.length && new Set(m.uc).size === m.uc.length && m.uc.every((k) => d.senses[k] && d.senses[k][0]) && /^[cea1]$/.test(m.ub) && (m.ub === '1') === (m.uc.length === 1)) : (m.uc || m.ub)) bad.push(`${m.id} 候補`);
           if (m.un) n.cand += m.uc ? 1 : 0;
+          const isName = m.ex === 'Np' || m.ex === 'Ng';   /* #981：同定は固有名詞・民族名だけに、決定・候補・未決定のどれか1つ */
+          if (isName ? !!m.nm === !!m.nu || (m.nc && !(m.nu && m.nc.length > 1)) || [m.nm, ...(m.nc || [])].some((k) => k && !(d.names[k] && d.names[k][0] && d.names[k][3])) : m.nm || m.nc || m.nu) bad.push(`${m.id} 同定`);
+          if (isName) n[m.nm ? 'nm' : m.nc ? 'nc' : 'nu']++;
           if ((m.se && !(d.senses[m.se] && d.senses[m.se][0] && d.senses[m.se][1])) || (m.ue && !d.notes[m.ue])) bad.push(m.id);
         }
         const text = RR.detailHtml(d, w.id).replace(/<code>[^<]*<\/code>/g, '').replace(/<[^>]+>/g, ' ');
@@ -69,6 +73,7 @@ function dataChecks() {
     for (const f of fs.readdirSync(path.join(ROOT, 'hebrew', 'data', b))) if (/^\d+\.json$/.test(f)) for (const t of JSON.parse(read('hebrew', 'data', b, f))) srcWords.add(t.wordId);
   }
   check('A 929章：どの形態素にも語義の状態がちょうど1つあり、語義・注が同じファイルにある。英語グロス・意味領域・LXX 対応の欄は無い', n.ch === 929 && !bad.length, JSON.stringify(n) + (bad.length ? ' ' + bad.slice(0, 5) : ''));
+  check('A 固有名詞・民族名の全用例に、同定の決定・候補・未決定のどれか1つがある（欠け・重複なし）', n.nm + n.nc + n.nu === JSON.parse(read('hebrew', 'names', 'stats.json')).tokens, `決定 ${n.nm}・候補 ${n.nc}・未決定 ${n.nu}`);
   check('A 929章：語が変換データと過不足なく一致（重複なし）', outWords.size === n.words && srcWords.size === n.words && [...srcWords].every((x) => outWords.has(x)), `${n.words}語`);
   check('A 全語の詳細に、英単語（英語グロス・日本語名の無い形態の値）が出ない', !latin.size, [...latin].slice(0, 8).join(' ') || 'なし');
 }
@@ -259,6 +264,35 @@ function dataChecks() {
       check(`E ${at} 印の無い FishGate の利用者：ページのエラーが無い`, !page.errors.length, page.errors.join(' / '));
       await ctx.close();
     }
+  });
+  /* ───── I. 固有名詞・民族名の同定（#981） ───── */
+  for (const [dev, viewport] of [['pc', PC], ['phone', PHONE]]) tasks.push(async () => {
+    const find = (bs, f) => { for (const b of bs) for (let c = 1; c <= BOOKS[b]; c++) { const d = chapter(b, c), hit = findWord(d, f); if (hit) return { b, c, d, hit }; } return null; };
+    const cases = [['決まった同定（固有名詞）', find(['GEN'], (m) => m.nm && m.ex === 'Np'), 'named'], ['決まった同定（民族名）', find(['GEN'], (m) => m.nm && m.ex === 'Ng'), 'named'],
+      ['候補', find(['NEH'], (m) => m.nc), 'undecided'], ['候補の無い未決定', find(['DEU', 'HOS'], (m) => m.nu && !m.nc), 'undecided']];
+    for (const [label, at, want] of cases) {
+      const { ctx, page } = await open(`/prep/${at.b}/${at.c}`, 'member', { viewport });
+      await detail(page, at.hit.w.id);
+      const x = await page.$eval('.red-detail', (d) => { const dd = d.querySelectorAll('[data-red-name]'); return { n: dd.length, state: dd[0] && dd[0].dataset.redName, dt: dd[0] && dd[0].previousElementSibling.textContent, text: dd[0] && dd[0].innerText,
+        cands: dd[0] ? dd[0].querySelectorAll('.red-cand .is-cand').length : 0, decided: dd[0] ? dd[0].querySelectorAll('.red-sense').length : 0, sense: d.querySelector('[data-red-state]').dataset.redState, line: d.querySelector('[data-red-draft]').textContent, over: d.scrollWidth - d.clientWidth }; });
+      const m = at.hit.main, v = m.nm && at.d.names[m.nm];
+      const ok = x.n === 1 && x.state === want && x.dt === '同定' && x.sense === 'excluded' && /固有名詞の同定/.test(x.line) && x.over <= 0 && !page.errors.length
+        && (m.nm ? x.text.includes(v[3]) && /下書き/.test(x.text) && x.decided === ((v[1].length || v[2].length) ? 1 : 0) && (v[1].length ? x.text.startsWith(v[1].join('・')) : true) && !x.cands
+          : /^未決定/.test(x.text) && x.cands === (m.nc || []).length && !x.decided);
+      check(`I ${dev} ${at.b} ${at.c}章 ${label}：「同定」の欄が1つだけ出て、下書き・候補・未決定が見分けられる`, ok, x.text && x.text.replace(/\n/g, '／').slice(0, 160));
+      await page.$eval('.red-detail', (d) => d.scrollIntoView({ block: 'start' }));
+      await shot(page, `${dev}-name-${cases.findIndex((c) => c[0] === label) + 1}-${at.b.toLowerCase()}-${at.c}`);
+      await ctx.close();
+    }
+    if (dev === 'phone') return;
+    const d = chapter('GEN', 1), plain = await open('/prep/GEN/1', 'member');
+    await detail(plain.page, findWord(d, (m) => m.se).w.id);
+    check('I 固有名詞でない語には「同定」の欄が出ない', !(await plain.page.$('[data-red-name]')));
+    await plain.ctx.close();
+    const noNames = (name) => { const o = JSON.parse(object(name)); delete o.names; delete o.source.names; for (const v of o.verses) for (const w of v.words) for (const m of w.m) for (const k of ['nm', 'nc', 'nu']) delete m[k]; return JSON.stringify(o); };
+    const old = await open('/prep/GEN/4', 'member', { data: noNames }), y = await detail(old.page, findWord(chapter('GEN', 4), (m) => m.nm).w.id);
+    check('I 同定の入っていない古い配信データ：欄を出さず、これまでの「対象外（固有名詞）」のまま', !(await old.page.$('[data-red-name]')) && /^対象外（固有名詞）/.test(y.sense) && /^語義とグロスは下書きです。/.test(y.nodict) && !old.page.errors.length, y.nodict);
+    await old.ctx.close();
   });
   /* ───── F. 配置の前後 ───── */
   tasks.push(async () => {
