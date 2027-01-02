@@ -12,6 +12,7 @@
  * 6. PasteL の箇所別ページ（/pastel/{書}/{章}/）：抜粋の索引と訳文から章ごとの HTML を作る（キュー #913）。
  * 7. BibleRed の章のデータ（/api/biblered/{書}/{章}.json）：非公開バケット red-edition から読んで、ログイン不要で返す（キュー #988）。
  * 8. BibleRed の章のページ（/biblered/{書}/{章}[/{節}]）：JS の実行前の HTML に、章の題・説明・正規 URL・冒頭の本文を入れ、noindex を外す（キュー #997）。
+ * ※ 2027-01-02 から一時非公開（下の BIBLERED_PUBLIC）。骨格を BibleGreen にそろえる #1001 の完了後に公開へ戻す。
  * 9. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
@@ -844,6 +845,11 @@ async function pastelPage(request, env, url) {
  * サービスキーで読むので、取りに行けるのは下の形のパスだけ（ほかのバケット・一覧・書き込みには届かない）。
  * 応答は Cloudflare のキャッシュに1時間置く（データを置き直したときは、最大1時間で入れ替わる）。失敗は置かない。
  */
+/* 一時非公開（2027-01-02 本人決定）：読書画面の骨格が BibleGreen と違いすぎるため、#1001 でそろえるまで公開を止める。
+ * false の間、/biblered* と /api/biblered/* は本文を返さず 404（noindex）。データ・画面・FishGate 内の表示は変えていない。
+ * 復活はこの値を true に戻し、入口（app-shell.js の _BIBLERED_PUBLIC、hebrew-search.js の BIBLERED_PUBLIC）と
+ * sitemap（sitemap.xml の biblered の行、sitemap-biblered.xml の再生成）を戻す。 */
+const BIBLERED_PUBLIC = false;
 const BIBLERED_PATH = /^\/api\/biblered\/((?:GEN|EXO|LEV|NUM|DEU|JOS|JDG|RUT|[12]SA|[12]KI|[12]CH|EZR|NEH|EST|JOB|PSA|PRO|ECC|SNG|ISA|JER|LAM|EZK|DAN|HOS|JOL|AMO|OBA|JON|MIC|NAH|HAB|ZEP|HAG|ZEC|MAL)\/[1-9]\d{0,2}\.json)$/;
 async function biblered(request, env, url, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -956,6 +962,9 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url, ctx);
+        if (!BIBLERED_PUBLIC && (url.pathname.startsWith('/api/biblered/') || /^\/biblered(\/|$)/.test(url.pathname))) {
+            return new Response('404 Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+        }
         if (url.pathname.startsWith('/api/biblered/')) return biblered(request, env, url, ctx);
         if (BIBLERED_PAGE_PATH.test(url.pathname)) return bibleredPage(request, env, url, ctx);
         if (GONE_PATH.test(url.pathname)) return gone();

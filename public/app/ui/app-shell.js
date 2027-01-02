@@ -497,7 +497,11 @@ function syncUIFromState() {
    ══════════════════════════════════════════ */
 /* #988：箇所選択の旧約は BibleRed（/biblered、ヘブライ語本文）で開く。BibleRed の画面は日本語だけなので、旧約の選択も日本語の画面だけに出す。
    ふつうのページ移動なので、ブラウザの「戻る」で元の箇所に戻る。replace＝開いているピッカーの履歴と入れ替える（戻るを1回で済ませる） */
-function _otPickable() { return !(window.I18N && window.I18N.lang !== 'ja'); }
+/* 一時非公開（2027-01-02）：BibleRed の骨格を BibleGreen にそろえる #1001 の完了まで、旧約の入口を出さない。
+   false の間は旧約の選択行を出さず、旧約の章は従来どおり緑側（七十人訳・口語訳）で開く。復活は true に戻す
+   （_worker.js の BIBLERED_PUBLIC、hebrew-search.js の BIBLERED_PUBLIC、sitemap も戻す）。 */
+const _BIBLERED_PUBLIC = false;
+function _otPickable() { return _BIBLERED_PUBLIC && !(window.I18N && window.I18N.lang !== 'ja'); }
 function _openBibleRed(book, ch, verse, replace) {
     const path = `/biblered/${book}/${ch}${verse ? `/${verse}` : ''}`;
     if (replace) window.location.replace(path); else window.location.href = path;
