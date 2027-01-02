@@ -60,7 +60,7 @@
   function head() {
     const b = bookOf(S.book), label = `${b.name} ${S.ch}章`;
     $('br-h1').textContent = label;
-    $('br-place').textContent = `${BOOK_SHORT[S.book] || b.name} ${S.ch}章 ▾`;
+    $('br-place-t').textContent = `${BOOK_SHORT[S.book] || b.name} ${S.ch}章`;
     $('br-place').setAttribute('aria-label', `${label}。箇所を選ぶ`);
     $('br-prev').disabled = S.ch <= 1;
     $('br-next').disabled = S.ch >= b.ch;
@@ -70,15 +70,15 @@
     $('br-text').innerHTML = `<p class="br-msg">${MSG[kind]}</p>${kind === 'fetch' ? '<button type="button" class="app-btn" data-br="retry">もう一度読み込む</button>' : ''}`;
   }
   /* 「七十人訳で見る」：同じ箇所を BibleGreen のギリシャ語表示（/GR）で開く。番号の違いは OtBridge が読み替える（#995）。
-     ふつうのリンクなので「戻る」でこの画面に戻る。対応が引けないときは出さない */
+     ふつうのリンクなので「戻る」でこの画面に戻る。対応が引けないときは出さない。
+     置き場所は、PC はヘッダーの右端、スマホは「読み方」の中（#1001。どちらか一方だけが見える） */
   let lxxToken = 0;
   function lxxLink() {
-    const t = ++lxxToken, a = $('br-lxx'), { book, ch, verse } = S;
-    a.hidden = true;
+    const t = ++lxxToken, links = [$('br-lxx'), $('br-lxx-m')], { book, ch, verse } = S;
+    links.forEach((a) => { a.hidden = true; });
     window.OtBridge.toLxx(book, ch, verse).then((to) => {
       if (t !== lxxToken || !to) return;
-      a.href = `/${book}/${to.ch}${to.verse ? `/${to.verse}` : ''}/GR`;
-      a.hidden = false;
+      links.forEach((a) => { a.href = `/${book}/${to.ch}${to.verse ? `/${to.verse}` : ''}/GR`; a.hidden = false; });
     }).catch(() => {});
   }
   async function show({ word, ...at }) {
@@ -124,7 +124,7 @@
   const treeOf = (v) => (v && S.data ? RR.verseTreeHtml(S.data, v) : '');
   function side() {
     $('br-side').innerHTML = (S.sel && S.data ? RR.detailHtml(S.data, S.sel) : S.tree ? treeOf(S.verse) : '')
-      || `<p class="br-hint">本文の語を押すと、ここに語義と形が出ます。${S.data && S.data.trees ? '節番号を押すと、その節の文の構造が出ます。' : ''}</p>`;
+      || (S.data && S.data.trees ? '<p class="br-hint">節番号を押すと、ここにその節の文の構造が出ます。</p>' : '');   /* 語の案内はヘッダー・本文の先頭にある（#1001） */
     $('br-side').scrollTop = 0;
   }
   const wordEl = (id) => [...$('br-text').querySelectorAll('.red-w')].find((w) => w.dataset.redW === id);
@@ -173,7 +173,7 @@
     } else if (e.target.closest('[data-br="retry"]')) show({ book: S.book, ch: S.ch, verse: S.verse });
   });
   $('br-side').addEventListener('click', (e) => { if (e.target.closest('[data-red="close"]')) shut(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.sel || S.tree) && !$('br-pick').open) shut(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.sel || S.tree) && !$('br-pick').open && !$('br-modes').open) shut(); });
   $('br-points').addEventListener('click', () => {
     points = !points;
     try { localStorage.setItem(POINTS_KEY, points ? 'on' : 'off'); } catch (_) { /* この画面の間だけ効く */ }
@@ -181,6 +181,10 @@
   });
   $('br-prev').addEventListener('click', () => go(S.book, S.ch - 1));
   $('br-next').addEventListener('click', () => go(S.book, S.ch + 1));
+
+  /* ───────── 読み方（#1001。母音記号の切替と、スマホでは七十人訳への渡し） ───────── */
+  $('br-mode').addEventListener('click', () => $('br-modes').showModal());
+  $('br-modes').addEventListener('click', (e) => { if (e.target === $('br-modes') || e.target.closest('#br-modes-x, #br-modes-he, #br-lxx-m')) $('br-modes').close(); });
 
   /* ───────── 箇所の選択（旧約はこの画面、新約は BibleGreen で開く） ───────── */
   const P = { sec: 'ot', book: 'GEN', ch: 1 };
@@ -237,6 +241,6 @@
     show(at);
   }
   history.scrollRestoration = 'manual';
-  window.addEventListener('popstate', () => { if ($('br-pick').open) $('br-pick').close(); open(); });
+  window.addEventListener('popstate', () => { ['br-pick', 'br-modes'].forEach((id) => { if ($(id).open) $(id).close(); }); open(); });
   open();
 })();

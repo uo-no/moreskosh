@@ -20,21 +20,22 @@
 <link rel="stylesheet" href="/css/biblered.css">
 </head>
 <body>
+<!-- 骨格は BibleGreen の読書画面と同じ（#1001）：PC は上の細いヘッダーに箇所・読み方、スマホ（≤760px）は下部の1行ピル。操作は1組だけで、置き場所は css/biblered.css が替える -->
 <header class="br-bar">
     <span class="br-brand">BibleRed</span>
-    <nav class="br-nav" aria-label="箇所">
-        <button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-prev" aria-label="前の章">◀</button>
-        <button type="button" class="app-btn app-btn--sm app-btn--strong" id="br-place" aria-haspopup="dialog">箇所を選ぶ</button>
-        <button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-next" aria-label="次の章">▶</button>
+    <nav class="br-nav" aria-label="箇所と読み方">
+        <button type="button" class="br-nb br-step" id="br-prev" aria-label="前の章">◀</button>
+        <button type="button" class="br-nb br-place" id="br-place" aria-haspopup="dialog"><span class="br-nt" id="br-place-t">箇所を選ぶ</span><span class="br-chev" aria-hidden="true">▾</span></button>
+        <button type="button" class="br-nb br-step" id="br-next" aria-label="次の章">▶</button>
+        <button type="button" class="br-nb br-mode" id="br-mode" aria-haspopup="dialog" aria-label="ヘブライ語で読む。読み方を選ぶ"><span class="br-nt">ヘブライ語で読む</span><span class="br-chev" aria-hidden="true">▾</span></button>
     </nav>
-    <a class="br-lxx" id="br-lxx" hidden>七十人訳で<wbr>見る</a>
+    <span class="br-note">語をタップすると、語義と形が見られます</span>
+    <a class="br-lxx" id="br-lxx" hidden>七十人訳で見る</a>
 </header>
 <div class="br-cols">
     <main class="br-main">
-        <div class="br-head">
-            <h1 class="br-h1" id="br-h1"></h1>
-            <button type="button" class="app-btn app-btn--sm" id="br-points" aria-pressed="true">母音記号 <span id="br-points-s" aria-hidden="true">オン</span></button>
-        </div>
+        <h1 class="app-vh" id="br-h1"></h1>
+        <p class="br-tap">語をタップすると、語義と形が見られます</p>
         <div id="br-text" aria-live="polite"></div>
     </main>
     <aside class="br-side" id="br-side" aria-label="語の詳細"></aside>
@@ -54,6 +55,18 @@
         <div class="br-pick-col" data-col="verse" role="group" aria-label="節"></div>
     </div>
     <div class="br-pick-foot"><button type="button" class="app-btn app-btn--primary" id="br-pick-go"></button></div>
+</dialog>
+<!-- 読み方（BibleGreen の「読み方」シートと同じ場所・同じ並び）。七十人訳への渡しは、PC ではヘッダー右端にあるので、ここに出すのはスマホだけ -->
+<dialog class="br-pick br-modes" id="br-modes" aria-labelledby="br-modes-h">
+    <div class="br-pick-top">
+        <h2 id="br-modes-h">読み方</h2>
+        <button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-modes-x" aria-label="閉じる">×</button>
+    </div>
+    <div class="br-modes-list">
+        <button type="button" class="app-menu-item current br-row" id="br-modes-he" aria-current="true"><span>ヘブライ語で読む</span><span aria-hidden="true">✓</span></button>
+        <a class="app-menu-item br-row" id="br-lxx-m" hidden>七十人訳で見る</a>
+        <div class="br-modes-set"><button type="button" class="app-menu-item br-row" id="br-points" aria-pressed="true"><span>母音記号</span><span id="br-points-s" aria-hidden="true">オン</span></button></div>
+    </div>
 </dialog>
 <script src="/assets/js/shared-ui.js"></script>
 <script src="/app/state/book-data.js"></script>
