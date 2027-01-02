@@ -11,7 +11,8 @@
  * 5. 日本語の章・節の URL（/ja/{書}/{章}[/{節}]）：JS の実行前の HTML に、箇所名と本文の冒頭（口語訳）を入れる（キュー #905）。
  * 6. PasteL の箇所別ページ（/pastel/{書}/{章}/）：抜粋の索引と訳文から章ごとの HTML を作る（キュー #913）。
  * 7. BibleRed の章のデータ（/api/biblered/{書}/{章}.json）：非公開バケット red-edition から読んで、ログイン不要で返す（キュー #988）。
- * 8. それ以外は静的アセットをそのまま返す。
+ * 8. BibleRed の章のページ（/biblered/{書}/{章}[/{節}]）：JS の実行前の HTML に、章の題・説明・正規 URL・冒頭の本文を入れ、noindex を外す（キュー #997）。
+ * 9. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
  */
@@ -873,11 +874,90 @@ async function biblered(request, env, url, ctx) {
     return request.method === 'HEAD' ? new Response(null, res) : res;
 }
 
+/*
+ * BibleRed の章のページ（キュー #997）：検索エンジンに出すのは章だけ。biblered-page.html は noindex のままにしておき、
+ * 配信データでその章（節の URL なら、その節も）が確かめられたときだけ、題・説明・正規 URL・OGP・見出し・冒頭の本文を入れて noindex を外す。
+ * データが読めない・BIBLERED_WAIT_MS で返らない・無い書章節・/biblered のときは、元の画面をそのまま（noindex で）返す。
+ * 章があるかは配信データで決める（books.json の章数は、詩篇 151・ヨエル書 4 で、BibleRed の 150・3 と違う）。
+ * 節の URL と ?w= などの問い合わせ文字列付きは、章の URL を正規とする。本文欄の中身は、画面が描画のときに置き換える。
+ */
+const BIBLERED_PAGE_PATH = /^\/biblered\/([A-Z0-9]{3})\/([1-9]\d{0,2})(?:\/([1-9]\d{0,2}))?\/?$/;
+const BIBLERED_ORIGIN = 'https://moreskosh.com'; // 正規 URL は sitemap-biblered.xml と同じ（pages.dev で開いても本番を指す）
+const BIBLERED_WAIT_MS = 5000;
+const BIBLERED_DESC_MAX = 160;
+
+/* 1節の本文。語の並べ方は red-reader.js の chipsHtml と同じ（文字の無い形態素は出さない、マケフの後ろは詰める） */
+function bibleredVerse(v) {
+    let out = '';
+    for (const w of v.words) {
+        const text = w.m.filter((m) => !m.e).map((m) => m.t).join('');
+        if (!text) continue;
+        const after = String(w.m[w.m.length - 1].a || '').replace(/\s+/g, '');
+        out += text + after + (after.endsWith('\u05BE') ? '' : ' ');
+    }
+    return out.trim();
+}
+
+async function bibleredPage(request, env, url, ctx) {
+    const next = () => env.ASSETS.fetch(request);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+    const [, key, chapter, verse] = BIBLERED_PAGE_PATH.exec(url.pathname);
+    let timer;
+    try {
+        const dataUrl = new URL(`/api/biblered/${key}/${chapter}.json`, url);
+        const load = biblered(new Request(dataUrl), env, dataUrl, ctx).then((res) => (res.ok ? res.json() : null));
+        const late = new Promise((resolve) => { timer = setTimeout(resolve, BIBLERED_WAIT_MS, null); });
+        const [data, page, booksRes] = await Promise.all([
+            Promise.race([load, late]),
+            env.ASSETS.fetch(new URL('/biblered-page', url)),
+            env.ASSETS.fetch(new URL('/books.json', url)),
+        ]);
+        if (!data || !page.ok || !booksRes.ok) return next();
+        const book = (await booksRes.json()).OT.find((b) => b.key === key);
+        if (!book || (verse && !data.verses.some((v) => v.v === Number(verse)))) return next();
+        const texts = data.verses.slice(0, PASSAGE_VERSES).map((v) => [v.v === 0 ? '表題' : `${v.v}節`, bibleredVerse(v)]).filter((t) => t[1]);
+        if (!texts.length) return next();
+
+        const label = `${book.name} ${chapter}章`;
+        const title = `${label}｜BibleRed`;
+        let desc = `${label}のヘブライ語本文を、語の形と語義を確かめながら読む画面です。語義は下書きを含みます。冒頭：`;
+        for (const word of texts.map((t) => t[1]).join(' ').split(' ')) {
+            if (desc.length + word.length + 1 > BIBLERED_DESC_MAX) break;
+            desc += `${word} `;
+        }
+        desc = desc.trim();
+        const canon = `${BIBLERED_ORIGIN}/biblered/${key}/${chapter}`;
+        const head = `<link rel="canonical" href="${canon}">`
+            + [['type', 'website'], ['site_name', 'BibleRed'], ['locale', 'ja_JP'], ['title', title], ['description', desc], ['url', canon]]
+                .map(([p, c]) => `<meta property="og:${p}" content="${escHtml(c)}">`).join('');
+        const body = '<div class="app-vh" id="biblered-text">'
+            + texts.map(([n, t]) => `<p>${n} <span lang="hbo" dir="rtl">${escHtml(t)}</span></p>`).join('') + '</div>';
+
+        const rewritten = new HTMLRewriter()
+            .on('meta[name="robots"]', { element(el) { el.remove(); } })
+            .on('title', { element(el) { el.setInnerContent(title); } })
+            .on('meta[name="description"]', { element(el) { el.setAttribute('content', desc); } })
+            .on('head', { element(el) { el.append(head, { html: true }); } })
+            .on('h1#br-h1', { element(el) { el.setInnerContent(label); } })
+            .on('div#br-text', { element(el) { el.append(body, { html: true }); } })
+            .transform(page);
+        const headers = new Headers(rewritten.headers);
+        headers.set('Content-Type', 'text/html; charset=utf-8');
+        headers.delete('ETag'); // biblered-page.html の版の印は、書き換えた応答には使わない
+        return new Response(rewritten.body, { status: 200, headers });
+    } catch (_) {
+        return next();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url, ctx);
         if (url.pathname.startsWith('/api/biblered/')) return biblered(request, env, url, ctx);
+        if (BIBLERED_PAGE_PATH.test(url.pathname)) return bibleredPage(request, env, url, ctx);
         if (GONE_PATH.test(url.pathname)) return gone();
         if (WORD_PATH.test(url.pathname)) return relayWord(request, env, url);
         if (PASSAGE_PATH.test(url.pathname)) return passage(request, env, url);

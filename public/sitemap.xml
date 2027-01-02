@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- sitemap index（#214）。主要 URL 群は sitemap-core.xml、生成ページ（語ページ・章ページ）は日本語の sitemap-pages-ja.xml だけを載せる（en・sv は sitemap-pages-{en,sv}.xml に生成するが載せない。#906）。PasteL の箇所別ページは sitemap-pastel.xml（#913）。 -->
+<!-- sitemap index（#214）。主要 URL 群は sitemap-core.xml、生成ページ（語ページ・章ページ）は日本語の sitemap-pages-ja.xml だけを載せる（en・sv は sitemap-pages-{en,sv}.xml に生成するが載せない。#906）。PasteL の箇所別ページは sitemap-pastel.xml（#913）。BibleRed の章ページは sitemap-biblered.xml（#997）。 -->
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://moreskosh.com/sitemap-core.xml</loc>
@@ -12,5 +12,8 @@
   </sitemap>
   <sitemap>
     <loc>https://moreskosh.com/sitemap-pastel.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://moreskosh.com/sitemap-biblered.xml</loc>
   </sitemap>
 </sitemapindex>

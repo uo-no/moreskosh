@@ -38,17 +38,27 @@
 
 ## 4. 検索エンジン
 
-今は出さない（画面は `noindex`、API は `X-Robots-Tag: noindex`）。標本点検（#993）の後で章のページを出すときにすること：
+出すのは章のページ（39書929章）だけ（#997）。節・語のページとしては出さない。
 
-1. `public/biblered-page.html` の `robots` を外す。
-2. 章ごとの題・説明・正規 URL を、JS なしで読める形で出す（今は全章が同じ HTML）。
-3. 章の URL を sitemap に足す。
+| URL | 応答 |
+| --- | --- |
+| `/biblered/{書}/{章}` | `noindex` なし。章の題・説明・正規 URL・OGP・h1・冒頭3節の本文が、JS なしで読める |
+| `/biblered/{書}/{章}/{節}`、`?w=` など問い合わせ文字列付き、末尾のスラッシュ付き | 上と同じ中身。正規 URL は章の URL |
+| `/biblered`、無い書・章・節、小文字の書コード | 元の画面のまま（`noindex`） |
+| 配信データが読めない・5秒で返らない | 元の画面のまま（`noindex`）。全章が同じ題で索引されることはない |
+| `/api/biblered/…` | `X-Robots-Tag: noindex` のまま |
 
-語ごとのページは作っていない。語の選択は URL に出ない（検索ツールの結果から来たときだけ `?w=` が付く。[search-ot-990.md](search-ot-990.md)）。
+- 作り方：`public/biblered-page.html` の `robots` は残し、`public/_worker.js` の `bibleredPage()` が、配信データで章（と節）を確かめられたときだけ外す。静的ファイルは作らない（§3 の上限）。差し込んだ本文は画面には見えず、描画のときに置き換わる。
+- 題と h1 の書名は `public/books.json`、本文は配信データの冒頭の節。説明には「語義は下書きを含みます」を必ず入れる。
+- 章があるかは配信データで決める。`books.json` の章数は詩篇 151・ヨエル書 4 で、BibleRed（150・3）と違う。
+- 書名の違い：サムエル記・列王記・歴代誌（上下）とコヘレトの7書は、画面の描画後の題・見出しが `book-data.js` の書名（「サムエル記 第一」「伝道者の書」など）に変わる。
+- sitemap：`public/sitemap-biblered.xml`（929 URL。末尾のスラッシュなし）。`scripts/build-static-pages.cjs` が作り、`public/sitemap.xml` から指す。
+- 語ごとのページは作っていない。語の選択は URL に出ない（検索ツールの結果から来たときだけ `?w=` が付く。[search-ot-990.md](search-ot-990.md)）。
 
 ## 5. 確かめ方
 
-- `node tests/verify-biblered-worker.mjs`（Worker 単体）
+- `node tests/verify-biblered-worker.mjs`（Worker 単体。章のページは929章すべて）
+- `node tests/verify-sitemap-languages.mjs`（sitemap に929章だけが載ること）
 - `node tests/browser/verify-biblered.cjs`（未ログイン・ログイン済み、PC・スマホ幅。Supabase だけ模擬）
 
 ## 6. 配置の前後に見ること（未確認）
