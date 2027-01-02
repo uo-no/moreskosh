@@ -20,6 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import '../public/app/state/nt-corrections.js';   /* #827：新約原文の語の訂正表（globalThis.NtCorrections） */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -290,3 +291,8 @@ fs.writeFileSync(path.join(outDir, 'meta.json'), JSON.stringify(meta, null, 2) +
 console.log(`[search-index] ES glosses joined to NT tokens: ${esGlossJoined.toLocaleString()}`);
 console.log(`[search-index] SV glosses joined to NT tokens: ${svGlossJoined.toLocaleString()}`);
 console.log(`[search-index] complete: ${chapterCount.toLocaleString()} chapters, ${tokenCount.toLocaleString()} tokens, source ${version}; raw ${mib(totalRawBytes)}, gzip ${mib(totalGzipBytes)}`);
+/* #990：旧約（ヘブライ語）の索引。上の NT・LXX の索引とは別のファイルで、meta.json にも入れない。hebrew/ の無い場所（検査用の小さなデータ）では作らない */
+if (fs.existsSync(path.join(ROOT, 'hebrew', 'tools', 'build-delivery.cjs'))) {
+    const { buildIndex } = createRequire(import.meta.url)('./build-hebrew-search-index.cjs');
+    console.log(`[search-index] hebrew: ${JSON.stringify(buildIndex(path.join(outDir, 'hebrew')))}`);
+}

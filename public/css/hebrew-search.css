@@ -1,0 +1,66 @@
+/* 検索ツールの「旧約（ヘブライ語）」（キュー #990）。切り替えと、app/search/hebrew-search.js が描く面。色は BibleRed と同じ赤（tokens.css の --br-*） */
+.corpus-switch { display: flex; gap: var(--space-xs); margin: 0 0 var(--space-md); }
+.corpus-switch[hidden], .heb-panel[hidden] { display: none; }
+body.is-lobby .corpus-switch { justify-content: center; }
+.corpus-btn { min-height: 36px; padding: 4px 14px; border: 1px solid var(--s-border); border-radius: 999px; background: transparent; font: inherit; font-size: var(--s-ts-sm); color: var(--s-text-sub); cursor: pointer; white-space: nowrap; }
+.corpus-btn:hover { color: var(--s-text); }
+.corpus-btn[aria-pressed="true"] { border-color: var(--s-accent); color: var(--s-accent); font-weight: 600; }
+.corpus-btn[data-corpus="ot"][aria-pressed="true"] { border-color: var(--br-ink); color: var(--br-ink); background: var(--br-tint); }
+.corpus-btn:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
+
+/* 旧約のあいだは、新約・七十人訳の部品を出さない（中身は残す） */
+body.is-heb :is(.genre-tabs, .lemma-tabs, .morph-box-btn, .search-filters, .s-mode-bar, .history-block, .suggest-dropdown, .prox-sub, .state-loading, .result-header, #state-empty, #concept-insight, #result-body, #rev-panel, #syn-tab, #syntax-panel, #form-resolve-choices) { display: none !important; }
+
+.heb-panel { color: var(--s-text); line-height: 1.7; }
+.heb-panel :is(button, a, select):focus-visible { outline: 2px solid var(--br-ink); outline-offset: 2px; }
+.heb-panel [lang="hbo"] { font-family: var(--font-hebrew); }
+.heb-panel ul, .heb-panel ol { list-style: none; margin: 0; padding: 0; }
+.heb-panel button { font: inherit; cursor: pointer; }
+.heb-lobby { text-align: center; color: var(--s-text-sub); font-size: var(--s-ts-sm); }
+.heb-ex { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-md); }
+.heb-msg { padding: var(--space-lg) 0; color: var(--s-text-sub); }
+.heb-msg-t { color: var(--s-text); font-weight: 600; }
+.heb-chip { min-height: 44px; padding: 4px 14px; border: 1px solid var(--s-border); border-radius: 999px; background: transparent; color: var(--s-text); }
+.heb-chip[aria-pressed="true"] { border-color: var(--br-ink); background: var(--br-tint); color: var(--br-ink); font-weight: 600; }
+.heb-h { margin: 0 0 var(--space-sm); font-size: var(--text-body-lg); font-weight: 600; }
+.heb-h3 { margin: 0; font-size: var(--text-body); font-weight: 600; }
+.heb-n, .heb-sub, .heb-note, .heb-c { font-size: var(--s-ts-sm); font-weight: 400; color: var(--s-text-sub); }
+.heb-c { font-variant-numeric: tabular-nums; }
+.heb-lemma { font-size: 1.6rem; line-height: 1.4; font-weight: 600; color: var(--br-ink); }
+.heb-link, .heb-at, .heb-go { color: var(--br-ink); text-decoration: underline; text-underline-offset: 3px; }
+.heb-link { padding: 6px 0; border: 0; background: none; text-align: left; }
+.heb-back { display: block; min-height: 44px; }
+.heb-more { display: block; margin: var(--space-md) auto 0; }
+
+.heb-row { padding: var(--space-sm) 0; border-bottom: 1px solid var(--s-border); }
+.heb-open { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-sm); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; }
+.heb-open:hover .heb-lemma { text-decoration: underline; text-underline-offset: 4px; }
+.heb-open .heb-n { margin-left: auto; }
+.heb-ss { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); align-items: baseline; }
+
+.heb-eh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-sm); margin-bottom: var(--space-sm); }
+.heb-eh h2 { margin: 0; outline: none; }
+.heb-form { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.heb-panel .heb-senses { margin: var(--space-xs) 0; }
+.heb-sense, .heb-zero { display: block; width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 0; border-left: 3px solid transparent; background: none; text-align: left; color: inherit; }
+.heb-sense { position: relative; padding-right: 4.5em; }
+.heb-sense .heb-c { position: absolute; top: var(--space-xs); right: var(--space-sm); line-height: inherit; }
+.heb-sense:hover { background: var(--br-tint); }
+.heb-sense[aria-pressed="true"] { border-left-color: var(--br-main); background: var(--br-tint); }
+.heb-zero { color: var(--s-text-sub); }
+.heb-sl { font-weight: 600; }
+.heb-def { display: block; font-size: var(--s-ts-sm); color: var(--s-text-sub); }
+.heb-tag { display: inline-block; padding: 0 6px; border: 1px solid var(--s-border); border-radius: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--s-text-sub); white-space: nowrap; }
+
+.heb-hh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-lg); }
+.heb-bk { font-size: var(--s-ts-sm); }
+.heb-bk select { width: auto; max-width: 60vw; min-height: 44px; }
+.heb-hit { padding: var(--space-md) 0; border-bottom: 1px solid var(--s-border); }
+.heb-hit-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-sm); }
+.heb-at { font-weight: 600; }
+.heb-hit-s { margin-left: auto; font-size: var(--s-ts-sm); }
+.heb-text { margin: var(--space-xs) 0; font-size: 1.45rem; line-height: 1.9; overflow-wrap: anywhere; }
+.heb-text mark { padding: 0 3px; border-radius: 4px; background: var(--br-tint-mid); color: inherit; }
+.heb-ja { margin: 0; font-size: var(--s-ts-sm); color: var(--s-text-sub); }
+.heb-go { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--s-ts-sm); }
+.heb-src { margin-top: var(--space-xl); font-size: var(--text-caption); color: var(--s-text-sub); }

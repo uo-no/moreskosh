@@ -280,6 +280,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [red-edition-fishgate-access.md](red-edition-fishgate-access.md)（赤版の表示を本人のアカウント限定から FishGate の利用者全員へ、#980。判定・適用の手順・戻し方・別アカウントと未ログインの確かめ方）
 - [biblered-public-988.md](biblered-public-988.md)（BibleRed の公開画面 /biblered、#988。色・BibleGreen の旧約選択からの移動・ログイン不要の配信（置き場・容量・取得）・検索エンジンへの出し方・未確認）
 - [biblered-syntax-989.md](biblered-syntax-989.md)（BibleRed の文の構造（構文の木）、#989。置き場所・表し方・データ・配置・確かめ方）
+- [search-ot-990.md](search-ot-990.md)（検索ツールの旧約〈ヘブライ語〉の検索、#990。切り替え・探せるもの・索引の作り方・確かめ方）
 - [fishgate-history-986.md](fishgate-history-986.md)（FishGate、#986：「背景と証言」の「後代の読み」にマタイ16:18の解釈史。配り方・適用の手順・戻し方）
 - [fishgate-copy.md](fishgate-copy.md)（FishGate Phase A・A5：記録の書式つきコピー・Markdown コピー、#686。中身の並び・失敗時・判断事項（出典のページ番号・自分の訳文の範囲）・未確認の実機確認）
 - [fishgate-import-review.md](fishgate-import-review.md)（FishGate 取り込み確認の整理、#697。旧約のアプリコピー（経路A・B）の判定、貼り付け画面の要約と主ボタン1つ、確認画面の要約・1節ずつ・一覧と「直す」・判断事項（次とつなぐの意味））

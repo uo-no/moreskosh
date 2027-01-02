@@ -1820,7 +1820,7 @@ function _getSuggestions(query){
 function _showSuggest(suggestions){
     const dd=document.getElementById('suggest-dropdown');
     dd.innerHTML='';
-    if(suggestions.length===0){dd.classList.remove('open');return;}
+    if(suggestions.length===0||(window.HebrewSearch&&HebrewSearch.on)){dd.classList.remove('open');return;}
     suggestions.forEach(s=>{
         const item=document.createElement('div');
         item.className='suggest-item app-menu-item';
@@ -1850,7 +1850,7 @@ function _renderHistoryInDropdown(){
     const dd=document.getElementById('suggest-dropdown');
     if(!dd)return;
     dd.innerHTML='';
-    if(_history.length===0){dd.classList.remove('open');return;}
+    if(_history.length===0||(window.HebrewSearch&&HebrewSearch.on)){dd.classList.remove('open');return;}
     _history.slice(0,6).forEach(({query,layers})=>{
         const item=document.createElement('div');
         item.className='suggest-item app-menu-item suggest-history';
@@ -2725,6 +2725,11 @@ async function unifiedSearch(opts){
     const _awaitLxx=!!(opts&&opts.awaitLxx===true);
     // 単語数に応じて検索条件を自動表示・適用する。
     const query=document.getElementById('unified-search-input').value.trim();
+    /* #990：旧約（ヘブライ語）の検索は app/search/hebrew-search.js が受け持つ。ここから下は新約・七十人訳だけ */
+    if(window.HebrewSearch&&HebrewSearch.takes(query)){
+        _allMergedResults=new Map();_lastQuery=query;
+        return HebrewSearch.run(query);
+    }
     _updateSearchControls();
     /* 形モード（#77）：実効クエリ qEff は引用符を外した形。query（引用符つき）は表示・履歴・URL に使う */
     const _fm=(_genreTab==='morph')?_parseFormQuery(query):null;
@@ -3028,6 +3033,7 @@ async function unifiedSearch(opts){
 /* allow-list（このページの実際の検索条件のみ）からゼロ構築する。
    location.searchをベースにしない＝他ページのパラメータ混入を防ぐ。 */
 function syncURL() {
+    if (window.HebrewSearch && HebrewSearch.on) return;   /* #990：旧約の検索の URL は HebrewSearch が書く */
     const p = new URLSearchParams();
 
     /* 正規形（#74）：/search/<クエリ>。クエリはパス末尾に encodeURIComponent で載せる。
@@ -4416,6 +4422,7 @@ function _showLoading(msg){
 }
 function _returnToLobby() {
     document.getElementById('unified-search-input').value = '';
+    if (window.HebrewSearch) HebrewSearch.lobby();   /* #990 */
     _lemmaTab = null;   /* #201：ロビーに戻ったら lemma タブの選択は持ち越さない */
     _sqsClearFilters();
     document.getElementById('result-header').classList.remove('visible');
@@ -4467,7 +4474,7 @@ function init(){
     Object.keys(_layers).forEach(k=>_syncLayerUI(k));
     BookMaster.attachWarningPanel(document.getElementById('fetch-warning-panel'));
     // Start data loading（全書物の索引化が完了するまで unifiedSearch はブロックされる）
-    _ensureFullIndex().then(()=>{
+    if(!(window.HebrewSearch&&HebrewSearch.on))_ensureFullIndex().then(()=>{   /* #990：旧約で開いたときは、新約へ切り替えて検索するまで読まない */
         _buildAndExposeLemmaIndex();
         _buildAndExposeMorphIndex();
     });
