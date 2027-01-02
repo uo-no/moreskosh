@@ -41,11 +41,11 @@ check('public/ のどのファイルにも解釈史の本文が無い', !leaks.l
   /* mode：'ok'（資格あり）｜'rls'（行が返らない）｜'notable'（SQL の実行前） */
   const open = async (opt, mode, place) => {
     const page = await newPage(browser, newDb(), opt);
-    page.asked = 0;
+    page.asked = 0; page.keys = new Set();
     await page.route(SB + '/rest/v1/fishgate_history*', (route) => {
       const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
-      page.asked++;
+      page.asked++; page.keys.add((new URL(route.request().url()).searchParams.get('key') || '').replace(/^eq\./, ''));
       return route.fulfill({ status: mode === 'notable' ? 404 : 200, contentType: 'application/json', headers: h, body: JSON.stringify(mode === 'ok' ? [{ body: BODY }] : mode === 'rls' ? [] : { code: 'PGRST205' }) });
     });
     await page.goto(`${base}/prep/${place}`);
@@ -104,7 +104,26 @@ check('public/ のどのファイルにも解釈史の本文が無い', !leaks.l
       }
       await page.context().close(); await off.context().close();
     }
-    for (const place of ['MAT/16/13-17', 'MAT/18', 'MRK/16']) {
+    /* #994：ほかの箇所は、箇所と重なる範囲でだけ出て、そのキーの行だけを取りに行く（旧約を含む） */
+    for (const [place, key] of [['GEN/1', 'GEN.1.1'], ['GEN/1/1-5', 'GEN.1.1'], ['ISA/52', 'ISA.52.13'], ['ISA/52/13-15', 'ISA.52.13'], ['MAT/26', 'MAT.26.26'],
+      ['MAT/26/26-28', 'MAT.26.26'], ['JHN/1', 'JHN.1.1'], ['JHN/1/1-14', 'JHN.1.1'], ['ROM/3', 'ROM.3.21'], ['ROM/3/21-28', 'ROM.3.21'],
+      /* 先頭の節を含まない範囲と、箇所の両端の1節 */
+      ['GEN/2', 'GEN.1.1'], ['GEN/1/26-28', 'GEN.1.1'], ['GEN/2/3', 'GEN.1.1'], ['ISA/53', 'ISA.52.13'], ['ISA/53/12', 'ISA.52.13'], ['MAT/26/27-28', 'MAT.26.26'],
+      ['MAT/26/28-30', 'MAT.26.26'], ['JHN/1/14', 'JHN.1.1'], ['ROM/3/28-31', 'ROM.3.21']]) {
+      const page = await open(opt, 'ok', place);
+      await page.waitForTimeout(800);
+      await page.click('.cmp-pane[data-unit="xref"] [data-side="bg"] >> visible=true', T);
+      const a = await state(page);
+      const off = await open(opt, 'rls', place);   /* 解釈史の無いときと比べて、件数はどちらも1だけ増える */
+      await off.waitForTimeout(800);
+      const b = await state(off), num = (s) => Number((/\d+/.exec(s || '') || [0])[0]);
+      await off.context().close();
+      check(n(`${place}：切り替えと見出しの件数は1だけ増える`), num(a.label) === num(b.label) + 1 && num(a.lane) === num(b.lane) + 1, { a, b });
+      check(n(`${place}：解釈史が「後代の読み」に1つ・${key} だけを取りに行く`), a.hist === 1 && a.helps === 1 && a.helpAt.join() === 'later' && page.keys.size === 1 && page.keys.has(key), { a, keys: [...page.keys] });
+      check(n(`${place}：横にはみ出さない・ページのエラーなし`), a.over <= 0 && !page.errors.length, { over: a.over, errors: page.errors });
+      await page.context().close();
+    }
+    for (const place of ['MAT/16/13-17', 'MAT/16/19-20', 'MAT/18', 'MRK/16', 'GEN/2/4-25', 'GEN/3', 'ISA/52/1-12', 'ISA/54', 'MAT/26/1-25', 'MAT/26/29-30', 'JHN/1/15-18', 'JHN/2', 'ROM/3/1-20', 'ROM/3/29-31', 'ROM/4']) {
       const page = await open(opt, 'ok', place);
       await page.waitForTimeout(800);
       const a = await state(page);
