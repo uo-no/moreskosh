@@ -25,6 +25,9 @@
  *     名の形は口語訳・文語訳の本文にある形だけ。同じ名の別の人・所に決められない用例は、語義の候補と同じ形で「候補」を並べるか、理由だけを出す。
  *     同定の入っていない古い配信データでは、欄そのものを出さない。
  *   - 詩篇の表題は、日本語訳では番号が無いので節 0 で届く。1節から読むときに、1節の前に「表題」として出す。
+ *   - 文の構造（#989）：配信データの trees（MACULA Hebrew の構文の木。ヘブライ語の1節＝1つの木）を、右から左の入れ子の一覧で出す。語の詳細の最後に置き、
+ *     選んだ語とそこまでの道筋に印を付ける。同じ道筋を「文の中の位置」の1行にも出す。葉は形態素で、2つ以上に分かれる語には内訳の表と同じ役割（接頭辞・本体・接尾辞）を添える。
+ *     札は素材の種類と役割を日本語にしたものだけ。規則名と意味領域（SDBH）は配信データにも入れていない。木の入っていない古い配信データでは何も出さない。
  *   - 形態の名前は、素材の値を決まった表で日本語にする。表に無い値はそのまま出し、「unknown」の値は出さない（未判定を埋めない）。
  */
 (function () {
@@ -98,7 +101,7 @@
   /* 本文の終わりに置く説明（#954。節番号の決まりと、語を押すと出るもの） */
   function noteHtml(vs, data) {
     const shifted = vs.some(hebNo);
-    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、${data && data.draft ? '語義（下書きを含みます）と、' : ''}形と形態素の内訳が出ます。</p>`;
+    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、${data && data.draft ? '語義（下書きを含みます）と、' : ''}形と形態素の内訳${data && data.trees ? '、文の構造' : ''}が出ます。</p>`;
   }
 
   /* 本文（RTL）。selId：選んでいる語の wordId。known：画面が選べる節の番号（口語訳にある節）。
@@ -223,6 +226,83 @@
       + `<ul class="red-cands" aria-label="同定の候補">${i.cands.map((n) => `<li class="red-cand"><span class="red-tag is-cand">候補</span> ${one(n, 'red-cand-l')}<span class="red-def">${esc(n.text)}</span></li>`).join('')}</ul></dd>`;
   }
 
+  /* ───────── 文の構造（#989。配信データの trees。無ければ何も出さない） ───────── */
+  const T_CLASS = { np: '名詞句', cl: '文', pp: '前置詞句', relp: '関係詞句', adjp: '形容詞句', nump: '数詞句', cjp: '接続詞句', vp: '動詞句', advp: '副詞句', ijp: '間投詞句', c: '複合の固有名' };
+  const T_ROLE = { s: '主語', v: '動詞', o: '目的語', o2: '第二の目的語', p: '述語', pp: '前置詞句', adv: '副詞' };
+  /* 語の識別子（o＋書2桁＋章3桁＋節3桁＋語3桁）から、ヘブライ語の節 */
+  const refOf = (id) => `${Number(id.slice(3, 6))}:${Number(id.slice(6, 9))}`;
+  /* 木を表示の形にする：{ role, cls: [種類…], kids } と葉 { role, m, w, part }。子が1つだけで役割の無い入れ物は、上とまとめる */
+  function treeModel(data, ref, prefix) {
+    const words = new Map();
+    for (const v of data.verses) for (const w of v.words) words.set(w.id, w);
+    for (const w of data.treeWords || []) words.set(w.id, w);
+    const make = (n) => {
+      const [key, role] = (Array.isArray(n) ? n[0] : n).split(':');
+      if (!Array.isArray(n)) {
+        const w = words.get(prefix + key.slice(0, 3)), i = w ? w.m.findIndex((m) => m.id === prefix + key) : -1;
+        if (i < 0) return null;
+        return { role, w, m: w.m[i], part: w.m.length > 1 ? (w.m[i].e ? '冠詞（文字なし）' : ROLE_LABEL[roles(w)[i]]) : '' };
+      }
+      const kids = n.slice(1).map(make).filter(Boolean), only = kids.length === 1 && kids[0].kids && !kids[0].role ? kids[0] : null;
+      const cls = key ? [key] : [];
+      return only ? { role, cls: cls.concat(only.cls.filter((c) => !cls.includes(c))), kids: only.kids } : { role, cls, kids };
+    };
+    return make(data.trees[ref]);
+  }
+  const leavesOf = (n) => (n.kids ? n.kids.flatMap(leavesOf) : [n]);
+  const classText = (n) => { const c = n.cls.map((k) => T_CLASS[k] || k); return c[0] ? c[0] + (c.length > 1 ? `（${c.slice(1).join('・')}）` : '') : ''; };
+  /* 役割の札。種類と同じことを2度言わない（前置詞句・副詞句）。述語の前置詞句などは両方出す */
+  const roleText = (n) => {
+    if (!n.role || (n.kids && ((n.role === 'pp' && n.cls[0] === 'pp') || (n.role === 'adv' && n.cls[0] === 'advp')))) return '';
+    return n.role === 'adv' && n.kids ? '副詞的' : T_ROLE[n.role] || n.role;
+  };
+  const has = (n, id) => leavesOf(n).some((l) => l.w.id === id);
+  function leafHtml(l, selId) {
+    const on = l.w.id === selId, sub = [roleText(l), l.part].filter(Boolean).join('・');
+    return `<span class="red-tw${on ? ' on' : ''}" data-red-tm="${esc(l.m.id)}"${on ? ' aria-current="true"' : ''}>${l.m.e ? '' : `<span class="red-tf">${esc(l.m.t)}</span>`}${sub ? `<span class="red-tp" dir="ltr" lang="ja">${esc(sub)}</span>` : ''}</span>`;
+  }
+  /* まとまり1つ。先頭に続く葉は札と同じ行に置き、残りは1段下げる */
+  function nodeHtml(n, selId) {
+    if (!n.kids) return `<li class="red-tn is-leaf">${leafHtml(n, selId)}</li>`;
+    const cut = n.kids.findIndex((k) => k.kids), lead = cut < 0 ? n.kids : n.kids.slice(0, cut), rest = cut < 0 ? [] : n.kids.slice(cut);
+    const r = roleText(n), c = classText(n);
+    return `<li class="red-tn${selId && has(n, selId) ? ' is-path' : ''}"><span class="red-tr">${r || c ? `<span class="red-tl" dir="ltr" lang="ja">${r ? `<b>${esc(r)}</b>` : ''}${r && c ? ' ' : ''}${esc(c)}</span>` : ''}${lead.map((l) => leafHtml(l, selId)).join('')}</span>`
+      + (rest.length ? `<ul>${rest.map((k) => nodeHtml(k, selId)).join('')}</ul>` : '') + '</li>';
+  }
+  /* ヘブライ語の1節の木。v：画面の節（木がその節の外の語も含むときに断る） */
+  function treeHtml(data, ref, prefix, v, selId) {
+    const t = treeModel(data, ref, prefix), ls = leavesOf(t), own = new Set(v.words.map((w) => w.id));
+    const notes = [
+      ls.some((l) => !own.has(l.w.id)) ? `この図は、ヘブライ語本文の ${ref} 全体のものです。日本語訳で前後の節に入る語も含みます。` : '',
+      ls.some((l, i) => i && l.m.id < ls[i - 1].m.id) ? '離れた語が1つのまとまりになる所があり、図の並びは本文の語順と違います。' : '',
+    ].filter(Boolean);
+    return notes.map((x) => `<p class="red-t-note" data-red-tnote>${esc(x)}</p>`).join('')
+      + `<ul class="red-tree" dir="rtl" lang="hbo" data-red-tree="${esc(ref)}">${t.cls.length || t.role || !t.kids ? nodeHtml(t, selId) : t.kids.map((k) => nodeHtml(k, selId)).join('')}</ul>`;
+  }
+  const TREE_NOTE = '<p class="red-t-note">右から左、上から下へ読みます。「文」は主語や述語のまとまりのことで、聖書の節ではありません。区切り方は、本文の下に記した出典の分析です。別の読み方もあります。</p>';
+  /* 文の中の位置：上のまとまりから、語の本体まで */
+  function placeHtml(data, w, main) {
+    const path = [];
+    const walk = (n) => {
+      if (!n.kids) { if (n.m.id !== main.id) return false; if (roleText(n)) path.unshift(roleText(n)); return true; }
+      if (!n.kids.some(walk)) return false;
+      const r = roleText(n), c = classText(n);
+      if (r || c) path.unshift(r && c ? `${r}（${c}）` : r || c);
+      return true;
+    };
+    walk(treeModel(data, refOf(w.id), w.id.slice(0, 9)));
+    return path.length ? path.map(esc).join(' › ') : 'いちばん外側（ほかのまとまりに入っていません）';
+  }
+  /* 1節の文の構造だけの面（節を選んだとき）。木の無いデータでは空 */
+  function verseTreeHtml(data, vNum) {
+    const v = data && data.trees && data.verses.find((x) => x.v === vNum);
+    if (!v) return '';
+    const heads = [...new Set(v.words.map((w) => w.id.slice(0, 9)))];
+    return `<section class="red-detail red-d-tree" tabindex="-1" aria-label="${esc(vNum)}節の文の構造"><header class="red-d-h"><h2 class="red-t-h">文の構造</h2><span class="red-d-at">${esc(data.chapter)}:${esc(vNum)}${hebNo(v) ? `<span class="red-vh">［ヘブライ語 ${esc(hebNo(v))}］</span>` : ''}</span>`
+      + '<button type="button" class="cmp-x red-d-x app-btn app-btn--sm app-btn--ghost app-btn--icon" data-red="close" aria-label="文の構造を閉じる" title="文の構造を閉じる">×</button></header>'
+      + heads.map((p) => treeHtml(data, refOf(p), p, v, '')).join('') + TREE_NOTE + '</section>';
+  }
+
   /* 語の詳細 */
   function detailHtml(data, id) {
     const hit = findWord(data, id);
@@ -252,6 +332,7 @@
       + `<dt>形態</dt><dd><code>${esc(main.mo || '')}</code>${morphLine(main, true) ? ` ${esc(morphLine(main, true))}` : ''}</dd>`
       + (name(STEM, main.st) ? `<dt>語幹</dt><dd>${esc(name(STEM, main.st))}</dd>` : '')
       + (drafts ? '' : `<dt>語義</dt>${senseHtml({ state: 'unassigned' })}`)
+      + (data.trees ? `<dt>文の中の位置</dt><dd data-red-place>${placeHtml(data, w, main)}</dd>` : '')
       + '</dl>';
     h += '<table class="red-d-ms"><caption>形態素の内訳</caption><thead><tr><th scope="col">役割</th><th scope="col">形</th><th scope="col">lemma</th><th scope="col">Strong</th><th scope="col">形態</th>' + (drafts ? '<th scope="col">グロス</th>' : '') + '</tr></thead><tbody>';
     w.m.forEach((m, i) => {
@@ -260,14 +341,16 @@
       h += `<tr data-red-m="${esc(m.id)}" data-role="${m.e ? 'elided' : rs[i]}"><td>${esc(role)}</td><td>${form}</td><td><span dir="rtl" lang="hbo">${esc(m.l || '')}</span></td>`
         + `<td>${m.s ? esc(m.s) : '<span class="red-none">—</span>'}</td><td><code>${esc(m.mo || '')}</code>${morphLine(m) ? `<br><span class="red-ml">${esc(morphLine(m))}</span>` : ''}</td>${drafts ? `<td data-red-gloss="${senseOf(data, m).state}">${glossHtml(senseOf(data, m), i !== mainIdx)}</td>` : ''}</tr>`;
     });
-    h += '</tbody></table></section>';
+    h += '</tbody></table>';
+    if (data.trees) h += `<h3 class="red-t-h">文の構造</h3>${treeHtml(data, refOf(w.id), w.id.slice(0, 9), v, w.id)}${TREE_NOTE}`;
+    h += '</section>';
     return h;
   }
 
   function sourceHtml(data) {
     const s = (data && data.source) || {};
-    return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。${s.names ? `固有名詞の同定：${esc(s.names)}。` : ''}${s.lexicon ? `語義の照合：${esc(s.lexicon)}。` : ''}</p>`;
+    return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。${s.names ? `固有名詞の同定：${esc(s.names)}。` : ''}${s.syntax ? `文の構造：${esc(s.syntax)}。` : ''}${s.lexicon ? `語義の照合：${esc(s.lexicon)}。` : ''}</p>`;
   }
 
-  window.RedReader = { textHtml, verseRowHtml, noteHtml, detailHtml, sourceHtml, roles, wordText, versesIn, findWord, _name: name };
+  window.RedReader = { textHtml, verseRowHtml, noteHtml, detailHtml, verseTreeHtml, sourceHtml, roles, wordText, versesIn, findWord, _name: name };
 })();

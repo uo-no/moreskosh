@@ -46,3 +46,19 @@
 .red-d-ms th { color: var(--text-sub); font-weight: normal; }
 .red-ml { color: var(--text-sub); }
 .red-none { color: var(--text-hint); }
+/* #989：文の構造。右から左の入れ子の一覧。段は右側の線で示し、選んだ語までの道筋は線と札をアクセント色にする */
+.red-t-h { margin: var(--space-md) 0 var(--space-xs); font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.red-d-h .red-t-h { margin: 0; }
+.red-t-note { margin: var(--space-xs) 0; font-size: var(--text-caption); line-height: 1.7; color: var(--text-sub); }
+.red-tree, .red-tree ul { list-style: none; margin: 0; padding: 0; }
+.red-tree { font-family: var(--font-hebrew); font-size: calc(var(--text-body-lg) * 1.2); overflow-wrap: anywhere; }
+.red-tree ul { margin-inline-start: var(--space-xs); }
+.red-tn { margin: 2px 0; padding-inline-start: var(--space-xs); border-inline-start: 2px solid var(--border); }
+.red-tn.is-path { border-inline-start-color: var(--accent); }
+.red-tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-xs); }
+.red-tl, .red-tp { font-family: var(--font-ui); font-size: var(--text-caption); color: var(--text-sub); }
+.red-tl b { font-weight: var(--weight-semibold); color: var(--text-main); }
+.red-tn.is-path > .red-tr > .red-tl, .red-tn.is-path > .red-tr > .red-tl b { color: var(--accent-dark); }
+.red-tw { display: inline-flex; align-items: baseline; gap: 2px; padding: 0 2px; border: 1px solid transparent; border-radius: var(--radius-s); }
+.red-tw.on { background: var(--accent-mid); border-color: var(--accent); }
+.red-tw.on .red-tp { color: var(--text-main); }

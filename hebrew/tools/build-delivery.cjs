@@ -11,14 +11,16 @@
 //   hebrew/data/<書>/<章>.json（変換データ。ヘブライ語の章ごと）、hebrew/catalog/OT-*.json（語義目録の下書き）、
 //   hebrew/catalog/bdb/checked.json（BDB と照合できた語義。#982）、
 //   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）、hebrew/names/（固有名詞・民族名の同定の下書き。#981）、
-//   hebrew/entry-undecided/data.json（見出しごと未決定だった446件の処理の下書き。#983。上の三つに重ねる）
+//   hebrew/entry-undecided/data.json（見出しごと未決定だった446件の処理の下書き。#983。上の三つに重ねる）、hebrew/syntax/<書>.json（構文の木。#989）
 // 出力：日本語訳（口語訳・文語訳）の章ごとのファイル。作業台は日本語訳の節番号で箇所を開くので、1つの日本語訳の章＝1ファイル
 //       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
 //
 // 置き場：hebrew/dist/（public/ の外）。公開ファイルとしては配信しない。Supabase Storage の非公開バケット red-edition に
 //         <書>/<章>.json として置き、RLS（has_red_edition_access() が true の利用者だけ読める。#980 から FishGate の利用者全員）を通して画面が読む。
 //
-// 章のファイル：{ book, chapter, numbering, source, draft: 1, senses, notes, names, verses }
+// 章のファイル：{ book, chapter, numbering, source, draft: 1, senses, notes, names, verses, trees, treeWords? }
+//   trees     { "ヘブライ語の章:節": 木 }。その章に語のある節だけ。形は tools/build-syntax.cjs の冒頭。木はヘブライ語の1節まるごと（#989）
+//   treeWords 木には出るが、日本語訳では別の章に入る語（イザヤ63:19 だけ）。[{ id, m: [{ id, t, e?, mo }] }]
 //   verses[]  { v, hc?, hv?, hs?, words: [{ id, m: [形態素] }] }
 //             v＝日本語訳の節（詩篇の表題は 0）。hc・hv＝ヘブライ語の番号（違う節だけ）。hs＝ヘブライ語の複数の節が1つの節に当たるときの範囲（10節だけ）
 //   形態素    許可リスト（morpheme() のとおり）。英語グロス（english・gloss）は入れない（表示で代用しない。画面に届けない）
@@ -50,6 +52,7 @@ const SOURCE = Object.freeze({
   text: 'MACULA Hebrew Linguistic Datasets（© 2022-2024 Biblica, Inc.、CC BY 4.0。本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible）',
   versification: 'TVTMS（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）',
   names: 'TIPNR・TAHOT（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）の事実をもとに、文は FishGate が作成',
+  syntax: 'MACULA Hebrew Linguistic Datasets（© 2022-2024 Biblica, Inc.、CC BY 4.0）の構文の木を、本文の語順に並べ直し、札を日本語にしたもの。木は The J. Alan Groves Center の Westminster Hebrew Syntax（CC BY 4.0）に由来',
   lexicon: 'Brown-Driver-Briggs（BDB、1906年）。電子データは Open Scriptures Hebrew Bible Project の HebrewLexicon（CC BY 4.0）',
 });
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -194,6 +197,7 @@ function build(book) {
   const src = path.join(ROOT, 'data', book);
   const chapters = fs.readdirSync(src).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const byJa = new Map(); // 日本語訳の章 → Map(日本語訳の節 → { v, refs: ヘブライ語の節, words: Map(wordId → 形態素) })
+  const syntax = readJson(path.join(ROOT, 'syntax', `${book}.json`)), wordsOfRef = new Map(); // ヘブライ語の節 → Map(wordId → 形態素)（#989）
   let used = 0, usedNames = 0;
   for (const f of chapters) {
     for (const t of readJson(path.join(src, f))) {
@@ -208,6 +212,8 @@ function build(book) {
       if (named.has(m.id)) usedNames++;
       if (assigned.has(m.id)) used++;
       ve.words.get(t.wordId).push(m);
+      if (!wordsOfRef.has(ref)) wordsOfRef.set(ref, new Map());
+      wordsOfRef.get(ref).set(t.wordId, ve.words.get(t.wordId));
     }
   }
   if (used !== assigned.size) throw new Error(`${book}：割り当て ${assigned.size} 件のうち本文に結び付いたのは ${used} 件`);
@@ -227,7 +233,14 @@ function build(book) {
       for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseValue(k); if (m.ue) notes[m.ue] = extra.notes[m.ue]; for (const k of m.nm ? [m.nm] : m.nc || []) names[k] = nameValue(k); }
       return o;
     });
-    out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, names, verses });
+    const trees = {}, here = new Set(verses.flatMap((v) => v.words.map((w) => w.id))), treeWords = [];
+    for (const ve of [...vs.values()].sort((a, b) => a.v - b.v)) for (const ref of ve.refs) {
+      if (trees[ref]) continue;
+      if (!syntax[ref]) throw new Error(`構文の木が無い節: ${book} ${ref}`);
+      trees[ref] = syntax[ref];
+      for (const [id, ms] of wordsOfRef.get(ref)) if (!here.has(id)) treeWords.push({ id, m: ms.map((m) => ({ id: m.id, t: m.t, ...(m.e ? { e: 1 } : {}), mo: m.mo })) });
+    }
+    out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, names, verses, trees, ...(treeWords.length ? { treeWords } : {}) });
   }
   if (out.size !== BOOKS[book] || Math.max(...out.keys()) !== BOOKS[book]) throw new Error(`${book}：章の数が ${out.size}（${BOOKS[book]} のはず）`);
   return out;
