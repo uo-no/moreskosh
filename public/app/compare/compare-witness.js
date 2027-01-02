@@ -21,7 +21,15 @@
   const LANES = [['josephus', '同時代・背景', 'bg'], ['fathers', '後代の読み', 'later']];
   const NOTICE = '抜粋の訳文：GLAUx・First1KGreek の本文からの機械による下訳（CC BY-SA 4.0）';
 
-  const HISTORY = [{ key: 'MAT.16.18', book: 'MAT', ch: 16, v: 18 }];
+  /* 解釈史のある箇所。v＝キーにする節（箇所が範囲のときは先頭の節。#994）。開いている範囲がこの節を含むときに出す */
+  const HISTORY = [
+    { key: 'GEN.1.1', book: 'GEN', ch: 1, v: 1 },
+    { key: 'ISA.52.13', book: 'ISA', ch: 52, v: 13 },
+    { key: 'MAT.16.18', book: 'MAT', ch: 16, v: 18 },
+    { key: 'MAT.26.26', book: 'MAT', ch: 26, v: 26 },
+    { key: 'JHN.1.1', book: 'JHN', ch: 1, v: 1 },
+    { key: 'ROM.3.21', book: 'ROM', ch: 3, v: 21 },
+  ];
 
   /* 「後代の読み」の見出し脇の「？」の文（#986。凍結文案）。解釈史がある箇所では2つ目を続ける */
   const HELP = '初代教会に近い時代の人たちが、この箇所をどう読んだかを見るための参考です。結論を示すものではありません。抜粋は未確認の下訳です。';
