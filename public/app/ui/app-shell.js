@@ -296,7 +296,7 @@ function renderGlobalBreadcrumb() {
        各要素は「押すとその要素の選択が開く」に統一する。 */
     if (loc.book) {
         /* 書物 - クリックで書物選択へ（BOOK_SHORT 経由の略称を使用） */
-        items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_bookShortTitle(loc.book)}</button>`);
+        items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_bookShortTitle(loc.book)}${_otBridgeOn() ? '（七十人訳）' : ''}</button>`);
     } else {
         /* 書物未選択時は「聖書」から書物選択へ（従来の新約聖書ボタンの受け皿） */
         items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_T('ui.bible', '聖書')}</button>`);
@@ -432,20 +432,21 @@ function updateHeader(view) {
     _syncOtBridge(view);
 }
 
-/* ── #995：旧約（七十人訳）の題と BibleRed への渡し ── */
+/* ── #995：旧約（七十人訳）の題と、ヘッダー右端の BibleRed への渡し ── */
 function _otBridgeOn() {
     const book = AppState.location.book;
     return !!book && AppState.location.chapter !== null && SB_BOOKS.ot.some(b => b.key === book.key) && _otPickable();
 }
 let _otBridgeReq = 0;
 function _syncOtBridge(view = AppState.ui.view) {
-    const row = document.getElementById('ot-bridge');
-    if (!row) return;
-    row.hidden = !(view === 'bible' && _otBridgeOn());
-    if (row.hidden) return;
+    const link = document.getElementById('ot-bridge-red');
+    if (!link) return;
+    const on = view === 'bible' && _otBridgeOn();
+    link.hidden = !on;
+    document.body.classList.toggle('ot-bridge-on', on);
+    if (!on) return;
     const { book, chapter } = AppState.location;
     document.getElementById('ot-bridge-title').textContent = `${_chapterLabel(book, chapter)}（七十人訳）`;
-    const link = document.getElementById('ot-bridge-red');
     const req = ++_otBridgeReq;
     link.removeAttribute('href');
     const at = Router.parse();
