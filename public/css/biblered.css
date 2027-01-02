@@ -17,7 +17,8 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 @media (max-width: 760px) { .br-lxx { width: min-content; text-align: right; } }
 @media (max-width: 359px) { .br-brand { display: none; } }   /* 章の移動と渡しが重ならないように */
 .br-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: var(--space-lg); max-width: 1200px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-7); box-sizing: border-box; }
-.br-h1 { margin: 0 0 var(--space-md); font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--br-ink); }
+.br-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-sm); margin: 0 0 var(--space-md); }
+.br-h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--br-ink); }
 .br-main .red-text { font-size: 1.6rem; line-height: 2; }
 .br-main .red-v { scroll-margin: 80px 0 40vh; padding: 0 var(--space-xs); border-radius: var(--radius-s); }
 .br-main .red-v.is-sel { background: var(--g-panel); }

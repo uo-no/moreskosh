@@ -28,6 +28,9 @@
  *   - 文の構造（#989）：配信データの trees（MACULA Hebrew の構文の木。ヘブライ語の1節＝1つの木）を、右から左の入れ子の一覧で出す。語の詳細の最後に置き、
  *     選んだ語とそこまでの道筋に印を付ける。同じ道筋を「文の中の位置」の1行にも出す。葉は形態素で、2つ以上に分かれる語には内訳の表と同じ役割（接頭辞・本体・接尾辞）を添える。
  *     札は素材の種類と役割を日本語にしたものだけ。規則名と意味領域（SDBH）は配信データにも入れていない。木の入っていない古い配信データでは何も出さない。
+ *   - ケティヴ／ケレ（#991）：違いのある語の直後に、本文に出ている形の側（ケレ・ケティヴ）を小さく添え、語の詳細で両方の形を並べる。
+ *     ケティヴは子音字だけで出す（書かれた形に固有の母音記号は伝わっておらず、素材の記号は補われたもの）。
+ *     語に結び付いていない違いは、どの語のことかを推測せず、本文の終わりの説明に節の番号と2つの形だけを出す。データに無ければ何も出さない。
  *   - 形態の名前は、素材の値を決まった表で日本語にする。表に無い値はそのまま出し、「unknown」の値は出さない（未判定を埋めない）。
  */
 (function () {
@@ -71,6 +74,30 @@
   /* 語の後ろの文字（空白を除く）。素材の after のまま */
   const trailing = (w) => String((w.m[w.m.length - 1] || {}).a || '').replace(/\s+/g, '');
 
+  /* 母音記号・アクセント記号などの点と線を外す。文字と、マケフ ־・パセク ׀・ソフ・パスーク ׃ は残す（#991） */
+  const plain = (s) => String(s).replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, '');
+
+  /* ───────── ケティヴ／ケレ（#991。配信データの語の kq・節の kq。無ければ何も出さない） ───────── */
+  const KQ_MARK = { q: 'ケレ', a: 'ケレ', k: 'ケティヴ', b: 'ケティヴ・ケレ' };
+  const KQ_BODY = {
+    q: '本文に出しているのは、ケレ（読む形）です。', k: '本文に出しているのは、ケティヴ（書かれた形）の文字です。', b: '2つの形は子音字が同じです。',
+    a: 'ケレでは、書かれていない語を読み足します。本文には、読み足す語（次の語）も出しています。',
+  };
+  const heb = (s) => `<span dir="rtl" lang="hbo">${esc(s)}</span>`;
+  const qereHtml = (q) => (q ? heb(q) : 'なし（書かれているが、読まない語）');
+  function kqHtml(w) {
+    if (!w.kq) return '';
+    const [is, k, q, spelling] = w.kq;
+    return `<dl class="red-d-dl red-d-kq" data-red-kq="${esc(is)}"><dt>ケティヴ（書かれた形）</dt><dd>${heb(plain(k))}</dd><dt>ケレ（読む形）</dt><dd>${qereHtml(q)}</dd></dl>`
+      + `<p class="red-t-note">${KQ_BODY[is] || ''}${spelling ? '綴りだけの違いです。' : ''}</p>`;
+  }
+  /* 本文の終わりの説明に足す文 */
+  function kqNote(vs) {
+    const loose = vs.flatMap((v) => (v.kq || []).map(([k, q]) => `<span class="red-def" data-red-kq-loose>${esc(verseNo(v))}${v.v ? '節' : ''}：ケティヴ ${heb(plain(k))}／ケレ ${qereHtml(q)}</span>`));
+    return (vs.some((v) => v.words.some((w) => w.kq)) ? '<span class="red-def">「ケレ」「ケティヴ」の印は、書かれた形（ケティヴ）と読む形（ケレ）が違う語に付き、本文に出ている方を示します。語を押すと両方の形が出ます。</span>' : '')
+      + (loose.length ? `<span class="red-def">次の違いは、本文のどの語に当たるかを決めていません。</span>${loose.join('')}` : '');
+  }
+
   /* 章のデータから、表示する節（日本語訳の番号の範囲）を取り出す */
   function versesIn(data, from, to) {
     return (data && Array.isArray(data.verses) ? data.verses : []).filter((v) => (v.v >= from || (v.v === 0 && from <= 1)) && v.v <= to);
@@ -88,9 +115,10 @@
       const tx = wordText(w);
       if (!tx) continue;
       const on = w.id === selId;
-      if (head) { h += `<span class="red-nw">${head} `; head = ''; open = true; }
+      if (head || w.kq) { h += `<span class="red-nw">${head ? `${head} ` : ''}`; head = ''; open = true; }   /* 印も語から切り離さない（#991） */
       h += `<button type="button" class="red-w${on ? ' on' : ''}" data-red-w="${esc(w.id)}" aria-pressed="${on}">${esc(tx)}</button>`;
-      const tr = trailing(w);
+      const tr = trailing(w), mark = w.kq && KQ_MARK[w.kq[0]];
+      if (mark) h += `<span class="red-kq" dir="ltr" lang="ja">${mark}</span>`;
       if (tr) h += `<span class="red-p" aria-hidden="true">${esc(tr)}</span>`;
       if (open) { h += '</span>'; open = false; }
       if (!/־$/.test(tr)) h += ' ';   /* マケフ（־）で結ばれた語は詰める（語のチップは別のまま） */
@@ -101,7 +129,7 @@
   /* 本文の終わりに置く説明（#954。節番号の決まりと、語を押すと出るもの） */
   function noteHtml(vs, data) {
     const shifted = vs.some(hebNo);
-    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、${data && data.draft ? '語義（下書きを含みます）と、' : ''}形と形態素の内訳${data && data.trees ? '、文の構造' : ''}が出ます。</p>`;
+    return `<p class="red-note">節番号は日本語訳（口語訳）の番号です。${shifted ? 'ヘブライ語本文の番号が違う節には、［ヘブライ語 章:節］を添えています。' : ''}語を押すと、${data && data.draft ? '語義（下書きを含みます）と、' : ''}形と形態素の内訳${data && data.trees ? '、文の構造' : ''}が出ます。${kqNote(vs)}</p>`;
   }
 
   /* 本文（RTL）。selId：選んでいる語の wordId。known：画面が選べる節の番号（口語訳にある節）。
@@ -324,6 +352,7 @@
       + (drafts ? '<p class="red-nodict" data-red-draft>' + (anyChecked ? '「照合済み」は、語義の分け方を辞書（BDB）と照らし合わせたものです。この箇所への当てはめと、そのほかの語義' + (ident ? '、固有名詞の同定' : '') + 'は下書きで、誤りを含みます。'
           : '語義とグロス' + (ident ? '、固有名詞の同定' : '') + 'は下書きです。確認前のもので、誤りを含みます。') + '</p>'   /* #975・#982 */
         : '<p class="red-nodict">旧約の語義はまだありません</p>');   /* #956：語義の入っていない配信データ */
+    h += kqHtml(w);
     h += '<dl class="red-d-dl">'
       + (drafts ? `<dt>語義</dt>${senseHtml(senseOf(data, main))}` : '')
       + (ident ? `<dt>同定</dt>${identityHtml(ident)}` : '')
@@ -349,8 +378,8 @@
 
   function sourceHtml(data) {
     const s = (data && data.source) || {};
-    return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。${s.names ? `固有名詞の同定：${esc(s.names)}。` : ''}${s.syntax ? `文の構造：${esc(s.syntax)}。` : ''}${s.lexicon ? `語義の照合：${esc(s.lexicon)}。` : ''}</p>`;
+    return `<p class="red-src">本文・形態：${esc(s.text || '')}。節の対応：${esc(s.versification || '')}。${s.names ? `固有名詞の同定：${esc(s.names)}。` : ''}${s.syntax ? `文の構造：${esc(s.syntax)}。` : ''}${s.lexicon ? `語義の照合：${esc(s.lexicon)}。` : ''}${s.kq ? `ケティヴ・ケレ：${esc(s.kq)}。` : ''}</p>`;
   }
 
-  window.RedReader = { textHtml, verseRowHtml, noteHtml, detailHtml, verseTreeHtml, sourceHtml, roles, wordText, versesIn, findWord, _name: name };
+  window.RedReader = { textHtml, verseRowHtml, noteHtml, detailHtml, verseTreeHtml, sourceHtml, roles, wordText, plain, versesIn, findWord, _name: name };
 })();

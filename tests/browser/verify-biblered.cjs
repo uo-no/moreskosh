@@ -10,6 +10,7 @@
  *   E. 語の詳細（照合済み・下書き・候補の印）。PC・スマホ幅で横にはみ出さない。未ログイン・ログイン済みで同じ
  *   F. 英語の画面には旧約の選択を出さない（これまでどおり）
  *   H. 文の構造（#989）：節番号・語から木が出る。選んだ語の印と道筋。申命記・詩篇、深い木、表題・離れた語の断り、木の無い古いデータ。PC・スマホ幅
+ *   I. ケティヴ／ケレと母音記号の切替（#991）：印・詳細・結び付いていない違い、オン・オフが端末に残る、kq の無い古いデータ。PC・スマホ幅
  *   G. 七十人訳との相互の渡し（#995）：同じ箇所（番号の読み替え）、戻る、題、横にはみ出さない。PC・スマホ幅、未ログイン
  * 実行：node tests/browser/verify-biblered.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -329,6 +330,64 @@ const hue = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b);
     await page.locator('.red-w').nth(3).click();
     check(`H ${name}：木の無い古いデータでは、語の詳細はこれまでどおり`, await side.locator('.red-d-ms').count() === 1 && await side.locator('.red-tree,[data-red-place]').count() === 0);
     check(`H ${name}：エラーが無い`, !errors.length, errors);
+    await ctx.close();
+  }
+  /* I */
+  const MARKS = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/;
+  for (const [name, vp] of [['pc', PC], ['phone', PHONE]]) {
+    const { ctx, page, errors } = await open(vp);
+    const side = page.locator('#br-side'), text = () => page.locator('.red-w').allInnerTexts();
+    const word = (b, c, v, is) => chapter(b, c).verses.find((x) => x.v === v).words.find((w) => w.kq && w.kq[0] === is);
+    const tap = async (id) => { const e = page.locator(`.red-w[data-red-w="${id}"]`); await e.evaluate((x) => window.scrollBy({ top: x.getBoundingClientRect().top - 200, behavior: 'instant' })); await e.click(); };
+    for (const [b, c, v, is, mark, h, want] of [
+      ['RUT', 3, 3, 'q', 'ケレ', 'ルツ記 3章', [/שמלתך/, /本文に出しているのは、ケレ/]],
+      ['RUT', 3, 5, 'a', 'ケレ', 'ルツ記 3章', [/תאמרי/, /書かれていない語を読み足します/]],
+      ['GEN', 9, 21, 'k', 'ケティヴ', '創世記 9章', [/אהלה/, /本文に出しているのは、ケティヴ/]],
+      ['2SA', 13, 33, 'k', 'ケティヴ', 'サムエル記下 13章', [/אם/, /なし（書かれているが、読まない語）/]],
+      ['ISA', 52, 5, 'b', 'ケティヴ・ケレ', 'イザヤ書 52章', [/子音字が同じ/, /綴りだけの違い/]],
+    ]) {
+      await page.goto(`${base}/biblered/${b}/${c}`); await page.waitForSelector('.red-w');
+      const w = word(b, c, v, is);
+      check(`I ${name}：${b} ${c}:${v} の語の直後に「${mark}」`, await page.locator(`.red-w[data-red-w="${w.id}"] + .red-kq`).innerText() === mark);
+      check(`I ${name}：${b} ${c} の印の数がデータと一致`, await page.locator('.red-kq').count() === chapter(b, c).verses.flatMap((x) => x.words).filter((x) => x.kq).length);
+      await tap(w.id);
+      const t = await side.locator('.red-d-kq, .red-d-kq + .red-t-note').allInnerTexts().then((x) => x.join('\n'));
+      check(`I ${name}：${b} ${c}:${v} の詳細に2つの形と、本文に出ている方`, want.every((r) => r.test(t)) && t.includes(w.kq[2]), t);
+      check(`I ${name}：${b} ${c}:${v} ケティヴは子音字だけ`, !MARKS.test(await side.locator('.red-d-kq dd').first().innerText()));
+      check(`I ${name}：${b} ${c} 横にはみ出さない`, await wide(page) <= 0);
+      if (b === 'RUT' && is === 'q') await shot(page, `kq-${name}-rut3`);
+    }
+    await tap(chapter('ISA', 52).verses[0].words[0].id);
+    check(`I ${name}：違いの無い語の詳細には出ない`, await side.locator('.red-d-kq').count() === 0);
+    /* 語に結び付いていない違い */
+    await page.goto(`${base}/biblered/RUT/3`); await page.waitForSelector('.red-w');
+    const loose = await page.locator('[data-red-kq-loose]').allInnerTexts();
+    check(`I ${name}：結び付いていない違いは節の番号つきで終わりに出るだけ（ルツ3:12）`, loose.length === 1 && /^12節：ケティヴ אם／ケレ なし/.test(loose[0]) && await page.locator('.red-v[data-v="12"] .red-kq').count() === 0, loose);
+    /* 母音記号 */
+    const btn = page.locator('#br-points'), before = await text(), ids = () => page.locator('.red-w').evaluateAll((a) => a.map((e) => e.dataset.redW).join());
+    const idsBefore = await ids(), kq = word('RUT', 3, 3, 'q');
+    check(`I ${name}：はじめは記号つき・オン`, MARKS.test(before.join('')) && await btn.getAttribute('aria-pressed') === 'true' && /オン/.test(await btn.innerText()));
+    check(`I ${name}：切り替えが押しやすく、画面の中にある`, await btn.evaluate((e) => { const r = e.getBoundingClientRect(); return r.height >= 24 && r.left >= 0 && r.right <= innerWidth; }));
+    await tap(kq.id); await btn.click();
+    const after = await text();
+    check(`I ${name}：オフで全部の語が子音字だけ。語の数・並び・選択・詳細はそのまま`, !MARKS.test(after.join('')) && after.every((t) => /^[\u05D0-\u05EA]+$/.test(t)) && await ids() === idsBefore && await page.locator('.red-w.on').getAttribute('data-red-w') === kq.id && MARKS.test(await side.locator('.red-d-w').innerText()));
+    check(`I ${name}：オフでもケレの印は残る・はみ出さない`, await page.locator('.red-kq').count() > 0 && await wide(page) <= 0);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await shot(page, `points-off-${name}-rut3`);
+    await page.reload(); await page.waitForSelector('.red-w');
+    check(`I ${name}：開き直してもオフのまま（端末に残る）`, !MARKS.test((await text()).join('')) && await btn.getAttribute('aria-pressed') === 'false' && /オフ/.test(await btn.innerText()));
+    await page.locator('#br-next').click(); await ready(page, 'ルツ記 4章');
+    check(`I ${name}：章を移ってもオフのまま`, !MARKS.test((await text()).join('')));
+    await btn.click();
+    check(`I ${name}：オンに戻すと記号が戻る`, MARKS.test((await text()).join('')));
+    await page.goto(`${base}/biblered/RUT/3`); await page.waitForSelector('.red-w');
+    check(`I ${name}：オンに戻した本文は元と同じ`, (await text()).join() === before.join());
+    /* 置き直す前の、kq の無いデータ */
+    await ctx.route('**/api/biblered/RUT/2.json', (r) => { const d = JSON.parse(object('RUT/2.json')); delete d.source.kq; for (const v of d.verses) { delete v.kq; for (const w of v.words) delete w.kq; } return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    await page.goto(`${base}/biblered/RUT/2`); await page.waitForSelector('.red-w');
+    await page.locator('.red-w').nth(2).click();
+    check(`I ${name}：kq の無い古いデータでは印も説明も出ず、ほかは動く`, await page.locator('.red-kq, .red-d-kq, [data-red-kq-loose]').count() === 0 && !/ケティヴ/.test(await page.locator('body').innerText()) && await side.locator('.red-d-ms').count() === 1);
+    check(`I ${name}：エラーが無い`, !errors.length, errors);
     await ctx.close();
   }
   await browser.close(); srv.close();

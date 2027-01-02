@@ -11,7 +11,7 @@
 | `data/DEU/<章>.json` | 申命記の章ごとのトークン（34ファイル）。形は下の「形式」 |
 | `data/DEU/verse-map.json` | 節番号の対応。ヘブライ語の「章:節」→ 日本語訳（口語訳・文語訳）の「章:節」。全959節 |
 | `data/<書>/<章>.json`・`verse-map.json` | 残り38書（#967）。`tools/convert-ot.cjs` の生成物 |
-| `data/ketiv-qere/<書>.json` | 39書のケティブ／ケレ（#967）。データに保持するだけで、表示には使わない |
+| `data/ketiv-qere/<書>.json` | 39書のケティブ／ケレ（#967）。配信データの `kq` に入れ、画面に出す（#991。ファイルの `description` は作ったときのまま） |
 | `inventory/DEU.json` | 棚卸しの実測値。各項目に数え方の定義（`def`）と値（`value`） |
 | `inventory/DEU.md` | 実測値の表（報告用） |
 | `inventory/OT.json`・`OT.md` | 旧約39書の棚卸し実測（キュー #964）。両方とも `tools/inventory-ot.cjs` の生成物 |
