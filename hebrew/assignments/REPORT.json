@@ -5,14 +5,14 @@
     "entries": 931,
     "senses": 2120,
     "tokens": 253106,
-    "assigned": 229237,
-    "undecided": 23869,
+    "assigned": 229186,
+    "undecided": 23920,
     "missing": 0,
     "written": 253106,
-    "assignedPct": 90.6
+    "assignedPct": 90.5
   },
   "assignedBy": {
-    "condition": 211855,
+    "condition": 211804,
     "place": 1699,
     "onlySense": 15683,
     "withoutCondition": 0
@@ -20,7 +20,7 @@
   "undecidedBy": {
     "X": {
       "label": "条件の食い違い：英語グロスと TAHOT の意味タグなど、二つの条件が別の語義を指す",
-      "tokens": 834
+      "tokens": 820
     },
     "S": {
       "label": "条件が分けない：同じ条件（同じ英語グロス・同じ意味タグ）の用例が、ほかの語義の箇所としても挙がっている",
@@ -28,7 +28,7 @@
     },
     "N": {
       "label": "条件なし：どの語義の条件にも合わない",
-      "tokens": 21818
+      "tokens": 21883
     },
     "D": {
       "label": "読みが分かれる：目録の「要確認」の注にある箇所",
@@ -41,16 +41,16 @@
     "conditioned": 532,
     "leftUndecided": 1
   },
-  "sensesWithoutTokens": 2,
+  "sensesWithoutTokens": 3,
   "entriesFullyAssigned": 435,
   "entriesFullyUndecided": 0,
   "chapters": {
     "total": 929,
-    "min": 72.9,
+    "min": 72.2,
     "max": 100
   },
   "candidates": {
-    "tokens": 23869,
+    "tokens": 23920,
     "missing": 0,
     "by": {
       "1": {
@@ -59,38 +59,38 @@
       },
       "a": {
         "label": "見出しの全語義（絞れていない）",
-        "tokens": 7827
+        "tokens": 7832
       },
       "c": {
         "label": "合った条件の指す語義",
-        "tokens": 2030
+        "tokens": 2016
       },
       "e": {
         "label": "決定済みの用例と手がかりを比べて絞ったもの",
-        "tokens": 13994
+        "tokens": 14054
       }
     },
     "size": {
       "1": 18,
-      "2": 8259,
-      "3": 6104,
-      "4": 6990,
-      "5": 1,
+      "2": 8280,
+      "3": 6121,
+      "4": 6996,
+      "5": 4,
       "6": 10,
-      "7": 3,
-      "8": 7,
-      "9": 90,
+      "7": 4,
+      "8": 6,
+      "9": 95,
       "10": 1044,
-      "11": 1343
+      "11": 1342
     },
     "reasonBy": {
       "D1": 17,
       "Da": 4,
       "N1": 1,
-      "Na": 7823,
-      "Ne": 13994,
+      "Na": 7828,
+      "Ne": 14054,
       "Sc": 1196,
-      "Xc": 834
+      "Xc": 820
     }
   }
 }

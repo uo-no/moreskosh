@@ -56,6 +56,15 @@ $folk פְּלִשְׁתִּי עֲמָלֵק עֲמָלֵקִי מוֹאָב א
 $people עַם קָהָל בֵּן אָח עֵדָה גּוֹי יִשְׂרָאֵל שְׁאֵרִית מַחֲנֶה אִישׁ
 $peak סִינַי חֶרְמוֹן עֵיבָל גְּרִזִים צִיּוֹן כַּרְמֶל תָּבוֹר הֹר נְבוֹ גִּלְבֹּעַ חוֹרֵב זַיִת
 $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּדַל קָלַל
+$side זֶה פֹּה סָבִיב עֵבֶר יָמִין שְׂמֹאל צָפוֹן חוּץ קֶדֶם נֶגֶב יָם מִזְרָח תֵּימָן קָדִים תַּחַת מַעַל רָחֹוק עַל קָצָה נֶגֶד צַד פֵּאָה מוּל כָּתֵף פְּנִימָה אָחוֹר תָּוֶךְ חֶדֶר בַּעַד לְ
+$noise קוֹל גְּעָרָה נְשָׁמָה הָמוֹן רֵיחַ קֶצֶף
+$other רֵעַ אָח עָמִית רְעוּת אָחוֹת
+$goods לֶחֶם כְּלִי מַיִם מַעֲשֵׂר בְּתוּלִים מִנְחָה לְבוּשׁ מַלְבּוּשׁ מַצֵּבָה אֲשֵׁרָה כֶּסֶף טֻמְאָה נָזַל רוּחַ עֶצֶם אֶבֶן מַטֶּה
+$later כֵּן זֶה דָּבָר מוּת מָוֶת
+$tail רָדַף זָנָה דָּלַק דָּבַק נָטָה הלך הָלַךְ
+$move בּוֹא יָצָא עָלָה יָרַד רוּץ נָסַע קָרָא רִיק עָבַר
+$wild חַיָּה שִׂיחַ עֵשֶׂב בְּהֵמָה עֵץ צִיץ אַיָּלָה יֶרֶק צֶמַח
+$farm זָרַע קָצַר קָצִיר לָקַט כֶּרֶם מְעָרָה קָנָה מָכַר כֶּסֶף פֵּאָה גָּאַל קָדַשׁ חֶלְקָה אֲחֻזָּה תְּבוּאָה חָרַשׁ מַכְפֵּלָה עֹמֶר אָלַם יוֹבֵל
 @H	הוּא	1931	
 1|he it they himself him his itself whose he_*
 @H	הַ	1886b	
@@ -71,29 +80,34 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 9|h:פָּנֶה+!>inf h:נֶגֶד+!>inf h:עֻמָּה+!>inf in+>עַיִן+!>inf before+>עַיִן to+>עַיִן+!>inf on+h:פֵּאָה on+h:רֹאשׁ on+h:קִיר on+h:כִּסֵּא on+h:יָמִין on+h:צָפוֹן on+h:מִזְרָח on+h:חוּץ on+h:עֵבֶר at+h:רֶגֶל at+h:בַּיִת at+h:פֶּתַח at+h:שַׁעַר at+h:יָד at+h:יָמִין at+h:מַטָּה at+h:מַעַל at+h:יַרְכָה at+h:עֵבֶר ∅+>פָּנֶה+!h:פָּנֶה before+>פָּנֶה+!h:פָּנֶה
 10|in+h:בֶּטַח in+h:רֹב in+h:שָׁלוֹם in+h:שָׁוְא in+h:שֶׁקֶר in+h:רִיק ∅+h:בַּד ∅+h:בָּדָד with+h:פֶּה h:בַּד+!for+!>inf h:רֹב+!v:@go+!>inf ∅+>בַּד+!h:בַּד
 // #978：#977 の手がかりは別の標本で的中75%（112件中84件）。基準の95%に届かず条件にしていない（REPORT-978.md）
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	בְּ	0871a	
 ~at with to <בָּטַח <אָמַן <חָסָה <חָזַק <אָחַז
 1|in+>@place+!v:@cling in+>np+!h:@god+!>יהוה+!v:@cling at+>np+!h:@god+!>יהוה at+>@place in+v:מָלַךְ at+v:מָלַךְ to+h:עַיִן in+h:@spot+!v:@cling in+h:@body in+h:np+!h:@god+!v:@cling in+hr:@spot+!v:@cling in+>תָּוֶךְ+!>>לַיְלָה in+>קֶרֶב within+h:@spot throughout inside at+h:np+!h:@god at+h:@spot at+h:רֹאשׁ at+h:רֶגֶל at+h:קֶרֶב at+h:תָּוֶךְ at+h:יָמִין in+h:מִלְחָמָה in+h:קֹדֶשׁ in+h:חֲלוֹם ∅+>תָּוֶךְ from+v:קָרָא at+h:זֶה under+h:צֵל in+h:קֹדֶשׁ in+h:מְלֶאכֶת
-2|in+h:תָּוֶךְ+>>לַיְלָה in+h:חֲצִי at+h:חֲצִי at+h:כֹּל+>>עֵת in+h:@when+!>inf on+h:@when+!>inf at+h:@when+!>inf in+h:@num+>>@when on+h:@num+>>@when of+h:חֹדֶשׁ of+h:שָׁנָה of+hr:חֹדֶשׁ within+h:@when within+h:@num ∅+h:טֶרֶם
+2|in+h:תָּוֶךְ+>>לַיְלָה in+h:חֲצִי at+h:חֲצִי at+h:כֹּל+>>עֵת in+h:@when+!>inf on+h:@when+!>inf at+h:@when+!>inf in+h:@num+>>@when on+h:@num+>>@when of+h:חֹדֶשׁ of+h:שָׁנָה of+hr:חֹדֶשׁ within+h:@when within+h:@num ∅+h:טֶרֶם for+h:פַּעַם for+h:@when for+h:רֶגַע for+h:חַג for+h:טֶרֶם for+h:שְׁלִישִׁי
 3|with+h:@with+!v:@grip+!nv+!v:@go+!v:@cling with+h:@with+v:@go+vstem:hiphil+!h:כְּלִי with+v:קָנָא+h:לֹא in+h:אֵשׁ+v:שָׂרַף in+h:מַיִם+v:רָחַץ in+h:מַיִם+v:בָּשַׁל in+h:שֵׁם on+h:שֵׁם+v:קָרָא with+v:כָּסָה with+v:נָפַץ with+v:חָתַם with+v:צָפָה with+v:טָמֵא with+v:סָכַךְ with+v:אָסַר+!h:sfx
-4|in+h:@state+!v:@cling+!v:מָלֵא+!v:בּוֹא+!h:לֵב+!h:לֵבָב+!h:נֶפֶשׁ+!h:רֹב with+h:@state+!v:@grip+!v:מָלֵא with+h:כְּלִי+v:יָרַד with+h:@troop+!v:@grip+!v:לָחַם in+h:כָּבוֹד
+4|in+h:@state+!v:@cling+!v:מָלֵא+!v:בּוֹא+!h:לֵב+!h:לֵבָב+!h:נֶפֶשׁ+!h:רֹב with+h:@state+!v:@grip+!v:מָלֵא with+h:כְּלִי+v:יָרַד with+h:@troop+!v:@grip+!v:לָחַם in+h:כָּבוֹד for+h:שִׂמְחָה
 5|of+v:שָׁאַר of+v:יָתַר of+v:נָכָה+!h:שָׂדֶה of+v:הָרַג of+host:אֶחָד of+host:כֹּל to+v:נָכָה+h:אֶלֶף to+h:רְבָבָה of+nv+h:בְּהֵמָה
 6|with+v:לָחַם with+v:רִיב
 7|at+h:נֶשֶׁךְ at+h:מְחִיר at+h:נֶפֶשׁ ∅+h:עָבוּר ∅+h:גָּלָל
-8|in+v:הלך+h:@law in+v:הָלַךְ+h:@law
+8|in+v:הלך+h:@law in+v:הָלַךְ+h:@law for+h:נַחֲלָה
 10|to+v:@go+!v:@grip+!v:@cling to+v:נָתַן in+v:טָבַל in+v:בּוֹא+vstem:qal,hiphil+!h:@when+!h:@state+!h:@spot+!h:sfx+!h:np+!h:כֹּל+!h:רֶכֶב+!h:צָב+!h:מַרְאָה
-11|in+v:@cling+!h:@state+!h:@when+!h:@num+!h:מָקוֹם+!h:שַׁעַר+!h:חוּץ+!h:בַּיִת of+v:@grip+!h:@when+!h:@num+!h:זָהָב with+v:@grip+!v:קָנָא+!v:חָזַק+!v:אָכַל+!v:עָבַר+!v:שָׂחַק+!v:שָׁאַל+!h:כֹּל+!h:רֹאשׁ+!h:@with+!h:@state+!h:@troop+!h:עֵץ at+v:@grip+!h:@when+!h:@num+!h:@spot+!h:np+!>np to+v:@grip to+v:@cling to+v:@toward of+v:@cling+!h:@when with+v:@cling+!v:שָׂמַח+!h:רְעַדָה+!h:@with+!h:@state to+v:רָאָה to+v:בִּין to+v:קָשַׁב at+v:רָאָה+!h:np+!>np+!h:@spot+!h:אֹהֶל+!h:מָקוֹם+!h:שַׁעַר
+11|in+v:@cling+!h:@state+!h:@when+!h:@num+!h:מָקוֹם+!h:שַׁעַר+!h:חוּץ+!h:בַּיִת of+v:@grip+!h:@when+!h:@num+!h:זָהָב with+v:@grip+!v:קָנָא+!v:חָזַק+!v:אָכַל+!v:עָבַר+!v:שָׂחַק+!v:שָׁאַל+!h:כֹּל+!h:רֹאשׁ+!h:@with+!h:@state+!h:@troop+!h:עֵץ at+v:@grip+!h:@when+!h:@num+!h:@spot+!h:np+!>np to+v:@grip to+v:@cling to+v:@toward of+v:@cling+!h:@when with+v:@cling+!v:שָׂמַח+!h:רְעַדָה+!h:@with+!h:@state to+v:רָאָה to+v:בִּין to+v:קָשַׁב at+v:רָאָה+!h:np+!>np+!h:@spot+!h:אֹהֶל+!h:מָקוֹם+!h:שַׁעַר for+v:עָשָׂה+h:אִישׁ for+v:חָשַׁק for+v:גִּיל
 @H	אֵת	0853	
 1|∅ to+v:עָנָה to+v:יָשַׁע to+v:רָחַם to+v:שָׁמַע to+v:שָׁרַת to+v:יָטַב
 @H	אֵת	0854	
 1|with together to+v:דָבַר ∅+v:שָׁכַב
 2|∅+v:לָחַם+!pre:מִן
 3|∅+pre:מִן ∅+>פָּנֶה+!pre:מִן in+>פָּנֶה
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	מִן	4480	
-1|from from_*+!from_among out_of of+v:יָצָא of+v:גָּרַשׁ of+v:עָלָה of+v:בּוֹא of+v:שָׁלַח ∅+>לְ
+~on at in
+1|from from_*+!from_among out_of of+v:יָצָא of+v:גָּרַשׁ of+v:עָלָה of+v:בּוֹא of+v:שָׁלַח ∅+>לְ on+!h:@side+!h:בַּיִת at+!h:@side in+!h:@side+!h:פָּנֶה
 2|of+<אֶחָד of+v:לָקַח of+v:אָכַל of+v:יָתַר of+v:שָׁאַר of+v:נָתַן of+v:נָפַל of+role:s of+role:o of+host:אִישׁ among+role:s among+v:לָקַח among+v:אָכַל
-5|of+v:בּוֹשׁ of+v:כָּלַם with+v:שָׂבֵעַ with+v:דָּשֵׁן with+v:מָלֵא
-8|∅+h:חוּץ ∅+>חוּץ+!h:חוּץ
+5|of+v:בּוֹשׁ of+v:כָּלַם with+v:שָׂבֵעַ with+v:דָּשֵׁן with+v:מָלֵא at+h:@noise at+h:פָּנֶה
+6|at+h:בִּלְעֲדֵי
+7|on+h:מׇחֳרָת in+h:מׇחֳרָת on+h:תְּמוֹל in+h:תְּמוֹל in+h:שִׁלְשֹׁום at+h:קֵץ in+h:קֵץ at+h:קְצָת at+h:אָז at+h:עַתָּה in+h:יוֹם at+h:יוֹם at+h:בֵּן at+h:קָצֶה+>>@when at+h:אַחַר+in:2SA+>>כֵּן
+8|∅+h:חוּץ ∅+>חוּץ+!h:חוּץ on+h:@side at+h:@side in+h:@side on+h:בַּיִת at+h:בַּיִת at+h:אַחַר+!>>כֵּן on+h:קָצֶה at+h:קָצֶה+!>>@when
 @H	עַל	5921	
 ~above in before over at by with as
 1|on upon on_top_of top at_the_top_of onto over+<<@cover+!<<@rule in+v:כָּתַב in+h:אֲדָמָה in+h:עָפָר in+h:כַּף over+h:פָּנֶה over+h:רֹאשׁ+!v:שׂים over+h:מַיִם over+v:עָבַר+h:אֶרֶץ over+v:עָטָה over+v:כָּסָה over+v:פָּסַח over+pre:מִן off+pre:מִן from+pre:מִן above of+h:כָּבֵד
@@ -106,8 +120,12 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 8|with+!pre:מִן+!>הוּא+!<<קָצַף
 9|at+>פֶּה+!>הוּא by+>פֶּה+-ISA19:7+-2SA13:32
 // #978：#977 の手がかりは別の標本で的中81%（43件中35件）。基準の95%に届かず条件にしていない（REPORT-978.md）
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	אֶל	0413	
-1|to toward towards on_to of+v:דָּרַשׁ
+~on upon at
+1|to toward towards on_to of+v:דָּרַשׁ on upon at
+3|on+v:פָּשַׁט
+4|on+!v:קָרָא+!v:פָּשַׁט+!v:נָבַט+!v:שָׁגַח+!v:בָּטַח+!v:שָׁעַן upon+!v:קָרָא+!v:פָּנָה at+!v:רוּץ+!v:נָבַט+!v:שָׁגַח+!v:פָּנָה+!v:תָּמַהּ
 5|of+v:דָבַר of+v:נָחַם
 @H	אֲשֶׁר	0834	
 1|that who which whom whose whomever
@@ -133,22 +151,30 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 5|>בְּלִיַּעַל >נֵכָר >מָוֶת >עַוְלָה >חַיִל >מְרִי
 @H	כִּי	3588	
 1|for because since
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	הָיָה	1961	qal
-1|be+!>לְ was+!>לְ were+!>לְ he_was+!>לְ there_was+!>לְ been+!>לְ is+!>לְ are+!>לְ there_~_be+!>לְ he_will_be+!>לְ there_is+!>לְ they_were+!>לְ am+!>לְ there_were+!>לְ he_is+!>לְ there_be+!>לְ to_be+!>לְ being+!>לְ she_was+!>לְ they_will_be+!>לְ remain remained remains continue continued stay there_~_been+!>לְ i_was+!>לְ existed exists be+>לְ+>e:before were+>לְ+>e:before was+>לְ+>e:before
+~>דָּבָר
+1|be+!>לְ was+!>לְ+-DAN9:2 were+!>לְ he_was+!>לְ there_was+!>לְ been+!>לְ is+!>לְ are+!>לְ there_~_be+!>לְ he_will_be+!>לְ there_is+!>לְ they_were+!>לְ am+!>לְ there_were+!>לְ he_is+!>לְ there_be+!>לְ to_be+!>לְ being+!>לְ she_was+!>לְ they_will_be+!>לְ remain remained remains continue continued stay there_~_been+!>לְ i_was+!>לְ existed exists be+>לְ+>e:before were+>לְ+>e:before was+>לְ+>e:before
 3|be+>לְ+>e:as be+>לְ+>>אִשָּׁה be+>לְ+>>אֱלֹהִים+!<<קָדוֹשׁ be+>לְ+>>עַם+!<<אִישׁ+!<<עֵבֶר+!<אָח
+4|came+>דָּבָר come+>דָּבָר+>>יהוה was+in:DAN+>דָּבָר+>>יהוה
 @H	הָיָה	1961	niphal
 1|happened happen occurred been_done
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	כְּ	3509a	
-1|like as such as_if as_though similar such_as resembling similar_to equal_to likewise
-2|∅+>דָבַר ∅+>צָוָה ∅+>אָמַר ∅+>שָׁבַע
+~as_~_as so same
+1|like as such as_if as_though similar such_as resembling similar_to equal_to likewise as_~_as+!>>צֹרֶךְ so same
+2|∅+>דָבַר ∅+>צָוָה ∅+>אָמַר ∅+>שָׁבַע so+!-GEN12:4 same+!-1SA17:23 as_~_as+>>צֹרֶךְ
+5|so+<<כְּ+-ZEC7:3+-ECC9:12+-GEN12:4 so+!-JOS8:33
 @H	עָשָׂה	6213	qal
 1|do did done doing does act acted acts work worked works acting committed commits accomplish accomplished executed executes carries_out to_do to_carry_out carrying_out behaved labored take_action practice* achieve
 @H	עָשָׂה	6213	niphal
 1|done committed happen happening accomplished executed carried_out practiced takes_place
 @H	אֱלֹהִים	0430	
 1|god+-GEN23:6+-1SA14:15+-PSA36:7+-EXO22:7+-EXO22:27+-PSA82:1+-PSA82:6+-1SA28:13^ god’s godly
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	בּוֹא	0935	qal
 1|came come comes coming arrived arrive to_come arrives arrival came_back come_back come_up will_we_come
+2|go+>e:into+-1KI22:30+-2CH18:29 goes+>e:into going+>e:into gone+>e:into went+>e:into+-1KI22:30+-2CH18:29 go+>בַּיִת+!-ZEC6:10 went+!-1KI1:15 went+!-1KI20:30 go+!-1KI22:25 went+!-PSA66:12 went+!-LEV9:23 go+!-LEV14:44 go+!-LEV21:23 go+!-2CH18:24 went+!-2CH23:17 went+!-2CH29:16 go+!-EZK10:2 going+!-EZK44:25 goes+!-AMO5:19 went+!-NUM7:89 went+!-NUM17:23 went+!-NUM25:8 goes+!-DEU19:5 went+!-JDG9:27 went+!-JDG9:46 go+!-JDG15:1 went+!-JDG18:20 went+!-2KI11:18 goes+!-JOB37:8 go+!-EXO14:16 went+!-EXO14:22 gone+!-EXO14:28 went+!-EXO15:19 went+!-EXO24:18 went+!-JER36:20 went+!-JER38:11 go+!-GEN7:1 went+!-GEN7:7 went+!-GEN7:9 went+!-GEN7:13 went+!-GEN31:33
 @H	בּוֹא	0935	hiphil
 1|brought bring bringing brings
 @H	בּוֹא	0935	hophal
@@ -159,17 +185,26 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 1|day_of days_of daylight day+#L+!>זֶה+!pre:הַ
 3|day+#L+>זֶה day+pre:הַ+role:adv+!>זֶה+!>הוּא+!<<הָיָה+!pre:כְּ+!pre:לְ+!<כֹּל+!in:JOB
 5|day+#J+<יוֹם day+#J+>יוֹם
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	אִישׁ	0376	
+~#I
 1|man men man’s men’s person persons people male human one man_of men_of fellow fellows
-3|each+#I each_one+#I everyone+#I every_man+#I each_man+#I every_one+#I each_man’s+#I
+3|each+#I each_one+#I everyone+#I every_man+#I each_man+#I every_one+#I each_man’s+#I !-ISA3:5 men+#I+>>@other one+#I+>>@other all+#I every+#I some+#I
+4|one+#I+!>>@other man+#I+-ISA3:5 man’s+#I any_man’s+#I any_man+#I any_one+#I one’s+#I person+#I person’s+#I another+#I
 @H	פָּנֶה	6440	
 2|∅+pre:לְ before+pre:לְ front+pre:לְ ahead+pre:לְ ahead_of+pre:לְ before+pre:מִן front+<עַל front+<אֶל front+<אֵת
 3|face+<עַל+of:אֲדָמָה^ face+<עַל+of:אֶרֶץ^ face+<עַל+of:תֵּבֵל^ face+<עַל+of:מַיִם^
 5|presence+pre:מִן^ presence+pre:לְ^ presence+<אֵת^
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	בַּיִת	1004	
 1|house houses home homes house_of building*
+3|house+of:יהוה+-NUM12:7 house+of:אֱלֹהִים house+>>שֵׁם+in:1KI+-1KI13:2 house+>>שֵׁם+in:2CH house+>>שֵׁם+in:1CH house+>>שֵׁם+in:JER house+>זֶה+!in:GEN+-JER22:4+-JER22:5 house+pre:הַ+in:HAG house+pre:הַ+in:1KI+-1KI3:17+-1KI3:18+-1KI14:17+-1KI17:17+-1KI17:23+-1KI10:4 house+pre:הַ+in:2CH+-2CH8:11+-2CH9:3 house+pre:הַ+in:ZEC
+4|house+of:מֶלֶךְ+-2SA7:18+-1CH17:16+-HOS5:1+-1SA2:27+-GEN41:40+-1SA22:14+-1KI13:8 houses+of:מֶלֶךְ+-JER17:22 house+of:פַּרְעֹה+-2SA7:18+-1CH17:16+-HOS5:1+-1SA2:27+-GEN41:40+-1SA22:14+-1KI13:8
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	נָתַן	5414	qal
 1|give gave given giving gives grant granted to_give yield yields yielded he_gives you_give i_will_give bestow* provide* providing offered distribute
+4|!-JER44:30 give*+>>יָד+-EXO6:8+-GEN47:24+-NUM7:8+-1SA10:4+-1SA25:8+-1SA28:17+-2KI10:15+-1CH29:8+-1CH29:14+-EST2:18+-EST3:10+-JOB35:7+-PRO31:31+-EZK23:31+-1KI10:13+-NEH9:15+-NEH9:27+-PSA104:28+-ISA56:5+-EZK20:28+-EZK20:42+-EZK47:14 gave+>>יָד+-EXO6:8+-GEN47:24+-NUM7:8+-1SA10:4+-1SA25:8+-1SA28:17+-2KI10:15+-1CH29:8+-1CH29:14+-EST2:18+-EST3:10+-JOB35:7+-PRO31:31+-EZK23:31+-1KI10:13+-NEH9:15+-NEH9:27+-PSA104:28+-ISA56:5+-EZK20:28+-EZK20:42+-EZK47:14+-GEN14:20+-GEN38:18 give*+<יָד+-EXO6:8+-GEN47:24+-NUM7:8+-1SA10:4+-1SA25:8+-1SA28:17+-2KI10:15+-1CH29:8+-1CH29:14+-EST2:18+-EST3:10+-JOB35:7+-PRO31:31+-EZK23:31+-1KI10:13+-NEH9:15+-NEH9:27+-PSA104:28+-ISA56:5+-EZK20:28+-EZK20:42+-EZK47:14 gave+<יָד+-EXO6:8+-GEN47:24+-NUM7:8+-1SA10:4+-1SA25:8+-1SA28:17+-2KI10:15+-1CH29:8+-1CH29:14+-EST2:18+-EST3:10+-JOB35:7+-PRO31:31+-EZK23:31+-1KI10:13+-NEH9:15+-NEH9:27+-PSA104:28+-ISA56:5+-EZK20:28+-EZK20:42+-EZK47:14
+7|give*+>>אִשָּׁה+!>>יָד+-1SA1:4+-1KI9:16+-1CH25:5+-PRO31:3+-EXO2:9 gave+>>אִשָּׁה+!>>יָד+-1SA1:4+-1KI9:16+-1CH25:5+-PRO31:3+-EXO2:9 give*+o:בַּת+-1SA1:4+-1KI9:16+-1CH25:5+-PRO31:3+-EXO2:9 gave+o:בַּת+-1SA1:4+-1KI9:16+-1CH25:5+-PRO31:3+-EXO2:9
 @H	נָתַן	5414	niphal
 1|given to_be_given give granted he_will_be_given she_will_be_given
 @H	נָתַן	5414	hophal
@@ -184,14 +219,17 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 3|hand+pre:בְּ+v:שָׁלַח+vs:@god hand+pre:בְּ+v:צָוָה hand+pre:בְּ+v:דָבַר hand_of+pre:בְּ+v:שָׁלַח hand_of+pre:בְּ+v:צָוָה hand_of+pre:בְּ+v:דָבַר
 @H	ה	1886c	
 1|to into toward in_the_direction_of in_that_direction
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	דָּבָר	1697	
 1|answer said say saying speak speech report reports talk reply sentence conversation word+!>יהוה+!>אֱלֹהִים words+!>יהוה+!>אֱלֹהִים
-2|word+>יהוה word+>אֱלֹהִים words+>יהוה words+>אֱלֹהִים
+2|word+>יהוה word+>אֱלֹהִים words+>יהוה words+>אֱלֹהִים word*+of:יהוה word*+of:אֱלֹהִים word+in:JER+>>הָיָה
 3|events+>יוֹם
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	עַד	5704	
-1|to+h:@ever to+h:@when
-2|to+>@place+!>@time to+>np+!>@time as_far_as as_far_away_as to+h:@spot to+h:קָצֶה to+h:פֵּאָה to+v:נָגַשׁ to+h:np+!>@time to+v:בּוֹא+!h:@ever+!h:@when+!h:אִשָּׁה
-3|to+h:מְאֹד to+h:גָּדוֹל to+h:בְּהֵמָה
+~up_to even_to
+1|to+h:@ever to+h:@when for+h:@ever for+h:@when for+h:רֶגַע for+h:מָתַי for+v:בּוֹא up_to+h:עַתָּה up_to+>הֵנָּה up_to+h:@when even_to+h:@when as+h:@when as+h:כֵּן
+2|to+>@place+!>@time to+>np+!>@time as_far_as as_far_away_as to+h:@spot to+h:קָצֶה to+h:פֵּאָה to+v:נָגַשׁ to+h:np+!>@time to+v:בּוֹא+!h:@ever+!h:@when+!h:אִשָּׁה up_to+!h:@when+!h:עַתָּה+!>הֵנָּה+!h:תַּאֲוָה+!h:בֵּן+!h:כֹּל+!>כֹּל even_to+>np even_to+>>רָחֹוק
+3|to+h:מְאֹד to+h:גָּדוֹל to+h:בְּהֵמָה up_to+h:תַּאֲוָה up_to+h:בֵּן up_to+>כֹּל
 @H	עַד	5703	
 1|ever forever eternity everlasting always eternal
 @H	רָאָה	7200	qal
@@ -216,8 +254,10 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 1|spoke speak spoken speaking speaks say said says saying tell told tells telling talk talking talked to_speak to_say he_speaks utter speak_up speak_out
 @H	עִיר	5892	
 1|city cities town towns villages
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	יָשַׁב	3427	qal
 2|live lived living lives settled settle dwell dwelling dwells dwelt inhabit inhabited inhabits remained stayed remain staying stays stay abide abides abode resided live_in live_on dwell_in took_up_residence occupied
+3|sit+>>כִּסֵּא+-ISA47:1 sits+>>כִּסֵּא+-PRO9:14 sat+>>כִּסֵּא+-1SA20:25 sitting+>>כִּסֵּא+-1SA1:9+-1SA4:13 seated+>>כִּסֵּא
 @H	יָשַׁב	3427	hiphil
 1|settled dwell live settle settles inhabit inhabited
 @H	אִם	0518	
@@ -227,8 +267,10 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 @H	יָצָא	3318	qal
 1|went_out came_out come_out gone_out going_out goes_out coming_out comes_out left leave leaves leaving departed depart departs go went gone goes going to_go_out went_away get_out proceed proceeds proceeding go_outside go_out+>מִן go+>מִן go_out+>>פֶּתַח+!>>מִלְחָמָה go_out+>>בַּיִת+!>>מִלְחָמָה go_out+>>חוּץ+!>>מִלְחָמָה go_out+>>שָׂדֶה+!>>מִלְחָמָה go_out+>>שַׁעַר+!>>מִלְחָמָה go_out+>>מִן+!>>מִלְחָמָה+!>>צָבָא go_out+s:אִשָּׁה go_out+s:עֶבֶד+!>>מִלְחָמָה go_out+s:נָשִׂיא+!>>מִלְחָמָה
 2|go_out+>>מִלְחָמָה go_out+>>צָבָא
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	יָצָא	3318	hiphil
 1|brought_~_out brought_out bring_~_out bring_out brings_out led_out led_~_out bringing_~_out brings_~_out lead_~_out bringing_out leads_out lead_forth
+2|!-2SA12:30 !-1CH20:2 brought_*+>>@goods+-PSA105:37+-EZK37:1 bring_*+>>@goods brings_*+>>@goods bringing_*+>>@goods brought_*+<<בָּצֵק brought_*+<<מָרָק bring_*+<<עֻגָה brought_out+in:EZR brought_out+in:RUT
 @H	הִנֵּה	2009	
 1|behold look see lo note
 @H	שׁוּב	7725	qal
@@ -282,8 +324,11 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 4|set+>אֵשׁ
 @H	שָׁלַח	7971	pual
 1|sent
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	מוּת	4191	qal
-1|die died to_die dies you_will_die dying they_would_die we_will_die he_must_die you_die we_must_die he_will_die died_naturally one_dying
+~dead
+1|die died to_die dies you_will_die dying they_would_die we_will_die he_must_die you_die we_must_die he_will_die died_naturally one_dying dead
+2|!-1KI3:22 !-1KI3:23 !-ISA22:2 dead+ptc+!role:p dead+ptc+pre:כְּ dead+ptc+<פֶּגֶר
 @H	מוּת	4191	hiphil
 1|kill killed killing to_kill kills slays bring_~_death brings_~_death bring_death
 @H	שָׁם	8033	
@@ -331,8 +376,12 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 1|these those them they
 @H	אַל	0408	
 1|not don’t never
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	אַחַר	0310	
-3|following followed follow follows pursuing pursuit
+~after
+1|!-LEV14:36 !-2CH35:20 !-GEN41:3 !-GEN41:19 !-GEN41:27 after+!v:@tail+!v:@move+!<<רָדַף+!ven:went+!ven:they_went after+v:@move+h:@later after+v:@move+>inf after+v:@tail+>>יָלַד
+2|after+v:@move+!h:@later+!>inf+-LEV14:36+-2CH35:20+-GEN41:3+-GEN41:19+-GEN41:27
+3|following followed follow follows pursuing pursuit after+v:@tail+!h:@later after+<<רָדַף+!v:@move after+ven:went+v:הָיָה after+ven:they_went+v:הָיָה
 @H	דֶּרֶךְ	1870	
 1|way+!<כֹּל+!>רָשָׁע+!pre:בְּ road roads highway street track roadside crossroads path passageway
 @H	הֲ	1886b	
@@ -362,8 +411,12 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 4|daughter+of:צִיּוֹן daughter+of:בָּבֶל daughter+of:יְרוּשָׁלִַ͏ם daughter+of:צֹר daughter+of:אֱדוֹם daughter+of:מִצְרַיִם daughter+of:עַם+!in:EXO+!in:DEU+!in:LEV daughter+of:תַּרְשִׁישׁ daughter+of:יְהוּדָה daughter+of:צִידוֹן
 @H	לֵב	3820	
 1|heart+!>יָם hearts heart_of+!>יָם heart’s
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	שׂים	7760	qal
-1|put laid placed lay place puts putting set lays insert stationed
+~#A
+1|put laid placed lay place puts putting set lays insert stationed set_up set_~_up sets_~_up attached put_on served setting fix pitched places mark_out determined+>>פָּנֶה
+2|turned+#A turn+#A turns+#A change+#A establish+#A treat+#A will_you_make laid+>>שַׁמָּה
+3|set+#A+>>לֵב+-SNG8:6 he_~_set+>>לֵב resolved+#A
 @H	מַיִם	4325	
 1|water+sg water waters^ rain watering
 @H	מֵאָה	3967	
@@ -409,8 +462,12 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 @H	תַּחַת	8478	
 1|under below beneath underneath at_the_foot_of
 3|for+v:שָׁלֵם for+v:שׁוּב for+>נֶפֶשׁ for+>עַיִן for+>שֵׁן for+>טוֹבָה for+>יָד for+>רֶגֶל
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	הָלַךְ	1980	qal
-1|go went gone going goes to_go goes_about you_went went_away goes_away set_out traveled departed leave
+~walk walked walks walking #I
+1|go went gone going goes to_go goes_about you_went went_away goes_away set_out traveled departed leave walk walked walks walking #I
+2|walk+-LEV11:20+-LEV11:21+-LEV11:27+-JDG5:10+-JER6:25+-ZEP1:17 walked+-2SA3:16+-2SA3:31+-EXO14:29+-EXO15:19+!in:AMO walks+-LEV11:42+-ECC10:3 walking+-1SA6:12+-GEN24:65+-EXO2:5+-2SA6:4+-2SA15:30+-2KI2:11+-ECC10:7+-ISA20:2 act+#I conduct+#I lived+#I follows+#I goes_around+#I
+3|walked+in:AMO
 @H	הָלַךְ	1980	hithpael
 1|walk walked walks went_about wandering walking_around walking walks_around wandered walked_around walk_around walk_about go_about goes_about roamed moved_about moving_about go_throughout go
 @H	חָמֵשׁ	2568	
@@ -529,7 +586,9 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 3|place+sfx+v:שׁוּב place+sfx+v:הלך
 @H	יָם	3220	
 1|sea+-1KI7:24+-1KI7:25+-1KI7:39+-1KI7:44+-2KI16:17+-2KI25:16+-2CH4:2+-2CH4:3+-2CH4:4+-2CH4:6+-2CH4:10+-2CH4:15+-JER27:19+-JER52:17+-JER52:20^ seas sea_of lake seashore
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @A	לְ	3807b	
+~∅
 1|to+>sfx to+>np into to+v:סְגִד to+v:יְהַב to+>דִּי+v:יְדַע to+>אֱלָהּ to+>דְּהַב to+>שָׁמַיִן to+>>צְלֵם
 @H	יָרֵא	3372	qal
 1|afraid+!>יהוה dismayed afraid_of fear+o:עַם fear+o:מֶלֶךְ fear+o:עוֹג fear+o:רַע fear+<אַל+!o:@god fear+>מִן+!>>@god
@@ -565,15 +624,20 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 1|tell told declared reported telling to_tell tells informed inform announce report reporting to_report he_would_tell we_must_report give
 @H	דָּם	1818	
 1|blood+!>עֵנָב+sg bloodstains blood_of
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	מָלַךְ	4427	qal
 1|reigned reign+!>יהוה+!<יהוה reigns+!>יהוה+!<יהוה+!in:PSA be_king king+!in:PSA to_reign to_be_king was_king is_king being_king be_queen
+2|reigned+>>תַּחַת+-2SA16:8 be_king+>>תַּחַת reign+!-1SA13:1 reign+!-2SA5:4 be_king+!-1KI1:5 be_king+!-1KI1:24 be_king+!-1KI1:30 reign+!-1KI15:9 reigned+!-1KI15:25 was_king+!-1KI15:29 reigned+!-1KI16:15 reigned+!-1KI16:29 reigned+!-1KI22:52 reigned+!-2CH22:1 be_queen+!-EST2:4 reigned+!-2KI3:1 reign+!-2KI8:16 reign+!-2KI8:25 is_king+!-2KI9:13 reign+!-2KI12:1 reign+!-2KI14:1 reign+!-2KI14:23 reign+!-2KI15:1 reigned+!-2KI15:8 reigned+!-2KI15:13 reign+!-2KI15:32 reign+!-2KI16:1
 @H	רַע	7451	
 1|evil wicked corrupt
 @H	אֹהֶל	0168	
 1|tent+!in:EXO+!in:LEV+!in:NUM+!in:2SA+!in:1KI+!in:2CH+!in:1CH+!in:PSA+!in:JOS+!in:DEU+!in:1SA+!in:JOB+!in:ISA tents tent+of:עָכָן tent+v:נוּס+!of:@god tent+of:אִישׁ
 2|tent+>מוֹעֵד tent+>עֵדוּת tent+of:@god tent+>>אֲרוֹן tent+v:עָשָׂה+in:EXO
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @A	דִּי	1768	
 1|that who which whom whose whomever
+3|that+!-EZR4:12 that+!-EZR4:13 that+!-EZR4:16 that+!-EZR5:8 that+!-EZR5:17 that+!-DAN2:8 that+!-DAN2:16 that+!-DAN2:25 that+!-DAN2:47 that+!-DAN5:14 that+!-DAN5:16 that+!-DAN5:29 that+!-DAN6:6 that+!-DAN6:8 that+!-DAN6:13 that+!-DAN3:18+>לְ that+!-DAN4:14+>>שַׁלִּיט that+!-DAN6:14+>דָּנִיֵּאל that+!-DAN6:16+>דָּת that+!-DAN6:16+>כֹּל that+<קֳבֵל that+<יְדַע that+<טְעֵם that+<חֲזָה that+<שְׁכַח that+<דִּבְרָה
+4|that+<עַד that+<מִן
 @H	סָבִיב	5439	
 1|round around+!>sfx^ around+v:בָּנָה around+v:עָשָׂה around+>לְ
 @H	בָּרַךְ	1288	piel
@@ -593,8 +657,13 @@ $seem מָצָא יָשַׁר טוֹב רָעַע יָקַר קָטֹן גָּד
 2|utensils articles objects furnishings article furniture object tool instrument
 @H	אוֹ	0176	
 1|or either either_~_or
+// #993（2027-01-02）：標本点検で誤りが25件中5件以上の語義を直した（REPORT-993.md）。
 @H	שָׂדֶה	7704	
-1|open_field open_country countryside
+~field fields
+1|open_field open_country countryside !-GEN4:8 !-GEN24:65 !-GEN25:29 !-GEN27:5 !-GEN29:2 !-GEN30:16 !-GEN31:4 !-GEN34:5 !-GEN34:7 !-GEN37:15 !-EXO9:3 !-EXO9:19 !-EXO9:21 !-EXO16:25 !-EXO22:30 !-NUM22:23 !-DEU21:1 !-DEU22:27 !-JDG9:44 !-1SA14:15 !-1SA20:5 !-1SA20:24 !-2SA10:8 !-2SA17:8 !-2SA20:12 !-1KI11:29 !-1KI14:11 !-1KI16:4 !-1CH16:32 !-1CH19:9 !-JER14:5 !-EZK7:15 !-EZK39:10 !-JDG9:43 !-1SA25:15 field+<<יָצָא+!<@wild+!<<@farm+!>>@farm field+<<אָרַב field+<<נָכָה field+<<נָצָה
+2|!-EXO23:16 !-LEV27:28 !-DEU28:38 !-RUT2:22 !-GEN47:24 !-EXO1:14 !-EXO22:5 !-JOS15:18 !-JDG1:14 !-JDG19:16 !-1SA11:5 !-1CH27:26 !-PRO24:27 !-PRO27:26 !-ISA5:8 !-2KI18:17 !-ISA36:2 !-ISA7:3 !-MAL3:11 !-EZK36:30 !-2CH26:23 fields+-JDG9:43+-1SA25:15 field+!<@wild+<<@farm field+!<@wild+>>@farm field+!<@wild+sfx field+!<@wild+>np+!>מוֹאָב
+3|field+>מוֹאָב
+4|field+<@wild+-LEV27:28 !-JER12:4
 @H	עֶשְׂרִים	6242	
 1|twenty 20
 @H	שֵׁשׁ	8337	
