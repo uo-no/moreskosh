@@ -53,11 +53,24 @@
   function fail(kind) {
     $('br-text').innerHTML = `<p class="br-msg">${MSG[kind]}</p>${kind === 'fetch' ? '<button type="button" class="app-btn" data-br="retry">もう一度読み込む</button>' : ''}`;
   }
+  /* 「七十人訳で見る」：同じ箇所を BibleGreen のギリシャ語表示（/GR）で開く。番号の違いは OtBridge が読み替える（#995）。
+     ふつうのリンクなので「戻る」でこの画面に戻る。対応が引けないときは出さない */
+  let lxxToken = 0;
+  function lxxLink() {
+    const t = ++lxxToken, a = $('br-lxx'), { book, ch, verse } = S;
+    a.hidden = true;
+    window.OtBridge.toLxx(book, ch, verse).then((to) => {
+      if (t !== lxxToken || !to) return;
+      a.href = `/${book}/${to.ch}${to.verse ? `/${to.verse}` : ''}/GR`;
+      a.hidden = false;
+    }).catch(() => {});
+  }
   async function show(at) {
     const t = ++token;
     Object.assign(S, at, { data: null, sel: '' });
     head();
     side();
+    lxxLink();
     $('br-text').innerHTML = '<p class="br-msg">読み込んでいます…</p>';
     if (!(S.ch >= 1 && S.ch <= bookOf(S.book).ch)) { fail('missing'); return; }
     let data, known;
@@ -70,7 +83,7 @@
     if (t !== token) return;   /* 読み込みの間に別の章へ移った */
     S.data = data;
     $('br-text').innerHTML = RR.textHtml(data, 1, Infinity, '', known) + RR.noteHtml(RR.versesIn(data, 1, Infinity), data) + RR.sourceHtml(data);
-    if (S.verse && !markVerse()) { S.verse = 0; history.replaceState(null, '', urlOf(S.book, S.ch)); }
+    if (S.verse && !markVerse()) { S.verse = 0; history.replaceState(null, '', urlOf(S.book, S.ch)); lxxLink(); }
     const el = S.verse && $('br-text').querySelector('.red-v.is-sel');
     if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });   /* 開いた直後は動かして見せない（共通 CSS は smooth） */
   }
@@ -112,6 +125,7 @@
       S.verse = S.verse === n ? 0 : n;
       markVerse();
       history.replaceState(null, '', urlOf(S.book, S.ch, S.verse));
+      lxxLink();
     } else if (e.target.closest('[data-br="retry"]')) show({ book: S.book, ch: S.ch, verse: S.verse });
   });
   $('br-side').addEventListener('click', (e) => { if (e.target.closest('[data-red="close"]')) pick(''); });
@@ -164,13 +178,6 @@
   });
   $('br-pick-x').addEventListener('click', () => $('br-pick').close());
   $('br-pick-go').addEventListener('click', () => { $('br-pick').close(); go(P.book, P.ch); });
-
-  /* ───────── 初回だけの1行の案内 ───────── */
-  const INTRO_KEY = 'biblered_intro_seen';
-  try {
-    if (!localStorage.getItem(INTRO_KEY)) { $('br-intro').hidden = false; localStorage.setItem(INTRO_KEY, '1'); }
-  } catch (_) { /* 覚えられない端末では出さない（毎回出さない） */ }
-  $('br-intro-x').addEventListener('click', () => { $('br-intro').hidden = true; });
 
   /* ───────── 開始 ───────── */
   function open() {

@@ -27,7 +27,7 @@
  */
 'use strict';
 
-const APP_VERSION = 7;   /* 2：#692 で highlight-sync.js を加えた。3：#774 で components.css と、共通部品のクラスを付けた画面側（index.html・app/ui・UI 辞書）を対で入れ替えるため。4：#834 で初回ツアー（onboarding.js）を一覧から外した。5：#827 で nt-corrections.js を加えた。6：#833 で reading-keys.js を加えた。7：#849 で shared-insight.js を外した */
+const APP_VERSION = 8;   /* 2：#692 で highlight-sync.js を加えた。3：#774 で components.css と、共通部品のクラスを付けた画面側（index.html・app/ui・UI 辞書）を対で入れ替えるため。4：#834 で初回ツアー（onboarding.js）を一覧から外した。5：#827 で nt-corrections.js を加えた。6：#833 で reading-keys.js を加えた。7：#849 で shared-insight.js を外した。8：#995 で ot-bridge.js を加えた */
 const TEXT_VERSION = 1;
 const DICT_VERSION = 1;
 const BUCKETS = { shell: 'app-shell-v', text: 'app-text-v', dict: 'app-dict-v' };
@@ -77,6 +77,7 @@ const SHELL = [
   '/app/state/nt-corrections.js',
   '/app/state/app-state.js',
   '/app/state/router.js',
+  '/app/state/ot-bridge.js',
   '/app/loaders/data-loaders.js',
   '/app/loaders/chapter-loaders.js',
   '/app/renderers/phrase-renderers.js',

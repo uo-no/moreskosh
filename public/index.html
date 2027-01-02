@@ -1139,6 +1139,17 @@ border-radius: var(--radius-s); cursor: pointer; transition: all var(--transitio
 }
 /* ヘッダー右クラスタ（条件付きボタン＋言語トグル）。右端に寄せて位置を固定する */
 .header-actions { display: flex; align-items: center; gap: var(--space-md); }
+/* #995：旧約の題と BibleRed への渡し（本文の上の1行。ヘッダーが隠れるスマホ幅でも見える） */
+#ot-bridge { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-md); max-width: 680px; margin: 0 auto; padding: var(--space-md) var(--space-md) 0; box-sizing: border-box; font-family: var(--font-ui); }
+#ot-bridge[hidden] { display: none; }
+/* 本文の領域は grid（本文と比較の列を1段目に重ねている）。渡しの行を出すときは行を1段目に置き、本文を2段目へ送る */
+#ot-bridge { grid-row: 1; grid-column: 1 / -1; width: 100%; }
+#main-reading-area:has(> #ot-bridge:not([hidden])) { grid-template-rows: auto 1fr; }
+#main-reading-area:has(> #ot-bridge:not([hidden])) > :is(#bible-text-area, #parallel-text-area) { grid-row: 2; }
+#ot-bridge-title { font-size: var(--text-body-lg); font-weight: var(--weight-semibold); color: var(--text-main); }
+#ot-bridge-red { padding: var(--space-xs) 0; font-size: var(--text-label); color: var(--link); }
+#ot-bridge-red:not([href]) { visibility: hidden; }
+#app.mobile-mvv-open #ot-bridge { display: none; }
 #global-breadcrumb {
     display: flex;
     align-items: center;
@@ -4738,6 +4749,8 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                 <span class="mvn-label"><strong id="mvn-verse-num">1</strong><span data-i18n="ui.verseSuffix"> 節</span></span>
                 <button class="mvn-btn" id="mvn-next" onclick="_mobileVerseNav(1)" aria-label="次の節" data-i18n-aria-label="nav.nextVerse">›</button>
             </div>
+            <!-- #995：旧約（七十人訳）の題と、同じ箇所の BibleRed への渡し。日本語の画面だけ（_syncOtBridge が出し入れする） -->
+            <div id="ot-bridge" hidden><span id="ot-bridge-title"></span><a id="ot-bridge-red">ヘブライ語はBibleRed</a></div>
             <div id="bible-text-area">
             </div>
             <div id="parallel-text-area"></div>
@@ -5014,6 +5027,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <script src="../app/state/nt-corrections.js" defer></script>
 <script src="../app/state/app-state.js" defer></script>
 <script src="../app/state/router.js" defer></script>
+<script src="../app/state/ot-bridge.js" defer></script>
 <script src="../app/loaders/data-loaders.js" defer></script>
 <script src="../app/loaders/chapter-loaders.js" defer></script>
 <script src="../app/renderers/phrase-renderers.js" defer></script>

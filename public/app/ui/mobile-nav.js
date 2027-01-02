@@ -594,6 +594,7 @@ function _mmpSelectMode(id) {
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
+    _syncOtBridge();
     _syncMobilePillLabels();
 }
 

@@ -5,10 +5,11 @@
  * /api/biblered/* は public/_worker.js をそのまま通し、Supabase の応答だけを模擬する（実プロジェクトには接続しない）。中身は配置するファイルと同じ（lib/red-dist.cjs）。
  *   A. 未ログイン：39書それぞれ1章が読め、Supabase への通信が無い
  *   B. 行き来：PC のサイドメニュー・スマホの箇所選択の旧約 → BibleRed の同じ箇所。戻る・進む。新約 → BibleGreen
- *   C. BibleRed の中の章の移動と戻る・進む、節の選択、範囲外、失敗と再読み込み、初回だけの案内
+ *   C. BibleRed の中の章の移動と戻る・進む、節の選択、範囲外、失敗と再読み込み、案内文が出ないこと
  *   D. 色：見出し・ボタン・選択中が赤で、コントラストが足りる。黄色が無い
  *   E. 語の詳細（照合済み・下書き・候補の印）。PC・スマホ幅で横にはみ出さない。未ログイン・ログイン済みで同じ
  *   F. 英語の画面には旧約の選択を出さない（これまでどおり）
+ *   G. 七十人訳との相互の渡し（#995）：同じ箇所（番号の読み替え）、戻る、題、横にはみ出さない。PC・スマホ幅、未ログイン
  * 実行：node tests/browser/verify-biblered.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
 'use strict';
@@ -88,11 +89,11 @@ const hue = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b);
     await page.locator('#sb-ch-grid .sb-ch-btn', { hasText: /^6$/ }).click();
     await ready(page, '申命記 6章');
     check(`B PC・${who}：旧約の申命記6章 → /biblered/DEU/6`, at(page) === '/biblered/DEU/6', at(page));
-    check(`B PC・${who}：初回の案内が1行で出る`, await page.locator('#br-intro').isVisible() && (await page.locator('#br-intro span').evaluate((e) => e.getClientRects().length)) === 1);
+    check(`B PC・${who}：初回の案内は出ない・記録もしない`, await page.locator('#br-intro').count() === 0 && await page.evaluate(() => localStorage.getItem('biblered_intro_seen')) === null);
     await page.goBack(); await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200);
     check(`B PC・${who}：戻る1回で元の箇所（ローマ8章）`, at(page) === '/ROM/8', at(page));
     await page.goForward(); await ready(page, '申命記 6章');
-    check(`B PC・${who}：進むで BibleRed に戻り、案内は2度出ない`, at(page) === '/biblered/DEU/6' && !await page.locator('#br-intro').isVisible());
+    check(`B PC・${who}：進むで BibleRed に戻る`, at(page) === '/biblered/DEU/6');
     await page.locator('#br-place').click();
     await page.locator('#br-pick [data-section="nt"]').click();
     await page.locator('#br-pick [data-col="book"] button', { hasText: 'ヨハネ' }).first().click();
@@ -227,6 +228,51 @@ const hue = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b);
     await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200 && window.I18N && I18N.lang === 'en');
     await page.evaluate(() => _openMobileBookPicker());
     check('F 英語の画面：旧約の選択を出さない', !await page.locator('#mbp-section').isVisible() && await page.evaluate(() => document.querySelector('#sb-ot-row').style.display === 'none'));
+    await ctx.close();
+  }
+  /* G */
+  for (const [name, vp] of [['pc', PC], ['phone', PHONE]]) {
+    const { ctx, page, errors, outside } = await open(vp);
+    const href = (sel) => page.waitForFunction((x) => document.querySelector(x)?.getAttribute('href'), sel).then((h) => h.jsonValue());
+    const verse1 = () => page.evaluate(() => document.querySelector('#bible-text-area .verse-block')?.innerText || '');
+    const opened = (re) => page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#bible-text-area')?.innerText || ''), re.source);
+    /* Red → 七十人訳 → 戻る */
+    await page.goto(base + '/biblered/PSA/23'); await ready(page, '詩篇 23章');
+    check(`G ${name}：詩篇23篇の「七十人訳で見る」は七十人訳の22篇`, await href('#br-lxx') === '/PSA/22/GR', await href('#br-lxx'));
+    check(`G ${name}：BibleRed が横にはみ出さない`, await wide(page) <= 0);
+    await shot(page, `bridge-${name}-red`);
+    await page.locator('#br-lxx').click();
+    await opened(/ποιμαίνει/);
+    check(`G ${name}：同じ詩（主は牧者）がギリシャ語で開く`, at(page) === '/PSA/22/GR' && /ψαλμὸς/.test(await verse1()), [at(page), await verse1()]);
+    check(`G ${name}：題で七十人訳と分かる（見出し・タブ）`, await page.locator('#ot-bridge-title').innerText() === '詩篇 22章（七十人訳）' && (await page.title()) === '詩篇 22章（七十人訳）｜BibleGreen', await page.title());
+    check(`G ${name}：「ヘブライ語はBibleRed」は詩篇23篇へ`, await href('#ot-bridge-red') === '/biblered/PSA/23', await href('#ot-bridge-red'));
+    check(`G ${name}：題と渡しが画面に見えていて、本文に重ならない`, await page.waitForFunction(() => { const link = document.querySelector('#ot-bridge-red'), r = link.getBoundingClientRect(), row = document.querySelector('#ot-bridge').getBoundingClientRect(), text = document.querySelector('#bible-text-area').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) && row.height < 120 && row.bottom <= text.top + 1; }, null, { timeout: 8000 }).then(() => true, () => false));
+    check(`G ${name}：BibleGreen が横にはみ出さない`, await wide(page) <= 0);
+    await shot(page, `bridge-${name}-green-gr`);
+    await page.goBack(); await ready(page, '詩篇 23章');
+    check(`G ${name}：戻る1回で BibleRed の詩篇23篇`, at(page) === '/biblered/PSA/23', at(page));
+    /* 七十人訳 → Red → 戻る */
+    await green(page, '/PSA/22/GR');
+    await href('#ot-bridge-red'); await page.locator('#ot-bridge-red').click(); await ready(page, '詩篇 23章');
+    check(`G ${name}：七十人訳の22篇 → BibleRed の23篇`, at(page) === '/biblered/PSA/23', at(page));
+    await page.goBack(); await opened(/ποιμαίνει/);
+    check(`G ${name}：戻る1回で七十人訳の22篇`, at(page) === '/PSA/22/GR', at(page));
+    /* 節 */
+    await page.goto(base + '/biblered/PSA/51/3'); await ready(page, '詩篇 51章');
+    check(`G ${name}：節を選んでいれば節も渡す（51:3 → 50:5）`, await href('#br-lxx') === '/PSA/50/5/GR', await href('#br-lxx'));
+    await page.goto(base + '/biblered/PSA/10'); await ready(page, '詩篇 10章');
+    check(`G ${name}：章の途中に当たるときは節まで渡す（詩篇10篇 → 9:22）`, await href('#br-lxx') === '/PSA/9/22/GR', await href('#br-lxx'));
+    /* 旧約の URL（日本語訳の表示）は番号を読み替えない */
+    await green(page, '/GEN/1');
+    check(`G ${name}：/GEN/1 の題と渡し`, (await page.title()) === '創世記 1章（七十人訳）｜BibleGreen' && await href('#ot-bridge-red') === '/biblered/GEN/1', await page.title());
+    await green(page, '/PSA/23');
+    check(`G ${name}：日本語訳の表示の詩篇23篇は23篇のまま渡す`, await href('#ot-bridge-red') === '/biblered/PSA/23', await href('#ot-bridge-red'));
+    await shot(page, `bridge-${name}-green-ja`);
+    await green(page, '/ROM/8');
+    check(`G ${name}：新約には出ない`, !await page.locator('#ot-bridge').isVisible() && !/七十人訳/.test(await page.title()));
+    await green(page, '/en/GEN/1').catch(() => {});
+    check(`G ${name}：英語の画面には出ない`, !await page.locator('#ot-bridge').isVisible() && !/七十人訳/.test(await page.title()), await page.title());
+    check(`G ${name}：エラーが無い・外への通信が無い`, !errors.length && !outside.length, [errors, outside.slice(0, 3)]);
     await ctx.close();
   }
   await browser.close(); srv.close();
