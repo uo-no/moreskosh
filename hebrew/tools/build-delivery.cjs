@@ -11,7 +11,8 @@
 //   hebrew/data/<書>/<章>.json（変換データ。ヘブライ語の章ごと）、hebrew/catalog/OT-*.json（語義目録の下書き）、
 //   hebrew/catalog/bdb/checked.json（BDB と照合できた語義。#982）、
 //   hebrew/assignments/[<帯>/]data/<書>.json（用例割り当ての下書き）、hebrew/names/（固有名詞・民族名の同定の下書き。#981）、
-//   hebrew/entry-undecided/data.json（見出しごと未決定だった446件の処理の下書き。#983。上の三つに重ねる）、hebrew/syntax/<書>.json（構文の木。#989）
+//   hebrew/entry-undecided/data.json（見出しごと未決定だった446件の処理の下書き。#983。上の三つに重ねる）、hebrew/syntax/<書>.json（構文の木。#989）、
+//   hebrew/data/ketiv-qere/<書>.json（ケティヴ／ケレ。#991）
 // 出力：日本語訳（口語訳・文語訳）の章ごとのファイル。作業台は日本語訳の節番号で箇所を開くので、1つの日本語訳の章＝1ファイル
 //       （例：日本語訳の申命記12章のファイルには、ヘブライ語 13:1 の本文が 12:32 として入る）。
 //
@@ -22,6 +23,9 @@
 //   trees     { "ヘブライ語の章:節": 木 }。その章に語のある節だけ。形は tools/build-syntax.cjs の冒頭。木はヘブライ語の1節まるごと（#989）
 //   treeWords 木には出るが、日本語訳では別の章に入る語（イザヤ63:19 だけ）。[{ id, m: [{ id, t, e?, mo }] }]
 //   verses[]  { v, hc?, hv?, hs?, words: [{ id, m: [形態素] }] }
+//   kq        ケティヴ／ケレの違いのある所だけに付く（#991）。語の kq＝[本文に出ている形, ケティヴ, ケレ, 綴りだけの違いなら 1]。
+//             本文に出ている形：q＝ケレ、k＝ケティヴ、b＝子音字が同じ、a＝ケレ（書かれていない語を読み足す所で、本文の次の語がその語）。ケレの空＝書かれているが読まない語。
+//             節の kq＝語に結び付いていない違い（28件）の並び [[ケティヴ, ケレ, 綴りだけなら 1]]。どの語のことかは推測しない
 //             v＝日本語訳の節（詩篇の表題は 0）。hc・hv＝ヘブライ語の番号（違う節だけ）。hs＝ヘブライ語の複数の節が1つの節に当たるときの範囲（10節だけ）
 //   形態素    許可リスト（morpheme() のとおり）。英語グロス（english・gloss）は入れない（表示で代用しない。画面に届けない）
 //   語義の状態（形態素ごとに、次のどれか1つだけを必ず持つ）
@@ -55,6 +59,7 @@ const SOURCE = Object.freeze({
   syntax: 'MACULA Hebrew Linguistic Datasets（© 2022-2024 Biblica, Inc.、CC BY 4.0）の構文の木を、本文の語順に並べ直し、札を日本語にしたもの。木は The J. Alan Groves Center の Westminster Hebrew Syntax（CC BY 4.0）に由来',
   lexicon: 'Brown-Driver-Briggs（BDB、1906年）。電子データは Open Scriptures Hebrew Bible Project の HebrewLexicon（CC BY 4.0）',
 });
+const KQ_SOURCE = 'TAHOT（Tyndale House Cambridge / STEPBible.org、CC BY 4.0）';   // 違いのある章の source.kq だけに入れる
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 // ---- 語義目録（四つの帯。見出しの番号は通し番号） ----
@@ -174,6 +179,42 @@ function morpheme(t, assigned, names) {
   return m;
 }
 
+// ---- ケティヴ／ケレ（#991） ----
+const consonants = (s) => s.replace(/[^\u05D0-\u05EA]/g, '');
+function loadKetivQere(book) {
+  const byWord = new Map(), loose = new Map();
+  for (const i of readJson(path.join(ROOT, 'data', 'ketiv-qere', `${book}.json`)).items) {
+    const pair = [i.ketiv.text, i.qere.text, ...(i.kind === 'spelling' ? [1] : [])];
+    if (i.wordId) {
+      if (byWord.has(i.wordId)) throw new Error(`ケティヴ／ケレが重複: ${i.wordId}`);
+      byWord.set(i.wordId, { at: `${i.chapterJa}:${i.verseJa}`, is: { qere: 'q', ketiv: 'k', both: 'b' }[i.textIs], pair });
+    } else {
+      const k = `${i.chapterJa}:${i.verseJa}`;
+      if (!loose.has(k)) loose.set(k, []);
+      loose.get(k).push(pair);
+    }
+  }
+  return { byWord, loose, used: 0 };
+}
+/* 1節の語と節に kq を付ける。付けたら true */
+function putKetivQere(kq, at, o) {
+  const text = (w) => (w ? consonants(w.m.filter((m) => !m.e).map((m) => m.t).join('')) : '');
+  let any = false;
+  o.words.forEach((w, n) => {
+    const r = kq.byWord.get(w.id);
+    if (!r) return;
+    if (r.at !== at || !r.is) throw new Error(`ケティヴ／ケレの語の節か種類が合わない: ${w.id}`);
+    /* ケレが2語で、この語と次の語の子音字がちょうどそれに当たる＝本文は、書かれていない語を読み足した形 */
+    const q = r.pair[1].split(/[\s\u05BE\u05C0]+/).map(consonants).filter(Boolean);
+    const added = r.is === 'k' && q.length === 2 && text(w) === q[0] && text(o.words[n + 1]) === q[1];
+    w.kq = [added ? 'a' : r.is, ...r.pair];
+    kq.used++;
+    any = true;
+  });
+  if (kq.loose.has(at)) { o.kq = kq.loose.get(at); kq.used += o.kq.length; any = true; }
+  return any;
+}
+
 /* 1つの書を作る：Map(日本語訳の章 → 章のデータ)。画面の検証（tests/browser/lib/red-dist.cjs）もこれを使う */
 function build(book) {
   loadCatalog();
@@ -198,6 +239,7 @@ function build(book) {
   const chapters = fs.readdirSync(src).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const byJa = new Map(); // 日本語訳の章 → Map(日本語訳の節 → { v, refs: ヘブライ語の節, words: Map(wordId → 形態素) })
   const syntax = readJson(path.join(ROOT, 'syntax', `${book}.json`)), wordsOfRef = new Map(); // ヘブライ語の節 → Map(wordId → 形態素)（#989）
+  const kq = loadKetivQere(book);
   let used = 0, usedNames = 0;
   for (const f of chapters) {
     for (const t of readJson(path.join(src, f))) {
@@ -221,6 +263,7 @@ function build(book) {
   const out = new Map();
   for (const [cj, vs] of [...byJa].sort((a, b) => a[0] - b[0])) {
     const senses = {}, notes = {}, names = {};
+    let hasKq = false;
     const verses = [...vs.values()].sort((a, b) => a.v - b.v).map((ve) => {
       const o = { v: ve.v };
       const [hc, hv] = ve.refs[0].split(':').map(Number);
@@ -230,6 +273,7 @@ function build(book) {
         o.hs = `${hc}:${hv}–${last[0] === hc ? '' : `${last[0]}:`}${last[1]}`;
       }
       o.words = [...ve.words].map(([id, m]) => ({ id, m }));
+      if (putKetivQere(kq, `${cj}:${ve.v}`, o)) hasKq = true;
       for (const w of o.words) for (const m of w.m) { for (const k of m.se ? [m.se] : m.uc || []) senses[k] = senseValue(k); if (m.ue) notes[m.ue] = extra.notes[m.ue]; for (const k of m.nm ? [m.nm] : m.nc || []) names[k] = nameValue(k); }
       return o;
     });
@@ -240,8 +284,10 @@ function build(book) {
       trees[ref] = syntax[ref];
       for (const [id, ms] of wordsOfRef.get(ref)) if (!here.has(id)) treeWords.push({ id, m: ms.map((m) => ({ id: m.id, t: m.t, ...(m.e ? { e: 1 } : {}), mo: m.mo })) });
     }
-    out.set(cj, { book, chapter: cj, numbering: 'ja', source: SOURCE, draft: 1, senses, notes, names, verses, trees, ...(treeWords.length ? { treeWords } : {}) });
+    out.set(cj, { book, chapter: cj, numbering: 'ja', source: hasKq ? { ...SOURCE, kq: KQ_SOURCE } : SOURCE, draft: 1, senses, notes, names, verses, trees, ...(treeWords.length ? { treeWords } : {}) });
   }
+  const kqAll = kq.byWord.size + [...kq.loose.values()].reduce((s, x) => s + x.length, 0);
+  if (kq.used !== kqAll) throw new Error(`${book}：ケティヴ／ケレ ${kqAll} 件のうち本文に付いたのは ${kq.used} 件`);
   if (out.size !== BOOKS[book] || Math.max(...out.keys()) !== BOOKS[book]) throw new Error(`${book}：章の数が ${out.size}（${BOOKS[book]} のはず）`);
   return out;
 }

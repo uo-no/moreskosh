@@ -4,6 +4,7 @@
  * 本文と語の詳細を描くのは red-reader.js（FishGate の作業台と共通）。ここは箇所・履歴・データの取得・箇所の選択だけを持つ。
  * データは /api/biblered/{書}/{章}.json（public/_worker.js が非公開バケットから読む）。ログインの有無は見ない・送らない。
  * 語：検索ツールの結果から来るときだけ、?w=<語の id> でその語の詳細を開いた状態にする（#990）。別の語を選ぶか閉じると URL から外す。
+ * 母音記号（#991）：オフにすると、本文の語から母音記号・アクセント記号を外して子音字だけで出す。選択は端末（localStorage の biblered_points）に残す。詳細は記号つきのまま。
  * 履歴：章の移動は1回ごとに1つ積む（戻る・進むで章が戻る）。節の選択は積まずに URL だけ直す。BibleGreen との行き来はふつうのページ移動。
  */
 (function () {
@@ -14,10 +15,23 @@
   const OT = SB_BOOKS.ot, NT = SB_BOOKS.nt;
   const bookOf = (key) => OT.concat(NT).find((b) => b.key === key);
   const isOt = (key) => OT.some((b) => b.key === key);
+  const POINTS_NOTE = '<p class="red-note">「母音記号」をオフにすると、アクセント記号も外して子音字だけで出します。語を押して出る詳細は、記号つきのままです。</p>';
   const MSG = { missing: 'この箇所のヘブライ語本文はありません。', fetch: 'ヘブライ語本文を読み込めませんでした。' };
 
   const S = { book: 'GEN', ch: 1, verse: 0, data: null, sel: '', tree: false };   /* tree：選んだ節の文の構造を出しているか（#989） */
   let token = 0;
+
+  /* ───────── 母音記号の表示（#991） ───────── */
+  const POINTS_KEY = 'biblered_points';
+  let points = true;
+  try { points = localStorage.getItem(POINTS_KEY) !== 'off'; } catch (_) { /* 保存できない端末では、いつもオンから */ }
+  function paintPoints() {
+    $('br-points').setAttribute('aria-pressed', String(points));
+    $('br-points-s').textContent = points ? 'オン' : 'オフ';
+    if (!S.data) return;
+    const words = new Map(S.data.verses.flatMap((v) => v.words.map((w) => [w.id, w])));
+    $('br-text').querySelectorAll('.red-w').forEach((e) => { const t = RR.wordText(words.get(e.dataset.redW)); e.textContent = points ? t : RR.plain(t); });
+  }
 
   /* ───────── URL ───────── */
   const urlOf = (b, c, v) => `/biblered/${b}/${c}${v ? `/${v}` : ''}`;
@@ -84,7 +98,8 @@
     }
     if (t !== token) return;   /* 読み込みの間に別の章へ移った */
     S.data = data;
-    $('br-text').innerHTML = RR.textHtml(data, 1, Infinity, '', known) + RR.noteHtml(RR.versesIn(data, 1, Infinity), data) + RR.sourceHtml(data);
+    $('br-text').innerHTML = RR.textHtml(data, 1, Infinity, '', known) + RR.noteHtml(RR.versesIn(data, 1, Infinity), data) + POINTS_NOTE + RR.sourceHtml(data);
+    paintPoints();
     if (S.verse && !markVerse()) { S.verse = 0; history.replaceState(null, '', urlOf(S.book, S.ch)); lxxLink(); }
     S.tree = S.verse > 0 && !phone();   /* スマホは、開いた直後の本文を隠さない。節番号を押すと出る */
     side();
@@ -159,6 +174,11 @@
   });
   $('br-side').addEventListener('click', (e) => { if (e.target.closest('[data-red="close"]')) shut(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.sel || S.tree) && !$('br-pick').open) shut(); });
+  $('br-points').addEventListener('click', () => {
+    points = !points;
+    try { localStorage.setItem(POINTS_KEY, points ? 'on' : 'off'); } catch (_) { /* この画面の間だけ効く */ }
+    paintPoints();
+  });
   $('br-prev').addEventListener('click', () => go(S.book, S.ch - 1));
   $('br-next').addEventListener('click', () => go(S.book, S.ch + 1));
 

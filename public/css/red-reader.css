@@ -15,6 +15,9 @@
 .red-w.on { background: var(--accent-mid); border-color: var(--accent); }
 .red-w:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .red-p { color: var(--text-sub); }
+/* #991：ケティヴ／ケレの違いがある語の直後の印（本文に出ている方）と、詳細の2つの形 */
+.red-kq { margin-inline-start: 1px; font-family: var(--font-ui); font-size: var(--text-caption); line-height: 1; vertical-align: super; color: var(--accent-dark); }
+.red-d-kq dd [lang="hbo"] { font-size: calc(var(--text-body-lg) * 1.2); }
 /* #956：旧約の語の情報は辞書の面に出す。箱の形は新約の開いた語（.cmp-card-b）と同じ（スマホは枠と影、PC は薄い地だけ） */
 .red-detail { margin: var(--space-xs); padding: var(--space-sm) var(--space-3); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-m); box-shadow: var(--shadow-card); outline: none; }
 @media (min-width: 761px) { .red-detail { background: var(--bg-panel); border: 0; border-radius: var(--radius-s); box-shadow: none; } }
