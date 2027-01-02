@@ -227,6 +227,7 @@ function _openUrlImportSource() {
 }
 
 function getShareState() {
+    if (HebrewMode.is()) return HebrewMode.shareState();   /* #1003 */
     const panelOpen = AppState.depth?.stack?.length > 0;
 
     return {
@@ -292,11 +293,11 @@ function renderGlobalBreadcrumb() {
     const items = [];
 
     /* パンくずは「書名 › 章番号 › 読み方」の並び（2026-11-08 整理）。
-       新約聖書セグメントは廃止：緑版は新約のみで判別情報にならず、旧約は BibleRed（別の画面。#988）。
+       新約聖書セグメントは廃止（書名と配色で分かる）。
        各要素は「押すとその要素の選択が開く」に統一する。 */
     if (loc.book) {
         /* 書物 - クリックで書物選択へ（BOOK_SHORT 経由の略称を使用） */
-        items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_bookShortTitle(loc.book)}${_otBridgeOn() ? '（七十人訳）' : ''}</button>`);
+        items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_bookShortTitle(loc.book)}${_lxxMark()}</button>`);
     } else {
         /* 書物未選択時は「聖書」から書物選択へ（従来の新約聖書ボタンの受け皿） */
         items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_T('ui.bible', '聖書')}</button>`);
@@ -325,6 +326,7 @@ function renderGlobalBreadcrumb() {
             'DA_READING':   _T('mode.DA_READING', '文の構造で読む'),
             'ROLE_READING': _T('mode.ROLE_READING', '語の役割で読む'),
             'GREEK_TEXT':   _T('mode.GREEK_TEXT', 'ギリシャ語で読む'),
+            'HEBREW_TEXT':  'ヘブライ語で読む',   /* 日本語の画面だけ */
         };
         const _modeLabel = _GBC_MODE_LABELS[_transA];
         if (_modeLabel) {
@@ -424,37 +426,18 @@ function updateHeader(view) {
     const label = view === 'bible' ? _bibleHeaderLabel() : _viewLabel(view);
     const tabLabel = _truncateTabLabel(label, 20);
     /* #995：旧約は題で「七十人訳」と分かるようにする（日本語の画面）。URL は変えない */
-    const lxxMark = view === 'bible' && _otBridgeOn() ? '（七十人訳）' : '';
-    document.title = tabLabel ? `${tabLabel}${lxxMark}｜${_T('app.name', 'BibleGreen')}` : _T('app.name', 'BibleGreen');
+    const lxxMark = view === 'bible' ? _lxxMark() : '';
+    const appName = view === 'bible' && HebrewMode.is() ? 'BibleRed' : _T('app.name', 'BibleGreen');
+    document.title = tabLabel ? `${tabLabel}${lxxMark}｜${appName}` : appName;
     /* #833：画面に見えない大見出し（タブの題と同じ名前） */
     const h1 = document.getElementById('reading-h1');
     if (h1) h1.textContent = label + lxxMark;
-    _syncOtBridge(view);
 }
 
-/* ── #995：旧約（七十人訳）の題と、ヘッダー右端の BibleRed への渡し ── */
-function _otBridgeOn() {
-    const book = AppState.location.book;
-    return !!book && AppState.location.chapter !== null && SB_BOOKS.ot.some(b => b.key === book.key) && _otPickable();
-}
-let _otBridgeReq = 0;
-function _syncOtBridge(view = AppState.ui.view) {
-    const link = document.getElementById('ot-bridge-red');
-    if (!link) return;
-    const on = view === 'bible' && _otBridgeOn();
-    link.hidden = !on;
-    document.body.classList.toggle('ot-bridge-on', on);
-    if (!on) return;
+/* #995：旧約を七十人訳の番号で開いているときに、書名へ添える印（公開中・日本語の画面だけ。ヘブライ語の表示には付けない） */
+function _lxxMark() {
     const { book, chapter } = AppState.location;
-    document.getElementById('ot-bridge-title').textContent = `${_chapterLabel(book, chapter)}（七十人訳）`;
-    const req = ++_otBridgeReq;
-    link.removeAttribute('href');
-    const at = Router.parse();
-    const verse = at.book === book.key && String(at.chapter) === String(chapter) && /^\d+$/.test(at.verse || '') ? Number(at.verse) : 0;
-    const set = (to) => { if (req === _otBridgeReq && to) link.href = `/biblered/${book.key}/${to.ch}${to.verse ? `/${to.verse}` : ''}`; };
-    /* 日本語訳の表示は日本語訳の番号なのでそのまま。原語から組む表示は七十人訳の番号なので読み替える */
-    if (_transA === 'JA1955' || _transA === 'BUN') set({ ch: Number(chapter), verse });
-    else window.OtBridge.toJa(book.key, chapter, verse).then(set).catch(() => {});
+    return book && chapter !== null && HebrewMode.available(book.key) && !HebrewMode.is() ? '（七十人訳）' : '';
 }
 
 function updateBreadcrumb(view) {
@@ -483,7 +466,19 @@ function updateSidebarActive(view) {
     }
 }
 
+/* #1003：読書画面は1つ。書物で配色だけを替える（旧約＝赤系、新約＝緑系。値は css/tokens.css）。
+   data-reading は、ヘブライ語の表示だけに効かせる出し分け（css/hebrew-mode.css）に使う。 */
+function _syncTestament() {
+    const root = document.documentElement;
+    const ot = !!AppState.location.book && AppState.location.testament === 'ot';
+    const was = root.dataset.testament + root.dataset.reading;
+    root.dataset.testament = ot ? 'ot' : 'nt';
+    root.dataset.reading = HebrewMode.is() ? 'hebrew' : '';
+    if (was !== root.dataset.testament + root.dataset.reading) _sbRenderModesL0();   /* 旧約では読み方の並びが変わる */
+}
+
 function syncUIFromState() {
+    _syncTestament();
     updateHeader(AppState.ui.view);
     updateBreadcrumb(AppState.ui.view);
     updateSidebarActive(AppState.ui.view);
@@ -495,15 +490,15 @@ function syncUIFromState() {
    ナビゲーションヘルパー
    翻訳選択（transA/transB/mode）を保持したまま遷移する
    ══════════════════════════════════════════ */
-/* #988：箇所選択の旧約は BibleRed（/biblered、ヘブライ語本文）で開く。BibleRed の画面は日本語だけなので、旧約の選択も日本語の画面だけに出す。
+/* #988・#1003：箇所選択の旧約は「ヘブライ語で読む」（/biblered/…。同じ読書画面）で開く。日本語の画面だけなので、旧約の選択も日本語の画面だけに出す。
    ふつうのページ移動なので、ブラウザの「戻る」で元の箇所に戻る。replace＝開いているピッカーの履歴と入れ替える（戻るを1回で済ませる） */
-/* 一時非公開（2027-01-02）：BibleRed の骨格を BibleGreen にそろえる #1001 の完了まで、旧約の入口を出さない。
-   false の間は旧約の選択行を出さず、旧約の章は従来どおり緑側（七十人訳・口語訳）で開く。復活は true に戻す
+/* 一時非公開（2027-01-02）：公開へ戻すのは #1005。
+   false の間は旧約の選択行も「ヘブライ語で読む」も出さず、旧約の章は七十人訳・口語訳で開く。/biblered の URL も読まない（router.js）。復活は true に戻す
    （_worker.js の BIBLERED_PUBLIC、hebrew-search.js の BIBLERED_PUBLIC、sitemap も戻す）。 */
 const _BIBLERED_PUBLIC = false;
 function _otPickable() { return _BIBLERED_PUBLIC && !(window.I18N && window.I18N.lang !== 'ja'); }
 function _openBibleRed(book, ch, verse, replace) {
-    const path = `/biblered/${book}/${ch}${verse ? `/${verse}` : ''}`;
+    const path = HebrewMode.pathOf(book, ch, verse);
     if (replace) window.location.replace(path); else window.location.href = path;
 }
 
@@ -718,6 +713,7 @@ function _closeStudyPanelInternal() {
 
     const listEl = document.getElementById('word-list-view');
     if (listEl) listEl.remove();
+    HebrewMode.onPanelClosed();   /* #1003：ヘブライ語の詳細が開いていれば片付ける */
 
     document.querySelectorAll('.verse-block').forEach(b => b.classList.remove('selected'));
     document.querySelectorAll('.verse-pair-right').forEach(b => b.classList.remove('selected'));
@@ -1022,6 +1018,7 @@ function _modeDescVisible() { return _fgModeSwitchCount() < 3; }
 function _sbRenderModesL0() {
     const list = document.getElementById('sb-mode-list-l0');
     if (!list) return;
+    const rowClass = `sb-row app-menu-item app-menu-item--side${_modeDescVisible() ? ' app-menu-item--2line' : ''}`;
     const baseId = ((window.I18N && window.I18N.baseTranslation) || 'JA1955');
     const baseLabel = baseId === 'WEB'
         ? _T('mode.WEB.picker', 'Text (World English Bible)')
@@ -1030,27 +1027,34 @@ function _sbRenderModesL0() {
         : baseId === 'KARLXII1873'
         ? _T('mode.KARLXII1873.picker', 'Text (Karl XII:s bibel 1873)')
         : _T('mode.JA1955.picker', '本文（口語訳）');
-    const items = [
+    const items = HebrewMode.is() ? HebrewMode.items() : [
         { id: baseId,       label: baseLabel },
         { id: 'WORD_ORDER', label: _T('mode.WORD_ORDER', '語順で読む')     },
         { id: 'DA_READING', label: _T('mode.DA_READING', '文の構造で読む') },
         { id: 'ROLE_READING', label: _T('mode.ROLE_READING', '語の役割で読む') },
         { id: 'GREEK_TEXT', label: _T('mode.GREEK_TEXT', 'ギリシャ語で読む') },
+        ..._hebrewModeItem(),
     ];
     list.innerHTML = items.filter(it => it.id !== 'ROLE_READING' || _roleReadingAvailable()).map(item => {
         const active = (_transA === item.id && _transMode === 'single') ? ' active' : '';
-        return `<div class="sb-row app-menu-item app-menu-item--side${_modeDescVisible() ? ' app-menu-item--2line' : ''}${active}" role="button" tabindex="0" onclick="_sbSelectMode('${item.id}')"><span class="sb-mode-text"><span class="menu-text">${_escH(item.label)}</span>${_modeDescVisible() ? `<span class="sb-mode-desc">${_escH(_modeDesc(item.id))}</span>` : ''}</span></div>`;
-    }).join('');
+        return `<div class="${rowClass}${active}" role="button" tabindex="0" onclick="_sbSelectMode('${item.id}')"><span class="sb-mode-text"><span class="menu-text">${_escH(item.label)}</span>${_modeDescVisible() ? `<span class="sb-mode-desc">${_escH(item.desc || _modeDesc(item.id))}</span>` : ''}</span></div>`;
+    }).join('') + (HebrewMode.is() ? HebrewMode.pointsRow('sb-row app-menu-item app-menu-item--side') : '');
+}
+
+/* 旧約を七十人訳・口語訳で見ているときに足す「ヘブライ語で読む」（公開中・日本語の画面だけ。#1003） */
+function _hebrewModeItem() {
+    const book = AppState.location.book;
+    return book && HebrewMode.available(book.key) ? HebrewMode.items().slice(0, 1) : [];
 }
 
 function _sbSelectMode(id) {
     _fgCountModeSwitch();
+    if (HebrewMode.is() || id === HebrewMode.MODE) { HebrewMode.switchTo(id); closeSidebar(); return; }
     _transA = id;
     _otGreekFallback = false;
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
-    _syncOtBridge();
     sbGoTo(0);
     closeSidebar();
 }

@@ -70,7 +70,6 @@
 * `index.html` — 聖書本文の閲覧（メイン画面。ロジックは `app/` 配下に分離済みで、本体は HTML/CSS の殻）
 * `search-tool.html` — 統合検索（見出し語・フレーズ・近接・形態素・統語。旧 `morph-search.html` / `syntax-search.html` は本画面へ統合のうえ 2026-11-05 に廃止済み）
 * `prep-page.html`・`prep-start.html`・`prep-dashboard.html`・`prep-workbench.html` — FishGate（`/prep` 配下）
-* `biblered-page.html` — BibleRed（`/biblered` 配下。旧約のヘブライ語本文、ログイン不要）
 * `pdf-page.html`・`pdf-pricing-page.html` — `/pdf`・`/pdf/pricing`
 * `account-page.html`・`account-student-page.html` — アカウント（`/account` 配下）
 * `about-page.html`・`about-ntsdb-page.html`・`about-lxx-page.html`・`ntsdb-divided-page.html`・`ntsdb-license-page.html`・`privacy-page.html`・`terms-page.html`・`tokushoho-page.html` — 説明・規約のページ

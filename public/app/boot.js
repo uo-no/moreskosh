@@ -79,6 +79,7 @@ async function init() {
     const ch   = _resume ? String(_resume.chapter) : (urlParams.chapter || '1');
 
     if (urlParams.transA) _transA = normalizeModeId(urlParams.transA);
+    HebrewMode.syncFromRoute(urlParams);   /* #1003：/biblered/… なら「ヘブライ語で読む」 */
     /* 基底訳スロットは UI 言語に従う（D1）: 言語切替は同じ URL で再読込されるため、
        他言語の基底訳（JA1955/WEB）が URL に残っていると既定値を上書きしてしまう。
        スロットの値であれば現在の UI 言語の基底訳へ付け替える（比較相手 _transB は対象外）。 */
@@ -120,6 +121,12 @@ async function init() {
     const hasGreek = GREEK_BOOKS.has(book);
 
     try {
+        if (HebrewMode.is()) {
+            await HebrewMode.render();
+            requestAnimationFrame(() => requestAnimationFrame(_finishFirstLoadSplash));
+            return;
+        }
+
         /* VR-4-C Step 2: _transA/_transB === 'FLOW' という文字列比較を ColumnMode.kind へ
            置換する（_transA/_transB 自体は state として維持。_toColumnMode() は Step 1 参照）。 */
         const _colA = _toColumnMode(_transA);

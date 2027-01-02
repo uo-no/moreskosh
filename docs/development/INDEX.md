@@ -278,7 +278,7 @@ Reading Japanese の方針・設計、discourse、daily-verse、検索、StudyPa
 - [red-edition-deu-display.md](red-edition-deu-display.md)（赤版・申命記の基盤表示（段階2、本人のアカウント限定）、#693。本人の判定の別表・非公開バケットでの配信・節番号の表示・本人の作業の順序）
 - [red-edition-ot-display.md](red-edition-ot-display.md)（赤版・旧約39書の表示と語義・グロスの下書き（本人のアカウント限定）、#975。見えない仕組み・配信データの容量・節番号・配置の手順と確認）
 - [red-edition-fishgate-access.md](red-edition-fishgate-access.md)（赤版の表示を本人のアカウント限定から FishGate の利用者全員へ、#980。判定・適用の手順・戻し方・別アカウントと未ログインの確かめ方）
-- [biblered-public-988.md](biblered-public-988.md)（BibleRed の公開画面 /biblered、#988。色・BibleGreen の旧約選択からの移動・ログイン不要の配信（置き場・容量・取得）・検索エンジンへの出し方・未確認）
+- [biblered-public-988.md](biblered-public-988.md)（BibleRed /biblered、#988・#1003。色・読書画面への統合（骨格は1つ、書物で配色を切り替え）・ログイン不要の配信（置き場・容量・取得）・検索エンジンへの出し方・未確認）
 - [biblered-syntax-989.md](biblered-syntax-989.md)（BibleRed の文の構造（構文の木）、#989。置き場所・表し方・データ・配置・確かめ方）
 - [search-ot-990.md](search-ot-990.md)（検索ツールの旧約〈ヘブライ語〉の検索、#990。切り替え・探せるもの・索引の作り方・確かめ方）
 - [fishgate-history-986.md](fishgate-history-986.md)（FishGate、#986：「背景と証言」の「後代の読み」にマタイ16:18の解釈史。配り方・適用の手順・戻し方）

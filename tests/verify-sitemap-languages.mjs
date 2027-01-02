@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* #906：生成ページのサイトマップは言語別。index（sitemap.xml）に載せるのは core・blog・pages-ja と pastel（#913）だけ。biblered（#997）は一時非公開（2027-01-02、#1001 完了後に戻す）。 */
+/* #906：生成ページのサイトマップは言語別。index（sitemap.xml）に載せるのは core・blog・pages-ja と pastel（#913）だけ。biblered（#997）は一時非公開（2027-01-02、#1005 で戻す）。 */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

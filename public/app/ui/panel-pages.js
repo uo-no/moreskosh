@@ -68,11 +68,13 @@ function _showGreekFetchNotice() {
 
 async function renderCurrentPage() {
     const renderToken = ++_renderCurrentPageToken;
+    _stopChapterObserver();
     /* #105：Reading Hint 索引の取得に失敗していた場合は、表示のたびに1回だけ再試行する（成功済みなら何もしない） */
     if (typeof _loadReadingHints === 'function' && !_readingHintIndex) _loadReadingHints();
     document.body.classList.add('chapter-navigation-loading');
     document.getElementById('main-reading-area').classList.remove('static-view');
     const urlParams = Router.parse();
+    HebrewMode.syncFromRoute(urlParams);   /* #1003：/biblered/… ⇔ それ以外の URL に、読み方を合わせる */
     const book = urlParams.book || 'ROM';
     const ch   = urlParams.chapter || '1';
 
@@ -94,6 +96,8 @@ async function renderCurrentPage() {
     const hasGreek = GREEK_BOOKS.has(book);
 
     try {
+        if (HebrewMode.is()) return await HebrewMode.render(() => renderToken !== _renderCurrentPageToken);
+
         /* VR-4-C Step 2: init() と同じ変換（_toColumnMode()、Step 1 参照）。 */
         const _colA = _toColumnMode(_transA);
         const _colB = _toColumnMode(_transB);

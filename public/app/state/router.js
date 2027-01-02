@@ -26,10 +26,16 @@ const ShareURLService = {
     /* state → canonical path-format URL。
        panel / word / tokenIndex はこのフェーズでシリアライズしない（Phase D/F で対応）。
        生成結果は Router.parse() で再解析したとき同一の state を返すことを保証する。 */
-    generate(state) {
+    generate(given) {
+        let state = given;
         const book    = state.book    || 'ROM';
         const chapter = state.chapter != null ? String(state.chapter) : '1';
         const verse   = state.verse   ? String(state.verse) : '';
+        /* #1003：旧約の「ヘブライ語で読む」は /biblered/…。新約へ移るときは基準訳で開く */
+        if (state.transA === 'HEBREW_TEXT') {
+            if (SB_BOOKS.ot.some(b => b.key === book)) return new URL(HebrewMode.pathOf(book, chapter, verse, state.hebWord), window.location.origin);
+            state = { ...state, transA: (window.I18N && window.I18N.baseTranslation) || 'JA1955', mode: 'single' };
+        }
         const isCompare = state.mode === 'compare' && state.transB;
 
         /* 単独表示で transA が基準訳なら省略（その UI 言語の既定として復元されるため）。比較表示は両辺を明示する。 */
@@ -75,6 +81,7 @@ const Router = {
        BOOK が既知の書物キーでない・CH が数字でない場合は null を返す。 */
     _parsePath(pathname) {
         const segs = pathname.split('/').filter(Boolean);
+        if (segs[0] === 'biblered') return this._parseHebrew(segs.slice(1));
         if (segs.length < 2) return null;
         const bookKey = segs[0].toUpperCase();
         const allKeys = new Set([...SB_BOOKS.nt, ...SB_BOOKS.ot].map(b => b.key));
@@ -101,6 +108,19 @@ const Router = {
         return out;
     },
 
+    /* /biblered[/{BOOK}[/{CH}[/{VERSE}]]]（#1003）→ 旧約の「ヘブライ語で読む」。公開していない間・日本語以外の画面では扱わない（null）。
+       新約の書は同じ箇所の通常の表示、書が無い・知らない書は創世記1章にする。 */
+    _parseHebrew(segs) {
+        if (!_otPickable()) return null;
+        const num = s => /^\d{1,3}$/.test(s || '') ? s : null;
+        const key = String(segs[0] || '').toUpperCase();
+        const out = { book: key, chapter: num(segs[1]) || (segs[1] === undefined ? '1' : '0'), verse: num(segs[2]), tokenIndex: null, transA: null, transB: null, mode: null };
+        if (SB_BOOKS.nt.some(b => b.key === key)) return out;
+        if (!SB_BOOKS.ot.some(b => b.key === key)) Object.assign(out, { book: 'GEN', chapter: '1', verse: null });
+        out.transA = 'HEBREW_TEXT';
+        return out;
+    },
+
     /* パス形式（?book= なし）を優先し、なければ旧クエリ形式にフォールバックする。
        verse/panel/word は常にクエリパラメータから読む（書き込み側は Phase C で対応）。
        tokenIndex はパースのみ。init() は現在消費しない（将来フェーズで対応）。 */
@@ -119,6 +139,7 @@ const Router = {
                     transB:     path.transB  || p.get('transB'),
                     mode:       path.mode    || p.get('mode'),
                     tokenIndex: path.tokenIndex,
+                    hebWord:    /^o\d{11}$/.test(p.get('w') || '') ? p.get('w') : '',   /* 検索の結果から来たときの語（#990） */
                 };
             }
         }
@@ -192,6 +213,7 @@ function notifyAppStateChange() {
    履歴から取り除くため、表示中の URL（location.href）には含まれない。 */
 function _shareUrlWithLang() {
     const lang = (window.I18N && window.I18N.lang) || '';
+    if (HebrewMode.is()) return location.href;   /* ヘブライ語は日本語の画面だけ。/biblered の URL に言語は付けない */
     if (!/^(ja|en|es|sv)$/.test(lang)) return location.href;
     return location.origin + '/' + lang + location.pathname + location.search + location.hash;
 }

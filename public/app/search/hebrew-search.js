@@ -19,7 +19,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const esc = _escH;
-  /* 一時非公開（2027-01-02）：BibleRed の骨格を BibleGreen にそろえる #1001 の完了まで、結果から BibleRed へ渡さない。
+  /* 一時非公開（2027-01-02）：公開へ戻す #1005 まで、結果から BibleRed（読書画面の「ヘブライ語で読む」）へ渡さない。
      false の間は箇所を文字だけ出し、「BibleRed で開く」は出さない。復活は true に戻す
      （_worker.js・app-shell.js の同名の値と sitemap も戻す）。 */
   const BIBLERED_PUBLIC = false;

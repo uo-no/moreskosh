@@ -17,6 +17,8 @@ const TRANSLATIONS = {
     /* ギリシャ語で読む: bible_data の Greek token を連続した本文として読む。
        翻訳ではないため TRANSLATION_REGISTRY（人手翻訳のみ）からは除外する。 */
     'GREEK_TEXT': { label: 'ギリシャ語で読む',   code: 'GREEK_TEXT' },
+    /* ヘブライ語で読む（旧約だけ。URL は /biblered/…）: 取得と描画は app/red/hebrew-mode.js（#1003）。翻訳ではない。 */
+    'HEBREW_TEXT': { label: 'ヘブライ語で読む', code: 'HEBREW_TEXT' },
     /* 旧モード（DISCOURSE / STRUCTURAL / STRUCTURE / CLAUSE_ROLE / RELATION /
        RK_READING / RK_READING_V）は 2026-10-28 のモード整理で登録を削除した。
        旧URLは _toColumnMode のフォールバックで「語順で読む」に着地する。
@@ -29,7 +31,7 @@ const TRANSLATIONS = {
  * Bible Picker の「翻訳を選択」グループはここを正とする。
  */
 const TRANSLATION_REGISTRY = Object.entries(TRANSLATIONS)
-    .filter(([id]) => id !== 'WORD_ORDER' && id !== 'DISCOURSE' && id !== 'STRUCTURAL' && id !== 'STRUCTURE' && id !== 'CLAUSE_ROLE' && id !== 'BUN' && id !== 'RELATION' && id !== 'RK_READING' && id !== 'RK_READING_V' && id !== 'DA_READING' && id !== 'ROLE_READING' && id !== 'GREEK_TEXT')
+    .filter(([id]) => id !== 'WORD_ORDER' && id !== 'DISCOURSE' && id !== 'STRUCTURAL' && id !== 'STRUCTURE' && id !== 'CLAUSE_ROLE' && id !== 'BUN' && id !== 'RELATION' && id !== 'RK_READING' && id !== 'RK_READING_V' && id !== 'DA_READING' && id !== 'ROLE_READING' && id !== 'GREEK_TEXT' && id !== 'HEBREW_TEXT')
     .map(([id, t]) => ({ id, label: t.label, code: t.code }));
 /* D1（Phase 1b）: 基準訳は UI 言語に従う。UI 言語の基準訳（I18N.baseTranslation：
    en＝WEB、es＝RVR1909、sv＝KARLXII1873）を翻訳一覧の先頭に置く。JA は JA1955 が元から先頭のため no-op。
