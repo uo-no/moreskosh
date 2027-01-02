@@ -8,7 +8,7 @@
  *   ・2つの見出しに分け、混ぜない：同時代・背景（ヨセフス）／後代の読み（教父）
  *   ・重なる抜粋は PasteL と同じ規則で畳む（PastelIndex.fold）。/pastel の上位5件の選び方は使わず、当たったものを全部出す
  *   ・並び：当たった最初の節 → 時代の層 → 抜粋ID。各見出しは LIMIT 件まで出し、残りは「もっと見る」
- *   ・解釈史（#986）：範囲が HISTORY の節を含むとき、「後代の読み」の抜粋の後ろに1件として加える。本文はこのファイルにも公開ファイルにも置かず、
+ *   ・解釈史（#986）：範囲が HISTORY の箇所と重なるとき、「後代の読み」の抜粋の後ろに1件として加える。本文はこのファイルにも公開ファイルにも置かず、
  *     資格のある利用者だけが読める表から d.getHistory で受け取る（読めないときは何も出さない）
  *   ・索引の節番号は口語訳（JA1955）。開いている箇所の節番号とそのまま突き合わせる
  *
@@ -21,7 +21,17 @@
   const LANES = [['josephus', '同時代・背景', 'bg'], ['fathers', '後代の読み', 'later']];
   const NOTICE = '抜粋の訳文：GLAUx・First1KGreek の本文からの機械による下訳（CC BY-SA 4.0）';
 
-  const HISTORY = [{ key: 'MAT.16.18', book: 'MAT', ch: 16, v: 18 }];
+  /* 解釈史のある箇所。key＝先頭の節、from・to＝箇所の初めと終わり [章, 節]（両端を含む）。開いている範囲と1節でも重なれば出す（#994） */
+  const HISTORY = [
+    { key: 'GEN.1.1', book: 'GEN', from: [1, 1], to: [2, 3] },
+    { key: 'ISA.52.13', book: 'ISA', from: [52, 13], to: [53, 12] },
+    { key: 'MAT.16.18', book: 'MAT', from: [16, 18], to: [16, 18] },
+    { key: 'MAT.26.26', book: 'MAT', from: [26, 26], to: [26, 28] },
+    { key: 'JHN.1.1', book: 'JHN', from: [1, 1], to: [1, 14] },
+    { key: 'ROM.3.21', book: 'ROM', from: [3, 21], to: [3, 28] },
+  ];
+  const notAfter = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);
+  const historyAt = (r) => HISTORY.find((x) => x.book === r.book && notAfter(x.from, [Number(r.ch), r.to]) && notAfter([Number(r.ch), r.from], x.to));
 
   /* 「後代の読み」の見出し脇の「？」の文（#986。凍結文案）。解釈史がある箇所では2つ目を続ける */
   const HELP = '初代教会に近い時代の人たちが、この箇所をどう読んだかを見るための参考です。結論を示すものではありません。抜粋は未確認の下訳です。';
@@ -40,7 +50,7 @@
       if (!index || !index.excerpts) return null;
       const all = P.find(index, r.book, r.ch, r.from, r.to);
       const lanes = LANES.map(([lane, title, key]) => ({ key, title, items: P.fold(all.filter((e) => e.lane === lane)).sort(order) }));
-      const h = HISTORY.find((x) => x.book === r.book && x.ch === Number(r.ch) && x.v >= r.from && x.v <= r.to);
+      const h = historyAt(r);
       const history = h && getHistory ? await getHistory(h.key) : null;
       if (history) lanes.find((l) => l.key === 'later').history = history;
       const excerpts = lanes.reduce((n, l) => n + l.items.length, 0);
