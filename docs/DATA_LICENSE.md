@@ -329,6 +329,7 @@ CCAT の配布条件（配布物の 0-readme.txt／0-user-declaration.txt）で�
 - MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/ （© 2022-2024 Biblica, Inc.、CC BY 4.0）。本文は Westminster Leningrad Codex、形態は OpenScriptures Hebrew Bible（CC BY 4.0）、英語グロスは Cherith Glosses（CC BY 4.0）に由来する。
 - TVTMS（節番号の対応）：Tyndale House Cambridge / STEPBible.org（CC BY 4.0）、https://github.com/STEPBible/STEPBible-Data
 - TIPNR・TAHOT（固有名詞・民族名の同定、#981）：Tyndale House Cambridge / STEPBible.org（CC BY 4.0）、同上。事実の欄だけを使い、説明文は使わない。同定の文は FishGate が作成。画面では本文の下の出典に出す
+- 構文の木（`hebrew/syntax/`、#989）：MACULA Hebrew Linguistic Datasets（同上、CC BY 4.0）。木は The J. Alan Groves Center for Advanced Biblical Research の Westminster Hebrew Syntax without Morphology（CC BY 4.0）に由来する。変更点は、本文の語順への並べ直し、札の無い1つだけの入れ物を省いたこと、札の日本語化。
 - BDB（語義目録の照合、#982）：Brown-Driver-Briggs（1906年、パブリックドメイン）。電子データは Open Scriptures Hebrew Bible Project の HebrewLexicon（CC BY 4.0）、https://github.com/openscriptures/HebrewLexicon 。照合の記録（`hebrew/catalog/bdb/`）に項目の id と短い説明を載せる。語義の文は FishGate が作成。画面では本文の下の出典に出す
 
 ### ■ 置き場と公開状態

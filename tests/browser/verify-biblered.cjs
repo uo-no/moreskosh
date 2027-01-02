@@ -9,6 +9,7 @@
  *   D. 色：見出し・ボタン・選択中が赤で、コントラストが足りる。黄色が無い
  *   E. 語の詳細（照合済み・下書き・候補の印）。PC・スマホ幅で横にはみ出さない。未ログイン・ログイン済みで同じ
  *   F. 英語の画面には旧約の選択を出さない（これまでどおり）
+ *   H. 文の構造（#989）：節番号・語から木が出る。選んだ語の印と道筋。申命記・詩篇、深い木、表題・離れた語の断り、木の無い古いデータ。PC・スマホ幅
  *   G. 七十人訳との相互の渡し（#995）：同じ箇所（番号の読み替え）、戻る、題、横にはみ出さない。PC・スマホ幅、未ログイン
  * 実行：node tests/browser/verify-biblered.cjs  （SHOTS=<dir> でスクリーンショットを保存）
  */
@@ -182,6 +183,7 @@ const hue = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b);
     for (const [label, f] of [['照合済み', (m) => m.se && d.senses[m.se][2] === 1], ['下書き', (m) => m.se && d.senses[m.se][2] !== 1], ['候補', (m) => m.un && m.uc]]) {
       const w = words.find((x) => main(x) && f(main(x)));
       if (!w) { check(`E ${tag}：${label} の語がある`, false); continue; }
+      await page.locator(`.red-w[data-red-w="${w.id}"]`).evaluate((e) => window.scrollBy({ top: e.getBoundingClientRect().top - 200, behavior: 'instant' }));   /* スマホ：上の帯と下の詳細の間に出す（#989 で詳細が長くなった） */
       await page.locator(`.red-w[data-red-w="${w.id}"]`).click();
       const dd = page.locator('#br-side .red-d-dl dd').first();
       check(`E ${tag}：「${label}」の印`, (await dd.locator('.red-tag').first().innerText()) === label);
@@ -279,6 +281,54 @@ const hue = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b);
     await green(page, '/en/GEN/1').catch(() => {});
     check(`G ${name}：英語の画面には出ない`, !await page.locator('#ot-bridge').isVisible() && !/七十人訳/.test(await page.title()), await page.title());
     check(`G ${name}：エラーが無い・外への通信が無い`, !errors.length && !outside.length, [errors, outside.slice(0, 3)]);
+    await ctx.close();
+  }
+  /* H */
+  for (const [name, vp] of [['pc', PC], ['phone', PHONE]]) {
+    const { ctx, page, errors } = await open(vp);
+    const side = page.locator('#br-side');
+    const verse = async (v) => { await page.locator(`.red-vj[data-v="${v}"]`).click(); await page.waitForTimeout(600); };
+    const fits = () => page.evaluate(() => { const s = document.querySelector('#br-side').getBoundingClientRect(); return [...document.querySelectorAll('.red-tf,.red-tp,.red-tl')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= s.left && r.right <= s.right + 1; }) && document.documentElement.scrollWidth <= innerWidth; });
+    const seenAbove = (sel) => page.evaluate((q) => { const s = document.querySelector('#br-side'), t = s.getBoundingClientRect().top, r = document.querySelector(q).getBoundingClientRect(); return r.top >= 50 && (getComputedStyle(s).position !== 'fixed' || r.bottom <= t + 1); }, sel);
+    const ids = (b, c, v) => chapter(b, c).verses.find((x) => x.v === v).words.flatMap((w) => w.m.map((m) => m.id)).sort().join();
+    const shown = () => side.locator('[data-red-tm]').evaluateAll((a) => a.map((e) => e.dataset.redTm).sort().join());
+    for (const [b, c, v, h] of [['DEU', 6, 4, '申命記 6章'], ['DEU', 17, 12, '申命記 17章'], ['DEU', 11, 6, '申命記 11章'], ['DEU', 8, 2, '申命記 8章'], ['PSA', 1, 1, '詩篇 1章'], ['PSA', 51, 1, '詩篇 51章'], ['PSA', 119, 176, '詩篇 119章']]) {
+      await page.goto(`${base}/biblered/${b}/${c}`); await ready(page, h);
+      await verse(v);
+      check(`H ${name}：${b} ${c}:${v} の節番号 → 節の全部の形態素が木に1回ずつ`, await shown() === ids(b, c, v));
+      check(`H ${name}：${b} ${c}:${v} の木が面からはみ出さない・節番号が隠れない`, await fits() && await seenAbove(`.red-vj[data-v="${v}"]`));
+    }
+    await shot(page, `syntax-${name}-psa119`);
+    await page.goto(base + '/biblered/DEU/6'); await ready(page, '申命記 6章');
+    await verse(4);
+    check(`H ${name}：URL は節のまま・右から左`, at(page) === '/biblered/DEU/6/4' && await side.locator('.red-tree').getAttribute('dir') === 'rtl');
+    await shot(page, `syntax-${name}-deu6-4`);
+    await page.keyboard.press('Escape');
+    check(`H ${name}：Esc で木を閉じ、節の選択と焦点は残る`, await side.locator('.red-tree').count() === 0 && at(page) === '/biblered/DEU/6/4' && await page.evaluate(() => document.activeElement.matches('.red-vj[data-v="4"]')));
+    const w = chapter('DEU', 6).verses.find((x) => x.v === 5).words[4];   /* בְּכָל */
+    await page.locator(`.red-w[data-red-w="${w.id}"]`).click(); await page.waitForTimeout(600);
+    check(`H ${name}：語を押すと、その語の形態素だけに印が付く`, (await side.locator('.red-tw.on').evaluateAll((a) => a.map((e) => e.dataset.redTm).join())) === w.m.map((m) => m.id).join());
+    check(`H ${name}：「文の中の位置」`, (await side.locator('[data-red-place]').innerText()) === '文 › 前置詞句 › 前置詞句 › 名詞句', await side.locator('[data-red-place]').innerText());
+    check(`H ${name}：道筋の線は選んだ語を含むまとまりだけ`, await side.locator('.red-tn').evaluateAll((a) => a.every((e) => !e.querySelector('ul,.red-tr') || e.classList.contains('is-path') === !!e.querySelector('.red-tw.on'))));
+    check(`H ${name}：分かれた語に、内訳の表と同じ役割が付く`, (await side.locator('.red-tw.on .red-tp').allInnerTexts()).join() === '接頭辞,本体');
+    await side.locator('.red-tree').evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await shot(page, `syntax-${name}-deu6-5-word`);
+    await page.goto(base + '/biblered/PSA/23'); await ready(page, '詩篇 23章'); await verse(1);
+    check(`H ${name}：表題と1節が同じ節のときは、節全体の図だと断る`, /23:1 全体のもの/.test(await side.innerText()));
+    await shot(page, `syntax-${name}-psa23`);
+    await page.goto(base + '/biblered/GEN/1'); await ready(page, '創世記 1章'); await verse(4);
+    check(`H ${name}：離れた語がまとまる節では、語順と違うと断る`, /語順と違います/.test(await side.innerText()));
+    await page.goto(base + '/biblered/ISA/64'); await ready(page, 'イザヤ書 64章'); await verse(1);
+    check(`H ${name}：別の章に分かれる節（イザヤ64:1）も木が欠けない`, await side.locator('[data-red-tm]').count() > ids('ISA', 64, 1).split(',').length && await fits());
+    await page.goto(base + '/biblered/DEU/6/4'); await ready(page, '申命記 6章');
+    check(`H ${name}：節つきの URL を開いた直後（PC は木、スマホは本文を隠さない）`, await side.locator('.red-tree').count() === (name === 'pc' ? 1 : 0));
+    /* 置き直す前の、木の無いデータ */
+    await ctx.route('**/api/biblered/RUT/1.json', (r) => { const { trees, ...d } = JSON.parse(object('RUT/1.json')); delete d.source.syntax; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    await page.goto(base + '/biblered/RUT/1'); await ready(page, 'ルツ記 1章'); await verse(1);
+    check(`H ${name}：木の無い古いデータでは節の選択だけ`, at(page) === '/biblered/RUT/1/1' && !/文の構造/.test(await page.locator('body').innerText()));
+    await page.locator('.red-w').nth(3).click();
+    check(`H ${name}：木の無い古いデータでは、語の詳細はこれまでどおり`, await side.locator('.red-d-ms').count() === 1 && await side.locator('.red-tree,[data-red-place]').count() === 0);
+    check(`H ${name}：エラーが無い`, !errors.length, errors);
     await ctx.close();
   }
   await browser.close(); srv.close();

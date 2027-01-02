@@ -15,7 +15,7 @@
   const isOt = (key) => OT.some((b) => b.key === key);
   const MSG = { missing: 'この箇所のヘブライ語本文はありません。', fetch: 'ヘブライ語本文を読み込めませんでした。' };
 
-  const S = { book: 'GEN', ch: 1, verse: 0, data: null, sel: '' };
+  const S = { book: 'GEN', ch: 1, verse: 0, data: null, sel: '', tree: false };   /* tree：選んだ節の文の構造を出しているか（#989） */
   let token = 0;
 
   /* ───────── URL ───────── */
@@ -67,7 +67,7 @@
   }
   async function show(at) {
     const t = ++token;
-    Object.assign(S, at, { data: null, sel: '' });
+    Object.assign(S, at, { data: null, sel: '', tree: false });
     head();
     side();
     lxxLink();
@@ -84,6 +84,8 @@
     S.data = data;
     $('br-text').innerHTML = RR.textHtml(data, 1, Infinity, '', known) + RR.noteHtml(RR.versesIn(data, 1, Infinity), data) + RR.sourceHtml(data);
     if (S.verse && !markVerse()) { S.verse = 0; history.replaceState(null, '', urlOf(S.book, S.ch)); lxxLink(); }
+    S.tree = S.verse > 0 && !phone();   /* スマホは、開いた直後の本文を隠さない。節番号を押すと出る */
+    side();
     const el = S.verse && $('br-text').querySelector('.red-v.is-sel');
     if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });   /* 開いた直後は動かして見せない（共通 CSS は smooth） */
   }
@@ -99,22 +101,37 @@
   }
 
   /* ───────── 語の詳細 ───────── */
+  const phone = () => getComputedStyle($('br-side')).position === 'fixed';
+  const treeOf = (v) => (v && S.data ? RR.verseTreeHtml(S.data, v) : '');
   function side() {
-    $('br-side').innerHTML = S.sel && S.data ? RR.detailHtml(S.data, S.sel) : '<p class="br-hint">本文の語を押すと、ここに語義と形が出ます。</p>';
+    $('br-side').innerHTML = (S.sel && S.data ? RR.detailHtml(S.data, S.sel) : S.tree ? treeOf(S.verse) : '')
+      || `<p class="br-hint">本文の語を押すと、ここに語義と形が出ます。${S.data && S.data.trees ? '節番号を押すと、その節の文の構造が出ます。' : ''}</p>`;
     $('br-side').scrollTop = 0;
   }
   const wordEl = (id) => [...$('br-text').querySelectorAll('.red-w')].find((w) => w.dataset.redW === id);
+  /* 下の詳細に隠れた語・節番号を出す（スマホ） */
+  function clear(el) {
+    const over = el.getBoundingClientRect().bottom - $('br-side').getBoundingClientRect().top;
+    if (phone() && over > 0) window.scrollBy(0, over + 24);
+  }
   function pick(id) {
     const was = S.sel;
     S.sel = id;
+    S.tree = false;
     $('br-text').querySelectorAll('.red-w').forEach((w) => { const on = w.dataset.redW === id; w.classList.toggle('on', on); w.setAttribute('aria-pressed', String(on)); });
     side();
     const d = $('br-side').querySelector('.red-detail'), w = wordEl(id || was);
     if (d) {
       d.focus({ preventScroll: true });
-      const sheet = $('br-side').getBoundingClientRect(), r = w.getBoundingClientRect();
-      if (getComputedStyle($('br-side')).position === 'fixed' && r.bottom > sheet.top) window.scrollBy(0, r.bottom - sheet.top + 24);   /* 下の詳細に隠れた語を出す */
+      clear(w);
     } else if (w) w.focus({ preventScroll: true });
+  }
+
+  /* 詳細・文の構造を閉じる（節の選択はそのまま）。焦点は元の語・節番号へ */
+  function shut() {
+    const v = !S.sel && $('br-text').querySelector(`.red-vj[data-v="${S.verse}"]`);
+    pick('');
+    if (v) v.focus({ preventScroll: true });
   }
 
   $('br-text').addEventListener('click', (e) => {
@@ -126,10 +143,17 @@
       markVerse();
       history.replaceState(null, '', urlOf(S.book, S.ch, S.verse));
       lxxLink();
+      if (S.data.trees) {   /* 節の文の構造（#989）。語の詳細と同じ場所に出す */
+        if (S.sel) pick('');
+        S.tree = S.verse > 0;
+        side();
+        v.focus({ preventScroll: true });
+        if (S.tree) clear(v);
+      }
     } else if (e.target.closest('[data-br="retry"]')) show({ book: S.book, ch: S.ch, verse: S.verse });
   });
-  $('br-side').addEventListener('click', (e) => { if (e.target.closest('[data-red="close"]')) pick(''); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.sel && !$('br-pick').open) pick(''); });
+  $('br-side').addEventListener('click', (e) => { if (e.target.closest('[data-red="close"]')) shut(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (S.sel || S.tree) && !$('br-pick').open) shut(); });
   $('br-prev').addEventListener('click', () => go(S.book, S.ch - 1));
   $('br-next').addEventListener('click', () => go(S.book, S.ch + 1));
 
