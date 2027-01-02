@@ -33,7 +33,7 @@ GitHub main
 | URL | HTML | 主なスクリプト |
 |---|---|---|
 | `/`、`/{書}/{章}`、`/ja/…`・`/en/…`・`/sv/…`（上記以外すべて） | `index.html`（読書モード） | `app/state/` `app/loaders/` `app/renderers/` `app/ui/` `app/boot.js` |
-| `/search`、`/ja/search` | `search-tool.html` | `app/search/search-tool.js` |
+| `/search`、`/ja/search` | `search-tool.html` | `app/search/search-tool.js`（旧約のヘブライ語は `hebrew-search.js`） |
 | `/prep` | `prep-page.html`（案内） | `app/prep/` |
 | `/prep/start`、`/prep/home` | `prep-start.html`、`prep-dashboard.html` | `app/prep/` |
 | `/prep/{書}/{章}/{範囲}`（章全体は `/prep/{書}/{章}`） | `prep-workbench.html`（FishGate の作業台） | `app/compare/`、`app/red/` |
@@ -98,7 +98,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
 | 並行箇所・相互参照 | UBS・OpenBible の外部ファイル → `parallels/`・`related-passages.json`・`xrefs/` |
 | PasteL の引用（教父・ヨセフス） | 作業ブランチ `work/pastel-translation` → `pastel/`（[development/pastel-index.md](development/pastel-index.md)） |
 | PasteL の箇所の特定（口語訳の全文） | `translations/JA1955/` → `pastel-text/`（[development/pastel-page.md](development/pastel-page.md) §4） |
-| 検索索引 | `bible_data/` → `public/search-index/`（コミットしない。67ファイル・約183MB、生成は約15秒） |
+| 検索索引 | `bible_data/` → `public/search-index/`（コミットしない。67ファイル・約183MB、生成は約15秒）。旧約のヘブライ語は `hebrew/` → `public/search-index/hebrew/`（57ファイル・約15MB。[development/search-ot-990.md](development/search-ot-990.md)） |
 | ブログ | `tools/blog/content/` → `public/ja/blog/`（[../tools/blog/README.md](../tools/blog/README.md)） |
 | ロードマップ・更新情報 | `roadmap.json`・`changelog.json`（手で直す） |
 

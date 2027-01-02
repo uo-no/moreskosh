@@ -3,6 +3,7 @@
  *
  * 本文と語の詳細を描くのは red-reader.js（FishGate の作業台と共通）。ここは箇所・履歴・データの取得・箇所の選択だけを持つ。
  * データは /api/biblered/{書}/{章}.json（public/_worker.js が非公開バケットから読む）。ログインの有無は見ない・送らない。
+ * 語：検索ツールの結果から来るときだけ、?w=<語の id> でその語の詳細を開いた状態にする（#990）。別の語を選ぶか閉じると URL から外す。
  * 履歴：章の移動は1回ごとに1つ積む（戻る・進むで章が戻る）。節の選択は積まずに URL だけ直す。BibleGreen との行き来はふつうのページ移動。
  */
 (function () {
@@ -24,7 +25,8 @@
     const p = location.pathname.split('/').filter(Boolean).slice(1);
     const book = String(p[0] || 'GEN').toUpperCase();
     const num = (x) => (/^\d{1,3}$/.test(x || '') ? Number(x) : 0);
-    return { book, ch: p[1] === undefined ? 1 : num(p[1]), verse: num(p[2]) };
+    const w = new URLSearchParams(location.search).get('w') || '';
+    return { book, ch: p[1] === undefined ? 1 : num(p[1]), verse: num(p[2]), word: /^o\d{11}$/.test(w) ? w : '' };
   }
 
   /* ───────── データ（この画面の間だけ持つ。失敗は覚えない） ───────── */
@@ -65,7 +67,7 @@
       a.hidden = false;
     }).catch(() => {});
   }
-  async function show(at) {
+  async function show({ word, ...at }) {
     const t = ++token;
     Object.assign(S, at, { data: null, sel: '', tree: false });
     head();
@@ -86,6 +88,8 @@
     if (S.verse && !markVerse()) { S.verse = 0; history.replaceState(null, '', urlOf(S.book, S.ch)); lxxLink(); }
     S.tree = S.verse > 0 && !phone();   /* スマホは、開いた直後の本文を隠さない。節番号を押すと出る */
     side();
+    if (word && wordEl(word)) { pick(word); wordEl(word).scrollIntoView({ block: phone() ? 'start' : 'center', behavior: 'instant' }); if (phone()) window.scrollBy({ top: -120, behavior: 'instant' }); return; }
+    if (word) history.replaceState(null, '', urlOf(S.book, S.ch, S.verse));   /* この章に無い語 */
     const el = S.verse && $('br-text').querySelector('.red-v.is-sel');
     if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else window.scrollTo({ top: 0, behavior: 'instant' });   /* 開いた直後は動かして見せない（共通 CSS は smooth） */
   }
@@ -116,6 +120,7 @@
   }
   function pick(id) {
     const was = S.sel;
+    if (was && location.search) history.replaceState(null, '', urlOf(S.book, S.ch, S.verse));   /* ?w= の語から離れた */
     S.sel = id;
     S.tree = false;
     $('br-text').querySelectorAll('.red-w').forEach((w) => { const on = w.dataset.redW === id; w.classList.toggle('on', on); w.setAttribute('aria-pressed', String(on)); });
@@ -208,7 +213,7 @@
     const at = parse();
     if (NT.some((b) => b.key === at.book)) { location.replace(`/${at.book}/${at.ch || 1}${at.verse ? `/${at.verse}` : ''}`); return; }
     if (!isOt(at.book)) Object.assign(at, { book: 'GEN', ch: 1, verse: 0 });
-    history.replaceState(null, '', urlOf(at.book, at.ch, at.verse));
+    history.replaceState(null, '', urlOf(at.book, at.ch, at.verse) + (at.word ? `?w=${at.word}` : ''));
     show(at);
   }
   history.scrollRestoration = 'manual';

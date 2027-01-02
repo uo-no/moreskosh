@@ -82,6 +82,7 @@
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/layout.css">
 <link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/hebrew-search.css">
 <style>
 /* tokens.css provides --bg-paper, --bg-panel, --bg-sidebar, --text-main, --highlight, --border-soft aliases */
 :root {
@@ -2008,6 +2009,13 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 <!-- ═══════════════════════════ Results ═══════════════════════════ -->
 <main class="s-results" id="result-panel">
 
+    <!-- 新約・旧約の切り替え（#990）：検索窓は1つのまま、探す本文だけを替える。旧約は日本語の画面だけ（BibleRed が日本語だけのため）。中身は app/search/hebrew-search.js -->
+    <div class="corpus-switch" id="corpus-switch" role="group" aria-label="探す本文" hidden>
+        <button type="button" class="corpus-btn" data-corpus="nt" aria-pressed="true">新約・七十人訳</button>
+        <button type="button" class="corpus-btn" data-corpus="ot" aria-pressed="false">旧約（ヘブライ語）</button>
+    </div>
+    <div id="heb-panel" class="heb-panel" aria-live="polite" hidden></div>
+
     <!-- 近接距離（#82・#208）：関係タブ専用。ジャンルタブの下＝結果エリアの先頭。表示は _updateSearchControls が #prox-sub に .visible を付け外しする -->
     <div class="prox-sub" id="prox-sub" aria-hidden="true">
         <div class="prox-sub-row">
@@ -2187,6 +2195,7 @@ body.is-lobby .genre-tabs { display: none; }   /* #92：ロビーでは出さず
 <script src="/app/state/book-data.js"></script>
 <script src="/app/state/nt-corrections.js"></script>
 <script src="/app/search/fishgate-link.js"></script>
+<script src="/app/search/hebrew-search.js"></script>
 <script src="/app/search/search-tool.js"></script>
 </body>
 </html>

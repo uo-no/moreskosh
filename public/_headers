@@ -83,3 +83,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 /assets/data/*.js
   Cache-Control: public, max-age=0, must-revalidate
+
+# 検索ツールの旧約（ヘブライ語）の索引（キュー #990）。下書きの語義を含むデータなので、検索エンジンには出さない（BibleRed の /api/biblered と同じ）
+/search-index/hebrew/*
+  X-Robots-Tag: noindex
