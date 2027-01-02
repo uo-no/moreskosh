@@ -251,6 +251,14 @@
     --hl-green:  #15722c;
     --hl-red:    #eb6100;
 
+    /* ── BibleRed（赤版の公開画面、キュー #988）：パレット。割り当ては css/biblered.css だけ。
+       ハイライトの赤（--hl-red）をそのまま線・印に使い、文字とボタンの地は同じ色相を濃くする（白地で 5.48:1。--hl-red は 3.36:1 で文字に足りない）。黄色は使わない ── */
+    --br-main:     var(--hl-red);
+    --br-ink:      #bd3d00;
+    --br-ink-deep: #9c3200;
+    --br-tint:     #fdeee4;
+    --br-tint-mid: #fbd9c2;
+
     /* ── Aliases: backward compat for index.html / search-tool.html ── */
     --bg-paper:        var(--bg);
     --bg-card:         var(--bg-panel);

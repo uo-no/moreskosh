@@ -28,7 +28,7 @@ GitHub main
 
 ## 2. 画面（URL と担当ファイル）
 
-`public/` 直下の HTML は 20 枚。URL との対応の正本は `public/_redirects`。
+`public/` 直下の HTML は 23 枚。URL との対応の正本は `public/_redirects`。
 
 | URL | HTML | 主なスクリプト |
 |---|---|---|
@@ -40,6 +40,7 @@ GitHub main
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
 | `/pastel`（`#collection`＝集まったもの） | `pastel-page.html` | `app/pastel/` |
 | `/biblue`（試作。どこからもリンクしない） | `biblue-page.html` | `app/biblue/`（引用の表示は `app/pastel/`） |
+| `/biblered/{書}/{章}`（旧約のヘブライ語。ログイン不要） | `biblered-page.html` | `app/red/`（データは `/api/biblered/…`＝`_worker.js`） |
 | `/account`、`/account/student` | `account-page.html`、`account-student-page.html` | `app/account/`、`assets/js/account.js` |
 | `/about` `/about-ntsdb` `/about-lxx` `/ntsdb-divided` `/ntsdb-license` `/privacy` `/terms` `/tokushoho` | 同名の `*-page.html` | 主に静的な HTML |
 | `/{ja,en,sv}/word/{Strong}/` | `words/{lang}/word/{Strong}/index.html`（生成物） | なし（JS なしで読める） |
@@ -85,7 +86,7 @@ assets/data/abbott-smith.tsv（手で直す正本）
 - `gloss/`、`gloss-token/`、`alignment/` は、生成器がリポジトリに見当たらない（作り方は未確認）。
 - 固有名詞：`proper-nouns/drafts/` → `build-booklet-data.cjs` → `assets/data/proper-nouns/identifications.json`。
 - 意味領域：`semantic-domains/` → `build-sense-domains.cjs` → `assets/data/igsd/sense-domains.json`。
-- 赤版（旧約39書）：`hebrew/`。配信物は Supabase の非公開バケットで、`public/` には置かない（[../hebrew/README.md](../hebrew/README.md)）。
+- 赤版（旧約39書）：`hebrew/`。配信物は Supabase の非公開バケットで、`public/` には置かない（[../hebrew/README.md](../hebrew/README.md)）。FishGate はログインして直接、BibleRed は Worker 経由でログインなしで読む（[development/biblered-public-988.md](development/biblered-public-988.md)）。
 
 ### 3-3. 解析・注記・参照
 

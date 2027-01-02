@@ -247,6 +247,7 @@ function _closeMobileBookPicker() {
 
 /* 3列すべてを描画し、各列の選択行を見える位置へ寄せる（開いた時点） */
 function _mbpRenderAll() {
+    _mbpRenderSection();
     _mbpRenderBooks();
     _mbpRenderChapters();
     _mbpRenderVerses();
@@ -298,6 +299,25 @@ function _mbpBookColName(key) {
     const short = isJa ? BOOK_SHORT[key] : _T('bookpicker.' + key, null);
     return short || _bookFullName(key);
 }
+
+/* #988：旧約／新約の切り替え（日本語の画面だけ）。切り替えたら、その区分の最初の書（開いている書があればその書）を選ぶ */
+function _mbpRenderSection() {
+    const box = document.getElementById('mbp-section');
+    if (!box) return;
+    box.hidden = !_otPickable();
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.section === _mbpSection)));
+}
+function _mbpPickSection(section) {
+    if (section === _mbpSection) return;
+    _mbpSection = section;
+    _mbpRenderSection();
+    const loc = AppState.location;
+    const books = SB_BOOKS[section];
+    const b = (loc && loc.book && books.find(x => x.key === loc.book.key)) || books[0];
+    _mbpSelectBook(b.key, b.ch);
+    requestAnimationFrame(() => _mbpRevealSelected('mbp-col-book'));
+}
+function _mbpToRed() { return _mbpSection === 'ot' && _otPickable(); }
 
 /* 書物列（現行 Layer 2 と同じ SB_BOOKS の一覧。区分見出しは出さない） */
 function _mbpRenderBooks() {
@@ -365,6 +385,16 @@ function _mbpRenderVerses() {
    共有 URL の節として扱える数字の節だけを残す。失敗時は null（キャッシュしない）。 */
 async function _mbpFetchVerses(book, ch) {
     const testament = SB_BOOKS.nt.some(b => b.key === book) ? 'nt' : 'lxx';
+    /* #988：BibleRed の節番号は口語訳の番号（七十人訳とは違う章がある）。口語訳の節から挙げる */
+    if (testament === 'lxx' && _otPickable()) {
+        try {
+            const r = await fetch(`/translations/JA1955/${book}/${ch}.json`);
+            if (!r.ok) return null;
+            const list = Object.keys((await r.json()).verses || {}).filter(v => /^\d+$/.test(v));
+            _mbpVerseCache.set(book + '/' + ch, list);
+            return list;
+        } catch (_) { return null; }
+    }
     try {
         const res = await fetch(`../bible_data/${testament}/${book}/${ch}.json`);
         if (!res.ok) return null;
@@ -421,6 +451,7 @@ function _mbpPickChapter(ch) {
    verse 付きの共有 URL を読み込み、起動時の verse 復元（Router.parse → applyShareState）に委ねる。
    picker の履歴エントリは遷移先で置き換える（戻るで開く前の章へ1回で戻れるように）。 */
 function _mbpSelectVerse(v) {
+    if (_mbpToRed()) { _mbpOpenRed(v); return; }
     const url = ShareURLService.generate({
         book: _mbpBookKey,
         chapter: _mbpCh,
@@ -446,7 +477,16 @@ function _mbpOpenChapter() {
     _mbpSelectChapter(_mbpCh);
 }
 
+/* #988：旧約は BibleRed で開く。ピッカーの履歴は遷移先で置き換える（戻る1回で開く前の箇所へ） */
+function _mbpOpenRed(verse) {
+    const replace = _mbpHistoryActive;
+    _mbpHistoryActive = false;
+    _closeMobileBookPickerDOM();
+    _openBibleRed(_mbpBookKey, _mbpCh, verse, replace);
+}
+
 function _mbpSelectChapter(ch) {
+    if (_mbpToRed()) { _mbpOpenRed(''); return; }
     _closeMobileBookPickerDOM();
     /* フラグだけクリア。_navTo() はフルリロードを行うため、
        積んだ history エントリはページ遷移で自然に消える。

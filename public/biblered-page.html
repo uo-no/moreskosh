@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- BibleRed（/biblered/{書}/{章}[/{節}]、キュー #988）。旧約39書のヘブライ語本文を読む公開画面。ログイン不要（アカウントの部品は読み込まない）。
+     来る道は BibleGreen の箇所選択の「旧約聖書」だけ（入口は増やしていない）。新約は、この画面の箇所選択から BibleGreen へ戻る。
+     本文と語の詳細は app/red/red-reader.js・css/red-reader.css（FishGate の作業台と共通）、画面は app/red/biblered-page.js、色は css/biblered.css。
+     検索エンジン：標本点検（#993）が終わるまで出さない。出すときは下の robots を外す（あわせて章ごとの題・説明と sitemap。docs/development/biblered-public-988.md） -->
+<meta name="robots" content="noindex">
+<title>BibleRed</title>
+<meta name="description" content="旧約聖書のヘブライ語本文を、語の形と語義を確かめながら読む画面です。語義は下書きを含みます。">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/red-reader.css">
+<link rel="stylesheet" href="/css/biblered.css">
+</head>
+<body>
+<header class="br-bar">
+    <span class="br-brand">BibleRed</span>
+    <nav class="br-nav" aria-label="箇所">
+        <button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-prev" aria-label="前の章">◀</button>
+        <button type="button" class="app-btn app-btn--sm app-btn--strong" id="br-place" aria-haspopup="dialog">箇所を選ぶ</button>
+        <button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-next" aria-label="次の章">▶</button>
+    </nav>
+</header>
+<p class="br-intro" id="br-intro" role="status" hidden><span>旧約はBibleRed（ヘブライ語）で開きます</span><button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-intro-x" aria-label="案内を閉じる">×</button></p>
+<div class="br-cols">
+    <main class="br-main">
+        <h1 class="br-h1" id="br-h1"></h1>
+        <div id="br-text" aria-live="polite"></div>
+    </main>
+    <aside class="br-side" id="br-side" aria-label="語の詳細"></aside>
+</div>
+<dialog class="br-pick" id="br-pick" aria-labelledby="br-pick-h">
+    <div class="br-pick-top">
+        <h2 id="br-pick-h"></h2>
+        <button type="button" class="app-btn app-btn--sm app-btn--ghost app-btn--icon" id="br-pick-x" aria-label="閉じる">×</button>
+    </div>
+    <div class="br-pick-sec" role="group" aria-label="旧約聖書・新約聖書">
+        <button type="button" class="app-btn app-btn--sm" data-section="ot">旧約聖書</button>
+        <button type="button" class="app-btn app-btn--sm" data-section="nt">新約聖書</button>
+    </div>
+    <div class="br-pick-cols">
+        <div class="br-pick-col" data-col="book" role="group" aria-label="書"></div>
+        <div class="br-pick-col" data-col="ch" role="group" aria-label="章"></div>
+        <div class="br-pick-col" data-col="verse" role="group" aria-label="節"></div>
+    </div>
+    <div class="br-pick-foot"><button type="button" class="app-btn app-btn--primary" id="br-pick-go"></button></div>
+</dialog>
+<script src="/assets/js/shared-ui.js"></script>
+<script src="/app/state/book-data.js"></script>
+<script src="/app/red/red-reader.js"></script>
+<script src="/app/red/biblered-page.js"></script>
+</body>
+</html>

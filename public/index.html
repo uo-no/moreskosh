@@ -3926,6 +3926,9 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     display: grid;
     grid-template-columns: 46% 27% 27%;
 }
+#mbp-section { flex-shrink: 0; display: flex; gap: var(--space-sm); padding: 0 var(--space-md) var(--space-sm); }
+#mbp-section[hidden] { display: none; }
+#mbp-section button { flex: 1; }
 .mbp-col {
     min-height: 0;
     overflow-y: auto;
@@ -4889,6 +4892,11 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                     aria-label="閉じる" data-i18n-aria-label="panel.closeView">×</button>
         </div>
         <!-- #209：書物｜章｜節の3列（_mbpRenderAll() で動的生成。各列は独立にスクロールする） -->
+        <!-- #988：旧約を選ぶと BibleRed で開く（日本語の画面だけ。_mbpRenderSection） -->
+        <div id="mbp-section" role="group" aria-label="旧約聖書・新約聖書" hidden>
+            <button type="button" class="app-btn app-btn--sm" data-section="ot" aria-pressed="false" onclick="_mbpPickSection('ot')">旧約聖書</button>
+            <button type="button" class="app-btn app-btn--sm" data-section="nt" aria-pressed="true" onclick="_mbpPickSection('nt')">新約聖書</button>
+        </div>
         <div id="mobile-book-picker-content">
             <div class="mbp-col mbp-col-book" id="mbp-col-book"></div>
             <div class="mbp-col mbp-col-ch" id="mbp-col-ch"></div>

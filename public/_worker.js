@@ -10,7 +10,8 @@
  * 4. 異常の記録と通知（キュー #672）：課金まわりで落ちたところを Supabase の ops_events に記録し、本番では Resend で運営者へメールする。
  * 5. 日本語の章・節の URL（/ja/{書}/{章}[/{節}]）：JS の実行前の HTML に、箇所名と本文の冒頭（口語訳）を入れる（キュー #905）。
  * 6. PasteL の箇所別ページ（/pastel/{書}/{章}/）：抜粋の索引と訳文から章ごとの HTML を作る（キュー #913）。
- * 7. それ以外は静的アセットをそのまま返す。
+ * 7. BibleRed の章のデータ（/api/biblered/{書}/{章}.json）：非公開バケット red-edition から読んで、ログイン不要で返す（キュー #988）。
+ * 8. それ以外は静的アセットをそのまま返す。
  *
  * 呼び出されるパスは public/_routes.json の include に限る。
  */
@@ -836,10 +837,47 @@ async function pastelPage(request, env, url) {
     }
 }
 
+/*
+ * BibleRed（/biblered、キュー #988）の章のデータ。FishGate と同じ非公開バケット red-edition の <書>/<日本語訳の章>.json を、ログイン不要で返す。
+ * public/ に置かない理由：929ファイルを足すと Pages の上限（2万ファイル）を超える。バケットと RLS は変えない（FishGate の読み方はそのまま）。
+ * サービスキーで読むので、取りに行けるのは下の形のパスだけ（ほかのバケット・一覧・書き込みには届かない）。
+ * 応答は Cloudflare のキャッシュに1時間置く（データを置き直したときは、最大1時間で入れ替わる）。失敗は置かない。
+ */
+const BIBLERED_PATH = /^\/api\/biblered\/((?:GEN|EXO|LEV|NUM|DEU|JOS|JDG|RUT|[12]SA|[12]KI|[12]CH|EZR|NEH|EST|JOB|PSA|PRO|ECC|SNG|ISA|JER|LAM|EZK|DAN|HOS|JOL|AMO|OBA|JON|MIC|NAH|HAB|ZEP|HAG|ZEC|MAL)\/[1-9]\d{0,2}\.json)$/;
+async function biblered(request, env, url, ctx) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    const m = BIBLERED_PATH.exec(url.pathname);
+    if (!m) return jsonRes(404, { error: 'not_found' });
+    if (!env.SUPABASE_SERVICE_ROLE_KEY) return jsonRes(503, { error: 'not_configured' });
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const key = new Request(url.origin + url.pathname);   // 問い合わせ文字列で別物にしない
+    let res = cache ? await cache.match(key) : null;
+    if (!res) {
+        let up;
+        try {
+            up = await fetch(`${env.SUPABASE_URL || SUPABASE_URL}/storage/v1/object/red-edition/${m[1]}`, {
+                headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` },
+            });
+        } catch (_) { return jsonRes(502, { error: 'upstream' }); }
+        if (!up.ok) {
+            // 無いファイルを、Storage は 400（中身は 404）で返すことがある
+            const t = await up.text().catch(() => '');
+            return up.status === 404 || (up.status === 400 && /not.?found/i.test(t)) ? jsonRes(404, { error: 'not_found' }) : jsonRes(502, { error: 'upstream' });
+        }
+        res = new Response(up.body, { status: 200, headers: {
+            'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=3600',
+            'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex',
+        } });
+        if (cache && ctx && request.method === 'GET') ctx.waitUntil(cache.put(key, res.clone()));
+    }
+    return request.method === 'HEAD' ? new Response(null, res) : res;
+}
+
 export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/api/billing/')) return billing(request, env, url, ctx);
+        if (url.pathname.startsWith('/api/biblered/')) return biblered(request, env, url, ctx);
         if (GONE_PATH.test(url.pathname)) return gone();
         if (WORD_PATH.test(url.pathname)) return relayWord(request, env, url);
         if (PASSAGE_PATH.test(url.pathname)) return passage(request, env, url);

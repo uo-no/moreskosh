@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+/**
+ * verify-biblered.cjs — BibleRed の公開画面（/biblered）と、BibleGreen の箇所選択からの行き来（キュー #988）の検証
+ *
+ * /api/biblered/* は public/_worker.js をそのまま通し、Supabase の応答だけを模擬する（実プロジェクトには接続しない）。中身は配置するファイルと同じ（lib/red-dist.cjs）。
+ *   A. 未ログイン：39書それぞれ1章が読め、Supabase への通信が無い
+ *   B. 行き来：PC のサイドメニュー・スマホの箇所選択の旧約 → BibleRed の同じ箇所。戻る・進む。新約 → BibleGreen
+ *   C. BibleRed の中の章の移動と戻る・進む、節の選択、範囲外、失敗と再読み込み、初回だけの案内
+ *   D. 色：見出し・ボタン・選択中が赤で、コントラストが足りる。黄色が無い
+ *   E. 語の詳細（照合済み・下書き・候補の印）。PC・スマホ幅で横にはみ出さない。未ログイン・ログイン済みで同じ
+ *   F. 英語の画面には旧約の選択を出さない（これまでどおり）
+ * 実行：node tests/browser/verify-biblered.cjs  （SHOTS=<dir> でスクリーンショットを保存）
+ */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const { signInContext } = require('./lib/account-session.cjs');
+const { serve } = require('./lib/pdf-static-server.cjs');
+const { BOOKS, chapter, object } = require('./lib/red-dist.cjs');
+const SHOTS = process.env.SHOTS || '';
+const PC = { width: 1400, height: 900 }, PHONE = { width: 390, height: 844 };
+let ng = 0, n = 0;
+const check = (name, ok, d) => { n++; if (!ok) ng++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && d !== undefined ? '  — ' + JSON.stringify(d) : ''}`); };
+const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const hue = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b); if (M - m < 12) return null; const h = M === r ? ((g - b) / (M - m)) % 6 : M === g ? (b - r) / (M - m) + 2 : (r - g) / (M - m) + 4; return (h * 60 + 360) % 360; };
+
+(async () => {
+  const worker = (await import('../../public/_worker.js')).default;
+  const realFetch = globalThis.fetch;
+  let down = false;
+  globalThis.fetch = async (u, i) => {
+    const m = /\/storage\/v1\/object\/red-edition\/(.+)$/.exec(String(u));
+    if (!m) return realFetch(u, i);
+    if (down) return new Response('', { status: 500 });
+    const t = object(m[1]);
+    return t ? new Response(t) : new Response('{"error":"not_found"}', { status: 400 });
+  };
+  const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}`;
+  const browser = await chromium.launch();
+  async function open(viewport, { login, lang } = {}) {
+    const ctx = await browser.newContext({ viewport, hasTouch: viewport === PHONE, isMobile: viewport === PHONE, serviceWorkers: 'block', locale: 'ja-JP' });
+    if (login) await signInContext(ctx);
+    const errors = [], outside = [];
+    await ctx.route('**/api/biblered/**', async (route) => {
+      const q = route.request();
+      const r = await worker.fetch(new Request(q.url(), { method: q.method() }), { SUPABASE_SERVICE_ROLE_KEY: 'k', ASSETS: {} }, { waitUntil() {} });
+      await route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: await r.text() });
+    });
+    if (lang) await ctx.addInitScript((l) => { try { localStorage.setItem('ui_lang', l); } catch (_) {} }, lang);
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (q) => { if (!q.url().startsWith(base) && !/^(data|blob):/.test(q.url())) outside.push(q.url()); });
+    return { ctx, page, errors, outside };
+  }
+  const at = (page) => new URL(page.url()).pathname;
+  const ready = (page, h) => page.waitForFunction((x) => document.querySelector('#br-h1')?.textContent === x && document.querySelector('.red-w'), h);
+  const green = async (page, p) => { await page.goto(base + p); await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200 && !document.body.classList.contains('app-first-load')); };
+  const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, name + '.png') }) : null);
+  const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+  /* A */
+  {
+    const { ctx, page, errors, outside } = await open(PC);
+    const bad = [];
+    for (const b of Object.keys(BOOKS)) {
+      const c = BOOKS[b];
+      await page.goto(`${base}/biblered/${b}/${c}`);
+      await page.waitForSelector('.red-w').catch(() => {});
+      const words = await page.locator('.red-w').count();
+      const want = chapter(b, c).verses.reduce((s, v) => s + v.words.filter((w) => w.m.some((m) => !m.e && m.t)).length, 0);
+      if (words !== want) bad.push([b, c, words, want]);
+    }
+    check('A 未ログインで39書（各書の最後の章）の全部の語が出る', !bad.length, bad);
+    check('A 外（Supabase を含む）への通信が無い・エラーが無い', !outside.length && !errors.length, [outside.slice(0, 3), errors]);
+    check('A 検索エンジンに出さない指定がある（#993 の後に外す）', await page.locator('meta[name="robots"][content="noindex"]').count() === 1);
+    await ctx.close();
+  }
+  /* B PC（未ログイン・ログイン済み） */
+  for (const login of [false, true]) {
+    const who = login ? 'ログイン済み' : '未ログイン';
+    const { ctx, page, errors } = await open(PC, { login });
+    await green(page, '/ROM/8');
+    if (!await page.locator('#sb-ot-row').isVisible()) await page.evaluate(() => _openSidebar());
+    await page.locator('#sb-ot-row').click();
+    if (!login) await shot(page, 'green-pc-ot');
+    await page.locator('#sb-book-list .sb-row', { hasText: '申命記' }).click();
+    await page.locator('#sb-ch-grid .sb-ch-btn', { hasText: /^6$/ }).click();
+    await ready(page, '申命記 6章');
+    check(`B PC・${who}：旧約の申命記6章 → /biblered/DEU/6`, at(page) === '/biblered/DEU/6', at(page));
+    check(`B PC・${who}：初回の案内が1行で出る`, await page.locator('#br-intro').isVisible() && (await page.locator('#br-intro span').evaluate((e) => e.getClientRects().length)) === 1);
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200);
+    check(`B PC・${who}：戻る1回で元の箇所（ローマ8章）`, at(page) === '/ROM/8', at(page));
+    await page.goForward(); await ready(page, '申命記 6章');
+    check(`B PC・${who}：進むで BibleRed に戻り、案内は2度出ない`, at(page) === '/biblered/DEU/6' && !await page.locator('#br-intro').isVisible());
+    await page.locator('#br-place').click();
+    await page.locator('#br-pick [data-section="nt"]').click();
+    await page.locator('#br-pick [data-col="book"] button', { hasText: 'ヨハネ' }).first().click();
+    await page.locator('#br-pick [data-col="ch"] [data-v="3"]').click();
+    await page.locator('#br-pick-go').click();
+    await page.waitForURL('**/JHN/3');
+    check(`B PC・${who}：新約のヨハネ3章 → BibleGreen`, at(page) === '/JHN/3', at(page));
+    await page.goBack(); await ready(page, '申命記 6章');
+    check(`B PC・${who}：新約から戻ると申命記6章・選択は閉じている`, at(page) === '/biblered/DEU/6' && !await page.locator('#br-pick').isVisible());
+    check(`B PC・${who}：エラーが無い`, !errors.length, errors);
+    await ctx.close();
+  }
+  /* B スマホ：節まで */
+  {
+    const { ctx, page, errors } = await open(PHONE);
+    await green(page, '/MAT/5');
+    const openPick = () => page.evaluate(() => _openMobileBookPicker());
+    await openPick();
+    await page.locator('#mbp-section [data-section="ot"]').click();
+    await page.locator('#mbp-col-book button', { hasText: '詩篇' }).click();
+    await page.locator('#mbp-col-ch button', { hasText: /^51$/ }).click();
+    await page.waitForFunction(() => document.querySelectorAll('#mbp-col-verse button').length > 0);
+    check('B スマホ：詩篇51篇の節の列は口語訳の番号（19節まで）', await page.locator('#mbp-col-verse button').count() === 19, await page.locator('#mbp-col-verse button').count());
+    await shot(page, 'green-phone-picker');
+    await page.locator('#mbp-col-verse button', { hasText: /^10$/ }).click();
+    await ready(page, '詩篇 51章');
+    check('B スマホ：節まで引き継ぐ（/biblered/PSA/51/10、10節が選択中で見えている）', at(page) === '/biblered/PSA/51/10' && await page.evaluate(() => { const e = document.querySelector('.red-v.is-sel'), r = e && e.getBoundingClientRect(); return !!e && e.dataset.v === '10' && r.top < innerHeight && r.bottom > 0; }), at(page));
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200);
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#bible-text-area')).opacity === '1').catch(() => {});   /* 本文のフェードイン */
+    check('B スマホ：戻る1回で元の箇所（マタイ5章）、選択は閉じていて本文が見える', at(page) === '/MAT/5' && await page.evaluate(() => !document.querySelector('#mobile-book-picker').classList.contains('mbp-open') && getComputedStyle(document.querySelector('#bible-text-area')).opacity !== '0'), at(page));
+    await openPick();
+    await page.locator('#mbp-section [data-section="ot"]').click();
+    await page.locator('#mbp-open-chapter').click();
+    await ready(page, '創世記 1章');
+    check('B スマホ：「1章を開く」→ /biblered/GEN/1', at(page) === '/biblered/GEN/1');
+    await page.goBack(); await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200);
+    check('B スマホ：章で開いたときも戻る1回', at(page) === '/MAT/5', at(page));
+    await openPick();
+    await page.locator('#mbp-section [data-section="ot"]').click();
+    await page.locator('#mbp-section [data-section="nt"]').click();
+    await page.locator('#mbp-col-ch button', { hasText: /^6$/ }).click();
+    await page.locator('#mbp-open-chapter').click();
+    await page.waitForURL('**/MAT/6');
+    check('B スマホ：新約の選択はこれまでどおり BibleGreen の中で移る', at(page) === '/MAT/6');
+    check('B スマホ：エラーが無い', !errors.length, errors);
+    await ctx.close();
+  }
+  /* C */
+  {
+    const { ctx, page, errors } = await open(PC);
+    await page.goto(base + '/biblered/GEN/1'); await ready(page, '創世記 1章');
+    check('C 最初の章では前の章が押せない', await page.locator('#br-prev').isDisabled());
+    await page.locator('#br-next').click(); await ready(page, '創世記 2章');
+    await page.locator('.red-vj[data-v="4"]').click();
+    check('C 節の選択は URL に入り、履歴は積まない', at(page) === '/biblered/GEN/2/4');
+    await page.goBack(); await ready(page, '創世記 1章');
+    check('C 戻るで1章', at(page) === '/biblered/GEN/1');
+    await page.goForward(); await ready(page, '創世記 2章');
+    check('C 進むで2章4節', at(page) === '/biblered/GEN/2/4' && await page.locator('.red-v.is-sel').getAttribute('data-v') === '4');
+    await page.goto(base + '/biblered/GEN/99'); await page.waitForSelector('.br-msg');
+    check('C 無い章', /ありません/.test(await page.locator('#br-text').innerText()));
+    await page.goto(base + '/biblered/GEN/1/99'); await ready(page, '創世記 1章');
+    check('C 無い節は章を開く', at(page) === '/biblered/GEN/1');
+    await page.goto(base + '/biblered'); await ready(page, '創世記 1章');
+    check('C 箇所なしは創世記1章', at(page) === '/biblered/GEN/1');
+    await page.goto(base + '/biblered/ROM/1/5'); await page.waitForURL('**/ROM/1/5');
+    check('C 新約の箇所は BibleGreen へ', at(page) === '/ROM/1/5');
+    down = true;
+    await page.goto(base + '/biblered/RUT/1'); await page.waitForSelector('[data-br="retry"]');
+    down = false;
+    await page.locator('[data-br="retry"]').click(); await ready(page, 'ルツ記 1章');
+    check('C 失敗の文と、もう一度読み込む', true);
+    check('C エラーが無い', !errors.length, errors);
+    await ctx.close();
+  }
+  /* D・E */
+  const seen = {};
+  for (const [name, vp] of [['pc', PC], ['phone', PHONE]]) for (const login of [false, true]) {
+    const tag = `${name}・${login ? 'ログイン済み' : '未ログイン'}`;
+    const { ctx, page, errors } = await open(vp, { login });
+    await page.goto(base + '/biblered/DEU/6'); await ready(page, '申命記 6章');
+    if (!login) await shot(page, `biblered-${name}-deu6`);
+    check(`E ${tag}：申命記6章の語の並びがデータと一致`, await page.evaluate(() => [...document.querySelectorAll('.red-w')].map((w) => w.dataset.redW).join()) === chapter('DEU', 6).verses.flatMap((v) => v.words.filter((w) => w.m.some((m) => !m.e && m.t)).map((w) => w.id)).join());
+    const d = chapter('DEU', 6), words = d.verses.flatMap((v) => v.words);
+    const main = (w) => [...w.m].reverse().find((m) => !m.e && !/^S/.test(m.mo || ''));
+    for (const [label, f] of [['照合済み', (m) => m.se && d.senses[m.se][2] === 1], ['下書き', (m) => m.se && d.senses[m.se][2] !== 1], ['候補', (m) => m.un && m.uc]]) {
+      const w = words.find((x) => main(x) && f(main(x)));
+      if (!w) { check(`E ${tag}：${label} の語がある`, false); continue; }
+      await page.locator(`.red-w[data-red-w="${w.id}"]`).click();
+      const dd = page.locator('#br-side .red-d-dl dd').first();
+      check(`E ${tag}：「${label}」の印`, (await dd.locator('.red-tag').first().innerText()) === label);
+      check(`E ${tag}：選んだ語が詳細に隠れない`, await page.evaluate(() => { const r = document.querySelector('.red-w.on').getBoundingClientRect(), s = document.querySelector('#br-side'), t = s.getBoundingClientRect(); return getComputedStyle(s).position !== 'fixed' || r.bottom <= t.top + 1; }));
+    }
+    seen[tag] = await page.locator('#br-side').innerText();
+    if (!login) await shot(page, `biblered-${name}-word`);
+    const c = await page.evaluate(() => {
+      const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+      const bg = (e) => { for (; e; e = e.parentElement) { const b = rgb(getComputedStyle(e).backgroundColor); if (b.length === 3 || b[3] === 1) return b.slice(0, 3); } return [255, 255, 255]; };
+      const pair = (s) => { const e = document.querySelector(s); return [rgb(getComputedStyle(e).color).slice(0, 3), bg(e)]; };
+      document.querySelector('#br-place').click();
+      const text = { 見出し: pair('#br-h1'), 製品名: pair('.br-brand'), 詳細の語: pair('.red-d-w'), 選択中の書: pair('#br-pick .app-menu-item.current'), 主ボタン: pair('#br-pick-go') };
+      const sel = pair('.red-w.on');
+      const all = new Set();
+      for (const e of document.querySelectorAll('body, body *')) { const k = getComputedStyle(e); for (const p of ['color', 'backgroundColor', 'borderTopColor', 'borderBottomColor']) { const v = rgb(k[p]); if (v.length === 3 || v[3] > 0) all.add(v.slice(0, 3).join()); } }
+      return { text, sel, all: [...all] };
+    });
+    for (const [k, [f, b]] of Object.entries(c.text)) check(`D ${tag}：${k} は赤系で 4.5:1 以上（${contrast(f, b).toFixed(2)}）`, contrast(f, b) >= 4.5 && [f, b].some((x) => { const h = hue(x); return h !== null && h < 30; }), [f, b]);
+    check(`D ${tag}：選択中の語は赤の地で 4.5:1 以上`, contrast(...c.sel) >= 4.5 && hue(c.sel[1]) < 30, c.sel);
+    /* 黄・黄土・緑のはっきりした色（彩りのある 35〜170 度）が無いこと。灰色に近い中立色は除く */
+    const other = c.all.map((x) => x.split(',').map(Number)).filter((x) => { const h = hue(x); return h !== null && Math.max(...x) - Math.min(...x) > 24 && h >= 35 && h <= 170; });
+    check(`D ${tag}：黄色・緑が混ざらない`, !other.length, other);
+    { const g = await page.evaluate(() => { const r = document.querySelector('#br-pick').getBoundingClientRect(); return [r.left, innerWidth - r.right, r.top, innerHeight - r.bottom].map(Math.round); });
+      check(`E ${name}${login ? '・ログイン済み' : ''}：箇所の選択は左右の中央（スマホは下端）`, Math.abs(g[0] - g[1]) <= 1 && (name === 'phone' ? g[3] === 0 : Math.abs(g[2] - g[3]) <= 1), g); }
+    if (!login) await shot(page, `biblered-${name}-picker`);
+    await page.keyboard.press('Escape');
+    check(`E ${tag}：Esc は箇所の選択だけを閉じる`, !await page.locator('#br-pick').isVisible() && await page.locator('.red-detail').count() === 1);
+    await page.locator('#br-side [data-red="close"]').click();
+    check(`E ${tag}：詳細を閉じると語に戻る`, await page.evaluate(() => document.activeElement.matches('.red-w') && !document.querySelector('.red-w.on')));
+    for (const p of ['DEU/12', 'PSA/119']) {
+      await page.goto(`${base}/biblered/${p}`); await page.waitForSelector('.red-w');
+      await page.locator('.red-w').nth(3).click();
+      check(`E ${tag}：${p} が横にはみ出さない`, await wide(page) <= 0, await wide(page));
+    }
+    check(`E ${tag}：エラーが無い`, !errors.length, errors);
+    await ctx.close();
+  }
+  check('E 未ログインとログイン済みで詳細が同じ', seen['pc・未ログイン'] === seen['pc・ログイン済み'] && seen['phone・未ログイン'] === seen['phone・ログイン済み']);
+  /* F */
+  {
+    const { ctx, page } = await open(PHONE);
+    await page.goto(base + '/en/ROM/1');
+    await page.waitForFunction(() => document.querySelector('#bible-text-area')?.innerText.length > 200 && window.I18N && I18N.lang === 'en');
+    await page.evaluate(() => _openMobileBookPicker());
+    check('F 英語の画面：旧約の選択を出さない', !await page.locator('#mbp-section').isVisible() && await page.evaluate(() => document.querySelector('#sb-ot-row').style.display === 'none'));
+    await ctx.close();
+  }
+  await browser.close(); srv.close();
+  console.log(ng ? `\n${ng}/${n} FAIL` : `\nALL PASS（${n}）`);
+  process.exit(ng ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
