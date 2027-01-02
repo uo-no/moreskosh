@@ -19,6 +19,10 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const esc = _escH;
+  /* 一時非公開（2027-01-02）：BibleRed の骨格を BibleGreen にそろえる #1001 の完了まで、結果から BibleRed へ渡さない。
+     false の間は箇所を文字だけ出し、「BibleRed で開く」は出さない。復活は true に戻す
+     （_worker.js・app-shell.js の同名の値と sitemap も戻す）。 */
+  const BIBLERED_PUBLIC = false;
   const BASE = '/search-index/hebrew/', PAGE = 20, ROWS = 30;
   const POS = { noun: '名詞', verb: '動詞', adjective: '形容詞', adverb: '副詞', pronoun: '代名詞', preposition: '前置詞', conjunction: '接続詞', particle: '小辞', suffix: '接尾辞' };
   /* red-reader.js の STEM と同じ */
@@ -148,8 +152,8 @@
     const url = `/biblered/${b[0]}/${ch}${v ? `/${v}` : ''}?w=${at.id}`, place = `${bookName(b[0])} ${ch}${v ? `:${v}` : ' 表題'}`;
     const text = at.v.words.map((w, i) => { const [t, after = ''] = w.split('_'); return `${i === at.k ? `<mark>${esc(t)}</mark>` : esc(t)}${esc(after)}${after.endsWith('\u05BE') ? '' : ' '}`; }).join('');   /* 記号と空白は red-reader.js の trailing と同じ */
     const s = h[1] < 0 ? null : e.se[h[1]];
-    return `<li class="heb-hit"><div class="heb-hit-h"><a class="heb-at" href="${esc(url)}">${esc(place)}</a>${ref ? `<span class="heb-note">［ヘブライ語 ${esc(ref)}］</span>` : ''}<span class="heb-hit-s">${s ? `${esc(senseName(e, s))} ${tag(e, s)}` : '<span class="heb-note">未決定</span>'}</span></div>`
-      + `<p class="heb-text" dir="rtl" lang="hbo">${text}</p>${v ? `<p class="heb-ja" data-ja="${b[0]} ${ch} ${v}"></p>` : ''}<a class="heb-go" href="${esc(url)}" aria-label="${esc(place)}を BibleRed で開く">BibleRed で開く</a></li>`;
+    return `<li class="heb-hit"><div class="heb-hit-h">${BIBLERED_PUBLIC ? `<a class="heb-at" href="${esc(url)}">${esc(place)}</a>` : `<span class="heb-at">${esc(place)}</span>`}${ref ? `<span class="heb-note">［ヘブライ語 ${esc(ref)}］</span>` : ''}<span class="heb-hit-s">${s ? `${esc(senseName(e, s))} ${tag(e, s)}` : '<span class="heb-note">未決定</span>'}</span></div>`
+      + `<p class="heb-text" dir="rtl" lang="hbo">${text}</p>${v ? `<p class="heb-ja" data-ja="${b[0]} ${ch} ${v}"></p>` : ''}${BIBLERED_PUBLIC ? `<a class="heb-go" href="${esc(url)}" aria-label="${esc(place)}を BibleRed で開く">BibleRed で開く</a>` : ''}</li>`;
   }
   /* 口語訳の同じ節を添える。取れなければ何も出さない */
   function fillJa() {

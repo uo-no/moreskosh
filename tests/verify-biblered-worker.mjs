@@ -26,7 +26,19 @@ globalThis.caches = { default: { match: async (r) => store.get(r.url)?.clone(), 
 const call = async (path, init, env = ENV) => { const w = []; calls = []; const r = await worker.fetch(new Request('https://moreskosh.com' + path, init), env, { waitUntil: (p) => w.push(p) }); await Promise.all(w); return r; };
 const body = '{"book":"GEN","chapter":1}\n', good = () => new Response(body, { status: 200 });
 
+/* 一時非公開（2027-01-02、#1001 完了まで）：本文を返さず 404・noindex。復活したらこの節を外す */
 upstream = good;
+{
+  for (const p of ['/api/biblered/GEN/1.json', '/biblered', '/biblered/', '/biblered/GEN/1', '/biblered/GEN/1/1']) {
+    const r = await call(p);
+    check(`一時非公開 ${p} は 404・noindex・本文なし`, r.status === 404 && r.headers.get('x-robots-tag') === 'noindex' && !(await r.text()).includes('GEN'), r.status);
+  }
+  check('一時非公開 上流へ取りに行かない', calls.length === 0, calls.length);
+  const routes0 = JSON.parse(fs.readFileSync(new URL('../public/_routes.json', import.meta.url)));
+  check('一時非公開 _routes.json', routes0.include.includes('/biblered') && routes0.include.includes('/biblered/*') && routes0.include.includes('/api/biblered/*') && routes0.include.length + routes0.exclude.length <= 100, routes0.include.length);
+  console.log(ng ? `FAIL ${ng}` : 'ALL PASS（一時非公開）');
+  process.exit(ng ? 1 : 0);
+}
 let r = await call('/api/biblered/GEN/1.json');
 check('A 200 と中身', r.status === 200 && (await r.text()) === body && /json/.test(r.headers.get('content-type')));
 check('A 取り先は red-edition/GEN/1.json の1つだけ（GET）', calls.length === 1 && calls[0].u === 'https://qtybsbykpkdkpbfvxnwa.supabase.co/storage/v1/object/red-edition/GEN/1.json' && !calls[0].init.method, calls);

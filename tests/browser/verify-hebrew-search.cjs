@@ -152,20 +152,12 @@ async function screens(browser, base, dir, L, name, viewport) {
   await p.waitForSelector('.heb-ja:not(:empty)');
   check(T('B 口語訳が添えられる'), /（口語訳）$/.test(await text('.heb-ja')));
 
-  /* C：BibleRed へ渡して戻る */
-  const before = p.url(), place = await text('.heb-at'), mark = await text('.heb-text mark');
-  await p.locator('.heb-go').first().click();
-  await p.waitForSelector('.red-w.on');
-  check(T('C BibleRed の同じ箇所で、その語の詳細が開く'), /^\/biblered\/GEN\/6\/18$/.test(new URL(p.url()).pathname) && place.includes('創世記 6:18') && (await text('.red-w.on')).includes(mark.trim()) && await p.locator('.red-detail').first().isVisible(), [p.url(), place, mark]);
-  check(T('C 選んだ語が画面の中に見える'), await p.evaluate(() => { const r = document.querySelector('.red-w.on').getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && !!e.closest('.red-w.on'); }));
-  await fits('BibleRed'); await shot('biblered');
-  await p.locator('.red-w:not(.on)').first().evaluate((e) => e.click());
-  check(T('C 別の語を選ぶと ?w= が外れる'), !new URL(p.url()).search, p.url());
-  await p.goBack(); await p.waitForSelector('.heb-hit');
-  check(T('C 戻ると同じ検索'), p.url() === before && (await count()) === berit.n, [before, p.url()]);
+  /* C：一時非公開（2027-01-02、#1001 完了まで）BibleRed へ渡さない */
+  const place = await text('.heb-at');
+  check(T('C 箇所は文字だけ、BibleRed へのリンクが無い'), place.includes('創世記 6:18') && (await p.locator('.heb-go').count()) === 0 && (await p.locator('a[href^="/biblered/"]').count()) === 0, place);
   await ask('מזמור', '.heb-hit');
   await p.selectOption('[data-heb-book]', 'PSA').catch(() => {});
-  check(T('C 詩篇の表題は「表題」と出て、番号 0 の節を作らない'), (await p.locator('.heb-at').allInnerTexts()).some((x) => /詩篇 \d+ 表題/.test(x)) && (await p.locator('.heb-go').evaluateAll((a) => a.every((x) => !/\/0\?/.test(x.getAttribute('href'))))));
+  check(T('C 詩篇の表題は「表題」と出て、番号 0 の節を作らない'), (await p.locator('.heb-at').allInnerTexts()).some((x) => /詩篇 \d+ 表題/.test(x)));
 
   await ask('סוס', '.heb-hit, .heb-row');
   if (!(await p.locator('.heb-hit').count())) { await p.locator('.heb-open').first().click(); await p.waitForSelector('.heb-hit'); }
