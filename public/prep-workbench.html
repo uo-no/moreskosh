@@ -569,6 +569,7 @@ body { margin: 0; background: var(--bg-inset); color: var(--text-main); font-fam
 .cmp-mine-ed { display: flex; flex-direction: column; gap: var(--space-sm); }
 .cmp-mine-guide, .cmp-mine-note, .cmp-mine-msg { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }
 .cmp-mine-note { color: var(--text-hint); }
+.cmp-mine-where { margin: 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.7; }   /* #987 */
 .cmp-mine-in { width: 100%; font-family: var(--font-prose); line-height: 1.8; resize: vertical; }
 .cmp-mine-act { display: inline-flex; gap: var(--space-xs); }
 .cmp-mine-h .cmp-mine-act { margin-left: auto; }
@@ -701,6 +702,8 @@ span.cmp-link-t { display: block; }
 .cmp-fs-2 { --cmp-link: var(--text-body-lg); }
 .cmp-link-dup { margin-left: var(--space-sm); font-size: var(--text-caption); color: var(--text-sub); border: 1px solid var(--border); border-radius: var(--radius-s); padding: 0 var(--space-xs); }
 .cmp-xr-t { margin: 0 0 var(--space-sm); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
+.cmp-rel-def { margin: 0 0 var(--space-xs); color: var(--text-sub); font-size: var(--text-caption); line-height: 1.6; }   /* #987 */
+.cmp-rel-def[hidden] { display: none; }
 .cmp-xr + .cmp-xr { margin-top: var(--space-lg); }
 /* #896：「関連箇所」の先頭の切り替え「並行箇所 n件｜相互参照 m件」。上のタブ（下線の形）と重ならない、小さい文字の行。
    長い一覧の途中でも替えられるように、上に残す */
@@ -1174,6 +1177,8 @@ a.cmp-btn { text-decoration: none; }
 .cmp-nan.is-target { background: var(--accent-light); }
 .cmp-nan-i + .cmp-nan-i { margin-top: 2px; }
 .cmp-nan p { margin: 0; }
+.cmp-nan-help { margin: var(--space-xs) 0; font-size: var(--text-caption); color: var(--text-sub); line-height: 1.6; }   /* #987 */
+.cmp-nan-help p { margin: 0; }
 .cmp-nan .cmp-gk-l { font-size: 1.15em; color: var(--text-main); }
 /* #889：印は「*」。箱（10px 四方）と ::before の押せる範囲は丸い点のときと同じ。字は ::after で描く（読み上げは aria-label、本文の選択・コピーに混ざらない） */
 .cmp-vd { position: relative; display: inline-block; width: 10px; height: 10px; margin: 0 3px 0 1px; padding: 0; border: 0; background: none; color: var(--text-sub); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }

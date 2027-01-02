@@ -127,9 +127,9 @@ const INPUTS = 'textarea, input[type="text"], input[type="number"], .cmp-mine-ho
   check('P 開くとフォーカスは貼り付け欄', /^cmp-mine-in\b/.test(p0.focus), p0.focus);
   const inside = await page.evaluate(() => {
     const b = document.querySelector('#cmp-mpop .cmp-mpop-b');
-    return { how: !!b.querySelector('details.cmp-mine-how'), label: !!b.querySelector('.cmp-mine-label'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', imp: (b.querySelector('[data-mine="import"]') || {}).textContent };
+    return { how: !!b.querySelector('details.cmp-mine-how'), label: !!b.querySelector('.cmp-mine-label'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', where: (b.querySelector('.cmp-mine-where') || {}).textContent || '', imp: (b.querySelector('[data-mine="import"]') || {}).textContent };
   });
-  check('P 貼り付け欄・訳名欄・貼り方の折りたたみ・端末保存の注意文・取り込むはポップアップの中', inside.how && inside.label && inside.note.includes('この端末のブラウザにだけ保存') && inside.imp === '取り込む', JSON.stringify(inside));
+  check('P 貼り付け欄・訳名欄・貼り方の折りたたみ・端末保存の注意文・取り込むはポップアップの中', inside.how && inside.label && inside.where === 'この端末の中だけに保存されます。アカウントには保存されません。' && inside.imp === '取り込む', JSON.stringify(inside));
   await page.fill(`${POP} textarea.cmp-mine-in`, DEU_OK);
   const pa = await page.evaluate(() => ({ label: document.querySelector('#cmp-mpop .cmp-mine-label').value, sum: document.querySelector('#cmp-mpop .cmp-mine-sum').textContent, imp: document.querySelector('#cmp-mpop [data-mine="import"]').textContent }));
   check('P 読み取りは #697 と同じ（訳名「新改訳2017」・要約・主ボタン「確認して取り込む」）', pa.label === '新改訳2017' && pa.sum === '新改訳2017・申命記6:1–25・25節として読み取りました。取り込まない行2行。' && pa.imp === '確認して取り込む', JSON.stringify(pa));

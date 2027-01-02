@@ -730,9 +730,9 @@ const ALLOWED = [/^\/prep\/[1-3]?[A-Z]{2,3}\/[0-9]+(?:\/[0-9]+(?:-[0-9]+){0,2})?
     await openMgr(page);
     const empty = await page.evaluate((M) => {
       const b = document.querySelector(`${M} .cmp-mpop-b`);
-      return { view: document.querySelector('.cmp-pane[data-idx="0"]').dataset.view || '', ta: !!b.querySelector('textarea.cmp-mine-in'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', verses: b.querySelectorAll('.cmp-verse').length, unit: window.__compare.config.insp.tab };   /* #901：記録の一覧は一時の表示なので、覚えているタブ（比較）は変わらない */
+      return { view: document.querySelector('.cmp-pane[data-idx="0"]').dataset.view || '', ta: !!b.querySelector('textarea.cmp-mine-in'), note: (b.querySelector('.cmp-mine-note') || {}).textContent || '', where: (b.querySelector('.cmp-mine-where') || {}).textContent || '', verses: b.querySelectorAll('.cmp-verse').length, unit: window.__compare.config.insp.tab };   /* #901：記録の一覧は一時の表示なので、覚えているタブ（比較）は変わらない */
     }, MINE);
-    check('#550 （#708）空のときは貼り付けの案内と入力欄だけで、端末保存の一文がある（入力のポップアップの中）。本文の面・他の面はそのまま', empty.view === '' && empty.ta && empty.verses === 0 && empty.note.includes('この端末のブラウザにだけ保存') && empty.note.includes('貼った本文も消えます') && empty.unit === 'cmp', JSON.stringify(empty));
+    check('#550 （#708）空のときは貼り付けの案内と入力欄だけで、端末保存の一文がある（入力のポップアップの中）。本文の面・他の面はそのまま', empty.view === '' && empty.ta && empty.verses === 0 && empty.where === 'この端末の中だけに保存されます。アカウントには保存されません。' && empty.note.includes('貼った本文も消えます') && empty.unit === 'cmp', JSON.stringify(empty));
     check('#550 この画面はデータを取得しない', page.reqs.slice(before).filter((u) => !u.startsWith('/assets/fonts/')).every((u) => !u.startsWith('/assets/') && !u.startsWith('/bible_data/') && !u.startsWith('/translations/')), page.reqs.slice(before).join(' '));
     await toCmp(page);
     await page.fill(`${MINE} textarea.cmp-mine-in`, SAMPLE);
