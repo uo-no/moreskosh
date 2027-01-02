@@ -292,7 +292,7 @@ function renderGlobalBreadcrumb() {
     const items = [];
 
     /* パンくずは「書名 › 章番号 › 読み方」の並び（2026-11-08 整理）。
-       新約聖書セグメントは廃止：緑版は新約のみで判別情報にならず、旧約は赤版（別アプリ）。
+       新約聖書セグメントは廃止：緑版は新約のみで判別情報にならず、旧約は BibleRed（別の画面。#988）。
        各要素は「押すとその要素の選択が開く」に統一する。 */
     if (loc.book) {
         /* 書物 - クリックで書物選択へ（BOOK_SHORT 経由の略称を使用） */
@@ -467,6 +467,14 @@ function syncUIFromState() {
    ナビゲーションヘルパー
    翻訳選択（transA/transB/mode）を保持したまま遷移する
    ══════════════════════════════════════════ */
+/* #988：箇所選択の旧約は BibleRed（/biblered、ヘブライ語本文）で開く。BibleRed の画面は日本語だけなので、旧約の選択も日本語の画面だけに出す。
+   ふつうのページ移動なので、ブラウザの「戻る」で元の箇所に戻る。replace＝開いているピッカーの履歴と入れ替える（戻るを1回で済ませる） */
+function _otPickable() { return !(window.I18N && window.I18N.lang !== 'ja'); }
+function _openBibleRed(book, ch, verse, replace) {
+    const path = `/biblered/${book}/${ch}${verse ? `/${verse}` : ''}`;
+    if (replace) window.location.replace(path); else window.location.href = path;
+}
+
 function _navTo(book, ch) {
     const url = ShareURLService.generate({
         book,
@@ -923,6 +931,11 @@ function sbRenderChapters() {
         btn.setAttribute('role', 'button');
         btn.tabIndex = 0;
         btn.onclick = () => {
+            if (sbSection === 'ot' && _otPickable()) {
+                closeSidebar();
+                _openBibleRed(sbBookKey, i);
+                return;
+            }
             _navTo(sbBookKey, i);
         };
         grid.appendChild(btn);
@@ -930,6 +943,8 @@ function sbRenderChapters() {
 }
 
 function sbInitState(bookKey, ch) {
+    /* #988：旧約聖書の行・見出し（HTML では隠してある）を出す */
+    if (_otPickable()) document.querySelectorAll('#sb-ot-row, #sb-nav-ot, #sb-nav-ot + .sb-nav-sep, #sb-nav-ot-l2, #sb-nav-ot-l2 + .sb-nav-sep').forEach(el => { el.style.display = ''; });
     const inNt = SB_BOOKS.nt.some(b => b.key === bookKey);
     sbSection = inNt ? 'nt' : 'ot';
     const books = SB_BOOKS[sbSection];
