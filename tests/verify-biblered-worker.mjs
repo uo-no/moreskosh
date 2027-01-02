@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-biblered-worker.mjs — BibleRed の章のデータ（public/_worker.js の /api/biblered/*、キュー #988）の単体検証
+ * verify-biblered-worker.mjs — BibleRed の章のデータ（public/_worker.js の /api/biblered/*、キュー #988）と、章のページ（/biblered/*、キュー #997）の単体検証
  *
  * Worker をそのまま import し、Supabase への通信は globalThis.fetch の差し替えで模擬する（実際には接続しない）。
  *   A. ログインの情報なしで、その章のファイルの中身がそのまま返る。取りに行くのは red-edition の、その章の1つだけ
@@ -8,9 +8,14 @@
  *   C. 設定なし 503、無い章 404、上流の失敗 502。失敗はキャッシュに置かない。鍵は応答に出ない
  *   D. キャッシュに置いた後は取りに行かない
  *   E. _routes.json がこのパスを Worker に渡し、規則は 100 以下
+ *   F. 章のページ：929章すべてで noindex が無く、題・説明・正規 URL・OGP・見出し・冒頭の本文がその章のもの（中身は配置するファイルと同じ。tests/browser/lib/red-dist.cjs）
+ *   G. 節の URL・?w= 付き・末尾のスラッシュは、章の URL を正規とする
+ *   H. 無い書・章・節、/biblered、データが読めない・返ってこないときは、元の画面のまま（noindex）
+ *   HTMLRewriter は Node に無いので、使っている操作だけの代わりを置く（本物での確認は wrangler pages dev）
  * 実行：node tests/verify-biblered-worker.mjs
  */
 import fs from 'fs';
+import { createRequire } from 'module';
 const worker = (await import('../public/_worker.js')).default;
 const KEY = 'service-role-dummy', ENV = { SUPABASE_SERVICE_ROLE_KEY: KEY, ASSETS: { fetch: async () => new Response('asset') } };
 let ng = 0, calls = [], upstream;
@@ -44,5 +49,81 @@ for (const [name, want, f] of fails) {
 }
 const routes = JSON.parse(fs.readFileSync(new URL('../public/_routes.json', import.meta.url)));
 check('E _routes.json', routes.include.includes('/api/biblered/*') && routes.include.length + routes.exclude.length <= 100, routes.include.length);
+check('E _routes.json（章のページ）', routes.include.includes('/biblered/*'));
+
+/* ───────── 章のページ（#997） ───────── */
+const { BOOKS, object } = createRequire(import.meta.url)('./browser/lib/red-dist.cjs');
+const pub = (f) => fs.readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+const PAGE = pub('biblered-page.html'), names = new Map(JSON.parse(pub('books.json')).OT.map((b) => [b.key, b.name]));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+globalThis.HTMLRewriter = class {
+  constructor() { this.rules = []; }
+  on(sel, h) { this.rules.push([sel, h.element]); return this; }
+  transform(res) {
+    const body = new ReadableStream({ start: async (c) => {
+      let html = await res.text();
+      for (const [sel, fn] of this.rules) {
+        const [, tag, id, attr, val] = /^(\w+)(?:#([\w-]+))?(?:\[(\w+)="(\w+)"\])?$/.exec(sel), isVoid = tag === 'meta';
+        const re = new RegExp(`(<${tag}(?=[\\s>])[^>]*${id ? `id="${id}"` : ''}${attr ? `${attr}="${val}"` : ''}[^>]*>)${isVoid ? '' : `([\\s\\S]*?)(</${tag}>)`}`);
+        if (!re.test(html)) throw new Error('no element ' + sel);
+        html = html.replace(re, (_, open, inner = '', close = '') => {
+          fn({
+            remove() { open = inner = close = ''; },
+            setInnerContent(t) { inner = esc(t); },
+            append(t, o) { inner += o && o.html ? t : esc(t); },
+            setAttribute(k, v) { open = open.replace(new RegExp(` ${k}="[^"]*"`), () => ` ${k}="${esc(v)}"`); },
+          });
+          return open + inner + close;
+        });
+      }
+      c.enqueue(new TextEncoder().encode(html)); c.close();
+    } });
+    return new Response(body, { status: res.status, headers: res.headers });
+  }
+};
+const assets = { fetch: async (q) => {
+  const p = new URL(q.url || q).pathname;
+  return p === '/books.json' ? new Response(pub('books.json')) : new Response(PAGE, { headers: { ETag: '"v1"', 'Content-Type': 'text/html', 'X-Frame-Options': 'DENY' } });   // /biblered* は _redirects で同じ画面
+} };
+const PENV = { ...ENV, ASSETS: assets };
+const fromDist = () => { const t = object(calls.at(-1).u.split('/red-edition/')[1]); return t ? new Response(t) : new Response('{"error":"not_found"}', { status: 400 }); };
+const get = (html, re) => (re.exec(html) || [])[1];
+const facts = (html) => ({
+  noindex: /<meta name="robots"/.test(html), title: get(html, /<title>([^<]*)</), desc: get(html, /<meta name="description" content="([^"]*)"/), canon: get(html, /<link rel="canonical" href="([^"]*)"/),
+  ogUrl: get(html, /<meta property="og:url" content="([^"]*)"/), ogTitle: get(html, /<meta property="og:title" content="([^"]*)"/), ogDesc: get(html, /<meta property="og:description" content="([^"]*)"/),
+  h1: get(html, /<h1[^>]*id="br-h1"[^>]*>([^<]*)</), text: get(html, /<div id="br-text"[^>]*><div class="app-vh" id="biblered-text">([\s\S]*?)<\/div><\/div>/),
+});
+upstream = fromDist;
+const bad = [], seen = { title: new Set(), desc: new Set() };
+let pages = 0;
+for (const [b, n] of Object.entries(BOOKS)) for (let c = 1; c <= n; c++) {
+  store.clear();
+  r = await call(`/biblered/${b}/${c}`, {}, PENV);
+  const f = facts(await r.text()), label = `${names.get(b)} ${c}章`, canon = `https://moreskosh.com/biblered/${b}/${c}`;
+  pages++; seen.title.add(f.title); seen.desc.add(f.desc);
+  const ok = r.status === 200 && !f.noindex && !r.headers.get('x-robots-tag') && !r.headers.get('etag') && r.headers.get('x-frame-options') === 'DENY' && f.title === `${label}｜BibleRed` && f.h1 === label && f.canon === canon && f.ogUrl === canon && f.ogTitle === f.title && f.ogDesc === f.desc
+    && f.desc.startsWith(label) && f.desc.includes('語義は下書きを含みます。') && f.desc.length <= 160 && /冒頭：[\u0590-\u05FF]/.test(f.desc) && (f.text || '').split('<p>').length >= 3 && /[\u05D0-\u05EA]/.test(f.text) && !/undefined|null/.test(f.text + f.desc);
+  if (!ok) bad.push([b, c, r.status, f]);
+}
+check('F 929章すべて、noindex が無く、題・説明・正規 URL・OGP・見出し・冒頭の本文がその章のもの', pages === 929 && !bad.length, [pages, bad.length, bad[0]]);
+check('F 題と説明は章ごとに違う', seen.title.size === 929 && seen.desc.size === 929, [seen.title.size, seen.desc.size]);
+let f = facts(await (await call('/biblered/GEN/1', {}, PENV)).text());
+const plain = (s) => s.normalize('NFD').replace(/[^\u05D0-\u05EA ־]/g, '').replace(/ +/g, ' ').trim();
+check('F 創世記1:1 の本文（子音字）', plain(get(f.text, /^<p>1節 <span lang="hbo" dir="rtl">([^<]*)</)) === 'בראשית ברא אלהים את השמים ואת הארץ', plain(f.text));
+check('F 詩篇3篇は「表題」から', facts(await (await call('/biblered/PSA/3', {}, PENV)).text()).text.startsWith('<p>表題 <span'));
+for (const p of ['/biblered/GEN/1/3', '/biblered/GEN/1?w=o01001001001', '/biblered/GEN/1/3?w=o01001001001&x=1', '/biblered/GEN/1/', '/biblered/GEN/1/31/']) {
+  r = await call(p, {}, PENV); f = facts(await r.text());
+  check(`G 正規は章の URL：${p}`, r.status === 200 && !f.noindex && f.canon === 'https://moreskosh.com/biblered/GEN/1' && f.ogUrl === f.canon && f.h1 === '創世記 1章', f);
+}
+const same = async (name, p, init, env = PENV) => { r = await call(p, init, env); const t = await r.text(); check(`H 元の画面のまま（noindex）：${name}`, r.status === 200 && t === PAGE && /<meta name="robots" content="noindex">/.test(t), [r.status, t.slice(0, 80)]); };
+for (const p of ['/biblered', '/biblered/', '/biblered/GEN', '/biblered/GEN/0', '/biblered/GEN/01', '/biblered/GEN/51', '/biblered/GEN/1/32', '/biblered/GEN/1/0', '/biblered/GEN/1/3/4', '/biblered/gen/1', '/biblered/XXX/1', '/biblered/MAT/1', '/biblered/PSA/151', '/biblered/JOL/4', '/biblered/GEN/abc']) await same(p, p);
+store.clear();
+await same('鍵が無い', '/biblered/GEN/1', {}, { ASSETS: assets });
+for (const [name, , fail] of fails) { upstream = fail; await same(`上流 ${name}`, '/biblered/GEN/1'); }
+upstream = () => new Response('{"book":"GEN"'); await same('壊れた JSON', '/biblered/GEN/1'); store.clear();
+upstream = () => new Response('{"book":"GEN","chapter":1,"verses":[]}'); await same('節の無いデータ', '/biblered/GEN/1'); store.clear();
+upstream = () => new Promise(() => {}); const t0 = Date.now(); await same('返ってこない', '/biblered/GEN/1'); check('H 待つのは約5秒まで', Date.now() - t0 < 7000, Date.now() - t0);
+upstream = fromDist;
+check('H データの API は noindex のまま', (await call('/api/biblered/GEN/1.json', {}, PENV)).headers.get('x-robots-tag') === 'noindex');
 console.log(ng ? `\n${ng} FAIL` : '\nALL PASS');
 process.exit(ng ? 1 : 0);

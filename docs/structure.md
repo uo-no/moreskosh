@@ -40,7 +40,7 @@ GitHub main
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
 | `/pastel`（`#collection`＝集まったもの） | `pastel-page.html` | `app/pastel/` |
 | `/biblue`（試作。どこからもリンクしない） | `biblue-page.html` | `app/biblue/`（引用の表示は `app/pastel/`） |
-| `/biblered/{書}/{章}`（旧約のヘブライ語。ログイン不要） | `biblered-page.html` | `app/red/`（データは `/api/biblered/…`＝`_worker.js`） |
+| `/biblered/{書}/{章}`（旧約のヘブライ語。ログイン不要） | `biblered-page.html` | `app/red/`（データは `/api/biblered/…`＝`_worker.js`。章・節の URL は、`_worker.js` が題・説明・正規 URL を入れる） |
 | `/account`、`/account/student` | `account-page.html`、`account-student-page.html` | `app/account/`、`assets/js/account.js` |
 | `/about` `/about-ntsdb` `/about-lxx` `/ntsdb-divided` `/ntsdb-license` `/privacy` `/terms` `/tokushoho` | 同名の `*-page.html` | 主に静的な HTML |
 | `/{ja,en,sv}/word/{Strong}/` | `words/{lang}/word/{Strong}/index.html`（生成物） | なし（JS なしで読める） |
@@ -73,7 +73,7 @@ assets/data/igsd/lemmas/*.json（1ファイル＝1見出し語。手で直す正
   ├─ build-igsd-index.cjs ─▶ index.json・sense-map.json・sense-map-gi.json
   │     ├─ build-igsd-sense-distribution.cjs ─▶ 書物別・著者別の分布
   │     ├─ build-igsd-reverse.cjs ─▶ 逆引き reverse-*.json
-  │     ├─ build-static-pages.cjs ─▶ words/（語ページ）・public/{ja,en}/book/・sitemap-pages-{ja,en,sv}.xml・sitemap-pastel.xml
+  │     ├─ build-static-pages.cjs ─▶ words/（語ページ）・public/{ja,en}/book/・sitemap-pages-{ja,en,sv}.xml・sitemap-pastel.xml・sitemap-biblered.xml
   │     └─ build-booklet-data.cjs ─▶ assets/data/booklet/（/pdf の冊子）
   └─ build-igsd-divided.cjs ─▶ divided.json ─ build-divided-page.cjs ─▶ /ntsdb-divided
 

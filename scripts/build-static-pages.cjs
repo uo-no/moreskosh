@@ -6,7 +6,7 @@
  * words/{lang}/word/{Strong}/index.html ・ public/{lang}/book/{BOOK}/{chapter}/index.html に書き出す。
  * words/ は第2の Pages プロジェクト（moreskosh-words）の公開ルート。語ページの URL は本体のままで、
  * public/_worker.js が /{ja,en,es,sv}/word/* を中継する（1サイト 20,000 ファイルの上限を避けるため。キュー #408 方式A）。
- * public/sitemap-pastel.xml（PasteL の箇所別ページ。#913）も生成する。
+ * public/sitemap-pastel.xml（PasteL の箇所別ページ。#913）・public/sitemap-biblered.xml（BibleRed の章ページ。#997）も生成する。
  * あわせて public/sitemap-pages-{ja,en,sv}.xml を生成する（sitemap.xml は index 形式で ja だけを載せる。#906。sitemap-core.xml は既存 URL 群）。
  *
  * 語ページの出どころは NGSD データ（assets/data/igsd/index.json・lemmas/*.json・sense-map-gi.json）。キュー #408。
@@ -706,6 +706,22 @@ const PASTEL_SITEMAP_MIN = 3;
   }
   sm.push('</urlset>');
   files.set(path.join(PUB, 'sitemap-pastel.xml'), sm.join('\n') + '\n');
+}
+
+/* sitemap-biblered.xml（#997）：BibleRed の章ページ（/biblered/{書}/{章}。末尾のスラッシュなし＝Worker の正規 URL と同じ）。節・語の URL は載せない。
+   章の数は配信データのもの（books.json は詩篇 151・ヨエル書 4 で、BibleRed には無い章を含む） */
+{
+  const { BOOKS } = require('../hebrew/tools/build-delivery.cjs');
+  const sm = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- 生成物（scripts/build-static-pages.cjs）。直接編集しない。 -->',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+  for (const [book, chapters] of Object.entries(BOOKS)) {
+    for (let ch = 1; ch <= chapters; ch++) sm.push('  <url>', `    <loc>${ORIGIN}/biblered/${book}/${ch}</loc>`, '  </url>');
+  }
+  sm.push('</urlset>');
+  files.set(path.join(PUB, 'sitemap-biblered.xml'), sm.join('\n') + '\n');
 }
 
 /* 語ページ側のプロジェクト：本体の _headers の全パス共通ヘッダーを引き継ぐ（中継した応答には本体の _headers が掛からない）。
