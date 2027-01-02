@@ -66,7 +66,7 @@ function _syncMobileLocationLabel() {
     }
 
     if (btn) btn.style.display = '';
-    el.textContent = _bibleHeaderLabel();
+    el.textContent = _bibleHeaderLabel() + (_otBridgeOn() ? '（七十人訳）' : '');   /* #995 */
     _syncMobilePillLabels();
 }
 
@@ -594,6 +594,7 @@ function _mmpSelectMode(id) {
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
+    _syncOtBridge();
     _syncMobilePillLabels();
 }
 

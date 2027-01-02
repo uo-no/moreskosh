@@ -296,7 +296,7 @@ function renderGlobalBreadcrumb() {
        各要素は「押すとその要素の選択が開く」に統一する。 */
     if (loc.book) {
         /* 書物 - クリックで書物選択へ（BOOK_SHORT 経由の略称を使用） */
-        items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_bookShortTitle(loc.book)}</button>`);
+        items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_bookShortTitle(loc.book)}${_otBridgeOn() ? '（七十人訳）' : ''}</button>`);
     } else {
         /* 書物未選択時は「聖書」から書物選択へ（従来の新約聖書ボタンの受け皿） */
         items.push(`<button class="gbc-item" onclick="_gbcGoBook()">${_T('ui.bible', '聖書')}</button>`);
@@ -423,10 +423,38 @@ function _chapterLabel(book, chapter) {
 function updateHeader(view) {
     const label = view === 'bible' ? _bibleHeaderLabel() : _viewLabel(view);
     const tabLabel = _truncateTabLabel(label, 20);
-    document.title = tabLabel ? `${tabLabel}｜${_T('app.name', 'BibleGreen')}` : _T('app.name', 'BibleGreen');
+    /* #995：旧約は題で「七十人訳」と分かるようにする（日本語の画面）。URL は変えない */
+    const lxxMark = view === 'bible' && _otBridgeOn() ? '（七十人訳）' : '';
+    document.title = tabLabel ? `${tabLabel}${lxxMark}｜${_T('app.name', 'BibleGreen')}` : _T('app.name', 'BibleGreen');
     /* #833：画面に見えない大見出し（タブの題と同じ名前） */
     const h1 = document.getElementById('reading-h1');
-    if (h1) h1.textContent = label;
+    if (h1) h1.textContent = label + lxxMark;
+    _syncOtBridge(view);
+}
+
+/* ── #995：旧約（七十人訳）の題と、ヘッダー右端の BibleRed への渡し ── */
+function _otBridgeOn() {
+    const book = AppState.location.book;
+    return !!book && AppState.location.chapter !== null && SB_BOOKS.ot.some(b => b.key === book.key) && _otPickable();
+}
+let _otBridgeReq = 0;
+function _syncOtBridge(view = AppState.ui.view) {
+    const link = document.getElementById('ot-bridge-red');
+    if (!link) return;
+    const on = view === 'bible' && _otBridgeOn();
+    link.hidden = !on;
+    document.body.classList.toggle('ot-bridge-on', on);
+    if (!on) return;
+    const { book, chapter } = AppState.location;
+    document.getElementById('ot-bridge-title').textContent = `${_chapterLabel(book, chapter)}（七十人訳）`;
+    const req = ++_otBridgeReq;
+    link.removeAttribute('href');
+    const at = Router.parse();
+    const verse = at.book === book.key && String(at.chapter) === String(chapter) && /^\d+$/.test(at.verse || '') ? Number(at.verse) : 0;
+    const set = (to) => { if (req === _otBridgeReq && to) link.href = `/biblered/${book.key}/${to.ch}${to.verse ? `/${to.verse}` : ''}`; };
+    /* 日本語訳の表示は日本語訳の番号なのでそのまま。原語から組む表示は七十人訳の番号なので読み替える */
+    if (_transA === 'JA1955' || _transA === 'BUN') set({ ch: Number(chapter), verse });
+    else window.OtBridge.toJa(book.key, chapter, verse).then(set).catch(() => {});
 }
 
 function updateBreadcrumb(view) {
@@ -1018,6 +1046,7 @@ function _sbSelectMode(id) {
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
+    _syncOtBridge();
     sbGoTo(0);
     closeSidebar();
 }

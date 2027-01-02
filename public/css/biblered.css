@@ -9,9 +9,13 @@
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-ui); }
 .br-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 52px; padding: 0 var(--space-md); background: var(--bg); border-bottom: 2px solid var(--br-main); }
 .br-brand { font-size: var(--text-body-lg); font-weight: var(--weight-bold); color: var(--br-ink); }
-.br-nav { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
-.br-intro { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: 0; padding: var(--space-xs) var(--space-md); background: var(--br-tint); font-size: var(--text-label); }
-.br-intro[hidden] { display: none; }
+.br-nav { margin-left: auto; display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
+.br-lxx { padding: var(--space-xs) 0; font-size: var(--text-label); line-height: 1.4; color: var(--link); word-break: keep-all; }
+.br-lxx[hidden] { display: none; }
+/* 右端の位置は BibleGreen のヘッダー（旧約の「ヘブライ語はBibleRed」）とそろえる */
+@media (min-width: 901px) { .br-bar { padding: 0 40px; } }
+@media (max-width: 760px) { .br-lxx { width: min-content; text-align: right; } }
+@media (max-width: 359px) { .br-brand { display: none; } }   /* 章の移動と渡しが重ならないように */
 .br-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: var(--space-lg); max-width: 1200px; margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-7); box-sizing: border-box; }
 .br-h1 { margin: 0 0 var(--space-md); font-size: var(--text-title); font-weight: var(--weight-semibold); color: var(--br-ink); }
 .br-main .red-text { font-size: 1.6rem; line-height: 2; }
