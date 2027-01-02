@@ -27,7 +27,7 @@
  */
 'use strict';
 
-const APP_VERSION = 8;   /* 2：#692 で highlight-sync.js を加えた。3：#774 で components.css と、共通部品のクラスを付けた画面側（index.html・app/ui・UI 辞書）を対で入れ替えるため。4：#834 で初回ツアー（onboarding.js）を一覧から外した。5：#827 で nt-corrections.js を加えた。6：#833 で reading-keys.js を加えた。7：#849 で shared-insight.js を外した。8：#995 で ot-bridge.js を加えた */
+const APP_VERSION = 9;   /* 2：#692 で highlight-sync.js を加えた。3：#774 で components.css と、共通部品のクラスを付けた画面側（index.html・app/ui・UI 辞書）を対で入れ替えるため。4：#834 で初回ツアー（onboarding.js）を一覧から外した。5：#827 で nt-corrections.js を加えた。6：#833 で reading-keys.js を加えた。7：#849 で shared-insight.js を外した。8：#995 で ot-bridge.js を加えた。9：#1003 で読書画面に旧約のヘブライ語（red-reader・hebrew-mode）を加えた */
 const TEXT_VERSION = 1;
 const DICT_VERSION = 1;
 const BUCKETS = { shell: 'app-shell-v', text: 'app-text-v', dict: 'app-dict-v' };
@@ -49,6 +49,8 @@ const SHELL = [
   '/css/tokens.css',
   '/css/layout.css',
   '/css/components.css',
+  '/css/red-reader.css',
+  '/css/hebrew-mode.css',
   '/assets/js/shared-ui.js',
   '/assets/js/i18n.js',
   '/assets/js/lang-dropdown.js',
@@ -96,6 +98,8 @@ const SHELL = [
   '/app/ui/mobile-verse-view.js',
   '/app/ui/reading-support.js',
   '/app/ui/mobile-nav.js',
+  '/app/red/red-reader.js',
+  '/app/red/hebrew-mode.js',
   '/app/ui/reading-keys.js',
   '/app/boot.js',
   '/assets/js/app-config.js',

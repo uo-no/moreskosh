@@ -251,7 +251,7 @@
     --hl-green:  #15722c;
     --hl-red:    #eb6100;
 
-    /* ── BibleRed（赤版の公開画面、キュー #988）：パレット。割り当ては css/biblered.css だけ。
+    /* ── BibleRed（赤版の公開画面、キュー #988）：パレット。割り当ては下の :root[data-testament="ot"]（読書画面の旧約）と css/hebrew-search.css。
        ハイライトの赤（--hl-red）をそのまま線・印に使い、文字とボタンの地は同じ色相を濃くする（白地で 5.48:1。--hl-red は 3.36:1 で文字に足りない）。黄色は使わない ── */
     --br-main:     var(--hl-red);
     --br-ink:      #bd3d00;
@@ -275,4 +275,12 @@
     /* 赤版（ヘブライ語本文、キュー #693）。母音記号・アクセント記号を描ける書体を先に置く。Web フォントは配っていない（端末の書体を使う） */
     --font-hebrew:     'SBL Hebrew', 'Ezra SIL', 'Taamey Frank CLM', 'Noto Serif Hebrew', 'Times New Roman', serif;
     --surface:         var(--bg-panel);
+}
+
+/* ── 読書画面の旧約（キュー #1003）：骨格は新約と同じまま、差し色だけを緑から赤へ替える。切り替えは app/ui/app-shell.js の _syncTestament。
+   面は中立色（--g-*）で、黄色・生成りは使わない ── */
+:root[data-testament="ot"] {
+    --accent: var(--br-ink); --accent-light: var(--br-tint); --accent-mid: var(--br-tint-mid); --accent-dark: var(--br-ink);
+    --fg-btn: var(--br-ink); --fg-btn-hover: var(--br-ink-deep); --focus-ring: var(--br-ink); --link: var(--br-ink);
+    --bg-panel: var(--g-panel); --border: var(--g-line); --border-strong: var(--g-line-strong); --text-hint: var(--g-text-hint);
 }

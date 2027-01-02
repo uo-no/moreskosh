@@ -33,6 +33,8 @@
     <link rel="stylesheet" href="../css/tokens.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/red-reader.css">
+    <link rel="stylesheet" href="../css/hebrew-mode.css">
     <style>
     /* :root → tokens.css (aliases: --bg-paper, --bg-panel, --bg-card, --text-main, --highlight, --border-soft) */
 
@@ -1139,15 +1141,6 @@ border-radius: var(--radius-s); cursor: pointer; transition: all var(--transitio
 }
 /* ヘッダー右クラスタ（条件付きボタン＋言語トグル）。右端に寄せて位置を固定する */
 .header-actions { display: flex; align-items: center; gap: var(--space-md); margin-left: auto; }
-/* #995：旧約の BibleRed への渡しはヘッダーの右端（BibleRed の「七十人訳で見る」と同じ位置）。出し入れは _syncOtBridge */
-#ot-bridge-red { margin-left: var(--space-md); padding: var(--space-xs) 0; font-family: var(--font-ui); font-size: var(--text-label); line-height: 1.4; color: var(--link); word-break: keep-all; }
-#ot-bridge-red[hidden], #ot-bridge-title { display: none; }
-#ot-bridge-red:not([href]) { visibility: hidden; }
-@media (min-width: 761px) { #ot-bridge-red { white-space: nowrap; } }
-/* 761〜900px：⋯ は渡しのすぐ左（中央の箇所ボタンに重ねない） */
-@media (max-width: 900px) { body.ot-bridge-on #mobile-more-btn { margin-left: auto; } }
-/* 901〜1200px：ヘッダーが折れないように、旧約だけ入口の一文を出さない（「使い方」は残る） */
-@media (min-width: 901px) and (max-width: 1200px) { body.ot-bridge-on .guide-entry-note { display: none; } }
 #global-breadcrumb {
     display: flex;
     align-items: center;
@@ -2583,8 +2576,8 @@ font-weight: 600;
    リズムをそろえる。 */
 .word-peek-head--sel { position: relative; cursor: pointer; margin: 2px calc(var(--space-xs) * -1) 0; padding: 6px var(--space-xs); border-radius: var(--radius-s); }
 .word-peek-meaning + .word-peek-head--sel { margin-top: var(--space-sm); }
-.word-peek-head--sel:hover { background: rgba(44, 79, 52, 0.05); }
-.word-peek-head--sel.is-selected { background: rgba(44, 79, 52, 0.05); }
+.word-peek-head--sel:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.word-peek-head--sel.is-selected { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .word-peek-head--sel.is-selected::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--highlight); }
 .word-peek-head--sel.is-selected .word-peek-greek { color: var(--text-main); }
 .word-peek-greek { font-family: "GFS Didot", "Palatino Linotype", Georgia, serif; font-size: 14px; font-weight: 600; color: var(--text-sub); }
@@ -3031,7 +3024,7 @@ html:not([lang="ja"]) .guide-entry-group { display: none; }
     }
 }
 /* #747：入口の一文を押したときの合図。語の下線などの印はそのまま、地の色だけを一時的に替える */
-.ja-seg.tap-note-cue, .wlv-chip.tap-note-cue, .verse-block.tap-note-cue { background-color: var(--accent-light) !important; }
+.ja-seg.tap-note-cue, .wlv-chip.tap-note-cue, .red-w.tap-note-cue, .verse-block.tap-note-cue { background-color: var(--accent-light) !important; }
 @media print { .first10s-tap-note { display: none !important; } }
 
 html.guide-side .main-layout { width: calc(100% - var(--guide-side-w)); }
@@ -4312,12 +4305,6 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
     .mmi-pill-only { display: none; }
     @media (max-width: 760px) {
         .app-header { display: none; }                       /* 本文を画面の上端から始める（箇所は下のピルへ） */
-        /* #995：旧約だけは題と BibleRed への渡しの行を出す。箇所と ⋯ の操作は下のピルにあるので、ヘッダー側は出さない */
-        body.ot-bridge-on .app-header { display: block; padding-top: calc(3px + env(safe-area-inset-top, 0px)); }
-        body.ot-bridge-on .container { padding-top: 0; }
-        body.ot-bridge-on #mobile-location-btn, body.ot-bridge-on #mobile-more-btn { display: none; }
-        body.ot-bridge-on #ot-bridge-title { display: block; font-family: var(--font-ui); font-size: var(--text-body); font-weight: var(--weight-semibold); color: var(--text-main); }
-        body.ot-bridge-on #ot-bridge-red { width: min-content; text-align: right; }
         .container:has(#app.mobile-mvv-open) .app-header, .container:has(#app.mobile-study-open) .app-header { display: none; }
         .container { padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; }
         #mobile-fab, #mobile-fab-overlay { display: none !important; }
@@ -4351,7 +4338,7 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
       #mobile-verse-area .wlv-reading-passage-note {
         padding: 18px 18px 17px;
         margin: 0 0 2px;
-        border-bottom-color: rgba(44, 79, 52, 0.14);
+        border-bottom-color: color-mix(in srgb, var(--accent) 14%, transparent);
       }
       #word-list-view .wlv-pn-label,
       #mobile-verse-area .wlv-pn-label {
@@ -4421,8 +4408,8 @@ html.guide-sheet .gm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll
       #word-list-view .wlv-chip.active,
       #mobile-verse-area .wlv-chip.active,
       #mobile-inspector-area .wlv-chip.active {
-        background: rgba(44, 79, 52, 0.09);
-        border-color: rgba(44, 79, 52, 0.28);
+        background: color-mix(in srgb, var(--accent) 9%, transparent);
+        border-color: color-mix(in srgb, var(--accent) 28%, transparent);
       }
     }
 
@@ -4705,7 +4692,6 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             <div style="display:flex;align-items:center;gap: var(--space-sm);">
                 <button id="mobile-menu-btn" data-icon="menu" onclick="toggleMobileSidebar()" aria-label="メニュー" data-i18n-aria-label="ui.menu" style="background:none;border:none;cursor:pointer;color:var(--text-sub);padding:0;line-height:1;"></button>
                 <div id="global-breadcrumb"></div>
-                <span id="ot-bridge-title"></span>
                 <!-- MN: Mobile location button（≤900px のみ表示） -->
                 <button id="mobile-location-btn" onclick="_openMobileBookPicker()" aria-label="書物と章を選ぶ" data-i18n-aria-label="ui.chooseBookAndChapter">
                     <span id="mobile-location-label"></span>
@@ -4745,7 +4731,6 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
             </div>
             <!-- MN: Mobile More Button（≤900px のみ表示） -->
             <button id="mobile-more-btn" onclick="_moreMenuToggle()" aria-label="その他のメニュー" data-i18n-aria-label="ui.otherMenu" aria-haspopup="true" aria-expanded="false">⋯</button>
-    <a id="ot-bridge-red" hidden>ヘブライ語は<wbr>BibleRed</a>
         </div>
     </header>
     <div id="app">
@@ -4910,7 +4895,7 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
                     aria-label="閉じる" data-i18n-aria-label="panel.closeView">×</button>
         </div>
         <!-- #209：書物｜章｜節の3列（_mbpRenderAll() で動的生成。各列は独立にスクロールする） -->
-        <!-- #988：旧約を選ぶと BibleRed で開く（日本語の画面だけ。_mbpRenderSection） -->
+        <!-- #988：旧約を選ぶと「ヘブライ語で読む」で開く（日本語の画面だけ。_mbpRenderSection） -->
         <div id="mbp-section" role="group" aria-label="旧約聖書・新約聖書" hidden>
             <button type="button" class="app-btn app-btn--sm" data-section="ot" aria-pressed="false" onclick="_mbpPickSection('ot')">旧約聖書</button>
             <button type="button" class="app-btn app-btn--sm" data-section="nt" aria-pressed="true" onclick="_mbpPickSection('nt')">新約聖書</button>
@@ -5051,6 +5036,8 @@ html[lang="sv"] body.chapter-navigation-loading #main-reading-area::after { cont
 <script src="../app/ui/mobile-verse-view.js" defer></script>
 <script src="../app/ui/reading-support.js" defer></script>
 <script src="../app/ui/mobile-nav.js" defer></script>
+<script src="../app/red/red-reader.js" defer></script>
+<script src="../app/red/hebrew-mode.js" defer></script>
 <script src="../app/ui/reading-keys.js" defer></script>
 <script src="../app/boot.js" defer></script>
 <script src="../assets/js/app-config.js" defer></script>

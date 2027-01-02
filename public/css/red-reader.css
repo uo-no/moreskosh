@@ -1,4 +1,4 @@
-/* red-reader.css — ヘブライ語本文の語チップと語の詳細の形（描くのは app/red/red-reader.js）。FishGate の作業台と BibleRed の公開画面（/biblered）が同じものを読む
+/* red-reader.css — ヘブライ語本文の語チップと語の詳細の形（描くのは app/red/red-reader.js）。FishGate の作業台と読書画面の「ヘブライ語で読む」（/biblered）が同じものを読む
    （キュー #988 で prep-workbench.html から移した。中身は変えていない）。色は画面側のトークンの割り当てに従う。 */
 .red-note, .red-src, .cmp-lxx-guide, .cmp-lxx-credit { margin: 0 0 var(--space-xs); font-size: var(--text-caption); line-height: 1.7; color: var(--text-sub); }
 .red-note, .cmp-lxx-guide { margin-top: var(--space-lg); }

@@ -66,7 +66,7 @@ function _syncMobileLocationLabel() {
     }
 
     if (btn) btn.style.display = '';
-    el.textContent = _bibleHeaderLabel() + (_otBridgeOn() ? '（七十人訳）' : '');   /* #995 */
+    el.textContent = _bibleHeaderLabel() + _lxxMark();   /* #995 */
     _syncMobilePillLabels();
 }
 
@@ -80,6 +80,7 @@ function _mpillModeLabel() {
         : baseId === 'RVR1909' ? { id: 'RVR1909', label: 'Texto (Reina-Valera 1909)', i18n: 'mode.RVR1909.picker' }
         : baseId === 'KARLXII1873' ? { id: 'KARLXII1873', label: 'Text (Karl XII:s bibel 1873)', i18n: 'mode.KARLXII1873.picker' }
         : list[0];
+    if (HebrewMode.is()) return HebrewMode.items()[0].label;   /* #1003 */
     const items = base ? [base, ...list.slice(1)] : [];
     const cur = items.find(it => it.id === _transA) || items[0];
     return cur ? _T(cur.i18n, cur.label) : _T('fab.chooseMode', '読み方を選ぶ');
@@ -385,7 +386,7 @@ function _mbpRenderVerses() {
    共有 URL の節として扱える数字の節だけを残す。失敗時は null（キャッシュしない）。 */
 async function _mbpFetchVerses(book, ch) {
     const testament = SB_BOOKS.nt.some(b => b.key === book) ? 'nt' : 'lxx';
-    /* #988：BibleRed の節番号は口語訳の番号（七十人訳とは違う章がある）。口語訳の節から挙げる */
+    /* #988：「ヘブライ語で読む」の節番号は口語訳の番号（七十人訳とは違う章がある）。口語訳の節から挙げる */
     if (testament === 'lxx' && _otPickable()) {
         try {
             const r = await fetch(`/translations/JA1955/${book}/${ch}.json`);
@@ -477,7 +478,7 @@ function _mbpOpenChapter() {
     _mbpSelectChapter(_mbpCh);
 }
 
-/* #988：旧約は BibleRed で開く。ピッカーの履歴は遷移先で置き換える（戻る1回で開く前の箇所へ） */
+/* #988：旧約は「ヘブライ語で読む」で開く。ピッカーの履歴は遷移先で置き換える（戻る1回で開く前の箇所へ） */
 function _mbpOpenRed(verse) {
     const replace = _mbpHistoryActive;
     _mbpHistoryActive = false;
@@ -560,17 +561,18 @@ function _mmpRenderModes() {
         : baseId === 'KARLXII1873'
         ? { id: 'KARLXII1873', label: 'Text (Karl XII:s bibel 1873)', i18n: 'mode.KARLXII1873.picker' }
         : MN_MODE_LIST[0];
-    const items = [baseItem, ...MN_MODE_LIST.slice(1)];
+    const items = HebrewMode.is() ? HebrewMode.items() : [baseItem, ...MN_MODE_LIST.slice(1), ..._hebrewModeItem()];
     let html = '';
     for (const item of items.filter(it => it.id !== 'ROLE_READING' || _roleReadingAvailable())) {
         const cur = (_transA === item.id && _transMode === 'single') ? ' current' : '';
         html +=
             '<div class="mmp-row app-menu-item' + (_modeDescVisible() ? ' app-menu-item--2line' : '') + cur + '" onclick="_mmpSelectMode(\'' + item.id + '\')">' +
-            '<span class="mmp-mode-text"><span>' + _T(item.i18n, item.label) + '</span>' +
-            (_modeDescVisible() ? '<span class="mmp-mode-desc">' + (_modeDesc(item.id)) + '</span>' : '') + '</span>' +
+            '<span class="mmp-mode-text"><span>' + (item.i18n ? _T(item.i18n, item.label) : item.label) + '</span>' +
+            (_modeDescVisible() ? '<span class="mmp-mode-desc">' + (item.desc || _modeDesc(item.id)) + '</span>' : '') + '</span>' +
             '<span class="mmp-checkmark">✓</span>' +
             '</div>';
     }
+    if (HebrewMode.is()) html += HebrewMode.pointsRow('mmp-row app-menu-item');
     content.innerHTML = html;
 }
 
@@ -581,6 +583,14 @@ function _mmpSelectMode(id) {
         picker.classList.remove('mmp-open');
         picker.setAttribute('aria-hidden', 'true');
         document.getElementById('app')?.classList.remove('mobile-picker-open');
+    }
+    /* #1003：ヘブライ語との切り替えは URL が変わるので、シートの分の履歴を移った先で置き換える（戻る1回で元の表示） */
+    if (HebrewMode.is() || id === HebrewMode.MODE) {
+        const replace = _mmpHistoryActive;
+        _mmpHistoryActive = false;
+        _fgCountModeSwitch();
+        HebrewMode.switchTo(id, replace);
+        return;
     }
     if (_mmpHistoryActive) {
         _mmpHistoryActive  = false;
@@ -594,7 +604,6 @@ function _mmpSelectMode(id) {
     _applyTransMode('single');
     syncUrlState();
     renderCurrentPage();
-    _syncOtBridge();
     _syncMobilePillLabels();
 }
 

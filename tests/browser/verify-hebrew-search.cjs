@@ -152,7 +152,7 @@ async function screens(browser, base, dir, L, name, viewport) {
   await p.waitForSelector('.heb-ja:not(:empty)');
   check(T('B 口語訳が添えられる'), /（口語訳）$/.test(await text('.heb-ja')));
 
-  /* C：一時非公開（2027-01-02、#1001 完了まで）BibleRed へ渡さない */
+  /* C：一時非公開（2027-01-02、#1005 まで）BibleRed へ渡さない */
   const place = await text('.heb-at');
   check(T('C 箇所は文字だけ、BibleRed へのリンクが無い'), place.includes('創世記 6:18') && (await p.locator('.heb-go').count()) === 0 && (await p.locator('a[href^="/biblered/"]').count()) === 0, place);
   await ask('מזמור', '.heb-hit');

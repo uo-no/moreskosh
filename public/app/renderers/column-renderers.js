@@ -309,16 +309,7 @@ app.innerHTML = '';
         _cbHdr.setAttribute('aria-hidden', 'true');
         _cbHdr.textContent  = '· · ·';
         _cb.appendChild(_cbHdr);
-        /* #691「最初の10秒」：着地した章の先頭に入口の一文を置く（スクロールで流れて消える）。
-           表示はモバイル幅（≤900px）・日本語 UI のみ（CSS 側で出し分ける。状態は持たない常時表示）。
-           続きの章（chapter-scroll.js の自動読み込み）には付けない。
-           文はデスクトップの「使い方」ピル脇（#687）と同じ。日本語 UI 専用のため辞書を引かない。 */
-        const _cbNote = document.createElement('div');
-        _cbNote.className   = 'first10s-tap-note';
-        _cbNote.textContent = '語をタップすると、原語と語義が見られます';
-        /* #747：押されたら、この章の押せる語を短く示す */
-        _cbNote.addEventListener('click', () => _tapNoteCue(_cbNote));
-        _cb.appendChild(_cbNote);
+        _cb.appendChild(_buildTapNote());
         return _cb;
     })() : null;
 
@@ -557,4 +548,16 @@ function _buildGfVerseBlock(vNum, words, bookKey, ch) {
         html: WordOrderRenderer.renderGreekFlowView(_vrRep),
         chips: _vrRep.chips, words, analysis: _vrAnalysis,
     };
+}
+/* #691「最初の10秒」：着地した章の先頭に置く入口の一文（スクロールで流れて消える）。新約と旧約のヘブライ語（hebrew-mode.js）で共通。
+   表示はモバイル幅（≤900px）・日本語 UI のみ（CSS 側で出し分ける。状態は持たない常時表示）。
+   続きの章（chapter-scroll.js の自動読み込み）には付けない。
+   文はデスクトップの「使い方」ピル脇（#687）と同じ。日本語 UI 専用のため辞書を引かない。 */
+function _buildTapNote() {
+    const note = document.createElement('div');
+    note.className   = 'first10s-tap-note';
+    note.textContent = '語をタップすると、原語と語義が見られます';
+    /* #747：押されたら、この章の押せる語を短く示す */
+    note.addEventListener('click', () => _tapNoteCue(note));
+    return note;
 }

@@ -565,6 +565,7 @@ function _toColumnMode(transId) {
     if (transId === 'DA_READING') return { kind: 'da-reading' };
     if (transId === 'ROLE_READING') return { kind: 'role-reading' };         /* 語の役割で読む */
     if (transId === 'GREEK_TEXT')  return { kind: 'greek-text' };          /* ギリシャ語で読む */
+    if (transId === 'HEBREW_TEXT') return { kind: 'hebrew-text' };         /* ヘブライ語で読む（描画は app/red/hebrew-mode.js。#1003） */
     /* 2026-10-28 のモード整理で削除した旧モードの ID と、その legacy alias は、
        旧URLを壊さないよう「語順で読む」にフォールバックさせる。 */
     if (transId === 'DISCOURSE' || transId === 'STRUCTURAL' || transId === 'STRUCTURE'

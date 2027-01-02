@@ -60,7 +60,11 @@
         var saved = localStorage.getItem(STORAGE_KEY);
         if (SUPPORTED.indexOf(saved) >= 0) { lang = saved; hasSaved = true; }
     } catch (_) { /* localStorage unavailable: detection still applies for the session */ }
-    if (!hasSaved && !pathLang) {
+    /* #1003：/biblered（旧約のヘブライ語）は日本語の画面だけ。この画面を日本語で出し、選んだ言語は書き換えない */
+    var hebrewPath = !pathLang && /^\/biblered(\/|$)/.test(window.location.pathname);
+    if (hebrewPath) {
+        lang = 'ja';
+    } else if (!hasSaved && !pathLang) {
         /* First visit (user decision, 2026-11-05): detect the UI language
            from the browser instead of always landing on Japanese. Walk
            navigator.languages in the visitor's own priority order and

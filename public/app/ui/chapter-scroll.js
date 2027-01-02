@@ -41,6 +41,11 @@ async function _loadAndAppendChapter(bookObj, chNum) {
     if (_lacPending.has(_lacKey)) return false;
     _lacPending.add(_lacKey);
 
+    /* #1003：ヘブライ語は取得の経路も描画も別（hebrew-mode.js）。章の続きの仕組みは共通 */
+    if (_lacColAKind === 'hebrew-text') {
+        try { return await HebrewMode.append(bookObj, chNum); } finally { _lacPending.delete(_lacKey); }
+    }
+
     let _lacCb = null; /* 未挿入コンテナの参照 */
     try {
         /* #154: 初回経路（boot.js）と同じく、非日本語UIのグロスサイドカー／アラインメントを描画前に揃える。
@@ -195,15 +200,21 @@ function _observeChapterBlock(block) {
     _chapterObserver.observe(block);
 }
 
+/** 章の見張りを止める。描き直しの始めに呼ぶ（renderCurrentPage）：読み込みの間に残っている前の章が「いまの章」として拾われ、
+ *  移った先の箇所と URL を書き換えるのを防ぐ（#1003）。描画の終わりに _setupChapterObserver が付け直す。 */
+function _stopChapterObserver() {
+    if (_chapterObserver) { _chapterObserver.disconnect(); _chapterObserver = null; }
+    _chapterObserverVisible.clear();
+    if (_chapterFocusTimer) { clearTimeout(_chapterFocusTimer); _chapterFocusTimer = null; }
+}
+
 /**
  * ChapterFocusObserver を初期化する。render() 末尾で呼ぶ（DOM 全消去後のため再初期化が必要）。
  * single mode: #bible-text-area 内の .chapter-block を observe する。
  * compare desktop: #main-reading-area 内の .compare-chapter-block を observe する（Phase 3-7-D）。
  */
 function _setupChapterObserver() {
-    if (_chapterObserver) { _chapterObserver.disconnect(); _chapterObserver = null; }
-    _chapterObserverVisible.clear();
-    if (_chapterFocusTimer) { clearTimeout(_chapterFocusTimer); _chapterFocusTimer = null; }
+    _stopChapterObserver();
     const container = document.getElementById('main-reading-area');
     const app       = document.getElementById('bible-text-area');
     if (!container || !app || typeof IntersectionObserver === 'undefined') return;

@@ -28,7 +28,7 @@ GitHub main
 
 ## 2. 画面（URL と担当ファイル）
 
-`public/` 直下の HTML は 23 枚。URL との対応の正本は `public/_redirects`。
+`public/` 直下の HTML は 22 枚。URL との対応の正本は `public/_redirects`。
 
 | URL | HTML | 主なスクリプト |
 |---|---|---|
@@ -40,7 +40,7 @@ GitHub main
 | `/pdf`、`/pdf/pricing` | `pdf-page.html`、`pdf-pricing-page.html` | `app/pdf/` |
 | `/pastel`（`#collection`＝集まったもの） | `pastel-page.html` | `app/pastel/` |
 | `/biblue`（試作。どこからもリンクしない） | `biblue-page.html` | `app/biblue/`（引用の表示は `app/pastel/`） |
-| `/biblered/{書}/{章}`（旧約のヘブライ語。ログイン不要） | `biblered-page.html` | `app/red/`（データは `/api/biblered/…`＝`_worker.js`。章・節の URL は、`_worker.js` が題・説明・正規 URL を入れる） |
+| `/biblered/{書}/{章}`（旧約のヘブライ語。ログイン不要） | `index.html`（読書画面の「ヘブライ語で読む」） | `app/red/hebrew-mode.js`・`red-reader.js`（一時非公開。データは `/api/biblered/…`＝`_worker.js`。章・節の URL は、`_worker.js` が題・説明・正規 URL を入れる） |
 | `/account`、`/account/student` | `account-page.html`、`account-student-page.html` | `app/account/`、`assets/js/account.js` |
 | `/about` `/about-ntsdb` `/about-lxx` `/ntsdb-divided` `/ntsdb-license` `/privacy` `/terms` `/tokushoho` | 同名の `*-page.html` | 主に静的な HTML |
 | `/{ja,en,sv}/word/{Strong}/` | `words/{lang}/word/{Strong}/index.html`（生成物） | なし（JS なしで読める） |

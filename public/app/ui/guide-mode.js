@@ -390,7 +390,7 @@
 
     register('reader', {
         label: '使い方ガイド',
-        canOpen() { return !window.I18N || I18N.lang === 'ja'; },
+        canOpen() { return (!window.I18N || I18N.lang === 'ja') && !(window.HebrewMode && HebrewMode.is()); },   /* ヘブライ語の表示は手順の対象外 */
         steps: [
             {
                 id: 'read',

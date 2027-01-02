@@ -1170,7 +1170,7 @@ function _tapNoteCue(noteEl) {
     const scope = (noteEl && noteEl.closest('.chapter-block, .compare-chapter-block'))
         || document.getElementById('bible-text-area');
     if (!scope) return;
-    let targets = scope.querySelectorAll('.ja-seg[onclick], .wlv-chip[onclick]');
+    let targets = scope.querySelectorAll('.ja-seg[onclick], .wlv-chip[onclick], .red-w');
     if (!targets.length) targets = scope.querySelectorAll('.verse-block');
     if (_tapNoteCueTimer) clearTimeout(_tapNoteCueTimer);
     document.querySelectorAll('.tap-note-cue').forEach(el => el.classList.remove('tap-note-cue'));

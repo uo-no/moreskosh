@@ -146,6 +146,8 @@ function _mvvMenuAction(kind) {
 
 /* Android/ブラウザの戻る操作。MVV → Book picker → Mode picker の順で閉じる。 */
 window.addEventListener('popstate', function (e) {
+    /* ⓪ #1003：ヘブライ語の詳細（全画面のパネル）close */
+    if (HebrewMode.onPop()) return;
     /* ① 既存: MVV IgnorePop（UI 戻るが誘発した pop は無視） */
     if (_mvvIgnoreNextPop) { _mvvIgnoreNextPop = false; return; }
     /* ② 既存: MVV close（MVV 由来を最優先） */
@@ -161,7 +163,7 @@ window.addEventListener('popstate', function (e) {
     const route = Router.parse();
     const routeBook = route.book || 'ROM';
     const routeChapter = parseInt(route.chapter || '1', 10);
-    if (AppState.location.book?.key !== routeBook || AppState.location.chapter !== routeChapter) {
+    if (AppState.location.book?.key !== routeBook || AppState.location.chapter !== routeChapter || HebrewMode.routeDiffers(route)) {
         renderCurrentPage();
     }
 });

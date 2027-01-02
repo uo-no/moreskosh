@@ -1,0 +1,24 @@
+/* hebrew-mode.css — 読書画面の「ヘブライ語で読む」（キュー #1003）だけの置き方。描くのは app/red/hebrew-mode.js。
+   語と詳細の形は red-reader.css（FishGate の作業台と共通）、色は tokens.css（旧約の赤系は :root[data-testament="ot"]）が正で、ここでは変えない */
+#bible-text-area .red-text { font-size: 1.6rem; line-height: 2; }
+#bible-text-area .red-v { padding: 0 var(--space-xs); border-radius: var(--radius-s); }
+#bible-text-area .red-v.is-sel { background: var(--g-panel); }
+#bible-text-area .red-vj { position: relative; padding: 0 2px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#bible-text-area .red-vj::after { content: ''; position: absolute; inset: -8px -6px; }
+#bible-text-area .red-vj:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+#bible-text-area .red-v.is-sel .red-vj { font-weight: var(--weight-bold); color: var(--accent); }
+.heb-foot { padding-bottom: var(--space-lg); }
+.heb-msg { padding: var(--space-lg) 0; color: var(--text-sub); line-height: 1.7; }
+.heb-msg p { margin: 0 0 var(--space-md); }
+
+/* 詳細：新約と同じ下のパネルの中身。閉じるボタンはパネルの見出しにあるので、部品の × は出さない */
+#heb-detail { flex: 1; min-height: 0; overflow-y: auto; }
+#heb-detail .red-detail { max-width: 44em; margin: 0 auto; padding: var(--space-sm) var(--space-lg) var(--space-xl); background: none; border: 0; border-radius: 0; box-shadow: none; }
+#heb-detail .red-d-x { display: none; }
+#heb-detail .red-d-ms { table-layout: auto; overflow-wrap: anywhere; }
+
+/* 読み方の一覧の「母音記号」 */
+.heb-points-s { margin-left: auto; padding-left: var(--space-sm); color: var(--text-sub); font-size: var(--text-caption); }
+
+/* ヘブライ語では使えない・要らないもの：言語の切り替え（日本語だけ）、節のハイライト、使い方ガイド（新約の語を押す手順） */
+:root[data-reading="hebrew"] :is(#header-lang-toggle, .fab-lang-row, .mmi-lang, .hl-panel-btn, #guide-open-btn, .guide-entry) { display: none; }
